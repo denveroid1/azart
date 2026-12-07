@@ -1,0 +1,22 @@
+# Защитные заголовки. Комментарии — только ВНЕ блока /*: парсер Cloudflare
+# может не понять # внутри блока, а блок без заголовков оставит сайт без CSP.
+# script-src БЕЗ 'unsafe-inline': инлайн-скриптов в dist нет (только внешний
+# бандл), Turnstile грузится с challenges.cloudflare.com. style-src и
+# style-src-attr с 'unsafe-inline' нужны: React ставит инлайн-стили.
+# Домен Supabase в CSP должен совпадать с VITE_SUPABASE_URL —
+# проверяет scripts/check-csp-host.mjs на prebuild.
+# blob: — превью новых фото в форме админки (WorkFormModal: URL.createObjectURL).
+# frame-src: только плеер и Turnstile.
+# Turnstile: challenges.cloudflare.com нужен и в connect-src (проверка токена),
+# и в script-src/frame-src — иначе браузер молча режет запросы виджета.
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://giepcxbhvbeeksaclgbd.supabase.co; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://giepcxbhvbeeksaclgbd.supabase.co https://challenges.cloudflare.com; frame-src https://www.youtube-nocookie.com https://challenges.cloudflare.com; object-src 'none'
+/index.html
+  Cache-Control: no-cache, must-revalidate
+/*.html
+  Cache-Control: no-cache, must-revalidate
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

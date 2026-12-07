@@ -1,0 +1,79 @@
+export type Lang = 'ru' | 'en';
+export type CategoryId = 'paintings' | 'stones' | 'various';
+export type PageId = 'home' | CategoryId | 'about' | 'order';
+export type WorkStatus = 'available' | 'sold' | 'hidden';
+
+// Одно фото работы = одна строка work_images (до 3 на работу).
+// Обложка (image_url/thumb_url) остаётся первым фото.
+export interface WorkImage {
+  id: string;
+  work_id: string;
+  image_url: string;
+  thumb_url?: string;
+  sort_order?: number;
+}
+
+export interface Work {
+  id: string;
+  title_ru: string;
+  title_en?: string;
+  category: CategoryId;
+  description_ru?: string;
+  description_en?: string;
+  price?: string;
+  status: WorkStatus;
+  youtube_url?: string;
+  image_url?: string;
+  thumb_url?: string;
+  images?: WorkImage[]; // Все фото работы, по sort_order
+  // Размеры в см. Глубина необязательна.
+  width_cm?: number | null;
+  height_cm?: number | null;
+  depth_cm?: number | null;
+  sort_order?: number;
+  is_category_main?: boolean; // represents its category on the homepage category list
+  is_on_main_page?: boolean; // the main work on the homepage
+  created_at?: string;
+}
+
+/** Form values for add/edit. Same shape as Work minus id/urls. */
+export interface WorkForm {
+  title_ru: string;
+  title_en: string;
+  category: CategoryId;
+  description_ru: string;
+  description_en: string;
+  price: string;
+  status: WorkStatus;
+  youtube_url: string;
+  // Размеры — строки, потому что в поле ввода может быть пусто.
+  width_cm: string;
+  height_cm: string;
+  depth_cm: string;
+  is_category_main: boolean;
+  is_on_main_page: boolean;
+}
+
+export interface OrderFormState {
+  name: string;
+  contact: string;
+  workId: string; // 'custom' or a Work id
+  work: string;
+  message: string;
+  budget: string;
+}
+
+/** One row of order_requests (admin Orders section). */
+export interface OrderRequest {
+  id: string;
+  name: string;
+  contact: string;
+  work_id?: string | null;
+  work_title?: string;
+  message?: string;
+  budget?: string;
+  lang?: string;
+  status?: string;
+  is_read?: boolean; // true = admin opened the order detail window
+  created_at?: string;
+}

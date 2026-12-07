@@ -1,0 +1,495 @@
+
+/* Шрифты — <link> в index.html: @import добавлял лишнюю цепочку запросов, блокирующую отрисовку. */
+:root{--bg:#faf6ef;--ink:#1e2a3a;--navy:#1e2f56;--rust:#E62E1B;--brand:#E62E1B;--gold:#E8B93C;--dot:#FFD400;--line:#e8ddd0;--muted:#6b7a8a}
+/* Палитра варианта А с картины — алый #E62E1B, жёлтый #FFD400, чёрный #141414, золото #E8B93C. --navy оставлен для админки. */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:600;letter-spacing:-.01em;line-height:1.08}
+.col{width:min(1288px,100%);padding-left:24px;padding-right:24px;box-sizing:border-box;margin-left:auto;margin-right:auto}
+html{scrollbar-gutter:stable}
+#root{min-height:100vh;display:flex;flex-direction:column}
+button{font-family:inherit;cursor:pointer}
+img{display:block;max-width:100%}
+/* ===== HEADER = DEMO ===== */
+header{position:sticky;top:0;z-index:50;background:rgba(250,246,239,.55);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border-bottom:1px solid rgba(232,221,208,.55)}
+.headerInner{padding-top:14px;padding-bottom:14px;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--brand) 0 32%,var(--dot) 32% 100%)}
+.logo{font-family:'Playfair Display',Georgia,serif;font-size:38px;line-height:.9;cursor:pointer;user-select:none}
+.logo .az{font-weight:700;color:var(--brand)} .logo .art{font-style:italic;font-weight:600;color:#141414} .logo .art::after{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--dot);margin-left:3px;vertical-align:baseline} .logo small{display:block;font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#333;margin-top:5px;font-weight:600}
+/* nav: demo = underline, NOT pills. Active = navy underline + bold */
+nav{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+nav button{background:none!important;border:none!important;border-bottom:2px solid transparent!important;border-radius:0!important;padding:8px 0!important;font-size:15px;color:var(--ink)}
+nav button:hover{color:var(--brand)}
+nav button.active{border-bottom-color:var(--brand)!important;font-weight:700;color:var(--brand)}
+.headerRight{display:flex;gap:12px;align-items:center}
+.langSwitch{display:flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px}
+.langSwitch button{border:none;background:none;padding:7px 14px;border-radius:999px;font-size:14px;color:#7a8a9a}
+.langSwitch button.active{background:rgba(230,46,27,.08);color:var(--brand);font-weight:600}
+.ytBtn{display:flex;gap:7px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:500}
+.ytBtn:hover{border-color:#c0392b}
+.ytIcon{width:22px;height:22px;border-radius:50%;background:#c0392b;color:#fff;display:grid;place-items:center;font-size:11px}
+/* buttons */
+.btnDark{background:var(--brand);color:#fff;border:none;padding:15px 26px;border-radius:999px;font-size:17px;font-weight:600}
+.btnDark:hover{opacity:.92}
+.btnLight{background:#fff;border:1px solid #333;padding:15px 26px;border-radius:999px;font-size:17px;font-weight:500;color:var(--ink)}
+.btnDark:disabled{opacity:.6;cursor:not-allowed}
+/* ===== HERO = DEMO: 2 columns, text left, card right ===== */
+.heroDemo{display:grid!important;grid-template-columns:1.05fr .95fr!important;gap:48px;align-items:start;padding:52px 0 36px}
+.heroLeft{min-width:0}
+.heroBadge{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:12px;letter-spacing:.16em;color:var(--rust);font-weight:700}
+.heroDemo h1{font-size:64px;margin:22px 0 18px}
+.heroDemo h1 em{font-style:italic;color:var(--brand)}
+.heroSub{font-size:18px;line-height:1.6;color:#5b6b7d;max-width:520px;margin:0}
+.heroSub2{margin-top:12px}
+.heroBtns{display:flex;gap:14px;margin:28px 0;flex-wrap:wrap}
+.heroStats{display:flex;gap:48px;border-top:1px solid var(--line);padding-top:22px}
+.heroStats>div{display:flex;flex-direction:column;gap:2px}
+.heroStats b{font-family:'Playfair Display',serif;font-size:26px;line-height:1}
+.heroStats span{color:#7a8a9a;font-size:14px}
+.heroRight{min-width:0}
+.heroCard{background:#fff;border:10px solid #fff;border-radius:28px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.12)}
+.heroCard>img{width:100%;aspect-ratio:4/4.2;object-fit:cover;border-radius:18px}
+.heroCardInfo{padding:16px 6px 6px;display:flex;flex-direction:column;gap:4px}
+.heroCardInfo b{font-family:'Playfair Display',serif;font-size:19px}
+.heroCardInfo span{color:#6b7a8a;font-size:14px}
+.heroCardInfo i{color:var(--navy);font-size:14px;font-style:normal;font-weight:600}
+.heroCardEmpty{aspect-ratio:4/4.2;display:grid;place-items:center;font-family:'Playfair Display',serif;font-size:32px;color:var(--navy);background:#efe8db}
+/* ===== CATS ===== */
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:22px 0 32px}
+.catCard{background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden;cursor:pointer;transition:transform .15s, box-shadow .15s}
+.catCard:hover{transform:translateY(-3px);box-shadow:0 16px 30px rgba(0,0,0,.08)}
+.catImg{position:relative;aspect-ratio:1/1;overflow:hidden;background:#efe6da}
+.catImg img{width:100%;height:100%;object-fit:cover}
+.count{position:absolute;top:14px;left:14px;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.catBody{padding:22px 24px 24px}
+.catBody h3{font-size:28px;margin:0 0 10px}
+.catBody p{color:#6b7a8a;line-height:1.6;margin:0 0 12px}
+.open{color:var(--brand);font-weight:600}
+/* ===== GRID ===== */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:8px 0 24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;cursor:pointer}
+.card:hover{box-shadow:0 12px 24px rgba(0,0,0,.07)}
+.card img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.card h3{font-size:18px;margin:12px 14px 4px}
+.card p{margin:0 14px 14px;color:#7a8a9a;font-size:14px}
+.noimg{height:220px;background:#e8ddd0;display:grid;place-items:center;color:#8a7a68}
+/* ===== ORDER = DEMO ===== */
+.orderDemo{display:grid;grid-template-columns:1fr 1.15fr;background:#fff;border:1px solid var(--line);border-radius:28px;overflow:hidden;margin:28px 0}
+.orderLeft{background:#efe8db;padding:44px 40px}
+.orderEyebrow{letter-spacing:.2em;color:var(--rust);font-weight:700;font-size:12px}
+.orderLeft h2{font-size:48px;margin:16px 0}
+.orderLeftText{color:#5b6b7d;line-height:1.65}
+.orderBullets{list-style:none;padding:0;display:grid;gap:16px;margin:24px 0 0}
+.orderBullets li{display:flex;gap:12px;line-height:1.5}
+.orderRight{padding:36px 36px 40px}
+.orderFormDemo label,.orderForm label{display:block;font-weight:600;margin:18px 0 8px;font-size:14px}
+.orderFormDemo input,.orderFormDemo select,.orderFormDemo textarea,.orderForm input,.orderForm select,.orderForm textarea{width:100%;padding:14px 16px;border:1px solid #e5ddd2;border-radius:14px;font-size:15px;background:#fff;font-family:inherit}
+.orderFormDemo textarea,.orderForm textarea{min-height:96px;resize:vertical}
+.formRow2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.orderFormDemo .formRow2>*{min-width:0}
+@media(max-width:640px){.orderFormDemo .formRow2{grid-template-columns:1fr}}
+.orderTypeLabel{font-weight:600;margin:18px 0 8px}
+.orderTypePills{display:flex;gap:10px;flex-wrap:wrap}
+.orderTypePills button{border:1px solid #ddd;background:#fff;border-radius:999px;padding:10px 16px}
+.orderTypePills button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.orderStatus{padding:12px 14px;border-radius:12px;margin-top:14px;font-size:14px;line-height:1.5}
+.orderStatus.ok{background:#e6f7ec} .orderStatus.err{background:#fdecec} .orderStatus.info{background:#eef2ff}
+.orderNote{color:#7a8a9a;font-size:13px;line-height:1.5}
+.orderSent{background:#fff;border:1px solid #e6dfd3;border-radius:14px;padding:20px 22px;margin:24px 0 18px;display:flex;align-items:center;gap:16px}.orderSentCheck{flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:#dcefe2;color:#1f6b3a;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}.orderSentText{flex:1 1 auto;min-width:0}.orderSentText h2{margin:0 0 4px;font-size:22px}.orderSentText p{margin:0;color:#5b6b7d}.orderSent .btnLight{flex:0 0 auto}@media(max-width:640px){.orderSent{flex-direction:column;align-items:flex-start}}
+.writeAnnaDemo{background:#fff;border:1px solid #ddd;border-radius:999px;padding:10px 16px;margin-top:26px}
+.btnSubmit{margin-top:18px}.btnSubmit:disabled{opacity:.5;cursor:not-allowed}
+/* ===== FOOTER ===== */
+/* bare footer rule removed: footer layout is .siteFooter + .footerInner only */
+.footerLeft{display:flex;flex-direction:column;gap:6px}
+.footerTag{color:#7a8a9a;font-size:14px}
+.footerLinks{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.footerLinks a{color:var(--ink);text-decoration:none;font-weight:500}
+.footerLinks a:hover{color:var(--navy)}
+.footerRight{text-align:right;color:#7a8a9a;font-size:14px}
+.manageLink{color:#9a9a9a!important;font-size:13px}
+/* ===== MODAL (site) - admin lives in src/admin/AdminPanel.css, NOT here ===== */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modalBox{background:#fff;border-radius:16px;max-width:680px;width:100%;padding:24px;max-height:90vh;overflow:auto;position:relative}
+.modalBox img{width:100%;border-radius:10px}
+.closeBtn{position:absolute;top:12px;right:12px;border:none;background:#fff;border-radius:50%;width:32px;height:32px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{border:1px solid #ddd;background:#fff;border-radius:999px;padding:8px 14px}
+.tabs .active,.tabs button.active{background:#222;color:#fff;border-color:#222}
+.quiet{border:none;background:none;color:#999;cursor:pointer}
+.warn{background:#fff3cd;padding:10px 14px;border-radius:8px;font-size:14px}
+/* ===== RESPONSIVE ===== */
+@media(max-width:900px){
+  .heroDemo,.orderDemo{grid-template-columns:1fr!important}
+  .cats{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .heroDemo h1{font-size:42px}
+  .orderLeft{padding:28px 24px;overflow-wrap:break-word}
+  .orderLeft h2{font-size:36px}
+  .orderDemo,.orderLeft,.orderRight{min-width:0}
+.orderFormHead>*{min-width:0}
+.orderTypePills button{max-width:100%}
+.turnstileWrap{max-width:100%;overflow:hidden}
+.turnstileWrap iframe{max-width:100%!important}
+  .orderRight{padding:24px}
+  
+  .col{padding-left:16px;padding-right:16px}
+  nav{gap:16px}
+}
+
+/* ===== FIX 1+2: demo category cards (overrides old .cats) ===== */
+.sectionIntro{color:#5b6b7d;font-size:17px;line-height:1.6;margin:8px 0 18px;max-width:720px}
+.eyebrow{letter-spacing:.22em;color:#b85c3a;font-weight:700;font-size:12px;margin:44px 0 10px}
+.featuredHead{display:flex;gap:24px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.featuredHead h2{font-size:44px;margin:0}
+.featuredHead p{color:#6b7a8a;max-width:none;margin:0;line-height:1.6;white-space:nowrap}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:22px 0 32px}
+.catCard{background:#fff;border:1px solid #e8ddd0;border-radius:28px;overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.catCard:hover{transform:translateY(-3px);box-shadow:0 18px 34px rgba(0,0,0,.09)}
+.catImg{position:relative;aspect-ratio:4/3.2;overflow:hidden;background:#efe6da}
+.catImg img{width:100%;height:100%;object-fit:cover}
+.catImg .noimg{height:100%;display:grid;place-items:center;color:#8a7a68}
+.count{position:absolute;top:14px;left:14px;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.catBody{padding:22px 24px 24px}
+.catBody h3{font-size:28px;margin:0 0 10px}
+.catBody p{color:#6b7a8a;line-height:1.6;margin:0 0 14px}
+.open{color:#1e2f56;font-weight:600}
+
+/* ===== HEADER FROSTED + HERO UNDER HEADER (DEMO) ===== */
+.heroDemo{margin-top:-84px;padding-top:104px}
+/* ===== EMPTY CATEGORY (DEMO, no manage button) ===== */
+.emptyState{background:linear-gradient(180deg,#fff 0%,#faf3ea 100%);border:1px solid var(--line);border-radius:28px;padding:80px 24px 84px;text-align:center;width:100%;max-width:1240px;box-sizing:border-box;margin:0 auto 28px}
+.emptyIcon{width:64px;height:64px;border-radius:50%;background:#e8edf3;color:var(--navy);display:flex;align-items:center;justify-content:center;margin:0 auto 28px}
+.emptyState h2{font-size:40px;margin:0 0 16px}
+.emptyState p{color:#6b7a8a;font-size:16px;line-height:1.65;max-width:520px;margin:0 auto 32px}
+.emptyActions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.emptyActions button{padding:14px 28px;border-radius:999px;font-size:16px;font-weight:600}
+/* ===== WORK CARDS HOVER = HOMEPAGE CATEGORY CARDS ===== */
+.gridCats .card{transition:transform .15s,box-shadow .15s}
+.gridCats .card:hover{transform:translateY(-3px);box-shadow:0 18px 34px rgba(0,0,0,.09)}
+@media(max-width:900px){.heroDemo{margin-top:-70px;padding-top:96px}.emptyState h2{font-size:30px}.emptyState{padding:48px 20px 52px}}
+
+/* ===== FOOTER = DEMO ===== */
+.siteFooter{margin-top:72px;border-top:1px solid #e6dfd3;padding:0;background:#ffffff}
+.footerInner{padding-top:34px;padding-bottom:40px;display:flex;gap:32px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.footerBrand{max-width:300px}
+.footerLogo{font-family:'Playfair Display',Georgia,serif;font-size:34px;line-height:1;cursor:pointer}
+.footerLogo .az{color:var(--brand);font-weight:700}
+.footerLogo .art{color:#141414;font-style:italic;font-weight:600}
+.footerLogo .art::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dot);margin-left:3px;vertical-align:baseline}
+.footerTagline{color:#7a8a9a;font-size:14px;line-height:1.5;margin-top:10px}
+.footerLinks{display:flex;gap:26px;flex-wrap:wrap;align-items:center;padding-top:8px}
+.footerLinks a,.footerLinks .writeAnnaBtn{display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px;background:none;border:0;padding:0}
+.footerLinks a:hover,.footerLinks .writeAnnaBtn:hover{color:var(--navy)}
+.footerLinks svg{flex:none}
+.footerRight{text-align:right;color:#7a8a9a;font-size:14px;line-height:1.9;padding-top:4px}
+.footerRight .manageLink{color:#7a8a9a;font-size:14px;background:none;border:0;padding:0}
+.footerRight .manageLink:hover{color:var(--ink);text-decoration:underline}
+/* ===== CATEGORY PAGE = DEMO ===== */
+.catPage{max-width:1240px;width:100%;margin:0 auto;padding:44px 0 0;box-sizing:border-box}
+.catHead{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:36px}
+.catEyebrow{color:var(--rust);font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;margin-bottom:14px}
+.catTitle{font-size:64px;margin:0;line-height:1.02;text-align:left}
+.catMeta{color:#7a8a9a;font-size:15px;padding-bottom:10px;white-space:nowrap}
+.gridCats{grid-template-columns:repeat(3,1fr);gap:24px}
+.gridCats .card{border-radius:24px;border:1px solid var(--line)}
+.cardMedia{position:relative;aspect-ratio:4/5;overflow:hidden;background:#efe8dc}
+.cardMedia img{width:100%;height:100%;object-fit:cover;aspect-ratio:auto}
+.cardMedia .noimg{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;color:#7a8a9a}
+.cardCat{position:absolute;top:14px;left:14px;background:rgba(255,255,255,.95);color:var(--ink);font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.cardStatus{position:absolute;top:14px;right:14px;font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px}
+.pillAvailable{background:#d9f2e3;color:#1d6a44}
+.pillSold{background:#f7ddd2;color:#8a3b22}
+.cardArrow{position:absolute;right:14px;bottom:14px;width:38px;height:38px;border-radius:50%;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:19px;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.card:hover .cardArrow{opacity:1;transform:none}
+.cardBody{padding:20px 22px 22px}
+.cardBody h3{font-size:24px;margin:0 0 8px}
+.cardBody p{margin:0;color:#6b7a8a;font-size:14.5px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cardPrice{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--rust);font-weight:600;font-size:15px}
+@media(max-width:900px){.gridCats{grid-template-columns:repeat(2,1fr)}.catTitle{font-size:48px}.siteFooter{gap:24px}}
+@media(max-width:600px){.gridCats{grid-template-columns:1fr}.catTitle{font-size:38px}.footerRight{text-align:left}}
+
+/* ===== HEADER = DEMO (logo block, lang pill, YouTube pill) ===== */
+.logoBlock{display:flex;align-items:center;gap:14px;cursor:pointer}
+.logoBlock .logo{font-size:46px;line-height:.95}
+.logoSub{display:flex;flex-direction:column;gap:4px}
+.logoName{font-size:14px;font-weight:700;letter-spacing:.12em;line-height:1.1}
+.logoTag{color:#7a8a9a;font-size:14px;line-height:1.2}
+.langSwitch{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px}
+.langSwitch button{border:0;background:transparent;padding:8px 15px;border-radius:999px;font-weight:600;font-size:14px;color:#7a8a9a}
+.langSwitch button.active{background:rgba(230,46,27,.08);color:var(--brand)}
+.ytBtn{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 18px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.ytBtn:hover{color:var(--navy)}
+/* ===== FOOTER: social row pinned to bottom ===== */
+.siteFooter{align-items:flex-end}
+.footerLinks{padding-top:0;padding-bottom:0}
+.footerRight{padding-top:0}
+/* ===== CARD: status at bottom, hidden when price exists ===== */
+.cardPrice{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cardStatusBottom{font-size:13px;font-weight:600;color:#1d6a44;white-space:nowrap}
+.cardStatusBottom.sold{color:var(--rust);font-weight:600;font-size:15px}
+.aboutText{font-size:18px;line-height:1.7;color:#5b6b7d;margin:0}
+.pageWrap{flex:1 0 auto}
+
+/* header: keep one line on desktop, like demo */
+@media(min-width:1024px){.headerInner{flex-wrap:nowrap}}
+
+.turnstileWrap{background:#fff;border:1px solid #e6dfd3;border-radius:14px;padding:10px 14px;min-height:65px;display:flex;align-items:center}.turnstileWrap>div{width:100%}
+
+.cardMeta .statusSold{color:var(--rust);font-weight:600;font-size:15px}
+
+@media(max-width:640px){.featuredHead p{font-size:13px}}
+
+/* ===== Hero card: short description (2 lines) + category-style price, click opens details ===== */
+.heroCard{cursor:pointer;position:relative}
+/* Стрелка ↗ в hero, как в карточках работ: вверху справа поверх фото,
+   видна всегда (на таче hover нет). */
+.heroCard .cardArrow{top:20px;right:20px;bottom:auto;opacity:1;transform:none}
+.heroCardInfo .heroDesc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5}
+.heroCardInfo .cardPrice{margin-top:10px}
+/* Цена в hero — как в карточках работ: алая, а не серая.
+   Без этого .heroCardInfo span перебивал цвет span с ценой. */
+.heroCardInfo .cardPrice span{color:var(--rust)}
+
+/* ===== Page headers: H1 + rust rule + one subtitle line, no kicker ===== */
+.catHead{display:block;text-align:left;margin-bottom:36px}
+.catRule{width:64px;height:3px;background:var(--rust);margin:18px auto 14px 0;border-radius:2px}
+.catSub{color:#7a8a9a;font-size:16px;margin:0;text-align:left}
+/* ===== About page: портрет художницы ===== */
+.aboutHero{display:flex;gap:40px;align-items:center;margin:8px 0 64px;min-width:0}
+.aboutPortrait{width:220px;height:220px;flex:none;object-fit:cover;border-radius:50%;border:3px solid var(--brand,#E62E1B);box-shadow:0 10px 28px rgba(30,47,86,.14)}
+.aboutHeroText{min-width:0}
+.aboutHeroName{font-size:36px;margin:0 0 18px}
+.aboutHeroSub{color:#5b6b7d;font-size:17px;line-height:1.55;margin:0}
+@media (max-width:760px){ .aboutHero{flex-direction:column;text-align:center} .aboutPortrait{width:180px;height:180px} }
+/* ===== About: случайная работа — всегда по левому краю, и на мобильном тоже ===== */
+.aboutHeroBio{color:#5b6b7d;font-size:18px;line-height:1.7;margin:0}
+.aboutHeroBio + .aboutHeroBio{margin-top:14px}
+.aboutRandom{margin:0 0 64px;text-align:left}
+.aboutRandomHead{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.aboutRandomHead h2{font-size:28px;margin:0}
+.aboutRandomBtn{white-space:nowrap}
+.aboutRandomCard{display:block;width:100%;text-align:left;background:none;border:none;padding:0;cursor:pointer;font-family:inherit;color:inherit}
+.aboutRandomCard .imgLoadWrap{aspect-ratio:4/3;height:auto;border-radius:24px;overflow:hidden}
+.aboutRandomCard .imgLoadWrap img{width:100%;height:100%;object-fit:cover;aspect-ratio:auto}
+.aboutRandomCard .noimg{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:#efe8dc;border-radius:24px;color:#7a8a9a}
+.aboutRandomMeta{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 4px 0;font-size:17px}
+.aboutRandomMeta b{font-family:'Playfair Display',serif;font-size:21px}
+.aboutRandomMeta span{color:var(--rust);font-weight:600;white-space:nowrap}
+.aboutRandomNote{color:#7a8a9a;font-size:14px;margin:8px 0 14px}
+@media (max-width:760px){ .aboutHero{align-items:center} .aboutRandom{text-align:left} }
+/* ===== About page ===== */
+.aboutGrid{display:grid;grid-template-columns:1fr 1.4fr;gap:36px;align-items:start;margin-bottom:40px}
+.aboutPhoto{margin:0}
+.aboutPhoto img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:24px}
+.aboutPhoto .noimg{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;background:#efe8dc;border-radius:24px;color:#7a8a9a}
+.aboutPhoto figcaption{color:#7a8a9a;font-size:14px;margin-top:10px}
+.aboutBody .aboutText + .aboutText{margin-top:16px}
+.aboutSteps{margin-bottom:64px}
+.aboutSteps h2{font-size:28px;margin:0 0 18px}
+.aboutStepsGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.aboutStep{background:#fff;border:none;border-radius:24px;padding:28px;box-shadow:0 12px 30px rgba(30,47,86,.07)}
+.aboutStep b{color:var(--rust);font-size:32px;font-family:'Playfair Display',serif}
+.aboutStep h3{font-size:20px;margin:12px 0 8px}
+.aboutStep p{color:#5b6b7d;line-height:1.6;margin:0;font-size:15px}
+.aboutChips{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0}
+.aboutChip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;font-family:inherit;color:var(--ink);cursor:pointer}
+.aboutChip:hover{border-color:var(--rust);color:var(--rust)}
+.aboutCtas{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.aboutCtas a{text-decoration:none}
+/* ===== Contacts: more text in left column ===== */
+.orderLeftHow{font-size:18px;margin:28px 0 12px}
+.orderHowList{list-style:none;padding:0;display:grid;gap:10px;margin:0}
+.orderHowList li{display:flex;gap:10px;line-height:1.5;color:#5b6b7d}
+.orderHowList li span{color:var(--rust)}
+@media (max-width:760px){ .aboutGrid{grid-template-columns:1fr} .aboutStepsGrid{grid-template-columns:1fr} }
+
+/* ===== About: unique work callout ===== */
+.aboutUnique{background:#efe8db;border-left:4px solid var(--rust);border-radius:16px;padding:26px 28px;margin-bottom:64px}
+.aboutUnique h2{font-size:26px;margin:0 0 8px}
+.aboutUnique p{color:#5b6b7d;line-height:1.65;margin:0;font-size:16px}
+
+/* ===== Homepage: hero rule + stats numbers like About steps + cat cards + featured head ===== */
+.heroRule{width:64px;height:3px;background:var(--rust);margin:22px 0 20px;border-radius:2px}
+.heroStats b{color:var(--rust);font-size:32px}
+.heroStats>div + div{border-left:1px solid var(--line);padding-left:24px}
+.catsHead{margin-bottom:28px}
+.catsHead h2{font-size:44px;margin:0}
+.catImg{aspect-ratio:4/3}
+.catArrow{position:absolute;right:14px;bottom:14px;width:38px;height:38px;border-radius:50%;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:19px;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.catCard:hover .catArrow{opacity:1;transform:none}
+.catTitleRow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
+.catTitleRow h3{font-size:28px;margin:0}
+.catTitleRow span{color:var(--rust);font-weight:600;font-size:14px;white-space:nowrap}
+.catBody p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.featuredHead{display:block;margin-bottom:24px}
+.featuredHead h2{font-size:44px;margin:0}
+.featuredHead .catRule{margin:16px 0 12px}
+.featuredSubRow{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.featuredSubRow p{color:#6b7a8a;margin:0;line-height:1.6;white-space:normal}
+@media (max-width:760px){ .heroStats{gap:24px} .heroStats>div + div{padding-left:16px} }
+
+/* ===== Order page: rule under title, steps, 2x wishes field, direct-contact strip ===== */
+.orderRule{width:64px;height:3px;background:var(--rust);margin:18px 0 20px;border-radius:2px}
+.orderSteps{display:grid;gap:14px}
+.orderSteps>div{display:flex;gap:14px;align-items:baseline}
+.orderSteps b{font-family:'Playfair Display',serif;color:var(--rust);font-size:32px;line-height:1}
+.orderSteps span{color:#5b6b7d;line-height:1.5}
+.orderFormDemo textarea{min-height:192px}
+.orderSentNote{color:#7a8a9a;font-size:13px;line-height:1.5;margin:12px 0 0;text-align:center}
+.orderDirect{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px 28px;margin:0 0 28px}
+.orderDirect h3{font-size:24px;margin:0 0 4px}
+.orderDirect p{color:#6b7a8a;margin:0;line-height:1.5}
+.orderDirectBtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* ===== navy direct strip, full-width submit, no-obligation sticker ===== */
+.orderDirect{background:var(--brand);border-color:var(--brand)}
+.orderDirect h3{color:#fff}
+.orderDirect p{color:#FFE9A8}
+.orderDirectBtns .btnLight{border-color:#fff}
+.orderDirectBtns a.orderDirectLink{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.65);text-decoration:none}
+.orderDirectBtns a.orderDirectLink:hover{background:rgba(255,255,255,.12)}
+.orderFormDemo .btnSubmit{width:100%;display:block;text-align:center}
+.orderSticker{display:table;margin:0 auto 14px;background:var(--rust);color:#fff;font-size:13px;font-weight:600;padding:7px 15px;border-radius:999px;transform:rotate(-2deg);box-shadow:0 2px 8px rgba(30,42,58,.18)}
+
+/* ===== form head + sticker top-right, icon-only social circles ===== */
+.orderFormHead{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 6px}
+.orderFormHead h3{font-size:28px;margin:0}
+.orderSticker{display:inline-flex;align-items:center;gap:6px;background:var(--rust);color:#fff;font-size:13px;font-weight:600;padding:7px 15px;border-radius:999px;box-shadow:0 2px 8px rgba(30,42,58,.18);transform:none;margin:0}
+.orderIconBtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.65);color:#fff;text-decoration:none;flex:none}
+.orderIconBtn:hover{background:rgba(255,255,255,.12)}
+.orderIconBtn svg{width:20px;height:20px}
+
+/* ===== form head gap, stacked steps like About, strip kicker ===== */
+.orderFormHead{margin-bottom:26px}
+.orderSteps{gap:20px}
+.orderSteps>div{display:block}
+.orderSteps b{display:block;margin-bottom:6px}
+.orderSteps span{display:block}
+.orderDirectKicker{color:#FFD400;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px}
+.orderDirect h3{font-size:28px}
+
+/* ===== step title + description ===== */
+.orderSteps h4{font-size:17px;color:var(--navy);margin:0 0 4px;font-weight:700}
+.orderSteps p{color:#5b6b7d;line-height:1.5;margin:0;font-size:15px}
+
+/* ===== steps — number left, text right, like the mockup ===== */
+.orderSteps{gap:32px}
+.orderSteps>div{display:flex;gap:22px;align-items:flex-start}
+.orderSteps>div>*{min-width:0}
+.orderSteps h4,.orderSteps p{overflow-wrap:break-word}
+.orderSteps b{display:block;flex:none;font-size:48px;line-height:1;margin:-4px 0 0}
+.orderSteps h4{font-size:19px;margin:0 0 6px}
+.orderSteps p{font-size:16px}
+
+/* ===== steps — bigger gap under heading, smaller fonts like the demo ===== */
+.orderSteps h3{margin:0 0 24px}
+.orderSteps b{font-size:36px;margin:-2px 0 0}
+.orderSteps h4{font-size:17px}
+.orderSteps p{font-size:15px}
+
+/* ===== steps — more air above the block and under the heading ===== */
+.orderSteps{margin-top:36px}
+.orderSteps h3{margin:0 0 36px}
+
+
+
+
+
+@media(max-width:900px){}
+
+/* Прогресс удаления в админке */
+.adminProgress{margin:12px 0 0;background:#fff;border:1px solid #e8ddd0;border-radius:14px;padding:12px 16px}
+.adminProgressLabel{font-size:14px;font-weight:600;color:#1e2f56;margin-bottom:8px}
+.adminProgressTrack{height:8px;background:#f0e9dc;border-radius:999px;overflow:hidden}
+.adminProgressBar{height:100%;width:40%;border-radius:999px;background:linear-gradient(90deg,#1e2f56,#b85c3a);animation:adminProgressSlide 1.1s ease-in-out infinite}
+@keyframes adminProgressSlide{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+.adminConfirm .btnYes:disabled,.adminConfirm .btnNo:disabled{opacity:.5;cursor:wait}
+
+/* Заголовок категории — слева, баннер — скруглённый на всю ширину контейнера */
+
+
+
+
+
+
+
+@media(max-width:900px){}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.catPage{width:100%}
+
+/* Баннер пустой категории — как Контакты (.orderDemo): отдельная секция, прямой ребёнок .wrap, без ширины. Одно правило, никаких .catPage .emptyState. */
+/* Ширина шапки/футера зафиксирована инлайн-стилем в App.tsx (maxWidth 1240, margin auto) — чтобы её не мог перебить никакой старый stylesheet в сборке. CSS для них больше ничего не задаёт. */
+
+/* Язык и YouTube живут только внутри мобильного меню — в шапке их нет. */
+.navLang,.navYt{display:none}
+/* Мобильная шапка — гамбургер, отступ логотипа, карточки категорий в столбик */
+.burger{display:none}
+@media(max-width:900px){
+  .headerInner{position:relative;padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:12px}
+  .burger{display:flex;flex-direction:column;gap:5px;justify-content:center;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;width:42px;height:42px;padding:0;cursor:pointer;flex:none}
+  .burger span{display:block;width:18px;height:2px;background:var(--navy);border-radius:2px;transition:transform .18s,opacity .18s}
+  .burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .burger.open span:nth-child(2){opacity:0}
+  .burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  nav{display:none}
+  nav.open{display:flex;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;align-items:stretch;background:#fff;border-bottom:1px solid var(--line);padding:8px 16px 12px;z-index:60;box-shadow:0 18px 30px rgba(0,0,0,.08)}
+  nav.open button{padding:13px 4px!important;text-align:left;font-size:16px;border-bottom:1px solid #f0e9dc!important}
+  nav.open button:last-child{border-bottom:none!important}
+  /* Шапка: только логотип + бургер справа. Язык и YouTube — внутри меню. */
+  .headerRight .langSwitch,.headerRight .ytBtn{display:none}
+  .navLang{display:block;padding:10px 4px 12px;border-bottom:1px solid #f0e9dc}
+  .navLang .langSwitch{display:inline-flex}
+  nav.open .navLang button{padding:8px 15px!important;border-bottom:none!important}
+  .navYt{display:flex;gap:8px;align-items:center;padding:13px 4px 4px;text-decoration:none;color:var(--ink);font-size:16px;font-weight:600}
+  /* Карточки категорий: в столбик, без обрезки. Старый блок FIX 1+2 переопределял .cats на 3 колонки ПОСЛЕ медиазапроса — этот блок идёт последним и побеждает. */
+  .cats{grid-template-columns:1fr}
+  .featuredHead p{white-space:normal}
+}
+@media(max-width:640px){
+  .ytBtn span{display:none}
+  .ytBtn{padding:9px 12px}
+}
+
+/* Откат механизма с инлайн-шириной — класс ширины удалён. Ширина теперь задаётся
+   инлайн-стилем в App.tsx (шапка, футер, баннер) и собственным правилом .catPage.
+   Причина: класс зависел от свежего CSS — при кэшированном старом stylesheet
+   новая разметка оставалась вообще без ограничения ширины. Инлайн-стиль едет
+   вместе с JS-бандлом, и перебить его никакой stylesheet не может. */
+/* Фон под открытым мобильным меню — клик вне меню закрывает его */
+.menuBackdrop{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.2)}
+
+.btnSpinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:btnSpin .7s linear infinite;vertical-align:-2px;margin-right:8px;flex:none}
+.btnSpinnerDark{border-color:rgba(30,47,86,.25);border-top-color:#1e2f56}
+@keyframes btnSpin{to{transform:rotate(360deg)}}
+.imgLoadWrap{display:block;position:relative;background:#efe8db}
+.imgLoadWrap img{display:block}
+.catImg .imgLoadWrap, .cardMedia .imgLoadWrap{width:100%;height:100%}
+.heroCard .imgLoadWrap{display:block;width:100%;aspect-ratio:4/4.2;border-radius:18px;overflow:hidden}
+.heroCard .imgLoadWrap img{width:100%;height:100%;object-fit:cover}
+.imgLoadWrap img{transition:opacity .25s}
+.imgLoadWrap img.imgLoading{opacity:0}
+.imgLoadWrap img.imgLoaded{opacity:1}
+.imgLoader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.imgLoader .btnSpinner{margin-right:0;width:22px;height:22px}
+.imgLoadError{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;color:#8a7a68}
+
+/* Видео на странице About */
+.aboutVideo{margin:0 0 64px}
+.aboutVideoFrame{aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:#111}
+.aboutVideoFrame iframe{width:100%;height:100%;border:0;display:block}

@@ -1,0 +1,240 @@
+/* AdminPanel.css - THE ONLY place with admin styles. styles.css has none. */
+.modalBox.adminWide{max-width:1120px;width:min(1120px,calc(100vw - 32px));max-height:92vh;overflow-y:auto;overflow-x:hidden;box-sizing:border-box;background:#faf6ef}
+.modalBox.adminWide *{box-sizing:border-box;min-width:0}
+.adminTop{display:flex;justify-content:flex-start;align-items:center;gap:12px;margin:10px 0 14px;color:#1e2f56;font-size:14px}
+.adminUser{display:flex;align-items:center;gap:10px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adminAvatar{width:32px;height:32px;flex:none;border-radius:50%;background:#1e2f56;color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.adminLogoutBtn{border:none;background:none;padding:0 0 0 2px;font-weight:500;color:#6b7a8a;cursor:pointer;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.adminLogoutBtn:hover{color:#1e2f56}
+/* Карточка входа — узкая, по центру, вместо формы в широкой модалке. */
+.loginWrap{display:flex;justify-content:center;padding:8px 0 4px}
+.loginCard{width:100%;max-width:420px;display:grid;gap:14px;background:#faf6ef;border-radius:20px;padding:28px;box-shadow:0 8px 32px rgba(0,0,0,.08)}
+/* Логотип в карточке — та же разметка/классы, что в шапке сайта (styles.css). */
+/* Маленькое окошко входа — узкая модалка (400px) вместо широкой adminWide.
+   Карточка внутри плоская: само окошко и есть модалка, без карточки-в-карточке.
+   Лого и заголовок по центру, отступ после лого больше, подчёркивания лого нет. */
+.modalBox.admin.loginModal{max-width:400px;width:min(400px,calc(100vw - 32px));max-height:92vh;overflow-y:auto;padding:28px;background:#faf6ef;border-radius:20px}
+.modalBox.admin.loginModal .loginWrap{padding:0}
+.modalBox.admin.loginModal .loginCard{background:transparent;box-shadow:none;padding:0;max-width:none}
+.loginCard .logoBlock{justify-content:center;margin-bottom:26px}
+/* Центрирование заголовка/подзаголовка — в основных правилах ниже. */
+.loginEyeBtn{color:#1e2f56}
+.loginEyeIcon{width:20px;height:20px;display:block}
+.loginTitle{font-family:'Playfair Display',Georgia,serif;font-size:30px;font-weight:600;letter-spacing:-.01em;line-height:1.08;margin:0;text-align:center;color:#1e2f56}
+.loginSubtitle{margin:0 0 12px;color:#666;font-size:14px;text-align:center}
+.loginField{display:grid;gap:6px;font-weight:600}
+.loginField input{padding:12px;border:1px solid #ddd;border-radius:12px;width:100%}
+.loginField input:focus{border-color:#b85c3a;outline:none}
+.loginPassWrap{position:relative;display:block}
+.loginPassWrap input{padding-right:44px}
+.loginEyeBtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;line-height:1}
+.loginError{background:#fdecec;color:#8a2a2a;padding:10px 12px;border-radius:10px;font-size:14px;margin:0}
+.loginSubmit{width:100%}
+.loginBack{background:none;border:none;color:#1e2f56;cursor:pointer;font-size:14px;text-decoration:underline;justify-self:center}
+.adminToolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:10px 0 4px}
+.adminToolbar .tabs{margin:0}
+.adminAddBtn{white-space:nowrap}
+.adminFilterRow{display:flex;gap:10px;align-items:center;width:100%;margin:12px 0 4px;flex-wrap:wrap}
+.adminFilterRow .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0}
+.adminFilterRow input{flex:1 1 180px;min-width:0;padding:11px;border:1px solid #ddd;border-radius:12px;background:#fff}
+.adminFilterRow select{flex:0 0 160px;padding:11px;border:1px solid #ddd;border-radius:12px;background:#fff}
+.adminSelectAll{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 4px;color:#5b6b7d;font-size:14px}
+.adminSelectAll label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.adminListPanel{display:flex;flex-direction:column;gap:12px;min-width:0;width:100%}
+.adminListFull{margin-top:14px}
+/* FLEX, not grid: 5 children can never land in a wrong column */
+.adminRow{display:flex !important;align-items:center;gap:14px;background:#fff;border:1px solid #eee;border-radius:22px;padding:14px 16px;width:100%}
+.adminCheck{width:18px;height:18px;accent-color:#1e2f56;cursor:pointer;flex:none}
+.dragHandle{cursor:grab;color:#b8a894;font-size:16px;line-height:1.1;letter-spacing:-1px;user-select:none;font-weight:700;flex:none}
+.dragHandle:active{cursor:grabbing}
+.modalBox.adminWide img.adminThumb{width:72px !important;height:72px !important;flex:none;object-fit:cover;border-radius:14px;display:block;cursor:pointer}
+.adminThumbEmpty{display:grid;place-items:center;background:#efe6da;color:#999;width:72px;height:72px;border-radius:14px;flex:none;cursor:pointer}
+.adminRowTitle{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}
+.adminRowTitle b{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adminRowTitle small{color:#7a8a9a;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Buttons: one row, never wrap into a second row on desktop, never overlap */
+.adminRowBtns{display:flex;gap:8px;flex:none;flex-wrap:nowrap;align-items:center;justify-content:flex-end}
+.adminRowBtns button{flex:0 0 auto;padding:9px 14px;border-radius:999px;border:1px solid #e3ddd0;background:#fff;white-space:nowrap;font-size:14px;line-height:1.2;cursor:pointer}
+.adminRowBtns button.danger{color:#b3261e;border-color:#f0c9c9}
+.adminRowBtns button:disabled{opacity:.4;cursor:not-allowed}
+.adminBulkBar{display:flex;gap:10px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid #eee}
+.btnBulkDelete{background:#fff;border:1px solid #f0c9c9;color:#b3261e;border-radius:999px;padding:11px 18px;font-weight:600}
+.btnBulkDelete:disabled{opacity:.45;cursor:not-allowed}
+.btnLight:disabled{opacity:.45;cursor:not-allowed}
+/* Visible confirmation bar (replaces native confirm()) */
+.adminConfirm{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fdf0ec;border:1px solid #f0c9c9;border-radius:14px;padding:12px 16px;margin:12px 0;font-size:15px}
+.adminConfirm b{color:#b3261e}
+.adminConfirm button{padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer}
+.adminConfirm .btnYes{background:#b3261e;color:#fff;border:none}
+.adminConfirm .btnNo{background:#fff;border:1px solid #ddd}
+/* Form modal ABOVE admin modal: higher specificity than .modal */
+.modal.formModal{z-index:200}
+.modalBox.workFormBox{max-width:1120px;width:min(1120px,calc(100vw - 32px));max-height:96vh;overflow-y:auto}
+.workForm{display:grid;gap:18px}
+.workForm .formRow2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.workForm label{display:grid;gap:6px;font-weight:600;font-size:14px;min-width:0}
+.workForm input,.workForm select,.workForm textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;font-family:inherit;background:#fff;font-size:14px}
+.workForm textarea{resize:vertical;min-height:110px}
+.workFormPreview{width:120px;height:120px;object-fit:cover;border-radius:14px}
+@media(max-width:900px){
+  .adminRow{flex-wrap:wrap}
+  .modalBox.adminWide img.adminThumb{width:56px !important;height:56px !important}
+  .adminThumbEmpty{width:56px;height:56px}
+  .adminRowTitle{flex:1 1 60%}
+  .adminRowBtns{flex:1 1 100%;justify-content:flex-start;flex-wrap:wrap}
+  .adminFilterRow{flex-direction:column;align-items:stretch}
+  .adminFilterRow input{flex:0 0 auto;width:100%}
+  .adminFilterRow select{flex:1 1 auto}
+  .adminSectionTabs{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+  .workForm .formRow2{grid-template-columns:1fr}
+  .adminToolbar{flex-direction:column;align-items:stretch}
+}
+.adminFormBtns{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.adminBulkBar button{padding:11px 20px;font-size:15px;font-weight:600;line-height:1.3;min-width:170px;text-align:center}
+
+.adminHeadRow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.adminHeadRow h2{margin:0;justify-self:start}
+.adminVersion{font-size:12px;color:#9a8f80;font-weight:400;white-space:nowrap;justify-self:center}
+.modalBox.adminWide .closeBtn{position:static;justify-self:end;box-shadow:none;border:1px solid #e8ddd0}
+
+.adminSectionTabs{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:14px -24px 0;padding:12px 24px 0;background:var(--navy,#1e2f56)}.adminSectionTabsGroup{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.adminSectionTabsGroup button{display:inline-flex;align-items:center;gap:8px;background:transparent;border:0;border-radius:14px 14px 0 0;padding:12px 20px;cursor:pointer;font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.82);transition:background .15s,color .15s}.adminSectionTabsGroup button:hover{background:rgba(255,255,255,.12);color:#fff}.adminSectionTabsGroup button.active{background:#faf6ef;color:var(--navy,#1e2f56)}.adminSectionTabs .adminAddBtn{flex:none;margin-bottom:10px;background:#fff;color:var(--navy,#1e2f56);border-color:#fff}.adminTabIcon{font-size:16px;line-height:1}.adminTabBadge{min-width:22px;text-align:center;background:rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:2px 7px;font-size:12px;font-weight:700;line-height:1.4;letter-spacing:0}.adminSectionTabsGroup button.active .adminTabBadge{background:#e8ddd0;color:var(--navy,#1e2f56)}.adminTabBadgeUnread{background:var(--rust,#b85c3a)!important;color:#fff!important}
+
+/* Sold status in admin rows: same style as the price (rust, semibold) */
+.adminStatusSold{color:#b85c3a;font-weight:600}
+/* Orders search row */
+.adminOrderFilterRow input{flex:1 1 100%;padding:11px;border:1px solid #ddd;border-radius:12px;background:#fff}
+/* ===== Work form modal: same look as the admin list ===== */
+.modalBox.workFormBox{background:#faf6ef;padding:28px}
+.modalBox.workFormBox h2{font-size:28px;margin:0 0 6px}
+.modalBox.workFormBox .orderNote{color:#6b7a8a;margin:0 0 22px;line-height:1.5}
+.modalBox.workFormBox .closeBtn{position:absolute}
+.workFormBox .workForm label{color:#1e2f56}
+.workFormBox .workForm input,.workFormBox .workForm select,.workFormBox .workForm textarea{background:#fff}
+.workFormBox .workFormPreview{border:1px solid #e8ddd0}
+
+/* ===== Orders: compact rows + detail window ===== */
+.adminOrderRow{cursor:pointer}
+.adminOrderStatus{flex:none;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.adminOrderStatus.new{background:#f7ddd2;color:#8a3b22}
+.adminOrderStatus.read{background:#eef0f2;color:#6b7a8a}
+.modal.orderDetailModal{z-index:300}
+.modalBox.orderDetailBox{max-width:640px;background:#faf6ef;padding:28px}
+.modalBox.orderDetailBox h2{font-size:28px;margin:0 0 6px}
+.modalBox.orderDetailBox .orderNote{margin:0 0 18px}
+.modalBox.orderDetailBox .closeBtn{position:absolute}
+.orderDetailRows{display:flex;flex-direction:column}
+.orderDetailRows > div{display:grid;grid-template-columns:140px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid #e8ddd0;font-size:15px;line-height:1.5}
+.orderDetailRows > div > span:first-child{color:#6b7a8a}
+.orderDetailRows b{font-weight:600}
+.orderDetailActions{display:flex;gap:12px;margin-top:22px}
+.orderDetailActions .btnBulkDelete{padding:11px 20px;font-size:15px;font-weight:600}
+.orderDetailActions .btnLight{padding:11px 20px;font-size:15px;font-weight:600}
+@media(max-width:640px){.orderDetailRows > div{grid-template-columns:1fr;gap:4px}}
+
+/* ===== Main works: form checkboxes + list flags ===== */
+.formChecks{display:flex;flex-direction:column;gap:8px;margin:4px 0}
+.formCheck{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer}
+.formCheck input{width:18px;height:18px;flex:none;accent-color:#1c2f4a}
+.adminFlag{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;margin-left:8px;white-space:nowrap;vertical-align:2px}
+.adminFlag.catMain{background:#f7e8d5;color:#8a5a22}
+.adminFlag.mainPage{background:#dde7f3;color:#1c2f4a}
+
+/* ===== Flags: short pills, side by side ===== */
+.adminFlags{display:inline-flex;gap:6px;flex-wrap:wrap}
+.adminFlag{margin-left:0}
+/* ===== Form checkboxes: one row, first left, second right ===== */
+.formChecks{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.workForm .formCheck{display:flex;flex-direction:row;align-items:center;gap:10px}
+
+/* Подтверждение липкое и видно там, где нажали */
+.adminConfirm{position:sticky;top:8px;z-index:5;box-shadow:0 10px 24px rgba(0,0,0,.08)}
+.adminConfirmBulk{margin:16px 0 0}
+/* Красивый баннер пустого списка в админке */
+.adminEmptyState{text-align:center;background:linear-gradient(180deg,#fff 0%,#faf3ea 100%);border:1px solid #e8ddd0;border-radius:24px;padding:48px 24px 44px}
+.adminEmptyIcon{font-size:44px;line-height:1;margin-bottom:16px}
+.adminEmptyState h3{font-family:'Playfair Display',Georgia,serif;font-size:28px;margin:0 0 10px;color:#1e2f56}
+.adminEmptyState p{color:#6b7a8a;font-size:15px;line-height:1.6;margin:0 auto;max-width:420px}
+
+/* ===== редизайн модалок заявки и формы работы ===== */
+/* Заявка: компактная карточка 560px, шапка с аватаром и статусом, сообщение — цитата, мета — сетка 2x2. */
+.modalBox.orderDetailBox{max-width:720px;width:min(720px,calc(100vw - 32px));background:#fff;padding:0;overflow:hidden;border-radius:20px;display:flex;flex-direction:column;max-height:92vh}
+.orderDetailHead{display:flex;align-items:center;gap:14px;padding:20px 24px 16px;border-bottom:1px solid #e8ddd0;flex:0 0 auto}
+.orderDetailAvatar{flex:none;width:48px;height:48px;border-radius:50%;background:#1e2f56;color:#fff;display:grid;place-items:center;font-family:'Playfair Display',Georgia,serif;font-size:22px}
+.orderDetailHeadText{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.modalBox.orderDetailBox .orderDetailHeadText h2{font-size:22px;margin:0;line-height:1.1}
+.orderDetailHead .closeBtn{position:static;flex:none}
+.orderDetailBody{padding:18px 24px 4px;display:flex;flex-direction:column;gap:16px}
+.orderDetailContact{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.orderDetailContactText{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
+.orderDetailLabel{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#7a8a9a;font-weight:700}
+.orderDetailContactText b{font-size:16px;font-weight:600}
+.btnCopyContact{flex:none;border:1px solid #e3ddd0;background:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;color:#1e2f56;cursor:pointer}
+.btnCopyContact:hover{border-color:#1e2f56}
+.orderDetailMessage{margin:0;background:#f6f1e8;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.6;color:#2a3442;white-space:pre-wrap}
+.orderDetailMeta{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;padding-bottom:6px}
+.orderDetailMeta > div{display:flex;flex-direction:column;gap:4px;font-size:15px}
+.orderDetailMeta b{font-weight:600}
+.orderDetailBox .orderDetailActions{display:flex;gap:10px;align-items:center;padding:16px 24px 20px;border-top:1px solid #e8ddd0;margin-top:10px}
+.orderDetailActions .btnDark{padding:11px 22px;font-size:15px;font-weight:600;text-decoration:none}
+.btnDanger{border:1px solid #e5a9a0;background:#fff;color:#b3261e;border-radius:12px;padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer}
+.btnDanger:hover{background:#fdf2f0}
+.orderDetailActions .btnLight{margin-left:auto;padding:11px 18px;font-size:15px;font-weight:600}
+.orderDetailBox .adminConfirm{margin:16px 24px 20px}
+.orderDetailBox .adminProgress{margin:12px 24px 16px}
+
+/* Форма работы: две колонки, слева липкое превью целиком (contain), справа форма по секциям, внизу липкий футер. */
+.modalBox.workFormBox{max-width:1080px;width:min(1080px,calc(100vw - 32px));background:#fff;padding:0;overflow:hidden;border-radius:20px;display:flex;flex-direction:column;height:min(96vh,calc(100vh - 16px));max-height:96vh}
+.workFormBox .closeBtn{position:absolute}
+.workFormHead{padding:18px 28px 12px;border-bottom:1px solid #e8ddd0;flex:0 0 auto;grid-column:2;grid-row:1;min-width:0}
+.modalBox.workFormBox .workFormHead h2{font-size:26px;margin:0 0 4px}
+.modalBox.workFormBox .workFormHead .orderNote{margin:0;color:#6b7a8a}
+.workFormLayout{display:grid;grid-template-columns:340px 1fr;grid-template-rows:auto minmax(0,1fr) auto;gap:0;flex:1 1 auto;min-height:0}
+.workFormPreviewCol{background:#efe8db;padding:0;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden;grid-column:1;grid-row:1 / -1}
+.workFormPreviewBox{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:0;background:#efe8db}
+.workFormPreviewBox img{width:100%;height:100%;object-fit:cover;border-radius:0}
+.workFormPreviewEmpty{flex-direction:column;gap:10px;border:2px dashed #d8cbb6;color:#7a8a9a;text-align:center;padding:20px}
+.workFormPreviewIcon{font-size:40px}
+.workFormPreviewEmpty small{font-size:13px}
+.workFormPreviewCap{font-size:13px;color:#6b7a8a;text-align:center;padding:0 12px 10px}
+.workFormScroll{overflow-y:auto;padding:18px 28px;display:flex;flex-direction:column;gap:20px;min-height:0;grid-column:2;grid-row:2}
+.workFormSection{display:flex;flex-direction:column;gap:12px;min-width:0}
+.workFormSectionTitle{margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b85c3a;font-weight:700}
+.workForm .formRow2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.workFormScroll label{font-size:13px;color:#5b6b7d}
+.workFormScroll textarea{resize:vertical;min-height:0}
+.workFormDropzone{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px dashed #d8cbb6;border-radius:14px;padding:10px 14px;text-align:center;cursor:pointer;color:#1e2f56;background:#fdfaf5}
+.workFormDropzone.dragOver{border-color:#1e2f56;background:#f0ede6}
+.workFormDropIcon{font-size:18px}
+.workFormDropzone small{color:#7a8a9a;font-size:12px}
+.workFormFooter{grid-column:2;grid-row:3;display:flex;gap:10px;align-items:center;padding:14px 28px;border-top:1px solid #e8ddd0;background:#fff;flex-wrap:wrap}
+.workFormFooter .btnDark{padding:12px 26px;font-size:16px}
+.workFormFooter .btnLight{padding:12px 20px;font-size:15px}
+.workFormMsg{margin:0;font-size:14px;color:#5b6b7d}
+@media(max-width:900px){
+  .workFormLayout{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) auto}
+  .workFormHead{grid-column:1;grid-row:1}
+  .workFormScroll{grid-column:1;grid-row:3}
+  .workFormFooter{grid-column:1;grid-row:4}
+  .workFormPreviewCol{padding:16px;grid-column:1;grid-row:2}
+  .workFormPreviewBox{height:220px;flex:none;border-radius:14px}
+  .workForm .formRow2{grid-template-columns:1fr}
+  .orderDetailMeta{grid-template-columns:1fr}
+  .orderDetailActions .btnLight{margin-left:0}
+}
+
+/* До 3 фото в форме работы — миниатюры с кнопкой удаления */
+.workFormPhotos{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.workFormPhotoItem{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.workFormPhotoItem img{width:96px;height:96px;object-fit:cover;border-radius:10px;display:block}
+.workFormPhotoItem button{font-size:13px;padding:0}
+
+/* Настройки — каждое поле отдельный блок, отступ от полосы вкладок как у остальных секций */
+.settingsSection{margin:20px 0 8px;display:flex;flex-direction:column;gap:24px}
+.settingsBlock{display:flex;flex-direction:column;gap:10px;max-width:720px}
+.settingsBlock h3{margin:0;font-size:20px}
+.settingsHint{margin:0;color:#5b6b7d;font-size:14px;line-height:1.5}
+.settingsBlock input,.settingsBlock textarea{padding:12px 14px;border:1px solid #e8ddd0;border-radius:10px;font-size:15px;width:100%;box-sizing:border-box;background:#fff}
+.settingsBlock textarea{resize:vertical;min-height:96px;font-family:inherit;line-height:1.5}
+.settingsError{margin:0;color:#c0392b;font-size:14px}
+.settingsActions{display:flex;gap:12px;align-items:center}
+.settingsMsg{font-size:14px;color:#5b6b7d}

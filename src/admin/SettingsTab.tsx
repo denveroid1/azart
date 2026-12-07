@@ -1,0 +1,38 @@
+import { useEffect, useState } from 'react';
+import type { SiteSettingsState } from '../hooks/useSiteSettings.ts';
+import { SETTINGS_FIELDS, youtubeIdFromUrl } from '../settings.ts';
+import type { Texts } from '../i18n.ts';
+
+// Вкладка настроек: черновик, валидация YouTube-ссылок, сохранение.
+// Всё локальное состояние вкладки живёт здесь, а не в AdminPanel.
+export interface SettingsTabProps {
+  t: Texts;
+  settingsApi: SiteSettingsState;
+}
+export default function SettingsTab({ t, settingsApi }: SettingsTabProps) {
+  const [settingsDraft, setSettingsDraft] = useState<Record<string, string>>({ ...settingsApi.settings });
+  const [settingsSaving, setSettingsSaving] = useState(false);
+  const [settingsMsg, setSettingsMsg] = useState('');
+  useEffect(() => { setSettingsDraft({ ...settingsApi.settings }); }, [settingsApi.settings]);
+  const settingsInvalid = SETTINGS_FIELDS.some(f => f.kind === 'url' && (settingsDraft[f.key] || '').trim() !== '' && !youtubeIdFromUrl(settingsDraft[f.key] || ''));
+  return (
+    <div className="settingsSection">
+      {SETTINGS_FIELDS.map(f => (
+        <div className="settingsBlock" key={f.key}>
+          <h3>{t[f.labelKey]}</h3>
+          <p className="settingsHint">{t[f.hintKey]}</p>
+          {f.kind === 'url' ? (
+            <input value={settingsDraft[f.key] || ''} onChange={e => { setSettingsDraft(prev => ({ ...prev, [f.key]: e.target.value })); setSettingsMsg(''); }} placeholder={f.placeholder} />
+          ) : (
+            <textarea rows={4} value={settingsDraft[f.key] || ''} onChange={e => { setSettingsDraft(prev => ({ ...prev, [f.key]: e.target.value })); setSettingsMsg(''); }} placeholder={f.placeholder} />
+          )}
+          {f.kind === 'url' && f.invalidKey && (settingsDraft[f.key] || '').trim() !== '' && !youtubeIdFromUrl(settingsDraft[f.key] || '') && <p className="settingsError">{t[f.invalidKey]}</p>}
+        </div>
+      ))}
+      <div className="settingsActions">
+        <button className="btnDark" disabled={settingsSaving || settingsInvalid} onClick={async () => { setSettingsSaving(true); const values: Record<string, string> = {}; for(const f of SETTINGS_FIELDS) values[f.key] = (settingsDraft[f.key] || '').trim(); const ok = await settingsApi.handleSaveSettings(values); setSettingsSaving(false); setSettingsMsg(ok ? t.settingsSaved : t.settingsSaveFailed); }}>{t.settingsSave}</button>
+        {settingsMsg && <span className="settingsMsg">{settingsMsg}</span>}
+      </div>
+    </div>
+  );
+}

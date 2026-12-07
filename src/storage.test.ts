@@ -1,0 +1,123 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { storagePathFromUrl, storagePathsForWork, queuePendingStorageCleanup, readPendingStorageCleanup, clearPendingStorageCleanup, isStorageRemoveComplete, splitGoneAlive, splitStoragePath, probeFilesExist, type PendingStore, type StorageListClient } from './storage.ts';
+
+const URL = 'https://giepcxbhvbeeksaclgbd.supabase.co/storage/v1/object/public/paintings/full_123.jpg';
+test('storagePathFromUrl: root file', () => {
+  assert.equal(storagePathFromUrl(URL), 'full_123.jpg');
+});
+test('storagePathFromUrl: legacy subfolder file', () => {
+  assert.equal(storagePathFromUrl(URL.replace('paintings/full_', 'paintings/paintings/full_')), 'paintings/full_123.jpg');
+});
+test('storagePathFromUrl: strips query string', () => {
+  assert.equal(storagePathFromUrl(URL + '?t=1'), 'full_123.jpg');
+});
+test('storagePathFromUrl: non-paintings / empty', () => {
+  assert.equal(storagePathFromUrl('https://example.com/pic.jpg'), null);
+  assert.equal(storagePathFromUrl(''), null);
+  assert.equal(storagePathFromUrl(null), null);
+});
+test('storagePathsForWork: both files, deduped', () => {
+  assert.deepEqual(storagePathsForWork({ image_url: URL, thumb_url: URL.replace('full_', 'thumb_') }), ['full_123.jpg', 'thumb_123.jpg']);
+  assert.deepEqual(storagePathsForWork({ image_url: URL, thumb_url: URL }), ['full_123.jpg']);
+  assert.deepEqual(storagePathsForWork({}), []);
+});
+
+test('storagePathsForWork: фото из work_images тоже, дедуп с обложкой', () => {
+  assert.deepEqual(
+    storagePathsForWork({ image_url: URL, thumb_url: URL.replace('full_', 'thumb_'), images: [{ image_url: URL, thumb_url: URL.replace('full_', 'thumb_') }, { image_url: URL.replace('123', '456'), thumb_url: URL.replace('full_123', 'thumb_456') }] }),
+    ['full_123.jpg', 'thumb_123.jpg', 'full_456.jpg', 'thumb_456.jpg']
+  );
+});
+
+test('pending cleanup: queue/read/clear, dedup', () => {
+  const m = new Map<string, string>();
+  const s: PendingStore = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: (k) => { m.delete(k); } };
+  queuePendingStorageCleanup(['full_1.jpg'], s);
+  queuePendingStorageCleanup(['full_1.jpg', 'thumb_1.jpg'], s);
+  assert.deepEqual(readPendingStorageCleanup(s), ['full_1.jpg', 'thumb_1.jpg']);
+  clearPendingStorageCleanup(['full_1.jpg'], s);
+  assert.deepEqual(readPendingStorageCleanup(s), ['thumb_1.jpg']);
+  clearPendingStorageCleanup(['thumb_1.jpg'], s);
+  assert.equal(s.getItem('azart-pending-storage-cleanup'), null);
+});
+
+test('isStorageRemoveComplete: только все gone (false) — удаление подтверждено', () => {
+  assert.equal(isStorageRemoveComplete(['a.jpg', 'b.jpg'], [false, false]), true);
+  assert.equal(isStorageRemoveComplete(['a.jpg'], [false]), true);
+  assert.equal(isStorageRemoveComplete(['a.jpg', 'b.jpg'], [false, true]), false);
+  assert.equal(isStorageRemoveComplete(['a.jpg'], [true]), false);
+  assert.equal(isStorageRemoveComplete(['a.jpg'], [null]), false);
+  assert.equal(isStorageRemoveComplete(['a.jpg', 'b.jpg'], [false]), false);
+  assert.equal(isStorageRemoveComplete([], []), true);
+});
+
+test('splitGoneAlive: false — gone, true/null — alive', () => {
+  assert.deepEqual(splitGoneAlive(['a.jpg', 'b.jpg', 'c.jpg'], [false, true, null]), { gone: ['a.jpg'], alive: ['b.jpg', 'c.jpg'] });
+  assert.deepEqual(splitGoneAlive([], []), { gone: [], alive: [] });
+});
+
+// Интеграционный тест цикла из App.tsx: remove -> list() -> очистка очереди
+// только по подтверждённым -> повторный flush добивает остаток.
+test('storage cleanup flow: очередь чистится только по list-подтверждению', () => {
+  const m = new Map<string, string>();
+  const s: PendingStore = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: (k) => { m.delete(k); } };
+  const paths = ['full_1.jpg', 'thumb_1.jpg'];
+  // 1. remove() без error, но list() не подтвердил: оба файла остаются в очереди.
+  queuePendingStorageCleanup(paths, s);
+  const afterRemove = splitGoneAlive(paths, [true, true]);
+  assert.deepEqual(afterRemove.gone, []);
+  assert.deepEqual(readPendingStorageCleanup(s), paths);
+  // 2. flush: list() показал, что первый исчез, второй жив.
+  const flush1 = splitGoneAlive(paths, [false, true]);
+  clearPendingStorageCleanup(flush1.gone, s);
+  assert.deepEqual(readPendingStorageCleanup(s), ['thumb_1.jpg']);
+  assert.equal(isStorageRemoveComplete(['thumb_1.jpg'], [true]), false);
+  // 3. повторный flush: второй тоже исчез — очередь пуста.
+  const flush2 = splitGoneAlive(['thumb_1.jpg'], [false]);
+  assert.equal(isStorageRemoveComplete(['thumb_1.jpg'], [false]), true);
+  clearPendingStorageCleanup(flush2.gone, s);
+  assert.equal(s.getItem('azart-pending-storage-cleanup'), null);
+});
+
+test('splitStoragePath: корень и вложенные пути', () => {
+  assert.deepEqual(splitStoragePath('full_1.jpg'), { directory: '', fileName: 'full_1.jpg' });
+  assert.deepEqual(splitStoragePath('legacy/full_123.jpg'), { directory: 'legacy', fileName: 'full_123.jpg' });
+  assert.deepEqual(splitStoragePath('a/b/c.jpg'), { directory: 'a/b', fileName: 'c.jpg' });
+});
+test('probeFilesExist: корневой и вложенный файлы, missing, ошибка', async () => {
+  // fake-клиент: list() видит только свою директорию — как настоящий Storage.
+  const filesByDir: Record<string, string[]> = { '': ['full_1.jpg'], 'legacy': ['full_123.jpg'] };
+  const fake: StorageListClient = { storage: { from: () => ({ list: async (dir: string, opts: { search: string }) => ({
+    data: (filesByDir[dir] || []).filter(n => n.includes(opts.search)).map(n => ({ name: n })), error: null,
+  }) }) } };
+  assert.deepEqual(await probeFilesExist(fake, ['full_1.jpg']), [true]);
+  // Кейс аудита: старый код искал 'legacy/full_123.jpg' в корне и получал false.
+  assert.deepEqual(await probeFilesExist(fake, ['legacy/full_123.jpg']), [true]);
+  assert.deepEqual(await probeFilesExist(fake, ['legacy/nope.jpg']), [false]);
+  assert.deepEqual(await probeFilesExist(fake, []), []);
+  assert.deepEqual(await probeFilesExist(null, ['full_1.jpg']), [null]);
+  const errClient: StorageListClient = { storage: { from: () => ({ list: async () => ({ data: null, error: new Error('boom') }) }) } };
+  assert.deepEqual(await probeFilesExist(errClient, ['full_1.jpg']), [null]);
+});
+
+test('storagePathFromUrl: битый % -> null, а не URIError', () => {
+  assert.equal(storagePathFromUrl(URL.replace('full_123', 'bad%2')), null);
+  assert.equal(storagePathFromUrl(URL.replace('full_123', 'bad%')), null);
+});
+test('probeFilesExist: без сессии — все null, list() не вызывается', async () => {
+  let listed = 0;
+  const client: StorageListClient = {
+    storage: { from: () => ({ list: async () => { listed++; return { data: [{ name: 'f.jpg' }], error: null }; } }) },
+    auth: { getSession: async () => ({ data: { session: null } }) },
+  };
+  assert.deepEqual(await probeFilesExist(client, ['f.jpg']), [null]);
+  assert.equal(listed, 0);
+});
+test('probeFilesExist: с сессией — list() работает как раньше', async () => {
+  const client: StorageListClient = {
+    storage: { from: () => ({ list: async () => ({ data: [{ name: 'f.jpg' }], error: null }) }) },
+    auth: { getSession: async () => ({ data: { session: { user: { id: 'u1' } } } }) },
+  };
+  assert.deepEqual(await probeFilesExist(client, ['f.jpg', 'gone.jpg']), [true, false]);
+});

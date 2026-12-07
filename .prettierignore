@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.wrangler/
+*.zip
+package-lock.json

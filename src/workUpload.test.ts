@@ -1,0 +1,172 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { uploadWorkPhotos } from './workUpload.ts';
+import type { GalleryClient } from './galleryApi.ts';
+import type { Work, WorkForm } from './types.ts';
+import { MAX_UPLOAD_FILE_SIZE_BYTES } from './config.ts';
+
+// Fake-клиент — как в galleryApi.test.ts, но минимальный: uploadWorkPhotos
+// трогает только rpc('save_work_with_images'), storage (upload/getPublicUrl/
+// remove/list) и from('work_images').select().in() (проверка ссылок в откате).
+// compress — подмена: возвращает файл без canvas/createImageBitmap.
+type DbRow = Record<string, unknown>;
+
+function makeFake() {
+  const db = { work_images: [] as DbRow[] };
+  const bucket = new Map<string, string>(); // path -> file.name (какой файл загрузили)
+  const flags = { rpcError: false, uploadError: false, uploadErrorThumb: false };
+  let thumbCalls = 0; // thumb второго файла — как в комментарии к тесту
+  const rpcCalls: Array<Record<string, unknown>> = [];
+  // FakeQuery — минимальный GalleryQuery: uploadWorkPhotos реально вызывает
+  // только select().in(), но тип GalleryTableBuilder требует и остальные
+  // методы (update/delete/upsert — только для типа, тест их не вызывает).
+  class FakeQuery {
+    private rows: DbRow[];
+    constructor(rows: DbRow[]) { this.rows = [...rows]; }
+    select(_cols: string): FakeQuery { return this; }
+    order(_col: string, _opts: { ascending: boolean }): FakeQuery { return this; }
+    range(from: number, to: number): FakeQuery { this.rows = this.rows.slice(from, to + 1); return this; }
+    eq(col: string, val: unknown): FakeQuery { this.rows = this.rows.filter((r) => r[col] === val); return this; }
+    in(col: string, vals: unknown[]): FakeQuery { this.rows = this.rows.filter((r) => (vals as unknown[]).includes(r[col])); return this; }
+    async maybeSingle(): Promise<{ data: unknown | null; error: { message: string } | null }> {
+      return { data: (this.rows[0] as unknown) ?? null, error: null };
+    }
+    then<TResult1 = { data: unknown | null; error: { message: string } | null }, TResult2 = never>(
+      onfulfilled?: ((value: { data: unknown | null; error: { message: string } | null }) => TResult1 | PromiseLike<TResult1>) | null,
+      onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
+    ): PromiseLike<TResult1 | TResult2> {
+      return Promise.resolve({ data: this.rows as unknown, error: null }).then(onfulfilled, onrejected);
+    }
+  }
+  const client: GalleryClient = {
+    from: (_table: string) => ({
+      select: (_cols: string) => new FakeQuery(db.work_images),
+      update: (_vals: Record<string, unknown>) => new FakeQuery(db.work_images),
+      delete: () => new FakeQuery(db.work_images),
+      upsert: async (_rows: unknown[], _opts?: { onConflict: string }) => ({ data: null, error: null }),
+    }),
+    rpc: async (fn: string, args: Record<string, unknown>) => {
+      if (fn === 'save_work_with_images') {
+        rpcCalls.push(args);
+        if (flags.rpcError) return { error: { message: 'rpc boom' } };
+        // Успешный RPC «сохраняет» фото: откат потом видит их как referenced.
+        for (const im of args.p_images as Array<{ image_url: string; thumb_url: string }>) {
+          db.work_images.push({ image_url: im.image_url, thumb_url: im.thumb_url });
+        }
+      }
+      return { error: null };
+    },
+    storage: {
+      from: (_bucket: string) => ({
+        upload: async (path: string, file: unknown) => {
+          if (flags.uploadError) return { error: { message: 'upload boom' } };
+          if (flags.uploadErrorThumb && path.startsWith('thumb_')) {
+            thumbCalls += 1;
+            if (thumbCalls === 2) return { error: { message: 'thumb boom' } };
+          }
+          bucket.set(path, (file as File).name);
+          return { error: null };
+        },
+        remove: async (paths: string[]) => {
+          for (const p of paths) bucket.delete(p);
+          return { error: null };
+        },
+        getPublicUrl: (path: string) => ({ data: { publicUrl: 'https://fake/' + path } }),
+        list: async (dir: string, opts: { limit: number; search: string }) => {
+          const data = [...bucket.keys()]
+            .filter((p) => {
+              const parts = p.split('/');
+              const file = parts.pop() || '';
+              return parts.join('/') === dir && file === opts.search;
+            })
+            .map((p) => ({ name: p.split('/').pop() || '' }));
+          return { data, error: null };
+        },
+      }),
+    },
+  };
+  return { client, db, bucket, flags, rpcCalls };
+}
+
+const FORM: WorkForm = { title_ru: 'Т', title_en: 'E', category: 'paintings', description_ru: '', description_en: '', price: '', status: 'available', youtube_url: '', width_cm: '', height_cm: '', depth_cm: '', is_category_main: false, is_on_main_page: false };
+const fakeCompress = async (f: File) => new File(['c'], 'compressed-' + f.name, { type: 'image/jpeg' });
+const file = (name: string) => new File(['x'], name, { type: 'image/png' });
+
+test('uploadWorkPhotos: успех — 2 файла, RPC видит kept первыми, файлы в Storage', async () => {
+  const f = makeFake();
+  const res = await uploadWorkPhotos({ client: f.client, form: FORM, editing: null, works: [], files: [file('a.png'), file('b.png')], keptIds: [], compress: fakeCompress });
+  assert.deepEqual(res, { ok: true });
+  assert.equal(f.rpcCalls.length, 1);
+  const images = f.rpcCalls[0].p_images as Array<{ image_url: string; thumb_url: string }>;
+  assert.equal(images.length, 2);
+  // URL — это getPublicUrl(path), а не имя файла: 'https://fake/full_<stamp>.jpg',
+  // имя сжатого файла живёт только в bucket (значение Map). Поэтому
+  // «сжатость» проверяем по bucket, а URL — по форме full_*.jpg.
+  assert.ok(/^https:\/\/fake\/full_.*\.jpg$/.test(images[0].image_url));
+  assert.ok(/^https:\/\/fake\/thumb_.*\.jpg$/.test(images[0].thumb_url));
+  assert.deepEqual([...f.bucket.values()].sort(), ['compressed-a.png', 'compressed-a.png', 'compressed-b.png', 'compressed-b.png']);
+  assert.equal(f.bucket.size, 4); // full+thumb на каждый файл
+});
+
+test('uploadWorkPhotos: падение RPC — откат: загруженные файлы удалены из Storage', async () => {
+  const f = makeFake();
+  f.flags.rpcError = true;
+  const res = await uploadWorkPhotos({ client: f.client, form: FORM, editing: null, works: [], files: [file('a.png')], keptIds: [], compress: fakeCompress });
+  assert.equal(res.ok, false);
+  assert.ok('error' in res && res.error.message === 'rpc boom');
+  assert.equal(f.bucket.size, 0); // откат через cleanupUnreferencedUploads
+  assert.equal(f.db.work_images.length, 0);
+});
+
+test('uploadWorkPhotos: падение thumb второго файла — всё загруженное откачено', async () => {
+  const f = makeFake();
+  f.flags.uploadErrorThumb = true;
+  const res = await uploadWorkPhotos({ client: f.client, form: FORM, editing: null, works: [], files: [file('a.png'), file('b.png')], keptIds: [], compress: fakeCompress });
+  assert.equal(res.ok, false);
+  assert.equal(f.bucket.size, 0); // пара первого файла + full второго — всё в uploadedPaths
+});
+
+test('uploadWorkPhotos: файл больше лимита — отказ до единого байта', async () => {
+  const f = makeFake();
+  const big = new File([new Uint8Array(MAX_UPLOAD_FILE_SIZE_BYTES + 1)], 'big.png');
+  const res = await uploadWorkPhotos({ client: f.client, form: FORM, editing: null, works: [], files: [file('a.png'), big], keptIds: [], compress: fakeCompress });
+  assert.deepEqual(res, { ok: false, reason: 'fileTooBig' });
+  assert.equal(f.bucket.size, 0);
+  assert.equal(f.rpcCalls.length, 0);
+});
+
+test('uploadWorkPhotos: без фото и больше лимита фото — reason, без сети', async () => {
+  const f = makeFake();
+  const empty = await uploadWorkPhotos({ client: f.client, form: FORM, editing: null, works: [], files: [], keptIds: [], compress: fakeCompress });
+  assert.deepEqual(empty, { ok: false, reason: 'noPhoto' });
+  const many = await uploadWorkPhotos({ client: f.client, form: FORM, editing: null, works: [], files: [file('1.png'), file('2.png'), file('3.png'), file('4.png')], keptIds: [], compress: fakeCompress });
+  assert.deepEqual(many, { ok: false, reason: 'photosMax' });
+  assert.equal(f.bucket.size, 0);
+  assert.equal(f.rpcCalls.length, 0);
+});
+
+test('uploadWorkPhotos: редактирование — kept первыми, удалённое старое фото стёрто из Storage', async () => {
+  const f = makeFake();
+  // Старые файлы лежат в Storage, как после прошлой загрузки.
+  f.bucket.set('full_old1.jpg', 'old1');
+  f.bucket.set('thumb_old1.jpg', 'old1');
+  f.bucket.set('full_old2.jpg', 'old2');
+  f.bucket.set('thumb_old2.jpg', 'old2');
+  const editing = {
+    id: '1', title_ru: 'Т', title_en: 'E', category: 'paintings', status: 'available',
+    images: [
+      // URL обязаны содержать '/paintings/': storagePathFromUrl извлекает путь
+      // только после маркера '/<bucket>/', а 'https://fake/full_old2.jpg'
+      // даёт null — и удалённое фото просто не попадало в toRemove.
+      { id: 'im1', work_id: '1', image_url: 'https://fake/paintings/full_old1.jpg', thumb_url: 'https://fake/paintings/thumb_old1.jpg' },
+      { id: 'im2', work_id: '1', image_url: 'https://fake/paintings/full_old2.jpg', thumb_url: 'https://fake/paintings/thumb_old2.jpg' },
+    ],
+  } as unknown as Work;
+  const res = await uploadWorkPhotos({ client: f.client, form: FORM, editing, works: [], files: [file('new.png')], keptIds: ['im1'], compress: fakeCompress });
+  assert.deepEqual(res, { ok: true });
+  const images = f.rpcCalls[0].p_images as Array<{ image_url: string }>;
+  assert.equal(images.length, 2);
+  assert.ok(images[0].image_url.includes('full_old1.jpg')); // kept первым
+  assert.ok(!f.bucket.has('full_old2.jpg') && !f.bucket.has('thumb_old2.jpg')); // удалённое стёрто
+  assert.ok(f.bucket.has('full_old1.jpg')); // kept на месте
+});
