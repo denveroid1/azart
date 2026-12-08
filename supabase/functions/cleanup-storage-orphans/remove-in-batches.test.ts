@@ -15,12 +15,19 @@ Deno.test('removeInBatches: splits paths into batches of at most 1,000', async (
 Deno.test('removeInBatches: stops after the first failed batch', async () => {
   const calls: string[][] = [];
   const failure = { message: 'Storage unavailable' };
-  const error = await removeInBatches(['a', 'b', 'c', 'd', 'e'], async (batch) => {
-    calls.push(batch);
-    return { error: calls.length === 2 ? failure : null };
-  }, 2);
+  const error = await removeInBatches(
+    ['a', 'b', 'c', 'd', 'e'],
+    async (batch) => {
+      calls.push(batch);
+      return { error: calls.length === 2 ? failure : null };
+    },
+    2,
+  );
   assertEquals(error, failure);
-  assertEquals(calls, [['a', 'b'], ['c', 'd']]);
+  assertEquals(calls, [
+    ['a', 'b'],
+    ['c', 'd'],
+  ]);
 });
 
 Deno.test('removeInBatches: rejects invalid batch sizes', async () => {

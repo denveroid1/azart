@@ -10,6 +10,8 @@ Deno.test('CORS headers allow POST preflight for browser Edge Function calls', (
 });
 
 Deno.test('CORS headers can include the cron secret without changing browser defaults', () => {
-  assertEquals(createCorsHeaders('POST, OPTIONS', ['x-cron-secret'])['Access-Control-Allow-Headers'],
-    'authorization, x-client-info, apikey, content-type, x-cron-secret');
+  assertEquals(
+    createCorsHeaders('POST, OPTIONS', ['x-cron-secret'])['Access-Control-Allow-Headers'],
+    'authorization, x-client-info, apikey, content-type, x-cron-secret',
+  );
 });

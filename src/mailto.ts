@@ -18,14 +18,16 @@ export function buildOrderMailto(contact: string, subject: string, body: string)
     local.endsWith('.') ||
     local.includes('..') ||
     domain.length > 253
-  ) return null;
+  )
+    return null;
 
   const labels = domain.split('.');
   if (
     labels.length < 2 ||
     labels.some((label) => !label || label.length > 63 || !DOMAIN_LABEL_RE.test(label)) ||
     !/^[A-Z]{2,}$/i.test(labels[labels.length - 1])
-  ) return null;
+  )
+    return null;
 
   const address = `${encodeURIComponent(local)}@${labels.join('.')}`;
   return `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;

@@ -47,8 +47,7 @@ export function loadTurnstileScript(
     };
     doc.head.appendChild(s);
   });
-  let cachedPromise: Promise<void>;
-  cachedPromise = p.catch((error: unknown) => {
+  const cachedPromise = p.catch((error: unknown) => {
     if (scriptPromises.get(win) === cachedPromise) scriptPromises.delete(win);
     throw error;
   });
