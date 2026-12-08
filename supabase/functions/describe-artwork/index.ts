@@ -16,10 +16,8 @@
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { extractJson } from './extract-json.ts';
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { createCorsHeaders } from '../_shared/cors.ts';
+const cors = createCorsHeaders('POST, OPTIONS');
 const MAX_BODY = 9000000; // base64 photo after resizing is up to ~8 MB, with some headroom
 const PROMPT =
   "You are a curator writing for an art gallery website. Look at this artwork and invent a poetic, gallery-worthy title and description - the kind of text that makes a visitor stop and feel something, not a museum inventory entry. Title: 2 to 5 words, evocative and artistic, like 'Танец под луной' - never a literal list of objects, never starting with 'Картина с' or 'Натюрморт с'. Description: 2 to 3 sentences in a warm, sensory tone: the mood, the light, the feeling, what moment or interior this work belongs to. Do NOT write 'на картине изображено', 'мы видим', 'на фото'. Never start with 'На этой картине', 'На картине', 'изображена', 'изображено', 'изображён', 'depicts' or 'the painting shows'. Start directly with the mood or feeling. Do not invent an artist name, price or dimensions. Return ONLY a JSON object, no markdown, no code fences, with exactly these keys: title_ru, title_en, description_ru, description_en. The English title and description should be equally poetic, not a word-for-word translation.";

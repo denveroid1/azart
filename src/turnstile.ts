@@ -41,9 +41,17 @@ export function loadTurnstileScript(
     s.async = true;
     s.defer = true;
     s.onload = () => resolve();
-    s.onerror = () => reject(new Error('turnstile load failed'));
+    s.onerror = () => {
+      s.remove();
+      reject(new Error('turnstile load failed'));
+    };
     doc.head.appendChild(s);
   });
-  scriptPromises.set(win, p);
-  return p;
+  let cachedPromise: Promise<void>;
+  cachedPromise = p.catch((error: unknown) => {
+    if (scriptPromises.get(win) === cachedPromise) scriptPromises.delete(win);
+    throw error;
+  });
+  scriptPromises.set(win, cachedPromise);
+  return cachedPromise;
 }

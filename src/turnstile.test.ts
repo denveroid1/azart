@@ -14,6 +14,7 @@ type FakeScript = {
   defer: boolean;
   onload: (() => void) | null;
   onerror: (() => void) | null;
+  remove: () => void;
 };
 type FakeWin = Window & { turnstile?: TurnstileApi };
 
@@ -21,7 +22,14 @@ function makeEnv() {
   const scripts: FakeScript[] = [];
   const doc = {
     createElement: (_tag: string) => {
-      const el: FakeScript = { src: '', async: false, defer: false, onload: null, onerror: null };
+      const el: FakeScript = {
+        src: '',
+        async: false,
+        defer: false,
+        onload: null,
+        onerror: null,
+        remove: () => {},
+      };
       scripts.push(el);
       return el;
     },
@@ -47,11 +55,16 @@ test('loadTurnstileScript: one script, src/api.js, async+defer, resolves onload'
   assert.equal(scripts.length, 1);
 });
 
-test('loadTurnstileScript: onerror -> reject', async () => {
+test('loadTurnstileScript: onerror -> reject and a later call retries', async () => {
   const { scripts, doc, win } = makeEnv();
-  const p = loadTurnstileScript(win, doc);
+  const first = loadTurnstileScript(win, doc);
   scripts[0].onerror?.();
-  await assert.rejects(p, /turnstile load failed/);
+  await assert.rejects(first, /turnstile load failed/);
+
+  const second = loadTurnstileScript(win, doc);
+  assert.equal(scripts.length, 2);
+  scripts[1].onload?.();
+  await second;
 });
 
 test('loadTurnstileScript: already loaded -> no script added', async () => {

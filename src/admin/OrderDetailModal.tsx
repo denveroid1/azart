@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Lang, OrderRequest } from '../types.ts';
 import type { Texts } from '../i18n.ts';
 import Modal from '../Modal.tsx';
+import { buildOrderMailto } from '../mailto.ts';
 
 // Order detail modal, extracted from OrdersTab (12.10) when the tab had grown to 477 lines.
 // Owns its state: delete confirmation, deletion, and the "copied" indicator.
@@ -159,18 +160,13 @@ export default function OrderDetailModal({
               // if copying fails, the email composer still opens,
               // and the contact is already in the To field.
               await copyContact();
-              if (order.contact.includes('@')) {
-                window.location.href =
-                  'mailto:' +
-                  order.contact +
-                  '?subject=' +
-                  encodeURIComponent('Re: AZart — ' + (order.work_title || t.custom)) +
-                  '&body=' +
-                  encodeURIComponent(
-                    'Здравствуйте! Спасибо за заявку.' +
-                      (order.message ? ' Ваше сообщение: ' + order.message : ''),
-                  );
-              }
+              const mailto = buildOrderMailto(
+                order.contact,
+                'Re: AZart — ' + (order.work_title || t.custom),
+                'Здравствуйте! Спасибо за заявку.' +
+                  (order.message ? ' Ваше сообщение: ' + order.message : ''),
+              );
+              if (mailto) window.location.href = mailto;
             }}
           >
             {copiedContact ? t.copied : t.orderReply}

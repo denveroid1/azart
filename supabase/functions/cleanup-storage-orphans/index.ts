@@ -24,11 +24,9 @@
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { pathFromUrl } from './path-from-url.ts';
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-cron-secret',
-};
+import { createCorsHeaders } from '../_shared/cors.ts';
+import { removeInBatches } from './remove-in-batches.ts';
+const cors = createCorsHeaders('POST, OPTIONS', ['x-cron-secret']);
 // Mirror of ORPHAN_MIN_AGE_HOURS from src/config.ts: this function is deployed separately,
 // so do not import src/config.ts here. Update both locations if the value changes.
 const ORPHAN_MIN_AGE_HOURS = 6;
@@ -147,7 +145,9 @@ serve(async (req) => {
       total: totalCandidates,
       skipped_young: skippedYoung,
     });
-  const { error: delErr } = await db.storage.from('paintings').remove(orphans);
+  const delErr = await removeInBatches(orphans, (batch) =>
+    db.storage.from('paintings').remove(batch),
+  );
   if (delErr) return json(200, { ok: false, error: 'remove', detail: delErr.message });
   return json(200, {
     ok: true,
