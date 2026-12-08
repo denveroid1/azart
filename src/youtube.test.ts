@@ -22,17 +22,17 @@ test('youtubeEmbedUrl: nocookie + rel=0; invalid input -> null', () => {
 });
 
 test('youtubeIdFromUrl: strict host and exactly 11 characters', () => {
-  // evil.example с youtu.be в query/пути — раньше проходил как «верная» ссылка
+  // evil.example with youtu.be in the query/path previously passed as a "valid" URL
   assert.equal(youtubeIdFromUrl('https://evil.example/?x=youtu.be/gZAvULA5Ssg'), null);
   assert.equal(youtubeIdFromUrl('https://evil.example/youtu.be/gZAvULA5Ssg'), null);
   assert.equal(youtubeIdFromUrl('https://notyoutube.com/watch?v=gZAvULA5Ssg'), null);
-  // короткий и длинный ID — раньше давали пустой плеер без предупреждения
+  // Short and long IDs previously produced an empty player without a warning
   assert.equal(youtubeIdFromUrl('https://youtu.be/abc'), null);
   assert.equal(youtubeIdFromUrl('https://youtu.be/gZAvULA5SsgX'), null);
   assert.equal(youtubeIdFromUrl('https://www.youtube.com/watch?v=abc'), null);
   assert.equal(youtubeIdFromUrl('abc'), null);
   assert.equal(youtubeIdFromUrl('gZAvULA5SsgX'), null);
-  // допустимое: nocookie embed, youtu.be с параметрами, watch с лишними параметрами
+  // Valid cases: nocookie embed, youtu.be with parameters, watch with extra parameters
   assert.equal(youtubeIdFromUrl('https://www.youtube-nocookie.com/embed/gZAvULA5Ssg'), 'gZAvULA5Ssg');
   assert.equal(youtubeIdFromUrl('https://youtu.be/gZAvULA5Ssg?t=42'), 'gZAvULA5Ssg');
   assert.equal(youtubeIdFromUrl('https://www.youtube.com/watch?list=PL1&v=gZAvULA5Ssg'), 'gZAvULA5Ssg');

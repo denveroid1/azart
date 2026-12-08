@@ -1,7 +1,7 @@
 
-/* Шрифты — <link> в index.html: @import добавлял лишнюю цепочку запросов, блокирующую отрисовку. */
+/* Fonts are loaded via <link> in index.html: @import added an extra request chain that blocked rendering. */
 :root{--bg:#faf6ef;--ink:#1e2a3a;--navy:#1e2f56;--rust:#E62E1B;--brand:#E62E1B;--gold:#E8B93C;--dot:#FFD400;--line:#e8ddd0;--muted:#6b7a8a}
-/* Палитра варианта А с картины — алый #E62E1B, жёлтый #FFD400, чёрный #141414, золото #E8B93C. --navy оставлен для админки. */
+/* Palette A from the painting: scarlet #E62E1B, yellow #FFD400, black #141414, gold #E8B93C. --navy is retained for the admin panel. */
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{font-family:'Inter',system-ui,-apple-system,sans-serif;margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
@@ -253,14 +253,14 @@ nav button.active{border-bottom-color:var(--brand)!important;font-weight:700;col
 .catHead{display:block;text-align:left;margin-bottom:36px}
 .catRule{width:64px;height:3px;background:var(--rust);margin:18px auto 14px 0;border-radius:2px}
 .catSub{color:#7a8a9a;font-size:16px;margin:0;text-align:left}
-/* ===== About page: портрет художницы ===== */
+/* ===== About page: artist portrait ===== */
 .aboutHero{display:flex;gap:40px;align-items:center;margin:8px 0 64px;min-width:0}
 .aboutPortrait{width:220px;height:220px;flex:none;object-fit:cover;border-radius:50%;border:3px solid var(--brand,#E62E1B);box-shadow:0 10px 28px rgba(30,47,86,.14)}
 .aboutHeroText{min-width:0}
 .aboutHeroName{font-size:36px;margin:0 0 18px}
 .aboutHeroSub{color:#5b6b7d;font-size:17px;line-height:1.55;margin:0}
 @media (max-width:760px){ .aboutHero{flex-direction:column;text-align:center} .aboutPortrait{width:180px;height:180px} }
-/* ===== About: случайная работа — всегда по левому краю, и на мобильном тоже ===== */
+/* ===== About: random work stays left-aligned, including on mobile ===== */
 .aboutHeroBio{color:#5b6b7d;font-size:18px;line-height:1.7;margin:0}
 .aboutHeroBio + .aboutHeroBio{margin-top:14px}
 .aboutRandom{margin:0 0 64px;text-align:left}
@@ -396,7 +396,7 @@ nav button.active{border-bottom-color:var(--brand)!important;font-weight:700;col
 
 @media(max-width:900px){}
 
-/* Прогресс удаления в админке */
+/* Deletion progress in the admin panel */
 .adminProgress{margin:12px 0 0;background:#fff;border:1px solid #e8ddd0;border-radius:14px;padding:12px 16px}
 .adminProgressLabel{font-size:14px;font-weight:600;color:#1e2f56;margin-bottom:8px}
 .adminProgressTrack{height:8px;background:#f0e9dc;border-radius:999px;overflow:hidden}
@@ -404,7 +404,7 @@ nav button.active{border-bottom-color:var(--brand)!important;font-weight:700;col
 @keyframes adminProgressSlide{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
 .adminConfirm .btnYes:disabled,.adminConfirm .btnNo:disabled{opacity:.5;cursor:wait}
 
-/* Заголовок категории — слева, баннер — скруглённый на всю ширину контейнера */
+/* Category heading is left-aligned; banner is rounded and spans the container width */
 
 
 
@@ -431,12 +431,12 @@ nav button.active{border-bottom-color:var(--brand)!important;font-weight:700;col
 
 .catPage{width:100%}
 
-/* Баннер пустой категории — как Контакты (.orderDemo): отдельная секция, прямой ребёнок .wrap, без ширины. Одно правило, никаких .catPage .emptyState. */
-/* Ширина шапки/футера зафиксирована инлайн-стилем в App.tsx (maxWidth 1240, margin auto) — чтобы её не мог перебить никакой старый stylesheet в сборке. CSS для них больше ничего не задаёт. */
+/* Empty-category banner matches Contact (.orderDemo): a separate section, direct child of .wrap, with no width rule. One rule only; no .catPage .emptyState. */
+/* Header/footer width is fixed by an inline style in App.tsx (maxWidth 1240, margin auto), so no stale stylesheet in the build can override it. CSS no longer sets their width. */
 
-/* Язык и YouTube живут только внутри мобильного меню — в шапке их нет. */
+/* Language and YouTube controls exist only inside the mobile menu, not in the header. */
 .navLang,.navYt{display:none}
-/* Мобильная шапка — гамбургер, отступ логотипа, карточки категорий в столбик */
+/* Mobile header: hamburger, logo spacing, category cards stacked vertically */
 .burger{display:none}
 @media(max-width:900px){
   .headerInner{position:relative;padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:12px}
@@ -449,13 +449,13 @@ nav button.active{border-bottom-color:var(--brand)!important;font-weight:700;col
   nav.open{display:flex;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;align-items:stretch;background:#fff;border-bottom:1px solid var(--line);padding:8px 16px 12px;z-index:60;box-shadow:0 18px 30px rgba(0,0,0,.08)}
   nav.open button{padding:13px 4px!important;text-align:left;font-size:16px;border-bottom:1px solid #f0e9dc!important}
   nav.open button:last-child{border-bottom:none!important}
-  /* Шапка: только логотип + бургер справа. Язык и YouTube — внутри меню. */
+  /* Header: logo only + hamburger on the right. Language and YouTube are inside the menu. */
   .headerRight .langSwitch,.headerRight .ytBtn{display:none}
   .navLang{display:block;padding:10px 4px 12px;border-bottom:1px solid #f0e9dc}
   .navLang .langSwitch{display:inline-flex}
   nav.open .navLang button{padding:8px 15px!important;border-bottom:none!important}
   .navYt{display:flex;gap:8px;align-items:center;padding:13px 4px 4px;text-decoration:none;color:var(--ink);font-size:16px;font-weight:600}
-  /* Карточки категорий: в столбик, без обрезки. Старый блок FIX 1+2 переопределял .cats на 3 колонки ПОСЛЕ медиазапроса — этот блок идёт последним и побеждает. */
+  /* Category cards: stack vertically without clipping. The old FIX 1+2 block overrode .cats to 3 columns AFTER the media query; this final block takes precedence. */
   .cats{grid-template-columns:1fr}
   .featuredHead p{white-space:normal}
 }
@@ -464,12 +464,12 @@ nav button.active{border-bottom-color:var(--brand)!important;font-weight:700;col
   .ytBtn{padding:9px 12px}
 }
 
-/* Откат механизма с инлайн-шириной — класс ширины удалён. Ширина теперь задаётся
-   инлайн-стилем в App.tsx (шапка, футер, баннер) и собственным правилом .catPage.
-   Причина: класс зависел от свежего CSS — при кэшированном старом stylesheet
-   новая разметка оставалась вообще без ограничения ширины. Инлайн-стиль едет
-   вместе с JS-бандлом, и перебить его никакой stylesheet не может. */
-/* Фон под открытым мобильным меню — клик вне меню закрывает его */
+/* Revert the inline-width mechanism — the width class has been removed. Width is now set
+   inline in App.tsx (header, footer, banner) and by the .catPage rule.
+   Reason: the class depended on fresh CSS; with a cached old stylesheet,
+   the new markup had no width constraint at all. The inline style ships
+   with the JS bundle and cannot be overridden by a stylesheet. */
+/* Backdrop behind the open mobile menu; clicking outside closes it */
 .menuBackdrop{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.2)}
 
 .btnSpinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:btnSpin .7s linear infinite;vertical-align:-2px;margin-right:8px;flex:none}
@@ -487,7 +487,7 @@ nav button.active{border-bottom-color:var(--brand)!important;font-weight:700;col
 .imgLoader .btnSpinner{margin-right:0;width:22px;height:22px}
 .imgLoadError{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;color:#8a7a68}
 
-/* Видео на странице About */
+/* Video on the About page */
 .aboutVideo{margin:0 0 64px}
 .aboutVideoFrame{aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:#111}
 .aboutVideoFrame iframe{width:100%;height:100%;border:0;display:block}

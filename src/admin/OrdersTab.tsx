@@ -5,10 +5,10 @@ import type { Texts } from '../i18n.ts';
 import OrderDetailModal from './OrderDetailModal.tsx';
 import OrderBulkBar from './OrderBulkBar.tsx';
 
-// Вкладка заявок: поиск, список, выбор, подтверждение удаления одной заявки.
-// Деталь заявки — в OrderDetailModal, массовые действия — в OrderBulkBar
-// (12.10: вкладка была 477 строк, вынос сделал её большой, а не простой).
-// Всё локальное состояние вкладки живёт здесь, а не в AdminPanel.
+// Orders tab: search, list, selection, and single-order deletion confirmation.
+// Order details are in OrderDetailModal; bulk actions are in OrderBulkBar
+// (12.10: the tab had 477 lines; extraction made it smaller and simpler).
+// All local tab state lives here, not in AdminPanel.
 export interface OrdersTabProps {
   t: Texts;
   lang: Lang;
@@ -24,7 +24,7 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
   const [openOrder, setOpenOrder] = useState<OrderRequest | null>(null);
   const [singleOrderDeleting, setSingleOrderDeleting] = useState(false);
   const confirmRef = useRef<HTMLDivElement | null>(null);
-  // Подтверждение должно быть видно там, где нажали: при появлении — скроллим к нему.
+  // The confirmation must be visible where the action was triggered: scroll to it when it appears.
   useEffect(() => {
     if (pendingOrder && confirmRef.current) {
       confirmRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -59,8 +59,8 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
         .includes(q),
     );
   }, [orders, orderSearch]);
-  // «Отметить прочитанными» — только непрочитанные из выбранных.
-  // Кнопка активна, пока среди выбранных есть хоть одна непрочитанная; подтверждение не нужно (действие безопасное и в одну сторону, как «открыл → прочитано»).
+  // "Mark as read" applies only to unread items among the selected orders.
+  // The button is enabled while at least one selected order is unread; no confirmation is needed (this is a safe, one-way action, like opening an order to mark it read).
   const unreadSelectedOrderIds = useMemo(
     () =>
       new Set(

@@ -5,21 +5,21 @@ import type { GalleryClient } from './galleryApi.ts';
 import type { Work, WorkForm } from './types.ts';
 import { MAX_UPLOAD_FILE_SIZE_BYTES } from './config.ts';
 
-// Fake-клиент — как в galleryApi.test.ts, но минимальный: uploadWorkPhotos
-// трогает только rpc('save_work_with_images'), storage (upload/getPublicUrl/
-// remove/list) и from('work_images').select().in() (проверка ссылок в откате).
-// compress — подмена: возвращает файл без canvas/createImageBitmap.
+// Fake client, like the one in galleryApi.test.ts, but minimal: uploadWorkPhotos
+// touches only rpc('save_work_with_images'), storage (upload/getPublicUrl/
+// remove/list), and from('work_images').select().in() (reference check during rollback).
+// compress is mocked: it returns the file without canvas/createImageBitmap.
 type DbRow = Record<string, unknown>;
 
 function makeFake() {
   const db = { work_images: [] as DbRow[] };
   const bucket = new Map<string, string>(); // path -> file.name (какой файл загрузили)
   const flags = { rpcError: false, uploadError: false, uploadErrorThumb: false };
-  let thumbCalls = 0; // thumb второго файла — как в комментарии к тесту
+  let thumbCalls = 0; // thumbnail of the second file, as described in the test comment
   const rpcCalls: Array<Record<string, unknown>> = [];
-  // FakeQuery — минимальный GalleryQuery: uploadWorkPhotos реально вызывает
-  // только select().in(), но тип GalleryTableBuilder требует и остальные
-  // методы (update/delete/upsert — только для типа, тест их не вызывает).
+  // FakeQuery is a minimal GalleryQuery: uploadWorkPhotos actually calls
+  // only select().in(), but GalleryTableBuilder also requires the other methods
+  // (update/delete/upsert are required by the type only; the test does not call them).
   class FakeQuery {
     private rows: DbRow[];
     constructor(rows: DbRow[]) { this.rows = [...rows]; }
@@ -49,7 +49,7 @@ function makeFake() {
       if (fn === 'save_work_with_images') {
         rpcCalls.push(args);
         if (flags.rpcError) return { error: { message: 'rpc boom' } };
-        // Успешный RPC «сохраняет» фото: откат потом видит их как referenced.
+        // A successful RPC "saves" the photos, so rollback sees them as referenced.
         for (const im of args.p_images as Array<{ image_url: string; thumb_url: string }>) {
           db.work_images.push({ image_url: im.image_url, thumb_url: im.thumb_url });
         }
@@ -99,9 +99,9 @@ test('uploadWorkPhotos: success — 2 files, RPC receives kept files first, file
   assert.equal(f.rpcCalls.length, 1);
   const images = f.rpcCalls[0].p_images as Array<{ image_url: string; thumb_url: string }>;
   assert.equal(images.length, 2);
-  // URL — это getPublicUrl(path), а не имя файла: 'https://fake/full_<stamp>.jpg',
-  // имя сжатого файла живёт только в bucket (значение Map). Поэтому
-  // «сжатость» проверяем по bucket, а URL — по форме full_*.jpg.
+  // URL is getPublicUrl(path), not the filename: 'https://fake/full_<stamp>.jpg',
+  // while the compressed filename exists only in the bucket (the Map value). Therefore,
+  // verify compression through the bucket and URL shape through full_*.jpg.
   assert.ok(/^https:\/\/fake\/full_.*\.jpg$/.test(images[0].image_url));
   assert.ok(/^https:\/\/fake\/thumb_.*\.jpg$/.test(images[0].thumb_url));
   assert.deepEqual([...f.bucket.values()].sort(), ['compressed-a.png', 'compressed-a.png', 'compressed-b.png', 'compressed-b.png']);
@@ -147,7 +147,7 @@ test('uploadWorkPhotos: no photos or too many photos returns a reason without ne
 
 test('uploadWorkPhotos: editing keeps retained photos first and removes deleted old photos from Storage', async () => {
   const f = makeFake();
-  // Старые файлы лежат в Storage, как после прошлой загрузки.
+  // Old files are already in Storage, as they would be after a previous upload.
   f.bucket.set('full_old1.jpg', 'old1');
   f.bucket.set('thumb_old1.jpg', 'old1');
   f.bucket.set('full_old2.jpg', 'old2');
@@ -155,9 +155,9 @@ test('uploadWorkPhotos: editing keeps retained photos first and removes deleted 
   const editing = {
     id: '1', title_ru: 'Т', title_en: 'E', category: 'paintings', status: 'available',
     images: [
-      // URL обязаны содержать '/paintings/': storagePathFromUrl извлекает путь
-      // только после маркера '/<bucket>/', а 'https://fake/full_old2.jpg'
-      // даёт null — и удалённое фото просто не попадало в toRemove.
+      // URLs must contain '/paintings/': storagePathFromUrl extracts the path
+      // only after the '/<bucket>/' marker, while 'https://fake/full_old2.jpg'
+      // returns null, so the removed photo was never added to toRemove.
       { id: 'im1', work_id: '1', image_url: 'https://fake/paintings/full_old1.jpg', thumb_url: 'https://fake/paintings/thumb_old1.jpg' },
       { id: 'im2', work_id: '1', image_url: 'https://fake/paintings/full_old2.jpg', thumb_url: 'https://fake/paintings/thumb_old2.jpg' },
     ],
@@ -173,19 +173,19 @@ test('uploadWorkPhotos: editing keeps retained photos first and removes deleted 
 
 test('newFileStamp: uses randomUUID when available, otherwise a unique fallback', () => {
   assert.equal(newFileStamp({ randomUUID: () => 'fixed-uuid' }), 'fixed-uuid');
-  // Без randomUUID (старый браузер, http): раньше было 'f' + Date.now() —
-  // 1000 вызовов в одну миллисекунду давали бы одно имя. Теперь все разные.
+  // Without randomUUID (older browser, HTTP), the old fallback was 'f' + Date.now() —
+  // 1,000 calls within one millisecond would produce the same name. Now they are all unique.
   const stamps = new Set<string>();
   for (let i = 0; i < 1000; i++) stamps.add(newFileStamp({}));
   assert.equal(stamps.size, 1000);
-  for (const s of stamps) assert.match(s, /^[a-z0-9-]+$/); // безопасно для имени файла в Storage
+  for (const s of stamps) assert.match(s, /^[a-z0-9-]+$/); // safe for a Storage filename
   assert.match(newFileStamp(undefined), /^[a-z0-9-]+$/);
 });
 
 test('uploadWorkPhotos: rollback cleanup failure does not escape or replace the original error', async () => {
   const f = makeFake();
   f.flags.rpcError = true;
-  // Откат (cleanupUnreferencedUploads) обращается к storage.getPublicUrl — ломаем его.
+  // Rollback (cleanupUnreferencedUploads) calls storage.getPublicUrl — make that call fail.
   const origFrom = f.client.storage.from;
   let calls = 0;
   f.client.storage.from = (b: string) => {
@@ -193,7 +193,7 @@ test('uploadWorkPhotos: rollback cleanup failure does not escape or replace the 
     return {
       ...bucket,
       getPublicUrl: (path: string) => {
-        // Ломаем только после RPC: до него getPublicUrl нужен самой загрузке.
+        // Fail it only after the RPC: before that, the upload itself needs getPublicUrl.
         if (f.rpcCalls.length === 0) return bucket.getPublicUrl(path);
         calls += 1;
         throw new Error('getPublicUrl boom ' + path);
@@ -202,7 +202,7 @@ test('uploadWorkPhotos: rollback cleanup failure does not escape or replace the 
   };
   const res = await uploadWorkPhotos({ client: f.client, form: FORM, editing: null, works: [], files: [file('a.png')], keptIds: [], compress: fakeCompress });
   assert.equal(res.ok, false);
-  assert.ok('error' in res && res.error.message === 'rpc boom'); // причина — исходная, не ошибка отката
+  assert.ok('error' in res && res.error.message === 'rpc boom'); // the original error is preserved, not the rollback error
   assert.ok(calls > 0);
 });
 
@@ -215,7 +215,7 @@ test('uploadWorkPhotos: old-file cleanup failure after successful RPC does not t
       { id: 'im2', work_id: '1', image_url: 'https://fake/paintings/full_old2.jpg', thumb_url: 'https://fake/paintings/thumb_old2.jpg' },
     ],
   } as unknown as Work;
-  // Ломаем remove(): сохранение в БД проходит, а чистка старого фото бросает исключение.
+  // Make remove() throw: the database save succeeds, but old-photo cleanup throws.
   const origFrom = f.client.storage.from;
   f.client.storage.from = (b: string) => ({
     ...origFrom(b),
@@ -225,5 +225,5 @@ test('uploadWorkPhotos: old-file cleanup failure after successful RPC does not t
   });
   const res = await uploadWorkPhotos({ client: f.client, form: FORM, editing, works: [], files: [], keptIds: ['im1'], compress: fakeCompress });
   assert.deepEqual(res, { ok: true });
-  assert.equal(f.rpcCalls.length, 1); // работа сохранена
+  assert.equal(f.rpcCalls.length, 1); // work was saved
 });

@@ -166,8 +166,8 @@ test('uploadWorkImagePair: full+thumb uploaded, URL via getPublicUrl; thumbnail 
   assert.notEqual(bad.error, null);
   assert.deepEqual(bad.paths, []);
   assert.deepEqual(bad.images, []);
-  // Падение thumb: уже загруженный full возвращается в paths — вызывающий
-  // код чистит его в catch, иначе он оставался сиротой до крона.
+  // Thumbnail failure: the already-uploaded full image is returned in paths so the caller
+  // can remove it in catch; otherwise it would remain orphaned until the cron job runs.
   f.flags.uploadError = false;
   f.flags.uploadErrorThumb = true;
   const badThumb = await uploadWorkImagePair(f.client, new File(['a'], 'a.jpg'), new File(['b'], 'b.jpg'), 's3');
@@ -277,12 +277,12 @@ test('flushPendingStorageCleanup: missing files leave the queue without remove; 
   const { store } = fakeStore();
   queuePendingStorageCleanup(['full_1.jpg', 'full_2.jpg'], store);
   f.bucket.set('full_2.jpg', 'x');
-  // remove — noop: full_2 не удалится, post-list покажет alive -> останется в очереди на повтор.
-  // full_1 уже исчез — уйдёт из очереди без remove.
+  // remove is a no-op: full_2 is not deleted; the post-list check shows it is still present, so it remains queued for retry.
+  // full_1 is already gone, so it leaves the queue without calling remove.
   f.flags.removeNoop = true;
   await flushPendingStorageCleanup(f.client, { store });
   assert.deepEqual(readPendingStorageCleanup(store), ['full_2.jpg']);
-  // remove работает: full_2 удалён и подтверждён list() -> очередь пуста.
+  // remove succeeds: full_2 is deleted and list() confirms it -> the queue is empty.
   f.flags.removeNoop = false;
   await flushPendingStorageCleanup(f.client, { store });
   assert.deepEqual(readPendingStorageCleanup(store), []);
