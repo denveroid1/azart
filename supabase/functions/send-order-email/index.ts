@@ -18,11 +18,36 @@ import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { parseIdempotencyKey, isUniqueViolation, duplicateResponse } from './idempotency.ts';
 import { createCorsHeaders } from '../_shared/cors.ts';
+import { readJsonBody, RequestBodyTooLargeError } from '../_shared/request-body.ts';
 const cors = createCorsHeaders('POST, OPTIONS');
+const MAX_REQUEST_BODY_BYTES = 16 * 1024;
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
-    const body = await req.json();
+    let body: Record<string, unknown>;
+    try {
+      body = await readJsonBody<Record<string, unknown>>(req, MAX_REQUEST_BODY_BYTES);
+    } catch (error) {
+      if (error instanceof RequestBodyTooLargeError) {
+        return new Response(JSON.stringify({ error: 'request body too large' }), {
+          status: 413,
+          headers: { ...cors, 'Content-Type': 'application/json' },
+        });
+      }
+      if (error instanceof SyntaxError) {
+        return new Response(JSON.stringify({ error: 'invalid JSON body' }), {
+          status: 400,
+          headers: { ...cors, 'Content-Type': 'application/json' },
+        });
+      }
+      throw error;
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return new Response(JSON.stringify({ error: 'JSON object required' }), {
+        status: 400,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
     const name = String(body.name ?? '').slice(0, 100);
     const contact = String(body.contact ?? '').slice(0, 200);
     if (!name.trim() || !contact.trim()) {

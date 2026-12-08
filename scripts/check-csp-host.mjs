@@ -27,13 +27,33 @@ if (!raw) {
   );
   process.exit(0);
 }
-let host;
+let origin;
 try {
-  host = new URL(raw).hostname;
+  origin = new URL(raw).origin;
 } catch {
   console.error(`[check-csp-host] VITE_SUPABASE_URL не URL: ${raw}`);
   process.exit(1);
 }
+const headers = readFileSync(join(root, 'public', '_headers'), 'utf8');
+const policy = headers.match(/^\s*Content-Security-Policy:\s*(.+)$/im)?.[1];
+const directives = new Map(
+  (policy ?? '')
+    .split(';')
+    .map((part) => part.trim().split(/\s+/))
+    .filter(([name]) => name)
+    .map(([name, ...values]) => [name.toLowerCase(), values]),
+);
+const requiredDirectives = ['connect-src', 'img-src'];
+const missing = requiredDirectives.filter(
+  (directive) => !directives.get(directive)?.includes(origin),
+);
+if (missing.length) {
+  console.error(
+    `[check-csp-host] Origin ${origin} from VITE_SUPABASE_URL must appear in CSP directives: ${missing.join(', ')}. Update public/_headers.`,
+  );
+  process.exit(1);
+}
+console.log(`[check-csp-host] OK: ${origin} is allowed by connect-src and img-src`);
 const headers = readFileSync(join(root, 'public', '_headers'), 'utf8');
 if (!headers.includes(host)) {
   console.error(

@@ -165,7 +165,7 @@ where image_url is not null
 -- nothing in the database changes, so catch does not need a rollback.
 -- The cover (gallery.image_url/thumb_url) is taken from the first photo in p_images —
 -- the frontend no longer calculates it, so the cover and photo list cannot diverge.
--- The old save_work / save_work_images functions remain in the database for frontend rollback.
+-- The old save_work / save_work_images functions are intentionally retained for frontend rollback.
 
 create or replace function save_work_with_images(
   p_id uuid,
@@ -367,13 +367,6 @@ create policy "paintings_delete_admin" on storage.objects for delete
 -- How to hide a work without deleting it:
 -- update gallery set status = 'hidden' where id = '...';
 
--- ============ 5. CLEANUP: DROP OLD RPCs (FINAL) ============
--- The old RPCs are no longer needed: the frontend calls only save_work_with_images.
--- Order: FIRST deploy the frontend and verify that saving a work succeeds,
--- THEN run this block. If DROP is run before deployment, an old cached frontend
--- will no longer be able to save. Safe to run repeatedly (IF EXISTS).
--- Rollback after this: restore the old RPCs from an archived copy of supabase.sql,
--- then redeploy the old frontend. Redeploying the old frontend alone is not enough.
-drop function if exists save_work(uuid, text, text, text, text, text, text, text, text, text, text, int, boolean, boolean);
-drop function if exists save_work(uuid, text, text, text, text, text, text, text, text, text, text, int, numeric, numeric, numeric, boolean, boolean);
-drop function if exists save_work_images(uuid, jsonb);
+-- Legacy save_work / save_work_images RPCs are intentionally retained.
+-- The current frontend uses save_work_with_images; keeping the legacy functions
+-- allows a frontend rollback without a database-function restore.

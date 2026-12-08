@@ -6,11 +6,7 @@
 //     of key files; ZIP is read directly without extraction or external utilities)
 // Checks:
 //   - all required files are present
-//   - package-lock.json is NOT in REQUIRED: it has never been committed (it is absent from every
-//     archive, and .gitignore does not exclude it). Verify with: git ls-files package-lock.json
-//     returns nothing in this repository. If the file appears, add it here (otherwise releases silently omit files —
-//     supabase.sql was omitted in 12.9.0, while .env.example/.gitignore/.prettierrc
-//     were already missing from the working directory);
+//   - package-lock.json is required so release installs use the exact dependency tree;
 //   - no *_N.* duplicates (environment artifacts that must not enter a release);
 //   - no *.zip files or real .env file in the tree (only .env.example);
 //   - version is consistent across src/version.ts <-> CHANGELOG <-> README;
@@ -26,6 +22,7 @@ const REQUIRED = [
   'CHANGELOG.md',
   'VERSION',
   'package.json',
+  'package-lock.json',
   'tsconfig.json',
   'tsconfig.node.json',
   'vite.config.ts',

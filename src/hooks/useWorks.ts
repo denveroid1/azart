@@ -5,7 +5,7 @@
 // in one request, and useWorks passes them out through onSettingsLoaded.
 // All network access goes through galleryApi. notifyUser is also here because these are hook decisions,
 // not App decisions (App only renders).
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Lang, Work } from '../types.ts';
 import { supabase, isSupabaseConfigured, gallery } from '../supabaseClient.ts';
 import { sortedByOrder, swapOrder, moveItem, renumberOrder } from '../sort.ts';
@@ -24,9 +24,6 @@ type WorksT = {
   deleteFailed: string;
   saveFailed: string;
 };
-
-// persistOrder counter: rollback is applied only for the latest request.
-let persistSeq = 0;
 
 const DEMO: Work[] = [
   {
@@ -68,6 +65,10 @@ export function useWorks({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [imagesFailed, setImagesFailed] = useState(false);
   const [adminCat, setAdminCat] = useState<'all' | Work['category']>('paintings');
+  // Serialize reorder RPCs so an older drag/drop cannot overwrite a newer order.
+  const persistSeq = useRef(0);
+  const persistQueue = useRef<Promise<void>>(Promise.resolve());
+  const persistedOrder = useRef<string[] | null>(null);
 
   // Works/photos/settings are loaded through galleryApi.loadWorks using the adapter
   // gallery (see supabaseClient.ts); deferred-cleanup files
@@ -88,6 +89,7 @@ export function useWorks({
     setLoadError(null);
     setImagesFailed(res.imagesFailed);
     setWorks(res.works);
+    persistedOrder.current = res.works.map((work) => work.id);
     onSettingsLoaded(res.settings, res.settingsError);
     void flushPendingStorageCleanup(gallery);
   }, [onSettingsLoaded]);
@@ -124,25 +126,45 @@ export function useWorks({
   }
 
   async function persistOrder(next: Work[]) {
-    const prev = works;
     const renumbered = renumberOrder(next);
-    const seq = ++persistSeq;
+    const seq = ++persistSeq.current;
+    const orderedIds = sortedByOrder(renumbered).map((w) => w.id);
     setWorks(renumbered);
-    if (!isSupabaseConfigured || !supabase || !gallery) return;
-    // One RPC call = one transaction: either the entire order is saved or nothing is.
-    // Previously, N separate UPDATE calls ran through Promise.all; a mid-way failure left the order inconsistent.
-    const { error } = await reorderWorks(
-      gallery,
-      sortedByOrder(renumbered).map((w) => w.id),
-    );
-    // Roll back only if a newer persistOrder has not started since this request:
-    // otherwise, a stale error would overwrite a later ordering change.
-    if (error) {
-      if (seq === persistSeq) {
-        setWorks(prev);
-      }
-      notifyUser(t.saveFailed);
+    if (!isSupabaseConfigured || !supabase || !gallery) {
+      persistedOrder.current = orderedIds;
+      return;
     }
+    // Preserve user-action order at the database: requests must not overlap.
+    const request = persistQueue.current.then(async () => {
+      let error: Error | null = null;
+      try {
+        ({ error } = await reorderWorks(gallery, orderedIds));
+      } catch (cause) {
+        error = cause instanceof Error ? cause : new Error(String(cause));
+      }
+      if (!error) {
+        persistedOrder.current = orderedIds;
+        return;
+      }
+      // Restore the last database-confirmed order only for the latest failed request.
+      // This also handles a preceding queued request that failed.
+      if (seq === persistSeq.current) {
+        setWorks((current) => {
+          const byId = new Map(current.map((work) => [work.id, work]));
+          const restored = (persistedOrder.current ?? [])
+            .map((id) => byId.get(id))
+            .filter((work): work is Work => Boolean(work));
+          const restoredIds = new Set(restored.map((work) => work.id));
+          return renumberOrder([
+            ...restored,
+            ...current.filter((work) => !restoredIds.has(work.id)),
+          ]);
+        });
+        notifyUser(t.saveFailed);
+      }
+    });
+    persistQueue.current = request.catch(() => undefined);
+    await request;
   }
 
   function move(w: Work, dir: number) {

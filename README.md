@@ -97,15 +97,15 @@ Note: `layout.test.ts` reads only `styles.css`. It does not parse `App.tsx` as a
 - CI (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request: types, ESLint, Node tests, build, `check-release`; a separate job runs Deno Edge Function tests (with the real `jsr:@std/assert`); `npm audit` is non-blocking. For the prebuild CSP-host check to be effective, set the repository variable `VITE_SUPABASE_URL` (Settings → Secrets and variables → Actions → Variables); without it, the check is skipped with a warning. Formatting checks are not included in CI.
 - Formatting is committed separately as a formatting-only commit so subsequent diffs remain readable. Comments do not contain version annotations — history belongs in [CHANGELOG.md](CHANGELOG.md) and Git.
 
-## Deployment order (frontend → SQL)
+## Deployment order (SQL → frontend)
 
-The frontend calls only the `save_work_with_images` RPC — it must exist in the database BEFORE the frontend is deployed. The old `save_work` / `save_work_images` RPCs have been REMOVED from the schema: there is no backward compatibility. Order:
+The current frontend uses `save_work_with_images`. The database function and its supporting schema must be in place BEFORE deploying the frontend.
 
-1. `npm run build` → `npx wrangler deploy` (current frontend).
-2. Check: save a work from the admin panel — it must go through `save_work_with_images`.
-3. Supabase → SQL Editor → run the entire `supabase.sql` file (idempotent, can be run again) — section 5 removes the old RPCs. Check with `select proname from pg_proc where proname in ('save_work', 'save_work_images', 'save_work_with_images');`: exactly one row should be returned, `save_work_with_images`.
+1. Supabase → SQL Editor → run the entire `supabase.sql` file. It creates/updates the schema and the current `save_work_with_images` RPC.
+2. `npm run build` → `npx wrangler deploy`.
+3. Check: save a work from the admin panel and verify that it succeeds through `save_work_with_images`.
 
-Rollback: simply redeploying the old frontend will NOT work — the old RPCs have been removed, so saving from the old frontend will fail. To roll back, first restore the old RPCs from an archived copy of `supabase.sql`, then redeploy the old frontend. Deploying the frontend before the SQL will break work saving (RPC not found) — do not deploy the frontend first.
+The legacy `save_work` and `save_work_images` RPCs are deliberately retained in the database. They do not affect the current frontend, which calls only `save_work_with_images`, and keeping them allows an immediate frontend rollback without restoring old SQL functions. Do not remove the legacy RPCs until all cached/previous frontend versions are no longer in use and a separate cleanup has been planned.
 
 After deployment, verify:
 
@@ -131,5 +131,5 @@ The domain is hardcoded: `og:url` and `og:image` in `index.html` point to `azart
 The archive must be built only with `git archive` from a clean HEAD — manual ZIP creation is prohibited: in 12.8.3 it included old code, and in 12.9.0 it lost `supabase.sql`.
 
 - `npm run release` — `scripts/release.sh`: verify clean working tree → `git archive` → `check-release --zip`.
-- `npm run check-release` — `scripts/check-release.mjs`: required files, no `*_N` duplicates, no ZIP/`.env` in the tree, version consistency (`src/version.ts` / CHANGELOG / README), `.env.example` contains no secrets, `supabase.sql` has canonical markers. Works on both a directory and a ZIP (`--zip <file>`).
+- `npm run check-release` — `scripts/check-release.mjs`: required files (including `package-lock.json`), no `*_N` duplicates, no ZIP/`.env` in the tree, version consistency (`src/version.ts` / CHANGELOG / README), `.env.example` contains no secrets, `supabase.sql` has canonical markers. Works on both a directory and a ZIP (`--zip <file>`).
 - Before a release: update the version only in `src/version.ts` (+ README heading), and add the new CHANGELOG entry at the top.
