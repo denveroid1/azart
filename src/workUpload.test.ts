@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { uploadWorkPhotos } from './workUpload.ts';
+import { uploadWorkPhotos, newFileStamp } from './workUpload.ts';
 import type { GalleryClient } from './galleryApi.ts';
 import type { Work, WorkForm } from './types.ts';
 import { MAX_UPLOAD_FILE_SIZE_BYTES } from './config.ts';
@@ -169,4 +169,61 @@ test('uploadWorkPhotos: редактирование — kept первыми, у
   assert.ok(images[0].image_url.includes('full_old1.jpg')); // kept первым
   assert.ok(!f.bucket.has('full_old2.jpg') && !f.bucket.has('thumb_old2.jpg')); // удалённое стёрто
   assert.ok(f.bucket.has('full_old1.jpg')); // kept на месте
+});
+
+test('newFileStamp: с randomUUID берёт его, без него — уникальный запасной вариант', () => {
+  assert.equal(newFileStamp({ randomUUID: () => 'fixed-uuid' }), 'fixed-uuid');
+  // Без randomUUID (старый браузер, http): раньше было 'f' + Date.now() —
+  // 1000 вызовов в одну миллисекунду давали бы одно имя. Теперь все разные.
+  const stamps = new Set<string>();
+  for (let i = 0; i < 1000; i++) stamps.add(newFileStamp({}));
+  assert.equal(stamps.size, 1000);
+  for (const s of stamps) assert.match(s, /^[a-z0-9-]+$/); // безопасно для имени файла в Storage
+  assert.match(newFileStamp(undefined), /^[a-z0-9-]+$/);
+});
+
+test('uploadWorkPhotos: сбой отката файлов не вылетает наружу и не подменяет исходную ошибку', async () => {
+  const f = makeFake();
+  f.flags.rpcError = true;
+  // Откат (cleanupUnreferencedUploads) обращается к storage.getPublicUrl — ломаем его.
+  const origFrom = f.client.storage.from;
+  let calls = 0;
+  f.client.storage.from = (b: string) => {
+    const bucket = origFrom(b);
+    return {
+      ...bucket,
+      getPublicUrl: (path: string) => {
+        // Ломаем только после RPC: до него getPublicUrl нужен самой загрузке.
+        if (f.rpcCalls.length === 0) return bucket.getPublicUrl(path);
+        calls += 1;
+        throw new Error('getPublicUrl boom ' + path);
+      },
+    };
+  };
+  const res = await uploadWorkPhotos({ client: f.client, form: FORM, editing: null, works: [], files: [file('a.png')], keptIds: [], compress: fakeCompress });
+  assert.equal(res.ok, false);
+  assert.ok('error' in res && res.error.message === 'rpc boom'); // причина — исходная, не ошибка отката
+  assert.ok(calls > 0);
+});
+
+test('uploadWorkPhotos: падение удаления старых файлов после успешного RPC не превращает успех в ошибку', async () => {
+  const f = makeFake();
+  const editing = {
+    id: '1', title_ru: 'Т', title_en: 'E', category: 'paintings', status: 'available',
+    images: [
+      { id: 'im1', work_id: '1', image_url: 'https://fake/paintings/full_old1.jpg', thumb_url: 'https://fake/paintings/thumb_old1.jpg' },
+      { id: 'im2', work_id: '1', image_url: 'https://fake/paintings/full_old2.jpg', thumb_url: 'https://fake/paintings/thumb_old2.jpg' },
+    ],
+  } as unknown as Work;
+  // Ломаем remove(): сохранение в БД проходит, а чистка старого фото бросает исключение.
+  const origFrom = f.client.storage.from;
+  f.client.storage.from = (b: string) => ({
+    ...origFrom(b),
+    remove: async () => {
+      throw new Error('remove boom');
+    },
+  });
+  const res = await uploadWorkPhotos({ client: f.client, form: FORM, editing, works: [], files: [], keptIds: ['im1'], compress: fakeCompress });
+  assert.deepEqual(res, { ok: true });
+  assert.equal(f.rpcCalls.length, 1); // работа сохранена
 });

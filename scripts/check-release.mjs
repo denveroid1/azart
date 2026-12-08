@@ -33,6 +33,7 @@ const REQUIRED = [
   'scripts/check-csp-host.mjs', 'scripts/check-release.mjs', 'scripts/release.sh',
   'src/admin/LoginForm.tsx', 'src/admin/WorksTab.tsx', 'src/admin/OrdersTab.tsx', 'src/admin/OrderDetailModal.tsx', 'src/admin/OrderBulkBar.tsx', 'src/admin/SettingsTab.tsx',
   'src/workUpload.ts', 'src/deepLinkLogic.ts', 'src/workUpload.test.ts', 'src/deepLinkLogic.test.ts',
+  'src/orderSubmit.ts', 'src/orderSubmit.test.ts', '.github/workflows/ci.yml',
   'supabase/functions/send-order-email/index.ts',
   'supabase/functions/describe-artwork/index.ts',
   'supabase/functions/cleanup-storage-orphans/index.ts',

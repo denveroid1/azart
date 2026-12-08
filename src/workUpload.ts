@@ -29,7 +29,18 @@ import {
   type GalleryClient,
 } from './galleryApi.ts';
 import { storagePathsForWork } from './storage.ts';
+import { reportWarning } from './errors.ts';
 import type { Work, WorkForm } from './types.ts';
+
+// Уникальный «штамп» в имени файла (full_<stamp>.jpg). randomUUID есть во всех
+// браузерах на https и на localhost; без него (старый браузер, http) раньше
+// брался Date.now() — два файла в одну миллисекунду получали одно имя и затирали
+// друг друга. Теперь запасной вариант тоже уникален: время + случайный суффикс.
+// Параметр — для теста (подмена crypto без randomUUID).
+export function newFileStamp(c: { randomUUID?: () => string } | undefined = globalThis.crypto): string {
+  if (c && typeof c.randomUUID === 'function') return c.randomUUID();
+  return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+}
 
 export type CompressFn = (f: File, maxSide: number, quality: number) => Promise<File>;
 
@@ -67,8 +78,7 @@ export async function uploadWorkPhotos(input: WorkUploadInput): Promise<WorkUplo
     for (const f of files) {
       const full = await compress(f, IMAGE_FULL_MAX_SIDE_PX, IMAGE_FULL_JPEG_QUALITY);
       const thumb = await compress(f, IMAGE_THUMB_MAX_SIDE_PX, IMAGE_THUMB_JPEG_QUALITY);
-      // RandomUUID вместо Date.now() — два файла в одну миллисекунду больше не затирают друг друга.
-      const stamp = (crypto.randomUUID ? crypto.randomUUID() : 'f' + Date.now());
+      const stamp = newFileStamp();
       // Пара full+thumb — в galleryApi.uploadWorkImagePair: bucket только там,
       // литералов 'paintings' для Storage здесь больше нет.
       const up = await uploadWorkImagePair(client, full, thumb, stamp);
@@ -98,12 +108,23 @@ export async function uploadWorkPhotos(input: WorkUploadInput): Promise<WorkUplo
         (acc, im) => acc.concat(storagePathsForWork(im)),
         [],
       );
-      if (toRemove.length) await removePaintingFiles(client, toRemove);
+      // Работа уже сохранена в БД. Сбой удаления старых файлов (исключение, а не
+      // только false) не должен превращать успех в «ошибку сохранения»: файлы
+      // без ссылок подберёт крон cleanup-storage-orphans.
+      if (toRemove.length) {
+        try {
+          await removePaintingFiles(client, toRemove);
+        } catch (removeErr) {
+          reportWarning('uploadWorkPhotos: старые файлы не удалены, их подберёт крон', removeErr);
+        }
+      }
     }
     return { ok: true };
   } catch (err) {
     // Файлы чистит отдельная функция — она возвращает false,
     // если проверка ссылок не удалась, и тогда не удаляется ничего.
+    // cleanupUnreferencedUploads сама ловит все исключения и возвращает false,
+    // поэтому отдельный try/catch здесь не нужен (тест «исключение при откате»).
     if (uploadedPaths.length) await cleanupUnreferencedUploads(client, uploadedPaths);
     return { ok: false, error: err instanceof Error ? err : new Error(String(err)) };
   }

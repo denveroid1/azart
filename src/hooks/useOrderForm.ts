@@ -2,9 +2,9 @@
 // Владеет полями формы, статусом отправки, капчей и копированием email.
 // Виджет Turnstile рендерится, только когда открыта страница заказа
 // (active) — в App это page === 'order'.
-// Idempotency-ключ заявки: один на неизменённую форму. Если ответ
-// функции потерялся по сети, повторная отправка той же формы шлёт тот же ключ,
-// и сервер возвращает уже сохранённую заявку вместо второй. Правка полей — новый ключ.
+// Сама отправка (проверки, idempotency-ключ, вызов Edge Function, разбор ответа) —
+// в orderSubmit.ts (12.10.3), покрыта тестами; здесь только React-состояние:
+// хук применяет результат submitOrderRequest к статусу, капче и форме.
 import { useEffect, useRef, useState } from 'react';
 import type { Lang, OrderFormState, Work } from '../types.ts';
 import { supabase, isSupabaseConfigured } from '../supabaseClient.ts';
@@ -12,7 +12,14 @@ import { workTitle } from '../i18n.ts';
 import { TURNSTILE_SITE_KEY, getTurnstileApi, loadTurnstileScript } from '../turnstile.ts';
 import { navigate } from '../router.ts';
 import { COPIED_EMAIL_RESET_MS } from '../config.ts';
-import { errorMessage, httpStatusOf } from '../errors.ts';
+import {
+  EMPTY_ORDER,
+  formatOrderFailure,
+  makeOrderKey,
+  submitOrderRequest,
+  type OrderInvoke,
+  type OrderKeyState,
+} from '../orderSubmit.ts';
 
 // Реальные значения — 'err' | 'info' (CSS-классы .orderStatus.err/.info).
 // 'error'/'success' в коде нигде не ставятся — в union их нет намеренно.
@@ -40,20 +47,13 @@ export function useOrderForm({
   works: Work[];
   active: boolean;
 }) {
-  const [order, setOrder] = useState<OrderFormState>({
-    name: '',
-    contact: '',
-    workId: 'custom',
-    work: '',
-    message: '',
-    budget: '',
-  });
+  const [order, setOrder] = useState<OrderFormState>(EMPTY_ORDER);
   const [orderStatus, setOrderStatus] = useState<OrderStatus | null>(null);
   const [orderSending, setOrderSending] = useState(false);
   const [orderSent, setOrderSent] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState('');
-  const orderKeyRef = useRef<{ key: string; snapshot: string } | null>(null);
+  const orderKeyRef = useRef<OrderKeyState>(null);
   const [turnstileFailed, setTurnstileFailed] = useState(false);
   const turnstileBoxRef = useRef<HTMLDivElement | null>(null);
   const turnstileWidgetRef = useRef<string | null>(null);
@@ -124,94 +124,51 @@ export function useOrderForm({
   async function submitOrder(e: React.FormEvent) {
     e.preventDefault();
     setOrderStatus(null);
-    if (!order.name.trim() || !order.contact.trim()) {
-      setOrderStatus({ type: 'err', text: t.fillNameContact });
-      return;
-    }
-    // Turnstile (если настроен): без токена заявка не уйдёт — это и есть защита от ботов.
-    if (TURNSTILE_SITE_KEY && !turnstileToken) {
-      setOrderStatus({ type: 'err', text: t.captchaRequired });
-      return;
-    }
-    const selectedWork = works.find((w) => String(w.id) === String(order.workId));
-    const workLabel =
-      order.workId === 'custom'
-        ? t.custom
-        : selectedWork
-          ? workTitle(selectedWork, lang)
-          : order.work;
     setOrderSending(true);
     try {
-      if (isSupabaseConfigured && supabase) {
-        // Единственный путь заявки — Edge Function. Прямой INSERT в order_requests закрыт RLS,
-        // поэтому дублей быть не может: функция вставляет один раз, а ошибка письма не откатывает вставку.
-        const snapshot = JSON.stringify(order);
-        if (!orderKeyRef.current || orderKeyRef.current.snapshot !== snapshot) {
-          orderKeyRef.current = {
-            key: crypto.randomUUID
-              ? crypto.randomUUID()
-              : 'key-' + Date.now() + '-' + Math.random().toString(36).slice(2),
-            snapshot,
-          };
-        }
-        const payload = {
-          name: order.name.trim(),
-          contact: order.contact.trim(),
-          work_id: selectedWork ? String(selectedWork.id) : null,
-          work_title: workLabel,
-          message: order.message || '',
-          budget: order.budget || '',
-          lang,
-          status: 'new',
-          idempotency_key: orderKeyRef.current.key,
-          turnstile_token: turnstileToken || undefined,
-        };
-        const { data, error: fnErr } = await supabase.functions.invoke('send-order-email', {
-          body: payload,
-        });
-        if (fnErr) {
-          // @supabase/functions-js: у FunctionsHttpError НЕТ поля .status — код ответа
-          // лежит в error.context.status (это Response). Старое условие .status === undefined
-          // было всегда истинно, и любая HTTP-ошибка (403 капча, 500, 404) маскировалась
-          // под «функция недоступна» + mailto-черновик, а настоящая причина терялась.
-          // Только реальный сбой fetch (нет HTTP-ответа) — повод деградировать к черновику:
-          // прямая вставка с фронта запрещена намеренно (публичный INSERT закрыт от ботов и дублей).
-          const httpStatus = httpStatusOf(fnErr);
-          if (httpStatus === undefined) {
-            const email = getEmail();
-            window.location.href =
-              'mailto:' + email + '?subject=' + encodeURIComponent('AZart — ' + workLabel);
-            setOrderStatus({ type: 'info', text: t.orderFunctionDown });
-            resetTurnstile();
-            return;
-          }
-          throw fnErr;
-        }
-        if (!data || data.ok !== true) {
-          throw new Error((data && data.error) || 'order failed');
-        }
-        orderKeyRef.current = null; // заявка сохранена — следующая форма получит новый ключ
-        setOrderStatus(null);
-        setOrderSent(true);
-        setOrder({ name: '', contact: '', workId: 'custom', work: '', message: '', budget: '' });
-        // Сбросить капчу, чтобы повторная заявка прошла свежую проверку.
-        resetTurnstile();
-      } else {
-        const email = getEmail();
-        window.location.href =
-          'mailto:' + email + '?subject=' + encodeURIComponent('AZart — ' + workLabel);
-        setOrderStatus({ type: 'info', text: t.mailDraft });
-      }
-    } catch (err) {
-      resetTurnstile();
-      const httpStatus = httpStatusOf(err);
-      setOrderStatus({
-        type: 'err',
-        text:
-          t.orderFailed +
-          (httpStatus !== undefined ? 'HTTP ' + httpStatus + ': ' : '') +
-          errorMessage(err),
+      // Edge Function — единственный путь заявки (прямой INSERT закрыт RLS).
+      // Без настроенного Supabase invoke = null, и остаётся mailto-черновик.
+      const sb = isSupabaseConfigured ? supabase : null;
+      const invoke: OrderInvoke | null = sb
+        ? (name, opts) => sb.functions.invoke(name, opts)
+        : null;
+      const res = await submitOrderRequest({
+        order,
+        works,
+        lang,
+        customLabel: t.custom,
+        titleOf: (w) => workTitle(w, lang),
+        captchaConfigured: Boolean(TURNSTILE_SITE_KEY),
+        turnstileToken,
+        keyState: orderKeyRef.current,
+        makeKey: makeOrderKey,
+        invoke,
+        email: getEmail(),
       });
+      orderKeyRef.current = res.keyState;
+      // Токен Turnstile одноразовый: после отправки, дошедшей до сервера (успех или любая
+      // ошибка), повтор со старым токеном получил бы 403 — сбрасываем, повтор получит свежий.
+      if ('resetCaptcha' in res && res.resetCaptcha) resetTurnstile();
+      switch (res.kind) {
+        case 'invalid':
+          setOrderStatus({ type: 'err', text: t[res.reason] });
+          break;
+        case 'sent':
+          setOrderStatus(null);
+          setOrderSent(true);
+          setOrder(EMPTY_ORDER);
+          break;
+        case 'mailto':
+          window.location.href = res.href;
+          setOrderStatus({
+            type: 'info',
+            text: res.why === 'functionDown' ? t.orderFunctionDown : t.mailDraft,
+          });
+          break;
+        case 'failed':
+          setOrderStatus({ type: 'err', text: formatOrderFailure(t.orderFailed, res) });
+          break;
+      }
     } finally {
       setOrderSending(false);
     }

@@ -1,4 +1,4 @@
-# AZart (v12.10.2)
+# AZart (v12.10.3)
 
 Галерея Анны Зубарь: флюид-арт и акрил — картины, расписные камни, заказные работы. RU/EN.
 
@@ -7,6 +7,8 @@
 - `src/hooks/` — состояние: `useWorks` (список/удаление/порядок), `useWorkEditor` (форма работы, тонкая обёртка над `workUpload`), `useSiteSettings` (настройки), `useAuth` (сессия/заявки), `useDeepLink` (URL <-> карточка, тонкая обёртка над `deepLinkLogic`), `useOrderForm` (заказ + Turnstile)
 - `src/admin/` — вкладки админки: `WorksTab`, `OrdersTab` (поиск/список/выбор) + `OrderDetailModal` (окно заявки) + `OrderBulkBar` (массовые действия), `SettingsTab`, `LoginForm`
 - `src/workUpload.ts` — сохранение работы с фото (лимиты, загрузка, транзакция, откат), `src/deepLinkLogic.ts` — чистые решения диплинка (без window/React)
+- `src/orderSubmit.ts` — отправка заявки чистой функцией (проверки, idempotency-ключ, вызов Edge Function, разбор ответа); `src/hooks/useOrderForm.ts` применяет её результат к состоянию
+- `.github/workflows/ci.yml` — CI на GitHub Actions (см. «Качество кода»)
 - `src/components/` — страницы: `Header`, `HomePage`, `GalleryPage`, `AboutPage`, `OrderPage`
 - `src/galleryApi.ts` — слой доступа к Supabase для работ (загрузка, сохранение одной транзакцией, удаление, Storage)
 - `src/config.ts` — все магические числа и ключи localStorage (лимиты, размеры фото, таймеры)
@@ -83,6 +85,7 @@ Deno-тесты Edge Functions (send-order-email/idempotency, describe-artwork/e
 ## Качество кода
 - Форматирование — Prettier (`.prettierrc`): `npm run format` (переписать файлы), `npm run format:check` (только проверка).
 - Линтинг — ESLint + react-hooks (`eslint.config.js`): `npm run lint`.
+- CI (`.github/workflows/ci.yml`) на каждый push в `main` и pull request: типы, ESLint, node-тесты, сборка, `check-release`; отдельный job — Deno-тесты Edge Functions (с настоящим `jsr:@std/assert`); `npm audit` не блокирует. Чтобы prebuild-проверка CSP-хоста была настоящей, задайте переменную репозитория `VITE_SUPABASE_URL` (Settings → Secrets and variables → Actions → Variables); без неё проверка пропускается с предупреждением. Проверка форматирования в CI не включена.
 - Форматирование делается отдельным коммитом только форматирования, чтобы диффы дальше были читаемыми. Комментарии не содержат версионных пометок — история в [CHANGELOG.md](CHANGELOG.md) и git.
 
 ## Порядок выкатки (фронт → SQL)

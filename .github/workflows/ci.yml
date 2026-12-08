@@ -1,0 +1,83 @@
+# CI для AZart: те же проверки, что разработчик гоняет локально.
+# Запускается на каждый push в main и на каждый pull request.
+# Форматирование (npm run format:check) сюда намеренно не включено: отдельный шаг,
+# отложен (см. CHANGELOG). Включить: добавить шаг `npm run format:check` в job checks.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Только чтение: CI ничего не пушит и не публикует.
+permissions:
+  contents: read
+
+# Новый push в ту же ветку отменяет ещё идущий прогон.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Типы, ESLint, тесты, сборка, релизный контроль
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      # Node 22: тесты запускаются через --experimental-strip-types (engines: >=22.6).
+      # Кэш npm не включаем: он требует package-lock.json, а в репозитории его нет.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Установка зависимостей
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+      - name: Типы (tsc)
+        run: npm run typecheck
+      - name: ESLint
+        run: npm run lint
+      - name: Тесты (node)
+        run: npm test
+      # prebuild сверяет хост Supabase в public/_headers (CSP) с VITE_SUPABASE_URL.
+      # Задайте переменную репозитория (Settings → Secrets and variables → Actions →
+      # Variables → VITE_SUPABASE_URL), и проверка станет настоящей; без неё она
+      # пропускается с предупреждением, сборка не падает.
+      - name: Сборка (tsc + vite build)
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      - name: Релизный контроль (обязательные файлы, версии)
+        run: npm run check-release
+
+  deno:
+    name: Edge Functions (Deno)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      # Здесь jsr.io доступен, поэтому тесты идут с настоящим jsr:@std/assert.
+      - name: Тесты Edge Functions
+        run: deno test supabase/functions/
+
+  audit:
+    name: npm audit (не блокирует)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Новая уязвимость в зависимости не должна красить каждый коммит:
+    # результат смотрим в логе, merge не блокируется.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm audit --omit=dev
