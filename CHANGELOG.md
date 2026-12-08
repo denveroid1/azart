@@ -1,261 +1,159 @@
-## 12.11.0 — техническое обновление, форматирование и укрепление надёжности
-
-- **Единое форматирование**: весь проект приведён к форматированию Prettier. Добавлена проверка `format:check` для контроля стиля.
-- **Техническая документация и комментарии**: комментарии разработчика и технические описания приведены к английскому языку; пользовательские тексты и RU/EN-интерфейс не менялись.
-- **CORS в Edge Functions**: общие CORS-заголовки вынесены в `_shared/cors.ts`; для функций явно разрешены используемые методы и заголовок `x-cron-secret`.
-- **Supabase Storage**: очистка осиротевших файлов выполняется пакетами не более 1 000 путей за запрос; при ошибке обработка останавливается.
-- **Cloudflare Turnstile**: неудачная загрузка скрипта больше не оставляет отклонённый Promise в кэше — повторная попытка загрузки возможна.
-- **Ответ на заявку**: адрес для `mailto:` проверяется как один корректный email; CRLF и попытки добавить получателей или заголовки отклоняются.
-- Добавлены тесты для CORS, пакетной очистки Storage, повторной загрузки Turnstile и проверки `mailto:`.
-- Поведение пользовательского интерфейса и схема БД не менялись; SQL-миграция не требуется.
-
-## 12.10.3 — отправка заявки вынесена и покрыта тестами, CI, укрепление workUpload
-
-- **`orderSubmit.ts` (новый)**: вся логика отправки заявки из `useOrderForm` — проверка полей и капчи, idempotency-ключ, вызов Edge Function, разбор ответа — чистой функцией `submitOrderRequest`. Результат — данные (`invalid | sent | mailto | failed` + `keyState` + `resetCaptcha`), а не побочные эффекты; хук стал тонкой обёрткой над React-состоянием. 15 тестов: потерянный ответ → повтор с тем же ключом → после успеха новый ключ; правка формы → новый ключ; 403 капчи, 500 и 404 не маскируются под mailto (регрессия 12.3); ответ без `ok:true`; исключение `invoke`; режим без Supabase; обе ветки `makeOrderKey` проходят настоящий серверный `parseIdempotencyKey`.
-- **`workUpload.ts`**: (а) `newFileStamp()` — запасной вариант без `crypto.randomUUID` больше не `'f' + Date.now()` (два файла в одну миллисекунду получали одно имя), а время + случайный суффикс; тест на 1000 вызовов. (б) Удаление старых файлов ПОСЛЕ успешного RPC — в отдельном `try/catch`: исключение из `removePaintingFiles` больше не превращает уже сохранённую работу в «ошибку сохранения» (тест падает без этой обёртки). (в) Тест: сбой отката файлов не подменяет исходную ошибку. Отдельная обёртка вокруг `cleanupUnreferencedUploads` не нужна — функция сама ловит все исключения, лишний `try/catch` убран.
-- **CI**: `.github/workflows/ci.yml` — на push в `main` и PR: типы, ESLint, node-тесты, сборка (с prebuild-проверкой CSP-хоста, если задана переменная репозитория `VITE_SUPABASE_URL`), `check-release`; отдельный job Deno-тестов; `npm audit` не блокирует. Прогнан `actionlint`. Проверка форматирования не включена (отложена).
-- `check-release`: в обязательные файлы добавлены `orderSubmit.ts`, `orderSubmit.test.ts` и `ci.yml`.
-- Поведение сайта не менялось (кроме двух защит `workUpload` выше), SQL не нужен. 99 node-тестов (было 81).
-
-## 12.10.2 — фикс падений workUpload.test.ts + настоящий баг отката
-
-- **Прод, настоящий баг (пойман тестом)**: в `workUpload` при падении thumb `uploadWorkImagePair` возвращал `paths=[full]`, но вызывающий код делал `throw` раньше `uploadedPaths.push(...)` — и full оставался сиротой в Storage до крона, вопреки комментарию в `galleryApi` («вызывающий код удалит уже загруженный full»). Теперь пути регистрируются ДО проверки ошибки: `uploadedPaths.push(...up.paths)` идёт первым, потом `if (up.error) throw`. Тест «падение thumb второго файла» теперь даёт bucket 0, а не 1.
-- **Тест «успех»**: `image_url` — это `getPublicUrl(path)` (`https://fake/full_<stamp>.jpg`), а не имя файла, поэтому `includes('compressed-a.png')` не могло пройти никогда. Теперь URL проверяется по форме `full_*.jpg`/`thumb_*.jpg`, а «сжатость» — по значениям bucket (имена сжатых файлов).
-- **Тест «редактирование»**: URL старых фото в тесте были `https://fake/full_old2.jpg` без `/paintings/`, а `storagePathFromUrl` извлекает путь только после маркера `/<bucket>/` и возвращал null — удалённое фото не попадало в `toRemove`. В тесте URL приведены к виду `https://fake/paintings/full_old2.jpg`, как в проде.
-- Поведение сайта, кроме отката при падении thumb (теперь full чистится сразу, а не через крон), не менялось. SQL не нужен.
-
-## 12.10.1 — фикс typecheck 12.10.0
-
-- `useDeepLink.ts`: возвращён импорт `workPath` из `router.ts` — потерялся при выносе решений в `deepLinkLogic` (12.10), а `openWork` остался в хуке и по-прежнему строит путь через `workPath`. Других потерь при выносе нет: `findWork`/`PAGE_PATHS` хуку больше не нужны.
-- `workUpload.test.ts`: фейк `from()` дополнен до полного `GalleryTableBuilder` — `update`/`delete`/`upsert` (только для типа, тест их не вызывает) и `FakeQuery` с `select`/`order`/`range`/`eq`/`in`/`maybeSingle`/`then`, как в `galleryApi.test.ts`. Реально тест трогает только `select().in()` (проверка ссылок в откате).
-- Поведение не менялось, SQL не нужен.
-
-## 12.10.0 — OrdersTab разбит, handleUpload и диплинк покрыты тестами
-
-- `OrdersTab.tsx` (477 строк) разбит на три файла: сама вкладка — поиск, список, выбор, подтверждение удаления одной заявки; `admin/OrderDetailModal.tsx` — окно заявки (своё состояние: подтверждение удаления, удаление, «скопировано», Escape закрывает окно здесь же, таймер «скопировано» теперь чистится при размонтировании); `admin/OrderBulkBar.tsx` — массовые действия (своё состояние: подтверждение массового удаления, удаление, отметка прочитанными; скролл к подтверждению переехал сюда же). Поведение не менялось: тексты, классы, порядок действий — те же.
-- `useWorkEditor.handleUpload` вынесен в чистую `workUpload.uploadWorkPhotos` (12.10): лимиты, сжатие, загрузка пар, транзакция, удаление старых фото, откат. Хук — тонкая обёртка: guards (Supabase, imagesFailed), тексты, сброс формы. `compress` — параметром: в браузере настоящий `compressImage`, в тестах подмена без canvas.
-- `useDeepLink`: решения вынесены в чистые `deepLinkLogic.resolveRouteWork` / `closeSelectedTarget` (без window/React, `currentPathname` и `selectedId` — параметрами). Хук — тонкая обёртка: состояние, эффекты, `navigate`/`history.back()`. Поведение не менялось.
-- Новые тесты: `workUpload.test.ts` — успех (kept первыми), падение RPC → откат удаляет загруженные файлы, падение thumb второго файла → откачено всё, файл больше лимита → отказ до единого байта без сети, без фото / больше лимита фото, редактирование — удалённое старое фото стёрто из Storage; `deepLinkLogic.test.ts` — канонический слаг, id → слаг, чужая категория → своя, неизвестный ключ и скрытая работа → назад на категорию, waiting, clearSelected, закрытие: none/back/replace.
-- `check-release` REQUIRED дополнен новыми файлами (модалка, bulk-бар, `workUpload`, `deepLinkLogic`, оба теста).
-
-## 12.9.8 — check-release: понятное сообщение про .env
-
-- `check-release` на каталоге с локальным `.env` падал с загадочным «настоящий .env в дереве». Это НЕ ошибка архива: в zip `.env` нет (проверено — 85 файлов, есть только `.env.example`), файл туда положил сам пользователь для локального запуска. Чек прав: `.env` с секретами в релиз попадать не должен.
-- Сообщение сделано actionable: объясняет, что `.env` нужен только локально, и как проверить правильно — либо убрать его из каталога релиза, либо проверять архив (`node scripts/check-release.mjs --zip AZart-vX.Y.Z.zip`). Правильный путь релиза (`release.sh` → `git archive` → `check-release --zip`) `.env` вообще не видит: `.gitignore` его исключает.
-
-## 12.9.7 — typecheck: uploadErrorThumb везде, а не только в flags
-
-- `galleryApi.test.ts:91,172` — `uploadErrorThumb` использовался, но не был объявлен в `flags`. При разборе оказалось хуже: в архиве 12.9.6 флага тоже не было, а заодно отсутствовали и проверка thumb в фейке, и s3-кейс в тесте — вторая правка 12.9.6 («добавить падение thumb») тоже молча не дошла до zip. Теперь все три места на месте: `flags`, проверка в фейковом `upload`, `f.flags.uploadErrorThumb = true` + ожидание `paths: ['full_s3.jpg']` в тесте.
-- Причина цепочки 12.9.5 → 12.9.7: замены строк без проверки результата. Отныне каждая замена в релизном скрипте заканчивается assert-проверкой, что строка действительно изменилась, а финальный zip перечитывается и сверяется по всем затронутым местам.
-
-## 12.9.6 — typecheck: импорт uploadWorkImagePair, upload в фейке теста
-
-- `useWorkEditor.ts:94` — `uploadWorkImagePair` вызывался, но не был импортирован: в 12.9.5 замена строки импорта не сработала (импорт в одну строку, а не в две, как ожидала правка), вызов остался без импорта. Импорт добавлен, заодно поправлен устаревший комментарий в шапке файла («upload напрямую» — теперь пара грузится через `galleryApi`).
-- `galleryApi.test.ts:83` — фейковый `storage.from()` не имел `upload`, который появился в `GalleryStorageBucket` в 12.9.5. Фейк дополнен `upload` (пишет в fake-bucket, умеет `flags.uploadError`), иначе тип `GalleryClient` не сходится.
-- Новый тест `uploadWorkImagePair`: успех — пути + URL, ошибка загрузки — `error` и пустые `paths`/`images`. Фейк без теста на `upload` — та же ловушка, что и с импортом: молча расходится с интерфейсом.
-
-## 12.9.5 — check-release чинится, Storage без литералов, размеры до загрузки
-
-- `check-release` теперь проходит на распакованном дереве: восстановлены `.env.example`, `.gitignore`, `.prettierrc`, `.prettierignore` (потерялись при сборке прошлого zip — в архиве 12.9.3 они есть), удалены дубликаты `*_1.*` (`public/*_1.*`, `src/hooks/useWorks_1.ts`).
-- `package-lock.json` убран из REQUIRED в `check-release`: его нет ни в одном архиве, а `.gitignore` его не исключает — значит, он не закоммичен, и чек требовал несуществующий файл. Проверка на месте: `git ls-files package-lock.json` — пусто, значит, файла в репозитории нет. Если он появится — вернуть его в REQUIRED.
-- `useWorks_1.ts` не был просто копией: в нём была строка `reportError(res.galleryError, 'loadWorks')` + импорт. Вывод ошибки загрузки в консоль полезен — строка перенесена в `useWorks.ts`, копия удалена. Остальные `*_1.*` были побайтово идентичны оригиналам.
-- `useWorkEditor`: четыре литерала `'paintings'` для Storage заменены. Загрузка пары full+thumb вынесена в `galleryApi.uploadWorkImagePair` — bucket только там, через `STORAGE_BUCKET`. Оставшийся `'paintings'` в редакторе — id категории, не Storage.
-- Проверка размера файлов перенесена ДО начала загрузки: раньше файл больше лимита, идущий вторым, оставлял первый уже загруженным в Storage (его подбирал крон через 6 часов). Теперь отказ — до единого байта.
-
-## 12.9.4 — useWorks разбит на три хука, версия снова в README/VERSION
-
-- `src/hooks/useWorks.ts` (362 → 168 строк) — только список: загрузка, удаление одной/нескольких работ, порядок (`persistOrder`/`move`/`onDrop`), `adminCat`.
-- Новый `src/hooks/useWorkEditor.ts` — только форма: `editing`/`form`/`files`/`keptIds`/`uploading`/`msg`/`showForm`, `openAddForm`/`openEditForm`/`closeForm`/`handleUpload`. Список не владеет, получает `works` параметром, после сохранения просит перезагрузку через `onSaved`.
-- Новый `src/hooks/useSiteSettings.ts` — только настройки: `settings`/`settingsLoadError`, `applyLoaded`, `handleSaveSettings`. Загрузка осталась одним запросом `loadWorks`: настройки передаются сюда через `applyLoaded`, второго запроса нет.
-- `App` компонует три хука; `AdminPanel`/`WorksTab`/`SettingsTab` получают отдельные группы (`worksApi`/`editor`/`settingsApi`) вместо одного `worksApi` на всё. Поведение не менялось.
-- Исправление typecheck: `useWorkEditor` не использует язык — `lang` убран из вызова в `App.tsx`, а не добавлен в тип хука.
-- Версионирование: `src/version.ts` → `12.9.4`, заголовок `README` → `(v12.9.4)`, файл `VERSION` восстановлен (`12.9.4`). `check-release` теперь проверяет и `VERSION`. Имя архива — просто `AZart-v12.9.4.zip`, без имени изменения.
-
-## 12.9.3 — Качество: мёртвый код, пустые catch, форматирование
-
-- Убран `ORPHAN_MIN_AGE_HOURS` из клиентского `config.ts` (используется только в Edge Function).
-- Пустые `catch` объяснены комментариями: почему молчание безопасно в каждом месте.
-- Часть файлов приведена к единому форматированию.
-
-## 12.9.2 — AdminPanel разбит на вкладки, пропсы сгруппированы
-
-- `src/admin/AdminPanel.tsx` (366 строк, ~35 пропсов) — теперь только оболочка: Modal, шапка, таб-бар, состояния загрузки/без доступа, Escape. Секции уехали в `WorksTab`, `OrdersTab`, `SettingsTab`, логин — в `LoginForm`; локальное состояние каждой вкладки живёт в ней самой.
-- `App` передаёт `auth={auth}` и `worksApi={worksApi}` целиком (то, что возвращают `useAuth`/`useWorks`) + три навигационных колбэка (`onLogout`, `onClose`, `onGoHome`). Всего 8 пропсов вместо ~35. Новые типы `AuthState`/`WorksState` — `ReturnType` хуков.
-- Поведение не менялось: порядок Escape (деталь заявки → панель; `.formModal`/`.orderDetailModal` как стопоры), скролл к подтверждению, чистка «мёртвых» id в выборах — те же эффекты, но внутри вкладок.
-
-## 12.9.1 — Релиз через git archive + check-release, восстановлены потерянные файлы
-
-- В архиве 12.9.0 не было `supabase.sql` (он есть в репозитории — его не включил список файлов ручной сборки zip), а `.env.example`, `.gitignore`, `.prettierrc` и `.prettierignore` отсутствовали уже на диске: README их упоминает, а файлов не было. Все четыре восстановлены из архива 12.6.3 (последний плоский архив, где они есть), `supabase.sql` — актуальный с диска.
-- `scripts/check-release.mjs` — проверка релиза без зависимостей: обязательные файлы, отсутствие дубликатов `*_N`, отсутствие zip/`.env` в дереве, согласованность версии (`src/version.ts` / CHANGELOG / README), `.env.example` без секретов, `supabase.sql` с каноническими маркерами. Работает на каталоге и на zip (`--zip`).
-- `scripts/release.sh` — единственный способ собрать архив: `git archive` из чистого HEAD + `check-release --zip`. Ручная сборка zip запрещена: в 12.8.3 и 12.9.0 она молча теряла/подменяла файлы.
-- `npm run check-release`, `npm run release` в package.json.
-
-## 12.9.0 — Единообразие: config, errors, cast, импорты
-
-- `src/config.ts` — все магические числа и ключи в одном месте: `MAX_PHOTOS_PER_WORK`, `MAX_UPLOAD_FILE_SIZE_BYTES`, `IMAGE_FULL/THUMB_MAX_SIDE_PX` + качества JPEG, `GALLERY_IMAGES_PAGE_SIZE`, `SORT_ORDER_STEP`, `LATEST_WORKS_COUNT`, `STORAGE_BUCKET`, `STORAGE_LIST_LIMIT`, `COPIED_EMAIL_RESET_MS`, `ORPHAN_MIN_AGE_HOURS`, ключи localStorage. Литералов этих значений в коде больше нет.
-- `src/storage.ts` — единственный модуль, трогающий localStorage напрямую: `getLocalStorage` + `safeGetItem`/`safeSetItem`/`safeRemoveItem` (весь try/catch для localStorage живёт только здесь). `App.tsx` (язык) и `useWorks` (черновик) переведены на safe-хелперы.
-- `src/errors.ts` — единая функция для сообщений об ошибках: `reportError`/`reportWarning` (лог), `notifyUser` (пользователю, вместо разбросанных alert), `errorMessage` и `httpStatusOf` (вместо `err as Error` / `err as { context... }`).
-- Касты: `as any` в коде не было; все `as unknown as` сведены в один `unsafeCast<T>` в `src/cast.ts` (граница Supabase). `parseSettings` переписан без каста (`in`-гвард + `Object.assign`).
-- Импорты: единый стиль — реальные расширения везде (`.ts`/`.tsx`), `.js`-алиасы для TS-модулей убраны из всего `src` (tsconfig уже разрешает `.ts` через `allowImportingTsExtensions`).
-- `cleanup-storage-orphans`: 6 часов выражены как `ORPHAN_MIN_AGE_HOURS` — зеркало `config.ts` (функция деплоится отдельно, `src/config.ts` туда не импортировать; при изменении менять в обоих местах).
-
-## 12.8.3 — Пересборка: правки 12.8.1 заново в архиве
-
-- В архив 12.8.2 по ошибке попал старый код `OrderPage` и `useDeepLink` (правки 12.8.1 не дошли до zip). В 12.8.3 все правки переприменены и проверены по содержимому самого архива: TS2322 в `OrderPage` исправлен, `setMenuOpen` в зависимостях `useDeepLink`, гвард `import.meta.env` в `turnstile.ts` / `supabaseClient.ts` на месте.
-
-## 12.8.2 — Фикс падения `npm test` на `import.meta.env`
-
-- `turnstile.ts`: `import.meta.env.VITE_TURNSTILE_SITE_KEY` падало с `TypeError` при импорте под Node — `import.meta.env` существует только под Vite. Добавлен `typeof import.meta.env === 'object'`-гвард; ветка чтения ключа — обычное статическое `import.meta.env.VITE_*`, которое Vite гарантированно подставляет при сборке (поэтому `?.` не используется — его статическая подстановка не гарантирована).
-- `supabaseClient.ts`: тот же незащищённый паттерн на `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` — тесты его не импортировали, поэтому он пока не падал. Защищён тем же гвардом.
-- `turnstile.test.ts`: регрессионный тест — импорт модуля под Node не падает, `TURNSTILE_SITE_KEY === ''`.
-
-## 12.8.1 — Фиксы typecheck/lint + плоский архив
-
-- `OrderPage`: TS2322 — пропс `turnstileBoxRef` теперь `{ current: HTMLDivElement | null }` + callback-ref в JSX вместо `ref={turnstileBoxRef}`. В установленных `@types/react` JSX-`ref` ждёт `RefObject<HTMLDivElement>` (current без null), а `useRef<HTMLDivElement | null>` даёт `current: null`. Каста нет.
-- `useDeepLink`: ESLint `exhaustive-deps` — `setMenuOpen` добавлен в зависимости эффекта Escape.
-- Архив плоский: файлы в корне zip, без папки `AZart-clean-v12.8-ts/` внутри — распаковка больше не даёт двойной вложенности.
-
-## 12.8 — Хуки и страницы, App — сборщик
-
-- `src/hooks/useWorks.ts`: работы/настройки/форма — `load`, `handleSaveSettings`, `handleUpload`, `handleDelete`, `handleBulkDelete`, `persistOrder`/`move`/`onDrop`, `openAddForm`/`openEditForm`/`closeForm`, `adminCat`. `persistSeq` — module-level в хуке. Поведение 1:1, включая DEMO, alert'ы и «Storage только после успеха RPC».
-- `src/hooks/useAuth.ts`: сессия, проверка админа (fail CLOSED), вход/выход, заявки (`loadOrders`, mark-read, delete, bulk). `adminLogout(pageBeforeAdmin)` — выход без редиректа на главную.
-- `src/hooks/useDeepLink.ts`: `route`/`page`/`adminOpen`/`pageBeforeAdmin`, `selected`, `openWork`/`closeSelected`/`goSelected`, `selectedCatWorks`/`selectedIdx`, `publicWorks`, Escape (меню раньше карточки), popstate, синхронизация карточки с URL (канонизация слага/категории), блокировка скролла body.
-- `src/hooks/useOrderForm.ts`: поля формы, `submitOrder` (Edge Function, idempotency-ключ, `context.status`, mailto-деградация только без HTTP-ответа), `openOrder`, `copyEmail`, `clearStatus`, Turnstile-эффект на `active` (page === 'order').
-- `src/components/Header.tsx`: шапка + бургер + фон меню. Состояние меню осталось в App — Escape в useDeepLink закрывает меню раньше карточки, как было.
-- `src/components/HomePage.tsx` / `GalleryPage.tsx` / `AboutPage.tsx` / `OrderPage.tsx`: JSX переехал из App без изменений разметки и классов.
-- `src/App.tsx`: ~150 строк — язык, меню, производные списки (`latestWorks`, `filtered`, `heroWork`, `aboutVideoEmbed`), `goTo`, рендер. Футер остался в App (не в scope 12.8).
-- `src/turnstile.ts`: экспорт `TURNSTILE_SITE_KEY` — ключ нужен и хуку, и OrderPage (условный виджет и disabled кнопки).
-- Поведение не менялось — только разрез по файлам.
-
 # CHANGELOG — AZart
 
-История версий. Новые — сверху, старые — снизу. Запись описывает только то, что поменялось в этой версии.
+Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
-## 12.6.3
+## 12.11.0 — Reliability, formatting, and technical improvements
 
-- `npm run typecheck` / `npm run lint` — чисто.
-- `WorkDetailModal.tsx`: `goPhoto` реально переведён на `useCallback([photos.length])` и добавлен в зависимости эффекта клавиатуры. В 12.6.2 в файл попал только импорт `useCallback`, а сама функция осталась обычной — отсюда `TS6133` и предупреждение про зависимость.
-- `App.tsx`: `eslint-disable-next-line` для route-эффекта заменён на блочный `/* eslint-disable ... */` / `/* eslint-enable ... */` вокруг эффекта. `exhaustive-deps` репортит на закрывающей строке `}, [deps]);`, а не на `useEffect`, поэтому построчная директива не подавляла предупреждение и сама помечалась как unused.
+- **Consistent formatting:** Applied Prettier formatting across the project and added the `format:check` verification script.
+- **Technical documentation:** Developer comments and technical descriptions are now in English. User-facing copy and the Russian/English interface remain unchanged.
+- **Edge Function CORS:** Added shared CORS headers in `_shared/cors.ts`; explicitly allowed the required methods and the `x-cron-secret` header.
+- **Supabase Storage:** Orphan cleanup now removes files in batches of up to 1,000 paths per request and stops if a batch fails.
+- **Cloudflare Turnstile:** A failed script load no longer leaves a rejected Promise cached, so a later retry can succeed.
+- **Order replies:** The `mailto:` recipient is validated as a single email address. CRLF characters and attempts to inject extra recipients or headers are rejected.
+- Added tests for CORS, batched Storage cleanup, Turnstile retries, and `mailto:` validation.
+- No UI behavior or database schema changes; no SQL migration required.
 
-## 12.6.2
+## 12.10.3 — Order submission extraction, CI, and safer uploads
 
-- `npm run typecheck`: `TS2448/TS2454` — `closeSelected` использовался в эффекте клавиатуры раньше объявления. `function`-declaration была hoisted, а `const ... = useCallback(...)` — нет. Блок «история карточки» (`openedFromAppRef` + `openWork` + `closeSelected`) переехал выше эффекта клавиатуры. Поведение не менялось.
+- Extracted order submission from `useOrderForm` into the testable `submitOrderRequest` function in `orderSubmit.ts`. It handles validation, CAPTCHA, idempotency keys, the Edge Function call, and response parsing. Added 15 tests covering retries, key reuse and renewal, CAPTCHA and HTTP errors, missing success flags, invocation failures, and the no-Supabase mode.
+- Improved `workUpload.ts`: generated file stamps now include a random suffix when `crypto.randomUUID` is unavailable; cleanup after a successful RPC can no longer turn a saved work into a reported save failure; rollback failures preserve the original error.
+- Added GitHub Actions CI for type checking, ESLint, Node tests, build, release checks, and a separate Deno test job. Validated the workflow with `actionlint`. Formatting checks were deferred.
+- Added the new order submission files and CI workflow to the required release files.
+- No intended site behavior changes beyond the upload safety fixes; no SQL required. Node test count increased from 81 to 99.
 
-## 12.6.1
+## 12.10.2 — Upload rollback bug fix and test corrections
 
-- `npm run lint` — чисто, без ошибок и предупреждений.
-- `scripts/check-csp-host.mjs`: в `eslint.config.js` добавлен override с node-globals (`process`, `console`, `URL`) для `scripts/**/*.mjs`.
-- `exhaustive-deps`: `load`, `loadAllWorkImages`, `loadOrders`, `closeSelected` (`App.tsx`) и `goPhoto` (`WorkDetailModal.tsx`) — через `useCallback` с честными зависимостями; `navigate` — импорт из `router.js`, стабилен. Единственное намеренное исключение — route-эффект в `App.tsx` (`selected` не в зависимостях, эффект запускается сменой `route`/`works`): помечено `eslint-disable-next-line` с объяснением.
-- `prefer-const`: `uploadedPaths` в `handleSave` — `const` (только `push`, переназначения нет).
-- `no-unused-vars`: `catch(e)` в `openAddForm` — `catch {` (параметр не использовался).
-- `no-empty`: пустые `catch {}` в `storage.ts` — внутри комментарий, почему глотаем ошибку `localStorage`.
+- Fixed a real orphan-file bug: when thumbnail upload failed, the already-uploaded full-size image was not registered for rollback. Uploaded paths are now recorded before checking the error, so the file is removed immediately instead of waiting for the cleanup cron.
+- Corrected upload tests to validate public image URLs and compressed filenames separately.
+- Fixed edit-flow test fixtures to use Storage URLs in the same format as production.
+- No other site behavior changes; no SQL required.
 
-## 12.6
+## 12.10.1 — Type-check fix
 
-- Качество, без изменения поведения: Prettier + ESLint (react-hooks) — `.prettierrc`, `eslint.config.js`, скрипты `format` / `format:check` / `lint`, devDependencies в `package.json`.
-- Комментарии: убраны все версионные пометки (`vX.Y.Z`) — комментарий объясняет «зачем», а не «когда». История живёт в git и в этом файле.
-- История версий переехала из README в CHANGELOG.md; README — только запуск, настройка и деплой.
-- Форматирование: следующим отдельным коммитом — `npm run format` (Prettier). В этом коммите пробелы и переносы не трогались, чтобы дифф форматирования был чистым.
+- Restored the `workPath` import in `useDeepLink.ts`; `openWork` still uses it to build canonical paths.
+- Completed the fake Supabase query builder in `workUpload.test.ts` so it matches the production interface.
+- No behavior changes; no SQL required.
 
-## Ранее
+## 12.10.0 — Admin order tabs split and upload/deep-link logic tested
 
-- v12.5.1: фикс v12.5.0 — иконки в icons.tsx были без export (в App.tsx они были локальными функциями), typecheck падал с TS2459/TS6133. Добавлен export ко всем пяти. Больше ничего не менялось.
-- v12.5.0: (качество, без изменения поведения) Заход 1: иконки IcoPalette/IcoYT/IcoFB/IcoTG/IcoMail вынесены из App.tsx в src/icons.tsx побайтово. App.tsx: 908 -> 902 строки. Проверено: мёртвых экспортов в проекте нет (все «неиспользуемые» — используются в своих же файлах), console.* в App.tsx — осознанное логирование ошибок загрузки, а не отладочный мусор.
-- v12.4.13: (аудит SQL injection / XSS) XSS: WorkDetailModal больше не кладёт сырой youtube_url из базы в href — javascript:-URL выполнился бы по клику. Ссылка «Смотреть» строится только из проверенного youtubeIdFromUrl (ID 11 символов, хост из белого списка), невалидный URL — ссылка не рендерится. Остальное по аудиту в норме: ни одного dangerouslySetInnerHTML/innerHTML, весь текст через React (экранируется), SQL только статичный с параметрами, CSP без unsafe-inline в script-src.
-- v12.4.12: (по аудиту v12.4.11) 1) История браузера: открытие карточки — push, листание стрелками — replace, закрытие карточки, открытой из приложения, — history.back(), прямого захода по ссылке — replaceState на категорию; канонизация диплинка тоже replace. «Назад» после закрытия крестиком больше не открывает ту же карточку. 2) pathFromUrl (Edge Function очистки) и storagePathFromUrl: битый % в URL теперь возвращает null вместо URIError, который обрывал всю очистку. 3) probeFilesExist: без сессии возвращает null для всех файлов вместо «исчез» — list() под RLS без сессии даёт пустой список без ошибки, и очередь очистки больше не сбросится при истёкшей сессии админа.
-- v12.4.11: (по аудиту v12.4.10) 1) Коллизии слагов считаются только внутри категории: /paintings/sea-breeze и /stones/sea-breeze больше не заставляют обе работы падать на UUID. 2) README: заголовок порядка выкатки исправлен на (фронт → SQL) — он противоречил шагам; процедурные упоминания v12.4.8 обновлены до актуальной версии (история версий не трогалась); в чеклист после деплоя добавлена проверка ссылок после переименования работы.
-- v12.4.10: 1) Ссылки на работы — с английским именем: канонический URL теперь /paintings/sea-breeze вместо /paintings/<uuid>. ID по-прежнему принимается и канонизируется в слаг; если два видимых произведения делят один слаг — у обоих ключ id. Оговорка: переименование title_en меняет URL, старые слаг-ссылки уйдут на страницу категории (ID-ссылки продолжат работать). 2) cleanupUnreferencedUploads: если removePaintingFiles не удалил файлы — возвращает false вместо true, поведение предсказуемо (результат вызывающим кодом пока не используется, не удалённые файлы всё так же уходят в очередь повторной очистки).
-- v12.4.9: фикс typecheck (TS1128 на App.tsx:884). Причина — хвост из v12.4.7: при удалении старого probeFilesExist из App.tsx в теле компонента остались `return out;` и лишняя `}`, которая досрочно закрывала компонент. Обе строки удалены, сама проверка живёт в storage.ts (v12.4.7). Других изменений нет.
-- v12.4.8: (решение по итогам аудита v12.4.6) старые RPC save_work и save_work_images УДАЛЕНЫ окончательно: из supabase.sql убраны их определения, добавлен DROP-блок для живой базы. Обратной совместимости нет — откат на старый фронт требует сначала восстановить RPC из архива v12.4.7. Порядок выкатки в README переписан: сначала деплой фронта и проверка сохранения, потом DROP.
-- v12.4.7: (по аудиту v12.4.6) 1) probeFilesExist: list() теперь вызывается в директории файла, а не всегда в корне — вложенные файлы (legacy/...) больше не считаются исчезнувшими; probe вынесен в storage.ts и покрыт тестами с fake-клиентом. 2) Диплинки: findWork учитывает категорию из URL, слаг и чужая категория канонизируются в /<category>/<id> через workPath. 3) ОТКАТ решения v12.4.6: старые RPC save_work (с размерами) и save_work_images ВОЗВРАЩЕНЫ в supabase.sql, DROP-блок удалён — удалять их будем только после проверки v12.4.7 на рабочем сайте. Если DROP из v12.4.6 уже был выполнен на живой базе — выполните весь обновлённый supabase.sql, он восстановит старые RPC.
-- v12.4.6: 1) CSP: challenges.cloudflare.com добавлен в connect-src — Turnstile делает проверку токена туда, без этого браузер мог молча резать запросы виджета. 2) Удалены старые RPC save_work (обе перегрузки) и save_work_images из supabase.sql + DROP-блок для живой БД; фронт с v12.3 вызывает только save_work_with_images. 3) Ошибка загрузки site_settings теперь показывается в админке (settingsLoadFailed), а не молча подменяет настройки дефолтами. 4) Тесты: `npm test` запускает все src/*.test.ts (включая dims.test.ts), `npm run test:deno` — все Edge Functions; extractJson (describe-artwork) и pathFromUrl (cleanup-storage-orphans) вынесены в отдельные модули и покрыты Deno-тестами. ВАЖНО: DROP из этого пункта отменён в v12.4.7, но снова введён в v12.4.8 — см. актуальный порядок в разделе «Порядок выкатки».
-- v12.4.5: убран черновик формы azart-form-draft: при открытии «Добавить работу» форма всегда чистая (раньше недописанный текст жил в localStorage бессрочно и через дни выглядел как «заполнено непонятно чем»). Убраны автосохранение при каждом изменении, восстановление при инициализации и при открытии формы; openAddForm заодно стирает legacy-ключ, если он остался в браузере от старых версий.
-- v12.4.4: удалён public/_redirects: wrangler deploy падал с Invalid _redirects configuration, Line 3: Infinite loop detected (code 100324) — Cloudflare считает правило /* -> /index.html 200 зацикливающимся. Файл был лишним: SPA fallback уже включён в wrangler.jsonc через not_found_handling: single-page-application, прямые ссылки /paintings/<id> продолжают работать. После обновления обязательно npm run build заново (иначе в dist останется старый _redirects) и wrangler deploy.
-- v12.4.3: проверка исчезновения файлов переведена с HEAD на Storage API list(): HEAD по публичному URL Supabase Storage возвращает 400 всегда (HEAD там не реализован), поэтому файлы вечно считались живыми, очередь pending cleanup никогда не чистилась и каждый load спамил 400. Теперь: нет записи в list() — файл исчез, есть — жив, ошибка — неизвестно (считаем живым). Застрявшие 6 файлов из очереди разберутся при первом запуске после деплоя. storage.ts/test: isStorageRemoveComplete и splitGoneAlive переведены со статусов на флаги существования (boolean|null).
-- v12.4.2: хотфикс: в v12.4 глобальная замена setSelected(w) -> openWork(w) задела и тело самого openWork, он вызывал сам себя (RangeError). Тело возвращено на setSelected(w); остальные точки вызова openWork проверены — они корректны.
-- v12.4.1: typecheck: фиктивные работы в router.test.ts типизированы как Work — литералы 'paintings'/'available' больше не выводятся как string. Логика диплинков не менялась.
-- v12.4: диплинки на работы: /paintings/<id> (и /stones/, /various/) открывает карточку работы; канонический URL — по id (не ломается при правке названия), слаг по названию (транслит) принимается как алиас. Клик по карточке, листание в модалке, Esc/закрытие и кнопки браузера обновляют URL. Скрытые работы по прямой ссылке не открываются. SPA fallback — через not_found_handling: single-page-application в wrangler.jsonc (public/_redirects удалён в v12.4.4: Cloudflare отклонял /* -> /index.html 200 как зацикливающееся правило, код 100324). Без изменений в SQL.
-- v12.3.3: catch теперь не отличает «ссылок нет» от «запрос не удался»: supabase-js при сетевой ошибке возвращает { data: null, error }, а не бросает исключение, и старая проверка по data считала бы все файлы нессылочными. Проверка вынесена в cleanupUnreferencedUploads: error смотрится у обоих запросов (по image_url и thumb_url), при ошибке любого — ничего не удаляется, сирот подбирает крон; alert показывается всегда. check-csp-host читает запасные .env.production и .env.local в порядке приоритета Vite (после process.env).
-- v12.3.2: typecheck: в catch handleUpload сужение supabase вынесено в локальную const sb (сужение из if не действует в колбэках map/filter), неиспользуемый параметр фильтра переименован в _. Логика проверки ссылок не менялась.
-- v12.3.1: (1) check-csp-host читает process.env.VITE_SUPABASE_URL ПЕРВЫМ (.env — только запасной): на Cloudflare переменных в .env нет, раньше скрипт молча пропускал проверку. (2) catch в handleUpload не удаляет загруженные файлы вслепую: сначала проверяет, нет ли их URL в work_images (RPC мог закоммитить, а ответ потеряться) — удаляются только файлы без ссылок; если проверка упала, не удаляется ничего, сирот подбирает крон. (3) Баннер про блокировку редактирования показывается только при открытой админке (adminOpen && isAdmin), посетители его не видят. (4) Формулировка баннера: «пока фото не загрузятся» вместо «до перезагрузки страницы» — флаг сбрасывается при любом успешном load(). Старые save_work / save_work_images пока остаются в базе для отката — удалить их можно только после подтверждения, что деплой v12.3.1 стабилен и откат фронта не понадобится.
-- v12.3: (1) Ошибка work_images больше не молча даёт «0 фото»: loadAllWorkImages возвращает failed, при failed список не используется (пусто вместо частичного), редактирование блокируется (баннер + alert). (2) Один RPC save_work_with_images: галерея + флаги + фото + обложка из первого фото — одна транзакция; откат галереи в catch удалён (не нужен). (3) save_work_images и save_work_with_images: проверка 1..3 фото на сервере. (4) CSP: script-src без 'unsafe-inline'; комментарии # вынесены из блока /* в _headers; prebuild-скрипт scripts/check-csp-host.mjs сверяет хост Supabase в _headers с VITE_SUPABASE_URL. (5) Шрифты: @import из CSS → <link> + preconnect в index.html. (6) settings.ts: убран дублирующий комментарий.
-- v12.2: (1) Атомарность фото: новый RPC save_work_images — delete+insert фото одной транзакцией, sort_order назначает сервер по позиции (0, 10, 20); фронт больше не делает delete+insert двумя запросами, Storage удалённых фото чистится только после успеха RPC. (2) load(): gallery + work_images + site_settings параллельно (Promise.all); work_images — с пагинацией по 1000 (Supabase обрезает выборку на 1000 строк). (3) Порядок выкатки SQL → фронт описан в README. (4) index.html: lang en, og:locale en_US + alternate ru_RU, описания EN первичны (язык по умолчанию — английский). (5) about-anna.png → about-anna.jpg 440×440 (~30 КБ; файл был JPEG 1000×1000 220 КБ с неверным расширением) + width/height 440. (6) _headers: X-Frame-Options DENY, nosniff, Referrer-Policy, CSP (youtube-nocookie, challenges.cloudflare, Supabase, blob: для превью в админке). (7) youtubeIdFromUrl: строгий хост + ровно 11 символов, тесты на evil.example и короткие ID. (8) About-плеер: loading="lazy".
-- v12.1.3: Фикс дубля заголовка на About: заголовок видео-блока aboutVideoT «Как рождается работа» → «Процесс на видео» (EN «The process on video»); у секции шагов остался «Как рождается работа».
-- v12.1.2: Фикс typecheck: ключи переводов в SETTINGS_FIELDS сужены до строковых (TextKey) — Texts содержит и функцию selectedCount, и t[keyof Texts] падал с TS2322.
-- v12.1.1: Настройки: нормальный layout (отступ от вкладок, каждое поле — отдельный блок). База для будущих полей: поля описываются списком SETTINGS_FIELDS (kind 'url' | 'text'), сохранение — одним upsert-массивом; текстовые блоки (textarea) уже поддерживаются рендером.
-- v12.1: Блок «Как рождается работа» на About вместо случайной работы: YouTube-плеер 16:9 + кнопка канала. Ссылка на ролик — в новой вкладке админки «Настройки» (таблица site_settings, ключ about_video_url; пусто — блока нет). Нужен повторный запуск supabase.sql (новая таблица).
-- v12.0.29: og:title и twitter:title → «AZart - Art works - Acrylic · Fluid art · Stones · DIY» (как <title>). About: шапка как на страницах категорий (catHead: h1 «О художнице» / «About the artist» + правило + подзаголовок из ключевых слов пилюли), заголовок «Anna Zubar» убран.
-- v12.0.28: Футер «Acrylic art» → «Art works» (оба языка); <title> → «AZart - Art works - Acrylic · Fluid art · Stones · DIY». og:title / twitter:title пока не менялись.
-- v12.0.27: Только тексты, layout не тронут: 3-я строка логотипа «Acrylic art» → «Art works»; пилюля → ключевые слова «Акрил · Флюид-арт · Камни · DIY» / «Acrylic · Fluid art · Stones · DIY»; описание на главной расширено (камни, вазы, бутылки, DIY-вещи, выбор готовой работы). Футер, <title>, OG-мета и aboutSub не менялись.
-- v12.0.26: Логотип откатан к v12.0.22 (вырезка из картинки пользователя): favicon.png, og.jpg, apple-touch-icon.png — как в 22, public/favicon.svg удалён, index.html снова ссылается на favicon.png. Эксперименты 23–25 с перерисовкой отменены.
-- v12.0.25: Логотип построен по CSS .logo: «AZ» — Playfair Display 700 (Semibold + штрих, IoU 0.78 с эталоном), «art» — контуры настоящего курсива Playfair Display Italic 600 (файла Italic в сборке нет, контуры взяты с браузерного рендера по этим стилям), точка — круг 9 px при 38 px, margin-left 3 px, низ на базовой линии. favicon.svg — вектор, PNG отрендерены с 2x суперсэмплингом.
-- v12.0.24: Логотип перетрассирован с эталона мягче (tolerance 0.4, один проход сглаживания вместо двух): сохранены острый пик «A», штрих «t», петля «a». Точка — идеальный круг по центроиду жёлтой маски. PNG отрендерены с 2x суперсэмплингом — гладкие края без пиксельной рванины.
-- v12.0.23: Логотип для favicon/OG перерисован вектором: эталонный «AZart.» обведён субпиксельными контурами по цветам (алый/чёрный/жёлтый), контуры сглажены — буквы и точка в точности как на сайте, без зависимости от шрифтов и без потерь от маленькой картинки. public/favicon.svg — векторные контуры, public/favicon.png 512×512, public/og.jpg 1200×630 и public/apple-touch-icon.png 180×180 отрендерены из тех же контуров. index.html: favicon снова SVG.
-- v12.0.22: Favicon/OG переделаны из эталонного логотипа: «AZart.» вырезан из присланной картинки с прозрачным фоном (без перерисовки шрифтами — шрифт и точка как на сайте). public/favicon.png 512×512 на прозрачном фоне, public/og.jpg 1200×630 и public/apple-touch-icon.png 180×180 — логотип на кремовом фоне. favicon.svg удалён, index.html ссылается на favicon.png.
-- v12.0.21: Favicon/OG переделаны из реального логотипа: только «AZart.» без надписей ANNA ZUBAR / Acrylic art. SVG перестроен — координаты букв считаются из реальной ширины шрифта, «art» слегка наезжает на «Z», как в настоящем логотипе (раньше «art» уезжал за край и наезжал на «Z» как попало). og.jpg 1200×630 и apple-touch-icon.png — тот же логотип на кремовом фоне.
-- v12.0.20: Favicon и OG из логотипа: public/favicon.svg (AZ алым + art чёрным курсивом + жёлтая точка), public/og.jpg 1200×630 на кремовом фоне с алой полоской сверху, public/apple-touch-icon.png 180×180. index.html: link icon + apple-touch-icon + og:image:width/height. Окантовка фото Анны на About — алая var(--brand) вместо золотой.
-- v12.0.19: About: аватар больше (десктоп 168→220px, мобильный 150→180px), отступ справа от аватара до текста 24→40px, отступ под заголовком Anna Zubar 6→18px.
-- v12.0.18: About: кнопка «Show another work» переехала наверх, справа от заголовка «One of the works», как в макете (шапка блока — flex-строка). Снизу под фото осталась только подпись «A random work from the gallery».
-- v12.0.17: About: био — три абзаца-заглушки (пользователь напишет свой текст позже): кто Анна, вдохновение цветом, камни/вазы/бутылки + заказы + YouTube. Отступы между блоками About увеличены до 64px (герой, плашка, шаги, случайная работа). Фото случайной работы: соотношение 4/3 задаёт только обёртка LoadImg, картинка внутри — cover без собственного aspect-ratio; раньше два соотношения (4/4.2 у обёртки + 4/3 у картинки) тянули фото.
-- v12.0.16: About переработана: убраны дубли (заголовок «About the artist» + подзаголовок, строка «fluid art, acrylic», второй абзац-повтор, чипы категорий), фиксированное фото работы заменено блоком «One of the works» — случайная работа из галереи при заходе, кнопка «Показать другую», клик по карточке открывает работу. Био — один короткий абзац. Плашка «Each work is one of a kind» и «How a work is born» на месте. Блок случайной работы — всегда по левому краю, и на мобильном тоже; аватарка на мобильном по центру. Кнопки внизу: «Смотреть галерею» + «Хочу заказную».
-- v12.0.15: About: портрет Анны вверху страницы — круг 168px с золотистой рамкой, рядом имя и подзаголовок; на мобильном портрет по центру, текст под ним. Фото: public/about-anna.jpg 440×440 (JPEG, ~30 КБ — для круга 220px, 2x для retina; попадает в dist при build, деплоится wrangler вместе с сайтом). Фото работы слева в aboutGrid не трогали.
-- v12.0.14: (1) Форма заказа на мобильном: .orderRight добавлен в min-width:0 (его не было — правая колонка не сжималась и раздвигала секцию); детям шапки формы тоже min-width:0, кнопкам типа заказа max-width:100%, виджет Turnstile ограничен по ширине. (2) Стрелки клавиатуры в карточке работы: несколько фото — листают фото, одно фото — листают работы (как свайп); Shift+стрелки — по-прежнему фото.
-- v12.0.13: Мобильная шапка: язык и YouTube убраны из шапки в меню (язык — первым пунктом после навигации, EN|RU; YouTube — строкой с иконкой внизу меню; выбор языка и клик по YouTube закрывают меню). Бургер переставлен последним в headerRight — на мобильном он в самом правом краю. Десктопная шапка не изменилась.
-- v12.0.12: (1) Форма заказа на мобильном: .formRow2 — minmax(0,1fr) + min-width:0, имя/контакт в одну колонку до 640px; текст шагов тоже сжимается (min-width:0 + overflow-wrap) — страница больше не разъезжается. (2) Поиск в админке: в мобильной колонке у инпута flex-basis 180px становился высотой — теперь высота auto, поле обычной высоты. (3) Свайп в карточке работы: при одном фото свайп листает работы (влево — следующая, вправо — предыдущая), при нескольких — фото как раньше.
-- v12.0.11: Точки навигации по фото: активная — продолговатая пилюля (28px), цвет прежний оранжево-алый; полоса точек не прижата к низу (16px воздуха снизу). Миниатюры не менялись — остались квадратики 56×56.
-- v12.0.10: Откат v12.0.9: навигация по фото возвращена как была — миниатюры снова квадратики 56×56, точки снова кружочки, активная точка снова прежнего цвета. Растянутый вариант не зашёл.
-- v12.0.9: Навигация по фото в карточке — как в демо: миниатюры — широкие прямоугольники (76px высотой), выбранная — продолговатая (flex-grow 1.7), с белым зазором и тёмной navy-рамкой, невыбранные приглушены; выбранная точка — продолговатая пилюля navy, остальные — кружочки; полоса больше не прилипла к низу (воздух сверху и 18px снизу). Только CSS.
-- v12.0.8: (1) Выбранный язык в пилюле — мягкая полупрозрачная алая подложка (rgba(230,46,27,.08)) + алый текст вместо сплошной алой заливки, неактивные языки приглушены; оба дублирующих правила .langSwitch исправлены. (2) Год в футере — динамический (new Date().getFullYear()), больше не захардкожен. (3) README: лог версий вынесен из раздела «Заявки и письма» в отдельный раздел «История версий», отсортирован от новых к старым.
-- v12.0.7: Полоска шапки — алый + жёлтый (var(--dot)) вместо алый + золото. Левый hero-блок поднят: верхний отступ hero уменьшен (136->104 десктоп, 122->96 мобильный), блок выровнен по верху карточки вместо центрирования. Добавлен второй абзац hero про технику и заказ под интерьер (RU/EN).
-- v12.0.6: Блок «Написать Анне напрямую»: текст «Короткое сообщение…» и кикер «Предпочитаете написать сами?» перекрашены из холодных остатков синей схемы (#cdd6e4 / #eab892) в тёплую жёлтую семью с картины — кикер #FFD400, текст #FFE9A8. Только CSS.
-- v12.0.5: Hero-карточка: цена — как в карточках работ (алая, а не серая — .heroCardInfo span перебивал её цвет); текст «Click to view →» убран, вместо него стрелка ↗ вверху справа поверх фото, как в карточках работ, видна всегда.
-- v12.0.4: Палитра варианта А с картины: логотип — алый «AZ» + чёрный курсив «art» с жёлтой точкой, полоска шапки — алый + золото, публичный акцент (кнопки, активная навигация, переключатель языка, пилюли заказа, блок «написать напрямую») — алый вместо navy/терракоты, активные миниатюра/точка карусели — алые. Админка осталась синей. Только CSS, база и функции не менялись.
-- v12.0.3: Фикс мобильной карточки работы: основное фото снова показывается (на мобильном у медиаб лока своя фиксированная высота min(52vh,420px), min 260px, текст её больше не выдавливает в ноль), карточка скроллится целиком, навигация «Предыдущая/Следующая работа» не обрезается и переносится на вторую строку.
-- v12.0.2: (1) Убрана подсказка «← → — работы · Shift + ← → — фото» из карточки работы — Shift+←/→ для фото остались, но без подписи. (2) Убраны скачки сайта при входе/выходе из админки: вход в /admin больше не делает scrollTo(0,0); все focus() в Modal — с preventScroll (возврат фокуса на ссылку в футере при закрытии больше не скроллит страницу вниз); убраны autoFocus в карточке работы, логине админки и форме работы — фокус в модалку ставит Modal с preventScroll.
-- v12.0.1: Фикс регрессии юзабилити из v12.0.0: ←/→ снова листают всю галерею (работы), а фото внутри работы — Shift+←/→. Под фото добавлена подсказка «← → — работы · Shift + ← → — фото». Стрелки-кнопки, точки, миниатюры и свайп фото работают как раньше.
-- v12.0.0: ПЕРЕХОД НА ВЕРСИЮ 12. До 3 фото на работу: таблица work_images, backfill из gallery.image_url, обложка = первое фото. Размеры — ширина/высота/глубина в см; в карточке одна строка «↔ 60 × ↕ 40 × ↗ 4 см», у каждой стрелки title-подсказка (Ширина/Высота/Глубина, EN: Width/Height/Depth). Карусель фото в карточке: стрелки, точки, миниатюры, свайп, клавиатура ←/→; навигация по работам переехала вниз карточки. save_work принимает размеры. cleanup-storage-orphans учитывает work_images. ПРИМЕНИТЬ: выполнить supabase.sql целиком (миграция + backfill) и redeploy cleanup-storage-orphans.
-- v11.15.98: Иконка Facebook — чёрно-белая, как остальные: тонкий контурный круг + «f», всё currentColor, синий #1877F2 убран. В футере и форме заказа.
-- v11.15.97: 1) В пилюле языка EN первым, RU вторым. 2) Иконка Facebook заменена на официальную — белая «f» на синем круге (#1877F2), тот же размер 19px; в футере и форме заказа.
-- v11.15.96: Правки от Анны. 1) Основной язык — английский: у новых посетителей по умолчанию en, сохранённый выбор в localStorage по-прежнему уважается. 2) Instagram заменён на Facebook (https://www.facebook.com/AnnaZubarart/) — в форме заказа и в футере, с новой иконкой IcoFB; IcoIG удалён. 3) Правильный Telegram: https://t.me/AZart_painting — в форме заказа и в футере.
-- v11.15.95: Заголовок входа — как в демо. .loginTitle перебивал глобальное правило h1,h2,h3 (Playfair Display 600, letter-spacing -.01em) на Georgia 24px — теперь Playfair Display 30px/600, цвет navy. Отступ от лого 12px → 26px (с gap карточки ~40px воздуха). Подзаголовок: убран отрицательный margin -8px, который подтягивал форму вверх; теперь 12px снизу + gap = ~26px воздуха до поля Email.
-- v11.15.94: Маленькое окошко входа. В состоянии входа у модалки свой узкий класс loginModal (400px) вместо широкой adminWide (1120px); карточка внутри плоская, без тени и фона — само окошко и есть модалка. Логотип и «Вход для админа» по центру, отступ после лого больше. Подчёркивание логотипа при наведении удалено (было в v93).
-- v11.15.93: Карточка входа — финальный дизайн. Логотип из шапки сайта (та же разметка/классы .logoBlock/.logo/.logoSub), ссылка на главную через onGoHome; шапка модалки «Управление сайтом» скрыта в состоянии входа, чтобы не дублировать заголовок карточки. Глазок пароля — контурная SVG-иконка вместо эмодзи 👁️/🙈; эмодзи 🎨 из карточки входа удалён (в пустом состоянии списка работ в админке .adminEmptyIcon остался — отдельное место).
-- v11.15.92: Новый дизайн карточки входа в админку (из макета). Узкая центрированная карточка вместо формы в широкой модалке; глазок показать/скрыть пароль; ошибка входа инлайн в карточке вместо alert; кнопка «Вернуться на сайт». Подсказка про Supabase-логин удалена (была в i18n.ts как loginHint). «Запомнить меня» и «Забыли пароль?» из макета в код не переносились: первое — поведение сессии Supabase по умолчанию, второе требует отдельного flow сброса пароля.
-- v11.15.91: Фикс typecheck после v11.15.90 (по QA). OrderStatus приведён к реальности: 'err' | 'info' — именно эти значения ставятся в коде и именно под них есть CSS-классы .orderStatus.err/.info; 'error'/'success' нигде не используются. В AdminPanel каст e.target.value к AdminStatusFilter (в select только option из этого union).
-- v11.15.90: Пакет качества кода (по аудиту, без рефакторинга структуры). Union-типы OrderStatus (App) и AdminStatusFilter (AdminPanel); gallery select с явным списком колонок вместо *; массовое удаление работ одним .in()-запросом (при ошибке БД Storage не трогается); bmp.close() в finally в compress и blobToBase64Scaled; FileReader вместо цикла fromCharCode; имена файлов через crypto.randomUUID(); LoadImg priority для Hero (eager); persistOrder откатывает только последний запрос (защита от гонки).
-- v11.15.89: Интеграционный тест цикла очистки Storage (по аудиту). splitGoneAlive вынесен в storage.ts и используется в App.tsx вместо inline-фильтров; тест покрывает полный цикл очередь -> HEAD -> очистка только подтверждённых -> повторный flush. Предохранитель too_many_orphans в cleanup-storage-orphans оставлен без изменений: массовая чистка после миграции делается вручную по dry run.
-- v11.15.88: HEAD-подтверждение удаления Storage (по QA). isStorageRemoveComplete переопределён: успех — только когда HEAD по всем файлам вернул 404, а не отсутствие error и не длина ответа remove(). removePaintingFiles и flushPendingStorageCleanup подтверждают исчезновение файлов HEAD-запросом и чистят очередь только по подтверждённым; неподтверждённые остаются в очереди на следующий запуск. Сетевой сбой HEAD (null) считается «файл жив».
-- v11.15.85: Правки cleanup-storage-orphans до деплоя (по QA). 1) Крон: в пример добавлен Authorization: Bearer <anon key> — без него шлюз Supabase отвечал 401 до проверки x-cron-secret; альтернатива — деплой с --no-verify-jwt. 2) Файлы младше 6 часов не трогаются: между загрузкой и save_work они ни на что не ссылаются. 3) Пагинация select gallery через range() (лимит PostgREST 1000 строк) + предохранитель: «сирот» больше половины всех файлов — отказ без удаления. 4) LoadImg: состояние выводится из src (loadedSrc === src) вместо сброса эффектом — убрана гонка, при которой кешированная картинка оставляла вечный спиннер. 5) describe-artwork: сначала проверка Content-Length, потом чтение тела. 6) deno добавлен в devDependencies — npm run test:all работает без глобального CLI; Deno-тест переведён на jsr:@std/assert. После npm install: npm run test:all, затем supabase functions deploy cleanup-storage-orphans (и не забыть CRON_SECRET + pg_cron с Authorization).
-- v11.15.84: Мелочи (по QA). 1) В архив возвращены .env.example и .gitignore (их не было с самого начала). package-lock.json в архив НЕ кладётся искусственно: настоящий лок генерируется только npm из реестра (integrity-хэши), подделывать их нельзя — возьми свой package-lock.json из локальной папки или выполни npm install в распакованной папке, он сгенерируется. 2) src/README.md удалён — дублировал корневой и устарел (v11.15.81). 3) layout.test.ts больше не читает App.tsx как строку: только styles.css + толерантные к пробелам regex (catPage — свой 1240-контейнер без боковых паддингов, emptyState — не шире контейнера). Размещение emptyState внутри catPage — визуальный QA + typecheck. 4) Deno-тесты подключены: npm run test:deno (нужен Deno CLI, https://deno.land), npm run test:all — node + Deno. См. раздел «Тесты».
-- v11.15.83: Безопасность и надёжность (по QA). 1) describe-artwork закрыта от посторонних: проверка JWT через auth.getUser + наличие пользователя в admins (фронт сам прикладывает токен сессии), без этого любой с anon-ключом сжигал бы квоту Gemini. Ключ Gemini — в заголовке x-goog-api-key, а не в URL. Лимит тела 9МБ ДО разбора JSON. Имя модели — в секрете GEMINI_MODEL (фолбэк gemini-3.5-flash-lite). Внимание: на бесплатном тарифе Google AI Studio данные могут использоваться для улучшения продуктов — перед отправкой неопубликованных работ проверьте условия. 2) Очистка Storage: успех = нет ошибки (remove() не возвращает уже удалённые файлы); flush сначала HEAD-фильтрует исчезнувшие пути. Плюс серверная функция cleanup-storage-orphans (CRON_SECRET, по умолчанию dry run, реальное удаление только с {"confirm": true}) + пример pg_cron в её шапке. 3) Modal: счётчик открытых модалок — overflow восстанавливает только последняя закрывшаяся. 4) LoadImg: onError (иконка вместо вечного спиннера, <img> остаётся в DOM ради геометрии), сброс loaded/failed при смене src. Деплой функций: supabase functions deploy describe-artwork && supabase functions deploy cleanup-storage-orphans; секреты: supabase secrets set GEMINI_API_KEY=... GEMINI_MODEL=gemini-3.5-flash-lite CRON_SECRET=...
-- v11.15.82: «Последние работы» — независимо от категории. Причина, почему там были только картины: блок брал топ-4 по sort_order, а sort_order считается внутри каждой категории (max+10) и сортировка в админке тоже покатегорийная, — категории с меньшими значениями вытеснялись. Теперь блок берёт 4 самых новых по created_at по всем категориям (тай-брейк — sort_order, потом id). Ручной порядок внутри категорий не тронут.
-- v11.15.81: Проблема 3 — превью на ВСЮ высоту контейнера. Причина: шапка и футер занимали всю ширину модалки, превью жило только в среднем ряду. Перестройка: шапка переехала внутрь формы в правую колонку, сетка стала 3 ряда (шапка / форма / футер), превью — grid-row 1/-1, т.е. от верха до низа всей модалки, футер — только правая колонка. Gap сетки 18→0, чтобы между превью и формой не было полосы. Мобильная версия: явная раскладка 4 рядов (шапка / превью 220px / форма / футер).
-- v11.15.80: Проблема 3 — превью в край + нет скролла. Превью-колонка: padding 20→0, радиус бокса 14→0 — превью (и пустое состояние) теперь занимает всю колонку в край, без бежевой рамки. Подпись в режиме редактирования получила отступы, чтобы не липла к краям. Модалка выше: 92vh→96vh. Форма компактнее: шапка 22→18px, скролл-зона padding 22→18 и gap 26→20, секции gap 14→12, футер 16→14 — вместе ~120px, форма влезает без внутреннего скролла на высоком разрешении. Modal теперь блокирует скролл страницы (body overflow hidden на время открытия, восстановление при закрытии) — скроллбар сзади больше не появляется. Мобильная версия не тронута: там свои padding 16 и радиус 14.
-- v11.15.79: Фикс геометрии LoadImg и превью. Причина «уехавших» картинок: .catImg и .cardMedia задают размер через aspect-ratio родителя, а картинка внутри обёртки получала height:100% от родителя с неопределённой высотой и схлопывалась до натуральной; .heroCard>img вообще не видел картинку через обёртку (дочерний селектор). Теперь обёртка наследует размер родителя (.catImg/.cardMedia — 100%x100%, .heroCard — aspect-ratio 4/4.2), картинка внутри — display:block без базовой линии. Лоадер на месте картинки стал чуть крупнее и теперь реально по центру плейсхолдера. Превью в форме: cover вместо contain — картинка заливает весь бокс на всю высоту колонки. «Лоадер на ховере» кнопки «Сгенерировать»: это был cursor:wait у задизейбленной кнопки — заменён на not-allowed; плюс под кнопкой всегда видна подсказка «Сначала выберите фото», пока фото не выбрано.
-- v11.15.78: Хотфикс typecheck. LoadImg принимает src?: string — в типе Work оба URL опциональные, поэтому thumb_url || image_url даёт string | undefined. Без src компонент рисует пустую заглушку вместо падения. App.tsx не менялся.
-- v11.15.77: UX-лоадеры и форма. (1) Прогресс генерации переехал ВНУТРЬ кнопки «Сгенерировать» (спиннер + «Генерация…») — отдельный прогресс-бар под кнопкой, уезжавший за экран, удалён. (2) То же для сохранения: спиннер внутри кнопки «Сохранить», отдельный прогресс рядом с «Отмена» удалён. (3) Дропзона «Перетащите фото сюда» ниже: padding 22→10px, иконка 26→18px — форма влезает без скролла на высоком разрешении. (4) В админке иконки сортировки (↑↓) и drag-handle показываются только когда в списке одна категория (mixedCats по факту списка, а не по фильтру) — во «Все работы» со смешанными типами их нет. (5) Новый компонент LoadImg: каждая картинка галереи (герой, карточки категорий, сетки, «О художнице») показывает спиннер на своём месте, пока грузится, потом плавно появляется.
-- v11.15.76: RAG-вариант генерации. Перед запросом к Gemini функция достаёт из таблицы gallery последние 4 работы из той же категории (кроме редактируемой, скрытые исключаются) и подставляет их названия+описания в промпт как образцы голоса Анны: «пиши в этом голосе, не копируй». Если база недоступна — генерация работает без образцов. Фронт передаёт excludeId редактируемой работы. Ключ service_role используется только внутри функции, в браузер не попадает.
-- v11.15.75: фикс галлюцинации «картина — камень». Причина: промпт «если это камень — скажи» заставлял модель искать камень в фактуре холста (паутина). Теперь носитель не гадается: форма передаёт категорию (Картины/Камни) в функцию как факт — для «Картины» модель не смеет называть работу камнем, для «Камней» мягко упоминает его. Плюс жёсткий запрет формального начала: «На этой картине», «изображена», «depicts» — описание начинается сразу с настроения.
-- v11.15.74: (1) Промпт describe-artwork переписан на кураторский: поэтичные названия в духе «Танец под луной» и описания про настроение, свет и ощущение, а не формальное «что изображено». Запрещены «на картине изображено», «мы видим», «Картина с…». temperature 0.9. (2) Мобильный фикс страницы Контакты/Заказа: заголовок .orderLeft h2 был 48px на всех экранах, слово «созданная» раздвигало grid-колонку — на мобильном теперь 36px + min-width:0 + overflow-wrap.
-- v11.15.73-hotfix3: модель Gemini 2.5-flash закрыта Google для новых пользователей (ошибка «model is no longer available to new users») — заменена на gemini-3.5-flash-lite, которую Google рекомендует в тексте ошибки. Нужен только редеплой функции.
-- v11.15.73-hotfix: typecheck-фикс WorkFormModal (2 ошибки): guard на пустой url перед fetch и guard на supabase === null перед invoke + ключ describeNoSupabase.
-- v11.15.73: AI-помощник в окне «Добавить работу» на бесплатном Gemini. В секции «Фото» кнопка «Сгенерировать название и описание»: фото уменьшается до 1600px и уходит в новую Edge Function describe-artwork, Gemini возвращает черновик названия и описания RU/EN, фронт подставляет их в поля — править и сохранять вручную, ничего само не сохраняется. Кнопка неактивна без фото, во время генерации — прогресс-бар. Настройка (один раз): бесплатный ключ на https://aistudio.google.com/apikey (Google-аккаунт, карта не нужна), затем `supabase secrets set GEMINI_API_KEY=<ключ>` и `supabase functions deploy describe-artwork`. Бесплатный тариф имеет дневной лимит — при его исчерпании кнопка покажет «Лимит бесплатного тарифа исчерпан». Честно: на бесплатном тарифе Google может использовать отправленные картинки для улучшения своих продуктов.
-- v11.15.72: плашка подтверждения «Удалить эту заявку?» в модалке заявки больше не прижата к нижнему краю окна: margin-bottom 0 -> 20px, как у футера с кнопками. Раньше её скруглённые углы срезались краем модалки, выглядело неаккуратно.
-- v11.15.71: «Ответить» в заявке — одна кнопка вместо mailto-ссылки. Клик: 1) всегда копирует контакт в буфер и показывает «Скопировано», 2) если в контакте есть @ — пробует открыть почтовик с готовым черновиком. Если почтовая программа не настроена, mailto ни к чему не приведёт, но email уже в буфере — его можно вставить в веб-почту (Gmail и т.п.) и ответить оттуда. Раньше был голый mailto: без настроенного почтовика клик просто ничего не давал.
-- v11.15.70: три правки по скриншоту/тесту. 1) «Ответить» в заявке видна всегда: контакт с @ — mailto-ссылка как раньше, контакт без @ (например «test») — тёмная кнопка, копирует контакт в буфер и показывает «Скопировано» (раньше кнопка пряталась, когда в контакте не было @). Окно заявки шире: 560px -> 720px. 2) Ресет превью: onClose формы теперь сбрасывает выбранный файл (setFile(null)), и открытие редактирования тоже сбрасывает файл — сценарий «Добавить -> аплоад -> Отмена -> Редактировать существующую» больше не показывает чужое превью, а показывает фото редактируемой работы. 3) Поля описаний RU/EN в форме работы в 2 раза выше: rows 3 -> 6.
-- v11.15.69: редизайн модалок живьём (только этот редизайн). Заявка: компактная карточка 560px, шапка с аватаром-буквой и pill-статусом, контакт с кнопкой «Копировать», сообщение — цитатой, мета — сеткой 2x2, дата без секунд, статус не дублируется, футер: «Ответить» (mailto, только если в контакте есть @, иначе кнопка скрыта), «Удалить» — кнопкой с красной контурной рамкой (не ссылкой), «Закрыть». Форма работы: две колонки ~1080px, слева липкое превью целиком (contain, не cover), справа форма по секциям «Основное / Описания / Публикация / Фото», dropzone вместо нативного инпута, textarea на 3 строки, липкий футер «Сохранить / Отмена». «Добавить работу» — то же окно в пустом состоянии: превью-заглушка «Фото не выбрано» (ничего не показывается, пока файл не выбран), primary «Добавить работу». cancelEdit теперь «Отмена»/«Cancel» везде, включая подтверждения удаления. Hotfix: тело mailto-письма «Ответить» — одной строкой без переносов (эскейпы переносов не пережили сборку и рвали строковый литерал — TS1002).
-- v11.15.68: фикс обрезанных картин в модалке работы (только этот фикс). Причина: у модалки был только max-height:94vh без определённой height — цепочка высот не разрешалась, img{height:100%} считался как auto, картинка вставала в полный интринсик-размер, а overflow:hidden медиабока обрезал её сверху/снизу (выглядело как cover при заявленном contain; подложка #efe8db по бокам на скриншотах отсутствовала). Теперь у бокса определённая height:min(94vh, calc(100vh - 32px)) — contain работает, картина видна целиком, без обрезки.
-- v11.15.67: выход из админки больше не редиректит на главную: adminLogout и onClose теперь ведут на страницу, которая была открыта до входа в админку (pageBeforeAdmin из v11.15.66), через pathFor. Выход просто закрывает панель и оставляет пользователя там, где он был.
-- v11.15.66: три фикса админки. (1) Версия в админке динамическая: новый src/version.ts — единый источник, AdminPanel показывает v{APP_VERSION} вместо захардкоженной v11.15.54. (2) Вход в админку больше не сбрасывает страницу сайта на главную: App запоминает страницу до открытия админки и показывает её за панелью (роутер мапит /admin на home, теперь это не влияет на видимую страницу). (3) Кнопка «Отметить прочитанными» теперь visibly недоступна, когда среди выбранных нет непрочитанных: логика disabled была верной, но у .btnLight не было :disabled-стиля — кнопка выглядела активной. Добавлен .btnLight:disabled (полупрозрачность + курсор), как у остальных кнопок.
-- v11.15.65: кардинальный фикс ширины баннера (только этот фикс). Причина рецидивов: ширина задавалась в четырёх местах по-разному — .wrap 1240 всего (контент 1192), шапка/футер инлайн 1240, .catPage свои 1240, баннер свой min(1240, 100%), плюс вложенные проценты. Теперь одно правило .col на всё: width min(1288px, 100%), паддинги 24px, контент ровно 1240 на десктопе и вся ширина минус 32 на мобильном. Класс .col применён к шапке, футеру и обёртке страниц; все инлайн-ширины удалены, устаревшие .wrap-правила и мобильный паддинг header удалены. Баннер, заголовок категории, шапка и футер теперь физически не могут разъехаться — у них одна колонка.
-- v11.15.64: кардинальный фикс баннера при отсутствии работ — чтобы не возвращаться к этому (только этот фикс). Причина рецидивов: десктопный браузер показывал старый закэшированный бандл (на скриншоте футер на всю ширину, а в актуальном коде он ограничен 1240). Ширина баннера теперь инлайн-стилем в App.tsx (width min(1240px, 100%)), он едет вместе с JS-бандлом, и кэшированный старый stylesheet его не перебивает — тот же паттерн, что в v51 для шапки/футера. Плюс public/_headers: HTML отдаётся с no-cache, хэшированные ассеты в /assets/* — immutable на год. После деплоя на десктопе нужно одно жёсткое обновление (Ctrl+F5), дальше браузер всегда будет брать свежий HTML.
-- v11.15.63: пустой баннер категории на мобильном больше не ломает страницу (только этот фикс). Убран инлайн width:1240 — ширина баннера теперь только через CSS: width:100%, max-width:1240px, box-sizing:border-box. На мобильном уменьшены вертикальные отступы баннера (48px/52px вместо 80px/84px).
-- v11.15.62: табы Работы/Заявки в админке — табы-папки по одобренному макету (только этот фикс). Тёмная navy-полоса, активный таб цвета фона панели (#faf6ef) с округлёнными верхними углами сливается с контентом, неактивный — яркий светлый текст, не выглядит disabled, hover светлеет. Иконки 🖼️/✉️, бейдж со счётчиком работ, терракотовый бейдж непрочитанных заявок (только когда есть непрочитанные). Кнопка «Добавить»/«Обновить» стала светлой, чтобы читалась на тёмной полосе. v61 с пилюлями пропущена, в проект не вносилась.
-- v11.15.60: переименованы классы со словом «social» (только этот фикс). Блокировщики рекламы в Firefox прятали .footerSocial и кнопки соцсетей по имени класса. Теперь: .footerSocial → .footerLinks, .orderSocialBtn → .orderIconBtn, .orderDirectSocial → .orderDirectLink. Ссылки и адреса не менялись, внешний вид не менялся.
-- v11.15.59: убран двойной боковой отступ у .catPage (только этот фикс). Страница категории жила внутри .wrap (padding 0 24px) и сама добавляла padding 44px 24px 0 — итого 48px слева, а у шапки/футера 24px, поэтому заголовок и баннер были сдвинуты вправо относительно логотипов. Теперь у .catPage padding:44px 0 0, заголовок и баннер встают ровно под шапку/футер.
-- v11.15.58: откат ширины к механизму v50 (только этот фикс). Шапка/футер/баннер — снова инлайн-стиль maxWidth 1240 в App.tsx, класс ширины v51 удалён из CSS. .catPage не тронут: свой max-width:1240px у него уже есть с v57, баннер остался внутри .catPage.
-- v11.15.57: баннер пустой категории вернулся ВНУТРЬ `.catPage`, у страницы один собственный контейнер 1240 (`max-width:1240px; padding:44px 24px 0`). Регрессия v11.15.51: баннер был отдельным соседом `.catPage`, а страница зависела от трёх вложенных контейнеров 1240 — заголовок и баннер разъезжались. Регрессионный тест `src/layout.test.ts`.
-- v11.15.56: `turnstile.reset()` после ЛЮБОЙ ошибки отправки (раньше — только после успеха). Без этого повтор после сетевого сбоя или 500 шёл со старым израсходованным токеном и получал 403.
-- v11.15.56: удаление из Storage считается успешным только если сервер вернул столько же объектов, сколько просили (`isStorageRemoveComplete`) — отказ RLS может вернуться пустым массивом без `error`, и такие файлы теперь тоже уходят в отложенную очистку.
-- v11.15.55: idempotency проверяется ДО Turnstile (токен одноразовый — повтор иначе получал бы 403 до проверки ключа). Помощники ключа вынесены в `supabase/functions/send-order-email/idempotency.ts` и покрыты Deno-тестами (`deno test supabase/functions/send-order-email/`).
-- v11.15.55: удаление работы — запись первой, файлы после. Файлы, не удалившиеся с первого раза, попадают в отложенную очистку (`localStorage`) и добиваются при следующей загрузке админки.
+- Split `OrdersTab.tsx` into the order list, `OrderDetailModal.tsx`, and `OrderBulkBar.tsx`. Each component now owns its related UI state and cleanup while preserving the existing behavior.
+- Extracted upload processing from `useWorkEditor` into the testable `workUpload.uploadWorkPhotos` function.
+- Extracted deep-link decisions into framework-independent helpers in `deepLinkLogic`; the hook now handles React state, effects, and browser navigation.
+- Added tests for upload success and rollback scenarios, file limits, editing, canonical deep links, hidden works, and browser-history behavior.
+- Added the new modules and tests to the release checklist.
+
+## 12.9.8 — Clearer release-check error for local .env files
+
+- Updated `check-release` to explain that a local `.env` file is expected for development but must not be included in a release.
+- The message now explains how to check a release directory or ZIP archive. The recommended `release.sh` → `git archive` → `check-release --zip` flow excludes `.env` through `.gitignore`.
+
+## 12.9.7 — Complete thumbnail-upload test coverage
+
+- Completed the missing `uploadErrorThumb` test flag, fake upload behavior, and regression test for a thumbnail upload failure.
+- Release-script replacements now assert that the expected source text was actually changed; the final ZIP is reopened and checked against all modified files.
+
+## 12.9.6 — Upload helper import and test mock fix
+
+- Added the missing `uploadWorkImagePair` import to `useWorkEditor.ts` and updated its stale upload comment.
+- Extended the fake Storage bucket with the `upload` method required by the current interface.
+- Added tests for successful image-pair uploads and upload failures.
+
+## 12.9.5 — Release checks, Storage constants, and pre-upload validation
+
+- Restored release configuration files missing from the previous archive and removed duplicate `*_1.*` files.
+- Removed `package-lock.json` from the required release-file list because it was not tracked in the repository at the time.
+- Preserved useful upload-error logging while removing a redundant duplicate hook file.
+- Centralized Storage bucket usage and extracted full-size/thumbnail uploads into `galleryApi.uploadWorkImagePair`.
+- File-size validation now runs before any upload starts, preventing earlier files from being left in Storage when a later file exceeds the limit.
+
+## 12.9.4 — Work hooks split by responsibility
+
+- Split `useWorks` into three focused hooks: `useWorks` for the work list and ordering, `useWorkEditor` for the editing form and uploads, and `useSiteSettings` for site settings.
+- Updated `App` and admin tabs to pass the relevant API groups instead of one large object.
+- Kept settings loading within the existing request; no additional request was introduced.
+- Restored version metadata in `README` and `VERSION`, and added `VERSION` to release validation.
+
+## 12.9.3 — Code quality cleanup
+
+- Removed the client-side `ORPHAN_MIN_AGE_HOURS` constant, which is used only by the Edge Function.
+- Added explanations to intentionally empty `catch` blocks.
+- Applied consistent formatting to part of the codebase.
+
+## 12.9.2 — Admin panel split into tabs
+
+- Reduced `AdminPanel.tsx` to the shared modal, header, tab bar, access/loading states, and Escape handling.
+- Moved work, order, settings, and login sections into `WorksTab`, `OrdersTab`, `SettingsTab`, and `LoginForm`.
+- Grouped hook return values into `auth` and `worksApi` props, reducing the panel's prop count while preserving behavior.
+
+## 12.9.1 — Reproducible releases and restored files
+
+- Restored `.env.example`, `.gitignore`, Prettier configuration files, and the current `supabase.sql` file to the release contents.
+- Added `scripts/check-release.mjs` to validate required files, duplicate files, secrets, version consistency, and SQL markers in a directory or ZIP.
+- Added `scripts/release.sh` as the single supported archive-building path, using `git archive` from a clean commit followed by release validation.
+
+## 12.9.0 — Centralized configuration, errors, casts, and imports
+
+- Centralized application constants and local-storage keys in `src/config.ts`.
+- Added `src/storage.ts` as the only module that accesses localStorage directly, with safe read/write/remove helpers.
+- Added shared error utilities in `src/errors.ts` for logging, user notifications, and extracting error messages and HTTP status codes.
+- Consolidated unsafe type assertions behind `unsafeCast<T>` in `src/cast.ts`; rewrote settings parsing without a cast.
+- Standardized TypeScript import extensions and removed the old `.js` aliases from `src`.
+- Kept the orphan-cleanup age constant synchronized with the separately deployed Edge Function.
+
+## 12.8.3 — Rebuilt archive with the 12.8.1 fixes
+
+- Reapplied and verified the `OrderPage` type fix, the `useDeepLink` effect dependency, and the `import.meta.env` guards in the generated archive itself.
+
+## 12.8.2 — Node test compatibility for import.meta.env
+
+- Guarded access to `import.meta.env` in `turnstile.ts` and `supabaseClient.ts`, preventing Node-based tests from failing outside Vite.
+- Added a regression test confirming that importing Turnstile under Node succeeds.
+
+## 12.8.1 — Type-check/lint fixes and flat release archive
+
+- Fixed the `OrderPage` ref type and the missing `setMenuOpen` effect dependency.
+- Flattened the ZIP structure so project files are at the archive root rather than inside an extra directory.
+
+## 12.8 — Hooks and page components extracted from App
+
+- Moved work management, authentication, deep-link navigation, and order-form logic into dedicated hooks.
+- Extracted the home, gallery, about, order, and header components from `App.tsx`.
+- Kept `App.tsx` as the composition layer for language, navigation, derived data, and rendering.
+- No intended behavior changes; this was a structural refactor.
+
+## 12.6.3 — Final type-check and lint fixes
+
+- Fixed `WorkDetailModal.goPhoto` to use `useCallback` with the correct dependency and updated the keyboard effect.
+- Replaced an ineffective line-level ESLint suppression around the route effect with a scoped block directive.
+- `typecheck` and `lint` pass cleanly.
+
+## 12.6.2 — Keyboard effect declaration order
+
+- Moved the card-history callbacks above the keyboard effect so `closeSelected` is declared before use.
+- No behavior changes.
+
+## 12.6.1 — ESLint cleanup
+
+- Resolved all lint warnings, including hook dependencies, Node globals in scripts, `prefer-const`, unused variables, and intentionally empty catch blocks.
+
+## 12.6 — Formatting and lint tooling
+
+- Added Prettier, React Hooks ESLint rules, configuration files, and the `format`, `format:check`, and `lint` scripts.
+- Removed version-specific notes from code comments; version history now lives in this changelog.
+- Moved release history out of the README, leaving it focused on setup, configuration, and deployment.
+
+## Earlier releases — v12.5.0 to v11.15.x
+
+The entries below condense the older maintenance history while retaining the major changes and release references.
+
+- **v12.5.1–v12.5.0:** Fixed missing icon exports and moved shared social/contact icons from `App.tsx` into `src/icons.tsx`.
+- **v12.4.13:** Hardened YouTube links against XSS by validating video IDs and allowed hosts before rendering links.
+- **v12.4.12–v12.4.9:** Improved browser-history behavior for work detail deep links, hardened Storage URL parsing and existence checks, fixed slug collisions, corrected deployment documentation, and fixed a TypeScript syntax error.
+- **v12.4.8–v12.4.6:** Removed legacy save RPCs with an explicit database migration and deployment order; updated CSP for Turnstile; surfaced settings-load failures; expanded Node and Deno test coverage. The RPC removal was deliberately rolled back in v12.4.7 and reintroduced in v12.4.8 after the deployment plan was clarified.
+- **v12.4.5–v12.4:** Removed persistent order-form drafts and fixed Cloudflare SPA deployment configuration. Added reliable Storage existence checks and canonical work deep links with browser-history support.
+- **v12.3.3–v12.3:** Made Storage cleanup fail-safe, improved CSP host validation, and introduced the transactional `save_work_with_images` flow. Added server-side image-count validation, stricter CSP, preconnect/font loading improvements, and clearer admin handling when image metadata fails to load.
+- **v12.2:** Made image updates transactional, paginated Storage metadata loading, documented SQL/frontend deployment order, set English as the default page language with Russian alternate metadata, optimized the about image, and added security headers/CSP.
+- **v11.15.98–v11.15.90:** Refined language defaults and social links; redesigned the admin login and order/work modals; improved admin status controls; added safer upload handling, image compression, bulk deletion, persistence-race protection, and broader tests.
+- **v11.15.89–v11.15.80:** Added Storage cleanup integration tests and stronger deletion confirmation; improved orphan cleanup safeguards, pagination, upload-age protection, image loading states, and admin form/modal layout.
+- **v11.15.79–v11.15.73:** Fixed image sizing and previews; added gallery loading indicators; improved AI artwork-description generation with Gemini, including category-aware prompts and examples from recent works; updated the Gemini model and fixed mobile order-page layout.
+- **v11.15.72–v11.15.55:** Improved order reply/copy behavior, redesigned admin modals and tabs, fixed responsive layout and browser caching issues, refined deep-link and admin navigation, reset Turnstile tokens after failed submissions, made Storage deletion verification stricter, and added idempotency checks before CAPTCHA validation.
