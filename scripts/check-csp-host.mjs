@@ -54,11 +54,3 @@ if (missing.length) {
   process.exit(1);
 }
 console.log(`[check-csp-host] OK: ${origin} is allowed by connect-src and img-src`);
-const headers = readFileSync(join(root, 'public', '_headers'), 'utf8');
-if (!headers.includes(host)) {
-  console.error(
-    `[check-csp-host] Хост ${host} из VITE_SUPABASE_URL отсутствует в public/_headers (CSP). Обнови _headers.`,
-  );
-  process.exit(1);
-}
-console.log(`[check-csp-host] OK: ${host} есть в public/_headers`);
