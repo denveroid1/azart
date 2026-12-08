@@ -13,7 +13,7 @@ type DbRow = Record<string, unknown>;
 
 function makeFake() {
   const db = { work_images: [] as DbRow[] };
-  const bucket = new Map<string, string>(); // path -> file.name (какой файл загрузили)
+  const bucket = new Map<string, string>(); // path -> file.name (which file was uploaded)
   const flags = { rpcError: false, uploadError: false, uploadErrorThumb: false };
   let thumbCalls = 0; // thumbnail of the second file, as described in the test comment
   const rpcCalls: Array<Record<string, unknown>> = [];
@@ -105,7 +105,7 @@ test('uploadWorkPhotos: success — 2 files, RPC receives kept files first, file
   assert.ok(/^https:\/\/fake\/full_.*\.jpg$/.test(images[0].image_url));
   assert.ok(/^https:\/\/fake\/thumb_.*\.jpg$/.test(images[0].thumb_url));
   assert.deepEqual([...f.bucket.values()].sort(), ['compressed-a.png', 'compressed-a.png', 'compressed-b.png', 'compressed-b.png']);
-  assert.equal(f.bucket.size, 4); // full+thumb на каждый файл
+  assert.equal(f.bucket.size, 4); // full+thumb pair for each file
 });
 
 test('uploadWorkPhotos: RPC failure rolls back and removes uploaded files from Storage', async () => {
@@ -114,7 +114,7 @@ test('uploadWorkPhotos: RPC failure rolls back and removes uploaded files from S
   const res = await uploadWorkPhotos({ client: f.client, form: FORM, editing: null, works: [], files: [file('a.png')], keptIds: [], compress: fakeCompress });
   assert.equal(res.ok, false);
   assert.ok('error' in res && res.error.message === 'rpc boom');
-  assert.equal(f.bucket.size, 0); // откат через cleanupUnreferencedUploads
+  assert.equal(f.bucket.size, 0); // rollback through cleanupUnreferencedUploads
   assert.equal(f.db.work_images.length, 0);
 });
 
@@ -123,7 +123,7 @@ test('uploadWorkPhotos: second file thumbnail failure rolls back all uploaded fi
   f.flags.uploadErrorThumb = true;
   const res = await uploadWorkPhotos({ client: f.client, form: FORM, editing: null, works: [], files: [file('a.png'), file('b.png')], keptIds: [], compress: fakeCompress });
   assert.equal(res.ok, false);
-  assert.equal(f.bucket.size, 0); // пара первого файла + full второго — всё в uploadedPaths
+  assert.equal(f.bucket.size, 0); // first file pair + second file full image — all are in uploadedPaths
 });
 
 test('uploadWorkPhotos: oversized file is rejected before a single byte is uploaded', async () => {
@@ -166,9 +166,9 @@ test('uploadWorkPhotos: editing keeps retained photos first and removes deleted 
   assert.deepEqual(res, { ok: true });
   const images = f.rpcCalls[0].p_images as Array<{ image_url: string }>;
   assert.equal(images.length, 2);
-  assert.ok(images[0].image_url.includes('full_old1.jpg')); // kept первым
-  assert.ok(!f.bucket.has('full_old2.jpg') && !f.bucket.has('thumb_old2.jpg')); // удалённое стёрто
-  assert.ok(f.bucket.has('full_old1.jpg')); // kept на месте
+  assert.ok(images[0].image_url.includes('full_old1.jpg')); // kept photo remains first
+  assert.ok(!f.bucket.has('full_old2.jpg') && !f.bucket.has('thumb_old2.jpg')); // removed photo is gone
+  assert.ok(f.bucket.has('full_old1.jpg')); // kept photo remains in place
 });
 
 test('newFileStamp: uses randomUUID when available, otherwise a unique fallback', () => {
