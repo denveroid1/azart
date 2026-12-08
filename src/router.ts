@@ -2,7 +2,7 @@ import type { PageId, Work, CategoryId } from './types.ts';
 
 // Tiny router - no dependency. History API, pretty URLs.
 // / -> home, /paintings, /stones, /various, /about, /order, /admin
-// /paintings/<id-or-slug> -> открытая карточка работы (диплинк).
+// /paintings/<id-or-slug> -> open work detail card (deep link).
 export interface Route { page: PageId; admin: boolean; work?: string; }
 export const ROUTES: Record<string, Route> = {
   '/': { page: 'home', admin: false },
@@ -23,26 +23,26 @@ export function slugifyTitle(title: string): string {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
 }
 export function workSlug(w: Work): string { return slugifyTitle(w.title_en || w.title_ru) || String(w.id); }
-// Каноническая ссылка — слаг из АНГЛИЙСКОГО названия:
-// /paintings/sea-breeze выглядит лучше, чем /paintings/<uuid>.
-// Слаг стабилен, пока не правится title_en; id по-прежнему принимается
-// на вход (алиас) и канонизируется в слаг. Если два видимых произведения
-// делят один слаг — у обоих ключ id, иначе вторая работа была бы
-// недоступна по ссылке. Скрытые работы в коллизии не считаются: findWork
-// их всё равно пропускает, слаг остаётся за видимой.
-// Пустое название -> слаг падает обратно на id (workSlug).
+// The canonical URL uses the slug from the ENGLISH title:
+// /paintings/sea-breeze looks better than /paintings/<uuid>.
+// The slug remains stable until title_en changes; IDs are still accepted
+// as aliases and canonicalized to the slug. If two visible works
+// share a slug, both use their IDs as keys; otherwise the second work would be
+// inaccessible by URL. Hidden works are excluded from collisions: findWork
+// skips them anyway, so the slug remains assigned to the visible work.
+// Empty title -> fall back to the ID as the slug (workSlug).
 export function workKey(w: Work, works?: Work[]): string {
   const slug = workSlug(w);
-  // Коллизия считается только внутри своей категории: URL
-  // включает категорию, /paintings/sea-breeze и /stones/sea-breeze не конфликтуют.
+  // A collision is checked only within its category: the URL
+  // includes the category, so /paintings/sea-breeze and /stones/sea-breeze do not conflict.
   if (works && works.some(o => o.id !== w.id && o.status !== 'hidden' && o.category === w.category && workSlug(o) === slug)) return String(w.id);
   return slug;
 }
 export function workPath(w: Work, works?: Work[]): string { return `/${w.category}/${workKey(w, works)}`; }
-// Поиск работы по ключу из URL: сначала id, потом слаг (en, затем ru).
-// Скрытые работы по прямой ссылке не открываются — как и в галерее.
-// Category — категория из URL. Если задана, работа из чужой
-// категории не подходит: App.tsx тогда ищет без категории и канонизирует URL.
+// Find a work by its URL key: ID first, then slug (English, then Russian).
+// Hidden works cannot be opened through a direct link, just as in the gallery.
+// Category is the category from the URL. If provided, a work from another
+// category is not a match; App.tsx then searches without a category and canonicalizes the URL.
 export function findWork(works: Work[], key: string, category?: string): Work | undefined {
   return works.find(w => w.status !== 'hidden' && (!category || w.category === category) && (String(w.id) === key || workSlug(w) === key || slugifyTitle(w.title_ru) === key));
 }
@@ -59,9 +59,9 @@ export function pathFor(page: PageId, admin: boolean): string {
   if (admin) return '/admin';
   return PAGE_PATHS[page] || '/';
 }
-// Navigate с { replace: true } — replaceState вместо pushState.
-// Для модалок: канонизация диплинка и закрытие карточки не должны плодить
-// шаги истории, иначе «Назад» после закрытия снова открывает карточку.
+// navigate with { replace: true } uses replaceState instead of pushState.
+// For modals: deep-link canonicalization and closing a detail card must not create
+// extra history entries; otherwise, Back after closing would reopen the card.
 export function navigate(path: string, opts?: { replace?: boolean }): void {
   if (window.location.pathname !== path){
     if(opts?.replace) window.history.replaceState({}, '', path);

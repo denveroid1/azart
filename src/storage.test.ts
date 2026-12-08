@@ -57,23 +57,23 @@ test('splitGoneAlive: false — gone, true/null — alive', () => {
   assert.deepEqual(splitGoneAlive([], []), { gone: [], alive: [] });
 });
 
-// Интеграционный тест цикла из App.tsx: remove -> list() -> очистка очереди
-// только по подтверждённым -> повторный flush добивает остаток.
+// Integration test for the App.tsx flow: remove -> list() -> queue cleanup
+// only confirmed removals -> a subsequent flush retries the remaining files.
 test('storage cleanup flow: queue is cleared only after list() confirmation', () => {
   const m = new Map<string, string>();
   const s: PendingStore = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: (k) => { m.delete(k); } };
   const paths = ['full_1.jpg', 'thumb_1.jpg'];
-  // 1. remove() без error, но list() не подтвердил: оба файла остаются в очереди.
+  // 1. remove() returned no error, but list() did not confirm removal: both files remain queued.
   queuePendingStorageCleanup(paths, s);
   const afterRemove = splitGoneAlive(paths, [true, true]);
   assert.deepEqual(afterRemove.gone, []);
   assert.deepEqual(readPendingStorageCleanup(s), paths);
-  // 2. flush: list() показал, что первый исчез, второй жив.
+  // 2. flush: list() shows that the first file is gone and the second is still present.
   const flush1 = splitGoneAlive(paths, [false, true]);
   clearPendingStorageCleanup(flush1.gone, s);
   assert.deepEqual(readPendingStorageCleanup(s), ['thumb_1.jpg']);
   assert.equal(isStorageRemoveComplete(['thumb_1.jpg'], [true]), false);
-  // 3. повторный flush: второй тоже исчез — очередь пуста.
+  // 3. Second flush: the other file is gone too — the queue is empty.
   const flush2 = splitGoneAlive(['thumb_1.jpg'], [false]);
   assert.equal(isStorageRemoveComplete(['thumb_1.jpg'], [false]), true);
   clearPendingStorageCleanup(flush2.gone, s);
@@ -86,13 +86,13 @@ test('splitStoragePath: root and nested paths', () => {
   assert.deepEqual(splitStoragePath('a/b/c.jpg'), { directory: 'a/b', fileName: 'c.jpg' });
 });
 test('probeFilesExist: root and nested files, missing file, and error', async () => {
-  // fake-клиент: list() видит только свою директорию — как настоящий Storage.
+  // Fake client: list() sees only its own directory, just like real Storage.
   const filesByDir: Record<string, string[]> = { '': ['full_1.jpg'], 'legacy': ['full_123.jpg'] };
   const fake: StorageListClient = { storage: { from: () => ({ list: async (dir: string, opts: { search: string }) => ({
     data: (filesByDir[dir] || []).filter(n => n.includes(opts.search)).map(n => ({ name: n })), error: null,
   }) }) } };
   assert.deepEqual(await probeFilesExist(fake, ['full_1.jpg']), [true]);
-  // Кейс аудита: старый код искал 'legacy/full_123.jpg' в корне и получал false.
+  // Audit case: the old code searched for 'legacy/full_123.jpg' at the root and returned false.
   assert.deepEqual(await probeFilesExist(fake, ['legacy/full_123.jpg']), [true]);
   assert.deepEqual(await probeFilesExist(fake, ['legacy/nope.jpg']), [false]);
   assert.deepEqual(await probeFilesExist(fake, []), []);

@@ -1,16 +1,16 @@
-// Отправка заявки: чистая логика из useOrderForm (12.10.3).
-// Хук остался тонкой обёрткой над React-состоянием (поля, статус, капча),
-// а всё, что можно сломать, живёт здесь и покрыто тестами orderSubmit.test.ts:
-// проверка полей и капчи, idempotency-ключ, вызов Edge Function, разбор ответа.
+// Order submission: pure logic extracted from useOrderForm (12.10.3).
+// The hook remains a thin wrapper around React state (fields, status, CAPTCHA),
+// while all failure-prone logic lives here and is covered by orderSubmit.test.ts:
+// field and CAPTCHA validation, idempotency key, Edge Function call, and response parsing.
 //
-// Edge Function — единственный путь заявки: прямой INSERT в order_requests закрыт RLS.
-// Результат — данные (SubmitOrderResult), а не побочные эффекты: что показать
-// пользователю, нужно ли сбросить капчу и какой ключ запомнить, решает хук по результату.
+// The Edge Function is the only order submission path: direct INSERT into order_requests is blocked by RLS.
+// The result is data (SubmitOrderResult), not side effects: what to display
+// to the user, whether to reset CAPTCHA, and which key to retain are decided by the hook from the result.
 //
-// Idempotency-ключ: один на неизменённую форму. Если ответ функции потерялся
-// по сети, повтор той же формы шлёт тот же ключ, и сервер возвращает уже
-// сохранённую заявку вместо второй. Правка полей — новый ключ. Ключ сбрасывается
-// только после успеха.
+// Idempotency key: one per unchanged form. If the function response is lost
+// over the network, resubmitting the same form sends the same key, and the server returns the
+// already-saved request instead of creating a second one. Editing fields creates a new key. The key is reset
+// only after success.
 import type { Lang, OrderFormState, Work } from './types.ts';
 import { errorMessage, httpStatusOf } from './errors.ts';
 
@@ -25,8 +25,8 @@ export const EMPTY_ORDER: OrderFormState = {
 
 export type OrderKeyState = { key: string; snapshot: string } | null;
 
-// Минимальный интерфейс supabase.functions.invoke: настоящий клиент в браузере,
-// fake в тестах. body — объект, как требует FunctionInvokeOptions.
+// Minimal supabase.functions.invoke interface: the real browser client,
+// and a fake in tests. body is an object, as required by FunctionInvokeOptions.
 export type OrderInvoke = (
   name: string,
   opts: { body: Record<string, unknown> },
@@ -36,19 +36,19 @@ export interface SubmitOrderInput {
   order: OrderFormState;
   works: Work[];
   lang: Lang;
-  customLabel: string; // подпись «своя работа» (t.custom)
+  customLabel: string; // label for a custom work (t.custom)
   titleOf: (w: Work) => string; // workTitle(w, lang)
-  captchaConfigured: boolean; // задан VITE_TURNSTILE_SITE_KEY
+  captchaConfigured: boolean; // VITE_TURNSTILE_SITE_KEY is configured
   turnstileToken: string;
   keyState: OrderKeyState;
   makeKey: () => string;
-  invoke: OrderInvoke | null; // null — Supabase не настроен: только mailto-черновик
+  invoke: OrderInvoke | null; // null means Supabase is not configured: mailto draft only
   email: string;
 }
 
-// resetCaptcha: токен Turnstile одноразовый. Любая отправка, дошедшая до сервера
-// (успех, HTTP-ошибка, сбой сети), его израсходовала или могла израсходовать —
-// повтор должен получить свежий. Валидация и режим без бэкенда токен не трогают.
+// resetCaptcha: Turnstile tokens are single-use. Any submission that reaches the server
+// (success, HTTP error, network failure) has consumed or may have consumed the token —
+// a retry must receive a fresh one. Validation and no-backend mode do not touch the token.
 export type SubmitOrderResult =
   | { kind: 'invalid'; reason: 'fillNameContact' | 'captchaRequired'; keyState: OrderKeyState }
   | { kind: 'sent'; keyState: null; resetCaptcha: true }
@@ -67,8 +67,8 @@ export type SubmitOrderResult =
       resetCaptcha: true;
     };
 
-// Сервер принимает ключ по /^[A-Za-z0-9_-]{8,128}$/ (idempotency.ts): оба варианта
-// ниже под это правило подходят (тест сверяет с настоящим parseIdempotencyKey).
+// The server accepts keys matching /^[A-Za-z0-9_-]{8,128}$/ (idempotency.ts); both variants
+// below satisfy this rule (the test checks against the real parseIdempotencyKey).
 export function makeOrderKey(c: { randomUUID?: () => string } | undefined = globalThis.crypto): string {
   if (c && typeof c.randomUUID === 'function') return c.randomUUID();
   return 'key-' + Date.now() + '-' + Math.random().toString(36).slice(2);
@@ -87,7 +87,7 @@ export function orderMailtoHref(email: string, workLabel: string): string {
   return 'mailto:' + email + '?subject=' + encodeURIComponent('AZart — ' + workLabel);
 }
 
-// Текст ошибки для пользователя: префикс + «HTTP <код>: » (если ответ был) + причина.
+// User-facing error text: prefix + "HTTP <code>: " (if a response was received) + reason.
 export function formatOrderFailure(
   prefix: string,
   f: { httpStatus: number | undefined; detail: string },
@@ -113,7 +113,7 @@ export async function submitOrderRequest(input: SubmitOrderInput): Promise<Submi
   if (!order.name.trim() || !order.contact.trim()) {
     return { kind: 'invalid', reason: 'fillNameContact', keyState };
   }
-  // Turnstile (если настроен): без токена заявка не уйдёт — это и есть защита от ботов.
+  // Turnstile (if configured): without a token, the request is not submitted — this is the bot protection.
   if (captchaConfigured && !turnstileToken) {
     return { kind: 'invalid', reason: 'captchaRequired', keyState };
   }
@@ -144,10 +144,10 @@ export async function submitOrderRequest(input: SubmitOrderInput): Promise<Submi
   try {
     const { data, error } = await input.invoke('send-order-email', { body });
     if (error) {
-      // @supabase/functions-js: у FunctionsHttpError НЕТ поля .status — код ответа лежит
-      // в error.context.status. Только реальный сбой fetch (нет HTTP-ответа) — повод
-      // деградировать к mailto-черновику; HTTP-ошибки (403 капча, 500, 404) показываем
-      // как есть, иначе настоящая причина теряется (так было до 12.3).
+      // @supabase/functions-js: FunctionsHttpError has NO .status field; the response code is in
+      // error.context.status. Only an actual fetch failure (no HTTP response) is a reason
+      // to fall back to a mailto draft; HTTP errors (403 CAPTCHA, 500, 404) are displayed
+      // as they are, otherwise the real cause is lost (as it was before 12.3).
       const httpStatus = httpStatusOf(error);
       if (httpStatus === undefined) {
         return { kind: 'mailto', why: 'functionDown', href, keyState, resetCaptcha: true };
