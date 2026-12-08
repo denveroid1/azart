@@ -134,11 +134,13 @@ export function useWorks({
       persistedOrder.current = orderedIds;
       return;
     }
+    // Capture the narrowed client before entering the async queue callback.
+    const galleryClient = gallery;
     // Preserve user-action order at the database: requests must not overlap.
     const request = persistQueue.current.then(async () => {
       let error: Error | null = null;
       try {
-        ({ error } = await reorderWorks(gallery, orderedIds));
+        ({ error } = await reorderWorks(galleryClient, orderedIds));
       } catch (cause) {
         error = cause instanceof Error ? cause : new Error(String(cause));
       }
