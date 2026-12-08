@@ -1,75 +1,355 @@
 /* WorkDetailModal.css - ONLY the opened work card + status colours (grid cards reuse .statusAvailable/.statusSold). */
-.statusAvailable{color:#1a7f4b;font-weight:700}
-.statusSold{color:#b3261e;font-weight:700}
-.cardMeta{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.workDetailOverlay{z-index:110}
+.statusAvailable {
+  color: #1a7f4b;
+  font-weight: 700;
+}
+.statusSold {
+  color: #b3261e;
+  font-weight: 700;
+}
+.cardMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+.workDetailOverlay {
+  z-index: 110;
+}
 /* У бокса ОБЯЗАТЕЛЬНО определённая height, а не только max-height.
    Без неё цепочка высот не разрешается: img{height:100%} от неопределённой высоты
    считается как auto, картинка встаёт в полный интринсик-размер, медиаблок сжимается
    флексом, а overflow:hidden обрезает картинку сверху/снизу — выглядит как cover,
    хотя стоит contain. С определённой height contain работает, картина видна целиком. */
-.modalBox.workDetailBox{display:flex;flex-direction:column;max-width:1240px;width:min(1240px,calc(100vw - 32px));padding:0;overflow:hidden;border-radius:28px;height:min(94vh,calc(100vh - 32px));max-height:94vh}
-.workDetailClose{z-index:3}
-.workDetailMedia{position:relative;background:#efe8db;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.workDetailMedia img{width:100%;height:100%;max-height:100%;object-fit:contain;border-radius:0}
-.workDetailNoImg{font-family:'Playfair Display',Georgia,serif;font-size:28px;color:#1e2f56;padding:32px;text-align:center}
-.workDetailInfo{padding:22px 44px 28px;flex:0 0 auto;display:flex;flex-direction:column;gap:16px;min-width:0}
-.workDetailEyebrow{letter-spacing:.22em;color:#b85c3a;font-weight:700;font-size:13px;text-transform:uppercase}
-.workDetailTitle{font-size:36px;margin:0;line-height:1.05}
-.workDetailDesc{font-size:16px;line-height:1.6;color:#5b6b7d;margin:0;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
-.workDetailSpecs{border-top:1px solid #e8ddd0;padding-top:18px;display:flex;flex-direction:column;gap:14px;margin-top:4px}
-.workDetailSpec{display:flex;justify-content:space-between;gap:16px;font-size:16px}
-.workDetailSpec span{color:#7a8a9a}
-.workDetailSpec b{font-weight:600;text-align:right}
-.workDetailPrice{color:#b85c3a}
-.workDetailWatch{display:inline-flex;align-items:center;gap:9px;color:#1e2f56;font-weight:600;text-decoration:none;border:1px solid #e3ddd0;border-radius:999px;padding:9px 16px;background:#fff;align-self:flex-start}
-.workDetailWatch .ytIco{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:6px;background:#c00;color:#fff;font-size:11px;line-height:1}
-.workDetailWant{width:100%;padding:17px 26px;font-size:18px;margin-top:24px}
-.carouselArrow{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:none;background:rgba(255,255,255,.92);box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:30px;line-height:1;color:#1e2a3a;cursor:pointer;z-index:2;display:grid;place-items:center;padding-bottom:4px}
-.carouselArrow:hover{background:#fff}
-.carouselPrev{left:16px}
-.carouselNext{right:16px}
-.carouselCounter{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;z-index:2}
-@media(max-width:900px){
+.modalBox.workDetailBox {
+  display: flex;
+  flex-direction: column;
+  max-width: 1240px;
+  width: min(1240px, calc(100vw - 32px));
+  padding: 0;
+  overflow: hidden;
+  border-radius: 28px;
+  height: min(94vh, calc(100vh - 32px));
+  max-height: 94vh;
+}
+.workDetailClose {
+  z-index: 3;
+}
+.workDetailMedia {
+  position: relative;
+  background: #efe8db;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.workDetailMedia img {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 0;
+}
+.workDetailNoImg {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 28px;
+  color: #1e2f56;
+  padding: 32px;
+  text-align: center;
+}
+.workDetailInfo {
+  padding: 22px 44px 28px;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.workDetailEyebrow {
+  letter-spacing: 0.22em;
+  color: #b85c3a;
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+.workDetailTitle {
+  font-size: 36px;
+  margin: 0;
+  line-height: 1.05;
+}
+.workDetailDesc {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #5b6b7d;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.workDetailSpecs {
+  border-top: 1px solid #e8ddd0;
+  padding-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 4px;
+}
+.workDetailSpec {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 16px;
+}
+.workDetailSpec span {
+  color: #7a8a9a;
+}
+.workDetailSpec b {
+  font-weight: 600;
+  text-align: right;
+}
+.workDetailPrice {
+  color: #b85c3a;
+}
+.workDetailWatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #1e2f56;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid #e3ddd0;
+  border-radius: 999px;
+  padding: 9px 16px;
+  background: #fff;
+  align-self: flex-start;
+}
+.workDetailWatch .ytIco {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 6px;
+  background: #c00;
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+}
+.workDetailWant {
+  width: 100%;
+  padding: 17px 26px;
+  font-size: 18px;
+  margin-top: 24px;
+}
+.carouselArrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  font-size: 30px;
+  line-height: 1;
+  color: #1e2a3a;
+  cursor: pointer;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding-bottom: 4px;
+}
+.carouselArrow:hover {
+  background: #fff;
+}
+.carouselPrev {
+  left: 16px;
+}
+.carouselNext {
+  right: 16px;
+}
+.carouselCounter {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 2;
+}
+@media (max-width: 900px) {
   /* Мобильный баг — основное фото не показывалось, а навигация
      между работами обрезалась низом карточки. Причина: бокс — flex-колонка
      фиксированной высоты с overflow:hidden, а инфоблок не скроллится:
      длинный текст выдавливал .workDetailMedia в нулевую высоту, а
      workNavRow уходил за край бокса. На мобильном бокс скроллится целиком,
      а у фото — своя фиксированная высота, которую текст уже не съедает. */
-  .modalBox.workDetailBox{height:auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
-  .workDetailMedia{flex:0 0 auto;height:min(52vh,420px);min-height:260px;width:100%}
-  .workDetailMedia img{max-height:100%}
-  .workDetailInfo{padding:28px 24px 28px}
-  .workDetailTitle{font-size:34px}
-  .carouselArrow{width:40px;height:40px}
+  .modalBox.workDetailBox {
+    height: auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .workDetailMedia {
+    flex: 0 0 auto;
+    height: min(52vh, 420px);
+    min-height: 260px;
+    width: 100%;
+  }
+  .workDetailMedia img {
+    max-height: 100%;
+  }
+  .workDetailInfo {
+    padding: 28px 24px 28px;
+  }
+  .workDetailTitle {
+    font-size: 34px;
+  }
+  .carouselArrow {
+    width: 40px;
+    height: 40px;
+  }
   /* Навигация между работами: не обрезается, кнопки переносятся на вторую
      строку, а не вылезают за край карточки. */
-  .workNavRow{flex-wrap:wrap;row-gap:8px}
-  .workNavRow button{white-space:normal;text-align:center;flex:1 1 40%;line-height:1.3}
-  .workNavRow span{flex:0 0 auto}
+  .workNavRow {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .workNavRow button {
+    white-space: normal;
+    text-align: center;
+    flex: 1 1 40%;
+    line-height: 1.3;
+  }
+  .workNavRow span {
+    flex: 0 0 auto;
+  }
 }
 
 /* price / sold: right-aligned next to the title, saves room for the image */
-.workDetailHead{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
-.workDetailPriceBox{flex:none;display:flex;flex-direction:column;gap:6px;align-items:flex-end;text-align:right;padding-top:6px}
-.workDetailPrice{font-size:20px;font-weight:700;color:var(--rust);white-space:nowrap}
-.workDetailPriceBox .statusSold{white-space:nowrap}
-@media(max-width:600px){.workDetailHead{flex-direction:column;gap:8px}.workDetailPriceBox{align-items:flex-start;text-align:left;padding-top:0}}
+.workDetailHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+.workDetailPriceBox {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+  text-align: right;
+  padding-top: 6px;
+}
+.workDetailPrice {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--rust);
+  white-space: nowrap;
+}
+.workDetailPriceBox .statusSold {
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .workDetailHead {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .workDetailPriceBox {
+    align-items: flex-start;
+    text-align: left;
+    padding-top: 0;
+  }
+}
 
 /* Карусель фото внутри карточки + компактные размеры + навигация по работам */
-.photoThumbs{display:flex;gap:8px;justify-content:center;padding:10px 16px 0;background:#faf6ef;flex:0 0 auto}
-.photoThumb{width:56px;height:56px;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;background:#efe8db;flex:none}
-.photoThumb img{width:100%;height:100%;object-fit:cover;display:block}
-.photoThumb.active{border-color:var(--brand,#E62E1B)}
-.photoDots{display:flex;gap:6px;justify-content:center;align-items:center;padding:8px 0 16px;background:#faf6ef;flex:0 0 auto}
-.photoDot{width:8px;height:8px;padding:0;border:none;border-radius:50%;background:#d8cfc0;cursor:pointer;transition:width .25s}
-.photoDot.active{width:28px;border-radius:999px;background:var(--brand,#E62E1B)}
+.photoThumbs {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  padding: 10px 16px 0;
+  background: #faf6ef;
+  flex: 0 0 auto;
+}
+.photoThumb {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #efe8db;
+  flex: none;
+}
+.photoThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.photoThumb.active {
+  border-color: var(--brand, #e62e1b);
+}
+.photoDots {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 0 16px;
+  background: #faf6ef;
+  flex: 0 0 auto;
+}
+.photoDot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #d8cfc0;
+  cursor: pointer;
+  transition: width 0.25s;
+}
+.photoDot.active {
+  width: 28px;
+  border-radius: 999px;
+  background: var(--brand, #e62e1b);
+}
 /* Размеры: одна строка «↔ 60 × ↕ 40 × ↗ 4 см». Каждая стрелка — span с title. */
-.workDetailDims{font-size:15px;color:#1e2f56;display:flex;align-items:baseline;flex-wrap:wrap}
-.workDetailDim{cursor:help;white-space:nowrap}
-.workDetailDimSep{white-space:nowrap}
-.workDetailDimUnit{white-space:nowrap}
-.workNavRow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:4px;color:#7a8a9a;font-size:14px}
-.workNavRow button{font-size:14px}
-
+.workDetailDims {
+  font-size: 15px;
+  color: #1e2f56;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.workDetailDim {
+  cursor: help;
+  white-space: nowrap;
+}
+.workDetailDimSep {
+  white-space: nowrap;
+}
+.workDetailDimUnit {
+  white-space: nowrap;
+}
+.workNavRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  color: #7a8a9a;
+  font-size: 14px;
+}
+.workNavRow button {
+  font-size: 14px;
+}

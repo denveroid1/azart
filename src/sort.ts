@@ -2,7 +2,9 @@ import type { Work } from './types.ts';
 
 // Pure sorting helpers - no Supabase, no React. Covered by sort.test.ts
 export function sortedByOrder(works: Work[]): Work[] {
-  return [...(works || [])].sort((a, b) => (b.sort_order || 0) - (a.sort_order || 0) || String(a.id).localeCompare(String(b.id)));
+  return [...(works || [])].sort(
+    (a, b) => (b.sort_order || 0) - (a.sort_order || 0) || String(a.id).localeCompare(String(b.id)),
+  );
 }
 export function renumberOrder(works: Work[]): Work[] {
   // Clean sequential sort_order by current visual order (desc, step 10).

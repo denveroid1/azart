@@ -18,9 +18,7 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
   const { orders } = auth;
   const [pendingOrder, setPendingOrder] = useState<OrderRequest | null>(null);
   const [orderSearch, setOrderSearch] = useState('');
-  const [selectedOrderIds, setSelectedOrderIds] = useState<Set<string>>(
-    () => new Set<string>(),
-  );
+  const [selectedOrderIds, setSelectedOrderIds] = useState<Set<string>>(() => new Set<string>());
   const [openOrder, setOpenOrder] = useState<OrderRequest | null>(null);
   const [singleOrderDeleting, setSingleOrderDeleting] = useState(false);
   const confirmRef = useRef<HTMLDivElement | null>(null);
@@ -103,8 +101,7 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
           <input
             type="checkbox"
             checked={
-              orderList.length > 0 &&
-              orderList.every((o) => selectedOrderIds.has(String(o.id)))
+              orderList.length > 0 && orderList.every((o) => selectedOrderIds.has(String(o.id)))
             }
             onChange={toggleSelectAllOrders}
           />{' '}
@@ -149,11 +146,11 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
       )}
       <section className="adminListPanel adminListFull">
         {orderList.length === 0 && (
-        <div className="adminEmptyState">
-          <div className="adminEmptyIcon">✉️</div>
-          <h3>{t.ordersEmpty}</h3>
-        </div>
-      )}
+          <div className="adminEmptyState">
+            <div className="adminEmptyIcon">✉️</div>
+            <h3>{t.ordersEmpty}</h3>
+          </div>
+        )}
         {orderList.map((o) => (
           <div
             key={o.id}
@@ -176,13 +173,11 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
             />
             <span className="adminRowTitle">
               <b>{o.name}</b>
-              <small>{o.contact} • {o.work_title || t.custom}</small>
+              <small>
+                {o.contact} • {o.work_title || t.custom}
+              </small>
             </span>
-            <span
-              className={
-                o.is_read ? 'adminOrderStatus read' : 'adminOrderStatus new'
-              }
-            >
+            <span className={o.is_read ? 'adminOrderStatus read' : 'adminOrderStatus new'}>
               {o.is_read ? t.orderRead : t.orderNew}
             </span>
             <span className="adminRowBtns">

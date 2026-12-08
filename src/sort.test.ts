@@ -3,13 +3,32 @@ import assert from 'node:assert/strict';
 import { sortedByOrder, swapOrder, moveItem, renumberOrder } from './sort.ts';
 import type { Work } from './types.ts';
 
-const mk = (id: string, cat: Work['category'], order: number): Work => ({ id, category: cat, sort_order: order, title_ru: id, status: 'available' });
-const works = [mk('a', 'paintings', 100), mk('b', 'paintings', 90), mk('c', 'paintings', 80), mk('x', 'stones', 100)];
-const orderOf = (arr: Work[], id: string): number | undefined => arr.find((w) => w.id === id)?.sort_order;
+const mk = (id: string, cat: Work['category'], order: number): Work => ({
+  id,
+  category: cat,
+  sort_order: order,
+  title_ru: id,
+  status: 'available',
+});
+const works = [
+  mk('a', 'paintings', 100),
+  mk('b', 'paintings', 90),
+  mk('c', 'paintings', 80),
+  mk('x', 'stones', 100),
+];
+const orderOf = (arr: Work[], id: string): number | undefined =>
+  arr.find((w) => w.id === id)?.sort_order;
 
 test('sortedByOrder: real check', () => {
-  const s = sortedByOrder([mk('a', 'paintings', 100), mk('b', 'paintings', 90), mk('c', 'paintings', 80)]);
-  assert.deepEqual(s.map((w) => w.id), ['a', 'b', 'c']);
+  const s = sortedByOrder([
+    mk('a', 'paintings', 100),
+    mk('b', 'paintings', 90),
+    mk('c', 'paintings', 80),
+  ]);
+  assert.deepEqual(
+    s.map((w) => w.id),
+    ['a', 'b', 'c'],
+  );
 });
 test('swapOrder swaps only two items, once', () => {
   const out = swapOrder(works, 'a', 'b');
@@ -18,8 +37,12 @@ test('swapOrder swaps only two items, once', () => {
   assert.equal(orderOf(out, 'c'), 80);
   assert.equal(orderOf(out, 'x'), 100);
 });
-test('swapOrder does not cross categories', () => { assert.deepEqual(swapOrder(works, 'a', 'x'), works); });
-test('swapOrder same id is no-op', () => { assert.deepEqual(swapOrder(works, 'a', 'a'), works); });
+test('swapOrder does not cross categories', () => {
+  assert.deepEqual(swapOrder(works, 'a', 'x'), works);
+});
+test('swapOrder same id is no-op', () => {
+  assert.deepEqual(swapOrder(works, 'a', 'a'), works);
+});
 test('moveItem up swaps with previous', () => {
   const out = moveItem(works, 'b', -1);
   assert.equal(orderOf(out, 'b'), 100);
@@ -49,12 +72,17 @@ test('swapOrder with equal sort_order still moves (manual SQL rows with 0)', () 
 test('moveItem with equal sort_order still moves', () => {
   const eq = [mk('a', 'paintings', 0), mk('b', 'paintings', 0), mk('c', 'paintings', 0)];
   const out = moveItem(eq, 'b', -1);
-  assert.deepEqual(sortedByOrder(out).map((w) => w.id), ['b', 'a', 'c']);
+  assert.deepEqual(
+    sortedByOrder(out).map((w) => w.id),
+    ['b', 'a', 'c'],
+  );
 });
 test('renumberOrder assigns distinct values in visual order', () => {
   const eq = [mk('a', 'paintings', 0), mk('b', 'paintings', 0), mk('c', 'paintings', 0)];
   const out = renumberOrder(eq);
-  assert.deepEqual(sortedByOrder(out).map((w) => w.id), ['a', 'b', 'c']);
+  assert.deepEqual(
+    sortedByOrder(out).map((w) => w.id),
+    ['a', 'b', 'c'],
+  );
   assert.equal(new Set(out.map((w) => w.sort_order)).size, 3);
 });
-

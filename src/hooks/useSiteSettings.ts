@@ -5,7 +5,12 @@
 // is passed here by useWorks through applyLoaded.
 import { useCallback, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '../supabaseClient.ts';
-import { DEFAULT_SETTINGS, SETTINGS_FIELDS, parseSettings, type SiteSettings } from '../settings.ts';
+import {
+  DEFAULT_SETTINGS,
+  SETTINGS_FIELDS,
+  parseSettings,
+  type SiteSettings,
+} from '../settings.ts';
 import { reportError } from '../errors.ts';
 
 export function useSiteSettings() {

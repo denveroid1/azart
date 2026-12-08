@@ -7,7 +7,13 @@ import Modal from '../Modal.tsx';
 // Owns its state: delete confirmation, deletion, and the "copied" indicator.
 // Escape closes the modal here (previously handled by an effect in OrdersTab);
 // AdminPanel still lets Escape through when .orderDetailModal is open.
-export default function OrderDetailModal({ t, lang, order, onClose, onDeleteOrder }: {
+export default function OrderDetailModal({
+  t,
+  lang,
+  order,
+  onClose,
+  onDeleteOrder,
+}: {
   t: Texts;
   lang: Lang;
   order: OrderRequest;
@@ -18,9 +24,12 @@ export default function OrderDetailModal({ t, lang, order, onClose, onDeleteOrde
   const [deleting, setDeleting] = useState(false);
   const [copiedContact, setCopiedContact] = useState(false);
   const copyTimer = useRef<number | null>(null);
-  useEffect(() => () => {
-    if (copyTimer.current) window.clearTimeout(copyTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+    },
+    [],
+  );
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -53,19 +62,11 @@ export default function OrderDetailModal({ t, lang, order, onClose, onDeleteOrde
         </span>
         <div className="orderDetailHeadText">
           <h2>{order.name}</h2>
-          <span
-            className={
-              order.is_read ? 'adminOrderStatus read' : 'adminOrderStatus new'
-            }
-          >
+          <span className={order.is_read ? 'adminOrderStatus read' : 'adminOrderStatus new'}>
             {order.is_read ? t.orderRead : t.orderNew}
           </span>
         </div>
-        <button
-          className="closeBtn"
-          aria-label={t.closeWindow}
-          onClick={onClose}
-        >
+        <button className="closeBtn" aria-label={t.closeWindow} onClick={onClose}>
           ✕
         </button>
       </div>
@@ -75,17 +76,11 @@ export default function OrderDetailModal({ t, lang, order, onClose, onDeleteOrde
             <span className="orderDetailLabel">{t.orderContactLabel}</span>
             <b>{order.contact}</b>
           </div>
-          <button
-            type="button"
-            className="btnCopyContact"
-            onClick={copyContact}
-          >
+          <button type="button" className="btnCopyContact" onClick={copyContact}>
             {copiedContact ? t.copied : t.copyContact}
           </button>
         </div>
-        {order.message && (
-          <blockquote className="orderDetailMessage">{order.message}</blockquote>
-        )}
+        {order.message && <blockquote className="orderDetailMessage">{order.message}</blockquote>}
         <div className="orderDetailMeta">
           <div>
             <span className="orderDetailLabel">{t.orderTypeLabel}</span>
@@ -95,16 +90,13 @@ export default function OrderDetailModal({ t, lang, order, onClose, onDeleteOrde
             <span className="orderDetailLabel">{t.orderDateLabel}</span>
             <span>
               {order.created_at
-                ? new Date(order.created_at).toLocaleString(
-                    lang === 'en' ? 'en-US' : 'ru-RU',
-                    {
-                      day: '2-digit',
-                      month: '2-digit',
-                      year: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    },
-                  )
+                ? new Date(order.created_at).toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })
                 : ''}
             </span>
           </div>
@@ -144,11 +136,7 @@ export default function OrderDetailModal({ t, lang, order, onClose, onDeleteOrde
             >
               {deleting ? t.deletingOrders : t.yesDelete}
             </button>
-            <button
-              className="btnNo"
-              disabled={deleting}
-              onClick={() => setPendingDelete(false)}
-            >
+            <button className="btnNo" disabled={deleting} onClick={() => setPendingDelete(false)}>
               {t.cancelEdit}
             </button>
           </div>
@@ -176,15 +164,11 @@ export default function OrderDetailModal({ t, lang, order, onClose, onDeleteOrde
                   'mailto:' +
                   order.contact +
                   '?subject=' +
-                  encodeURIComponent(
-                    'Re: AZart — ' + (order.work_title || t.custom),
-                  ) +
+                  encodeURIComponent('Re: AZart — ' + (order.work_title || t.custom)) +
                   '&body=' +
                   encodeURIComponent(
                     'Здравствуйте! Спасибо за заявку.' +
-                      (order.message
-                        ? ' Ваше сообщение: ' + order.message
-                        : ''),
+                      (order.message ? ' Ваше сообщение: ' + order.message : ''),
                   );
               }
             }}

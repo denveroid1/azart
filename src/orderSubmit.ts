@@ -69,7 +69,9 @@ export type SubmitOrderResult =
 
 // The server accepts keys matching /^[A-Za-z0-9_-]{8,128}$/ (idempotency.ts); both variants
 // below satisfy this rule (the test checks against the real parseIdempotencyKey).
-export function makeOrderKey(c: { randomUUID?: () => string } | undefined = globalThis.crypto): string {
+export function makeOrderKey(
+  c: { randomUUID?: () => string } | undefined = globalThis.crypto,
+): string {
   if (c && typeof c.randomUUID === 'function') return c.randomUUID();
   return 'key-' + Date.now() + '-' + Math.random().toString(36).slice(2);
 }
@@ -152,7 +154,13 @@ export async function submitOrderRequest(input: SubmitOrderInput): Promise<Submi
       if (httpStatus === undefined) {
         return { kind: 'mailto', why: 'functionDown', href, keyState, resetCaptcha: true };
       }
-      return { kind: 'failed', httpStatus, detail: errorMessage(error), keyState, resetCaptcha: true };
+      return {
+        kind: 'failed',
+        httpStatus,
+        detail: errorMessage(error),
+        keyState,
+        resetCaptcha: true,
+      };
     }
     if (!isOkResponse(data)) {
       return {

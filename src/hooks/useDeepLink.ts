@@ -13,38 +13,66 @@ import { sortedByOrder } from '../sort.ts';
 import { parseRoute, navigate, workPath } from '../router.ts';
 import { resolveRouteWork, closeSelectedTarget } from '../deepLinkLogic.ts';
 
-export function useDeepLink({ works, menuOpen, setMenuOpen }: { works: Work[]; menuOpen: boolean; setMenuOpen: React.Dispatch<React.SetStateAction<boolean>> }) {
+export function useDeepLink({
+  works,
+  menuOpen,
+  setMenuOpen,
+}: {
+  works: Work[];
+  menuOpen: boolean;
+  setMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
+}) {
   const [route, setRoute] = useState(() => parseRoute(window.location.pathname));
   const adminOpen = route.admin;
   // Opening the admin panel does not reset the site page. The router maps /admin to page 'home',
   // so store the page before opening the panel and display it behind the panel.
   // On a direct /admin load, the previous page is unknown, so use home as before.
   const [pageBeforeAdmin, setPageBeforeAdmin] = useState<PageId>('home');
-  useEffect(() => { if(!adminOpen) setPageBeforeAdmin(route.page); }, [adminOpen, route.page]);
+  useEffect(() => {
+    if (!adminOpen) setPageBeforeAdmin(route.page);
+  }, [adminOpen, route.page]);
   const page = adminOpen ? pageBeforeAdmin : route.page;
   const [selected, setSelected] = useState<Work | null>(null);
-  const publicWorks = useMemo(() => works.filter(w => w.status !== 'hidden'), [works]);
+  const publicWorks = useMemo(() => works.filter((w) => w.status !== 'hidden'), [works]);
 
   const openedFromAppRef = useRef(false);
-  function openWork(w: Work, opts?: { replace?: boolean }){
+  function openWork(w: Work, opts?: { replace?: boolean }) {
     setSelected(w);
-    if(opts?.replace) navigate(workPath(w, works), { replace: true });
-    else { openedFromAppRef.current = true; navigate(workPath(w, works)); }
+    if (opts?.replace) navigate(workPath(w, works), { replace: true });
+    else {
+      openedFromAppRef.current = true;
+      navigate(workPath(w, works));
+    }
   }
 
   const closeSelected = useCallback(() => {
     const target = closeSelectedTarget(selected, openedFromAppRef.current);
     setSelected(null);
-    if (target.action === 'back') { openedFromAppRef.current = false; window.history.back(); }
-    else if (target.action === 'replace') navigate(target.url, { replace: true });
+    if (target.action === 'back') {
+      openedFromAppRef.current = false;
+      window.history.back();
+    } else if (target.action === 'replace') navigate(target.url, { replace: true });
   }, [selected]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if(e.key==='Escape'){ if(menuOpen){ setMenuOpen(false); return; } if(selected) closeSelected(); } };
-    window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (menuOpen) {
+          setMenuOpen(false);
+          return;
+        }
+        if (selected) closeSelected();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [selected, menuOpen, closeSelected, setMenuOpen]);
 
-  useEffect(() => { const onPop = () => setRoute(parseRoute(window.location.pathname)); window.addEventListener('popstate', onPop); return () => window.removeEventListener('popstate', onPop); }, []);
+  useEffect(() => {
+    const onPop = () => setRoute(parseRoute(window.location.pathname));
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   // Synchronize the open detail card with the URL. A /paintings/<id> deep link
   // opens the work after the list loads; Back/close dismisses the card.
@@ -52,13 +80,22 @@ export function useDeepLink({ works, menuOpen, setMenuOpen }: { works: Work[]; m
   // Decisions live in deepLinkLogic.resolveRouteWork (12.10); this hook performs the actions only.
   /* eslint-disable react-hooks/exhaustive-deps */
   useEffect(() => {
-    const res = resolveRouteWork(works, route, window.location.pathname, selected ? String(selected.id) : null);
+    const res = resolveRouteWork(
+      works,
+      route,
+      window.location.pathname,
+      selected ? String(selected.id) : null,
+    );
     if (res.kind === 'waiting') return;
     if (res.kind === 'found') {
-      if (selected?.id !== res.work.id) { setSelected(res.work); openedFromAppRef.current = false; }
+      if (selected?.id !== res.work.id) {
+        setSelected(res.work);
+        openedFromAppRef.current = false;
+      }
       if (res.needsCanonical) navigate(res.canonical, { replace: true });
     } else if (res.kind === 'notFound') {
-      if (window.location.pathname !== res.fallbackPath) navigate(res.fallbackPath, { replace: true });
+      if (window.location.pathname !== res.fallbackPath)
+        navigate(res.fallbackPath, { replace: true });
     } else if (res.clearSelected) {
       // Browser Back while a card is open: reset the flag so
       // the close button does not call history.back() a second time.
@@ -68,13 +105,41 @@ export function useDeepLink({ works, menuOpen, setMenuOpen }: { works: Work[]; m
   }, [works, route.work, route.page]);
   /* eslint-enable react-hooks/exhaustive-deps */
 
-  useEffect(() => { document.body.style.overflow = (selected || adminOpen) ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [selected, adminOpen]);
+  useEffect(() => {
+    document.body.style.overflow = selected || adminOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [selected, adminOpen]);
 
   // Always use sortedByOrder: publicWorks comes from the database unsorted,
   // so aboutWork could pick an arbitrary publicWorks[0] (while heroWork was sorted).
-  const selectedCatWorks = selected ? sortedByOrder(publicWorks.filter(w => w.category === selected.category)) : [];
-  const selectedIdx = selected ? selectedCatWorks.findIndex(w => String(w.id) === String(selected.id)) : -1;
-  const goSelected = (d: number) => { if(selectedCatWorks.length < 2 || selectedIdx < 0) return; openWork(selectedCatWorks[(selectedIdx + d + selectedCatWorks.length) % selectedCatWorks.length], { replace: true }); };
+  const selectedCatWorks = selected
+    ? sortedByOrder(publicWorks.filter((w) => w.category === selected.category))
+    : [];
+  const selectedIdx = selected
+    ? selectedCatWorks.findIndex((w) => String(w.id) === String(selected.id))
+    : -1;
+  const goSelected = (d: number) => {
+    if (selectedCatWorks.length < 2 || selectedIdx < 0) return;
+    openWork(
+      selectedCatWorks[(selectedIdx + d + selectedCatWorks.length) % selectedCatWorks.length],
+      { replace: true },
+    );
+  };
 
-  return { route, page, adminOpen, pageBeforeAdmin, selected, setSelected, openWork, closeSelected, goSelected, selectedIdx, selectedCatWorks, publicWorks };
+  return {
+    route,
+    page,
+    adminOpen,
+    pageBeforeAdmin,
+    selected,
+    setSelected,
+    openWork,
+    closeSelected,
+    goSelected,
+    selectedIdx,
+    selectedCatWorks,
+    publicWorks,
+  };
 }

@@ -10,8 +10,16 @@ export function storagePathFromUrl(url: string | null | undefined): string | nul
   // A malformed % makes decodeURIComponent throw URIError; return null,
   // just as for any URL from which no path can be extracted.
   let path: string;
-  try { path = decodeURIComponent(url.slice(i + marker.length).split('?')[0].split('#')[0]); }
-  catch { return null; }
+  try {
+    path = decodeURIComponent(
+      url
+        .slice(i + marker.length)
+        .split('?')[0]
+        .split('#')[0],
+    );
+  } catch {
+    return null;
+  }
   return path || null;
 }
 // A work can have up to 3 photos (work_images); include those files here too,
@@ -80,7 +88,9 @@ export function safeSetItem(
   if (!store) return;
   try {
     store.setItem(key, value);
-  } catch { /* localStorage is unavailable — the write is lost, but the app continues running */ }
+  } catch {
+    /* localStorage is unavailable — the write is lost, but the app continues running */
+  }
 }
 export function safeRemoveItem(key: string, store: PendingStore | null = getLocalStorage()): void {
   if (!store) return;
@@ -98,9 +108,7 @@ function readPending(store: PendingStore | null): string[] {
   if (!v) return [];
   try {
     const parsed: unknown = JSON.parse(v);
-    return Array.isArray(parsed)
-      ? parsed.filter((x): x is string => typeof x === 'string')
-      : [];
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
   } catch {
     return [];
   }
@@ -122,7 +130,7 @@ export function clearPendingStorageCleanup(
   store: PendingStore | null = getLocalStorage(),
 ): void {
   if (!store) return;
-  const left = readPending(store).filter(p => !paths.includes(p));
+  const left = readPending(store).filter((p) => !paths.includes(p));
   if (left.length) safeSetItem(PENDING_KEY, JSON.stringify(left), store);
   else safeRemoveItem(PENDING_KEY, store);
 }
@@ -136,11 +144,8 @@ export function clearPendingStorageCleanup(
 // no record for it exists. true means present, false means gone,
 // null means check failed / unknown: treat the file as present and keep it in the queue.
 // Used by removePaintingFiles and flushPendingStorageCleanup (App.tsx).
-export function isStorageRemoveComplete(
-  paths: string[],
-  exists: Array<boolean | null>,
-): boolean {
-  return exists.length === paths.length && exists.every(e => e === false);
+export function isStorageRemoveComplete(paths: string[], exists: Array<boolean | null>): boolean {
+  return exists.length === paths.length && exists.every((e) => e === false);
 }
 
 // Split files by existence flag
@@ -154,7 +159,10 @@ export function splitGoneAlive(
 ): { gone: string[]; alive: string[] } {
   const gone: string[] = [];
   const alive: string[] = [];
-  paths.forEach((p, i) => { if (exists[i] === false) gone.push(p); else alive.push(p); });
+  paths.forEach((p, i) => {
+    if (exists[i] === false) gone.push(p);
+    else alive.push(p);
+  });
   return { gone, alive };
 }
 
@@ -200,19 +208,29 @@ export async function probeFilesExist(
     try {
       const { data } = await client.auth.getSession();
       if (!data.session) return paths.map(() => null);
-    } catch { return paths.map(() => null); }
+    } catch {
+      return paths.map(() => null);
+    }
   }
   const out: Array<boolean | null> = [];
   for (const p of paths) {
     const { directory, fileName } = splitStoragePath(p);
-    if (!fileName) { out.push(null); continue; }
+    if (!fileName) {
+      out.push(null);
+      continue;
+    }
     try {
       const { data, error } = await client.storage
         .from(STORAGE_BUCKET)
         .list(directory, { limit: STORAGE_LIST_LIMIT, search: fileName });
-      if (error) { out.push(null); continue; }
+      if (error) {
+        out.push(null);
+        continue;
+      }
       out.push((data || []).some((o) => o.name === fileName));
-    } catch { out.push(null); }
+    } catch {
+      out.push(null);
+    }
   }
   return out;
 }

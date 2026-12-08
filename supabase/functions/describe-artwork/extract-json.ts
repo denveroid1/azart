@@ -3,8 +3,8 @@
 // so JSON.parse on the entire response will fail.
 // Extracted into a separate module for Deno tests (see extract-json.test.ts).
 export function extractJson(raw: string): string {
-  const a = raw.indexOf("{");
-  const b = raw.lastIndexOf("}");
-  if (a < 0 || b <= a) return "";
+  const a = raw.indexOf('{');
+  const b = raw.lastIndexOf('}');
+  if (a < 0 || b <= a) return '';
   return raw.slice(a, b + 1);
 }

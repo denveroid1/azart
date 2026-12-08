@@ -20,10 +20,22 @@ test('router: pathFor', () => {
 });
 
 test('router: deep link to a work /paintings/<id>', () => {
-  assert.deepEqual(parseRoute('/paintings/abc-123'), { page: 'paintings', admin: false, work: 'abc-123' });
-  assert.deepEqual(parseRoute('/stones/abc-123/'), { page: 'stones', admin: false, work: 'abc-123' });
+  assert.deepEqual(parseRoute('/paintings/abc-123'), {
+    page: 'paintings',
+    admin: false,
+    work: 'abc-123',
+  });
+  assert.deepEqual(parseRoute('/stones/abc-123/'), {
+    page: 'stones',
+    admin: false,
+    work: 'abc-123',
+  });
   assert.deepEqual(parseRoute('/paintings/'), { page: 'paintings', admin: false });
-  assert.deepEqual(parseRoute('/paintings/%D0%BC%D0%BE%D1%80%D0%B5'), { page: 'paintings', admin: false, work: 'море' });
+  assert.deepEqual(parseRoute('/paintings/%D0%BC%D0%BE%D1%80%D0%B5'), {
+    page: 'paintings',
+    admin: false,
+    work: 'море',
+  });
   assert.deepEqual(parseRoute('/paintings/a/b'), { page: 'home', admin: false });
 });
 test('router: slugifyTitle', () => {
@@ -32,7 +44,13 @@ test('router: slugifyTitle', () => {
   assert.equal(slugifyTitle(''), '');
 });
 test('router: workPath is canonical — slug from English title; findWork supports ID and slug', () => {
-  const w: Work = { id: 'abc-123', title_ru: 'Морской бриз', title_en: 'Sea Breeze', category: 'paintings', status: 'available' };
+  const w: Work = {
+    id: 'abc-123',
+    title_ru: 'Морской бриз',
+    title_en: 'Sea Breeze',
+    category: 'paintings',
+    status: 'available',
+  };
   const hidden: Work = { id: 'h-1', title_ru: 'Скрытая', category: 'paintings', status: 'hidden' };
   assert.equal(workPath(w), '/paintings/sea-breeze');
   assert.equal(findWork([w, hidden], 'abc-123'), w);
@@ -52,9 +70,27 @@ test('router: findWork respects the category in the URL', () => {
 });
 
 test('router: workPath uses ID on slug collision, ignores hidden collisions, and falls back to ID for empty titles', () => {
-  const a: Work = { id: '1', title_ru: 'Море', title_en: 'Sea', category: 'paintings', status: 'available' };
-  const b: Work = { id: '2', title_ru: 'Море 2', title_en: 'Sea', category: 'paintings', status: 'available' };
-  const hidden: Work = { id: '3', title_ru: 'Море 3', title_en: 'Sea', category: 'paintings', status: 'hidden' };
+  const a: Work = {
+    id: '1',
+    title_ru: 'Море',
+    title_en: 'Sea',
+    category: 'paintings',
+    status: 'available',
+  };
+  const b: Work = {
+    id: '2',
+    title_ru: 'Море 2',
+    title_en: 'Sea',
+    category: 'paintings',
+    status: 'available',
+  };
+  const hidden: Work = {
+    id: '3',
+    title_ru: 'Море 3',
+    title_en: 'Sea',
+    category: 'paintings',
+    status: 'hidden',
+  };
   assert.equal(workPath(a, [a, b]), '/paintings/1');
   assert.equal(workPath(b, [a, b]), '/paintings/2');
   assert.equal(workPath(a, [a, hidden]), '/paintings/sea');
@@ -65,8 +101,20 @@ test('router: workPath uses ID on slug collision, ignores hidden collisions, and
 });
 
 test('router: identical slugs in different categories do not conflict', () => {
-  const p: Work = { id: '1', title_ru: 'Море', title_en: 'Sea', category: 'paintings', status: 'available' };
-  const s: Work = { id: '2', title_ru: 'Камень', title_en: 'Sea', category: 'stones', status: 'available' };
+  const p: Work = {
+    id: '1',
+    title_ru: 'Море',
+    title_en: 'Sea',
+    category: 'paintings',
+    status: 'available',
+  };
+  const s: Work = {
+    id: '2',
+    title_ru: 'Камень',
+    title_en: 'Sea',
+    category: 'stones',
+    status: 'available',
+  };
   assert.equal(workPath(p, [p, s]), '/paintings/sea');
   assert.equal(workPath(s, [p, s]), '/stones/sea');
   assert.equal(findWork([p, s], 'sea', 'paintings'), p);

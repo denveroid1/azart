@@ -22,18 +22,54 @@ import { join } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 
 const REQUIRED = [
-  'README.md', 'CHANGELOG.md', 'VERSION', 'package.json',
-  'tsconfig.json', 'tsconfig.node.json', 'vite.config.ts', 'wrangler.jsonc',
-  'index.html', '.env.example', '.gitignore', '.prettierrc', '.prettierignore',
-  'eslint.config.js', 'supabase.sql',
-  'src/version.ts', 'src/App.tsx', 'src/main.tsx', 'src/galleryApi.ts',
-  'src/config.ts', 'src/errors.ts', 'src/cast.ts', 'src/storage.ts',
-  'src/settings.ts', 'src/supabaseClient.ts', 'src/turnstile.ts', 'src/image.ts',
-  'src/form.ts', 'src/router.ts', 'src/sort.ts', 'src/i18n.ts', 'src/types.ts',
-  'scripts/check-csp-host.mjs', 'scripts/check-release.mjs', 'scripts/release.sh',
-  'src/admin/LoginForm.tsx', 'src/admin/WorksTab.tsx', 'src/admin/OrdersTab.tsx', 'src/admin/OrderDetailModal.tsx', 'src/admin/OrderBulkBar.tsx', 'src/admin/SettingsTab.tsx',
-  'src/workUpload.ts', 'src/deepLinkLogic.ts', 'src/workUpload.test.ts', 'src/deepLinkLogic.test.ts',
-  'src/orderSubmit.ts', 'src/orderSubmit.test.ts', '.github/workflows/ci.yml',
+  'README.md',
+  'CHANGELOG.md',
+  'VERSION',
+  'package.json',
+  'tsconfig.json',
+  'tsconfig.node.json',
+  'vite.config.ts',
+  'wrangler.jsonc',
+  'index.html',
+  '.env.example',
+  '.gitignore',
+  '.prettierrc',
+  '.prettierignore',
+  'eslint.config.js',
+  'supabase.sql',
+  'src/version.ts',
+  'src/App.tsx',
+  'src/main.tsx',
+  'src/galleryApi.ts',
+  'src/config.ts',
+  'src/errors.ts',
+  'src/cast.ts',
+  'src/storage.ts',
+  'src/settings.ts',
+  'src/supabaseClient.ts',
+  'src/turnstile.ts',
+  'src/image.ts',
+  'src/form.ts',
+  'src/router.ts',
+  'src/sort.ts',
+  'src/i18n.ts',
+  'src/types.ts',
+  'scripts/check-csp-host.mjs',
+  'scripts/check-release.mjs',
+  'scripts/release.sh',
+  'src/admin/LoginForm.tsx',
+  'src/admin/WorksTab.tsx',
+  'src/admin/OrdersTab.tsx',
+  'src/admin/OrderDetailModal.tsx',
+  'src/admin/OrderBulkBar.tsx',
+  'src/admin/SettingsTab.tsx',
+  'src/workUpload.ts',
+  'src/deepLinkLogic.ts',
+  'src/workUpload.test.ts',
+  'src/deepLinkLogic.test.ts',
+  'src/orderSubmit.ts',
+  'src/orderSubmit.test.ts',
+  '.github/workflows/ci.yml',
   'supabase/functions/send-order-email/index.ts',
   'supabase/functions/describe-artwork/index.ts',
   'supabase/functions/cleanup-storage-orphans/index.ts',
@@ -52,7 +88,10 @@ function isDup(name) {
 function readZip(buf) {
   let eocd = -1;
   for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) {
-    if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
+    if (buf.readUInt32LE(i) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
   }
   if (eocd < 0) throw new Error('не найден End Of Central Directory — не zip');
   const total = buf.readUInt16LE(eocd + 10);
@@ -99,7 +138,13 @@ function readTree(dir) {
     }
   };
   walk(dir, '');
-  return { names: [...out.keys()], get: (n) => { const f = out.get(n); return f ? f() : null; } };
+  return {
+    names: [...out.keys()],
+    get: (n) => {
+      const f = out.get(n);
+      return f ? f() : null;
+    },
+  };
 }
 
 function run(tree, label) {
@@ -109,7 +154,10 @@ function run(tree, label) {
   for (const n of tree.names) {
     if (isDup(n)) fail('дубликат *_N: ' + n);
     if (n.endsWith('.zip')) fail('архив внутри дерева: ' + n);
-    if (n === '.env') fail('настоящий .env в дереве — он нужен только локально, в релиз не попадает. Уберите его из каталога релиза и проверьте заново, либо проверяйте архив: node scripts/check-release.mjs --zip AZart-vX.Y.Z.zip');
+    if (n === '.env')
+      fail(
+        'настоящий .env в дереве — он нужен только локально, в релиз не попадает. Уберите его из каталога релиза и проверьте заново, либо проверяйте архив: node scripts/check-release.mjs --zip AZart-vX.Y.Z.zip',
+      );
   }
   const versionSrc = tree.get('src/version.ts');
   const m = versionSrc && versionSrc.match(/APP_VERSION\s*=\s*'([^']+)'/);
@@ -136,7 +184,9 @@ function run(tree, label) {
     for (const e of errors) console.error('  - ' + e);
     process.exit(1);
   }
-  console.log('check-release: OK (' + label + ', ' + tree.names.length + ' файлов, версия ' + version + ')');
+  console.log(
+    'check-release: OK (' + label + ', ' + tree.names.length + ' файлов, версия ' + version + ')',
+  );
 }
 
 const args = process.argv.slice(2);
@@ -145,6 +195,9 @@ if (args[0] === '--zip') {
   run(readZip(buf), 'zip ' + args[1]);
 } else {
   const dir = args[0] || '.';
-  if (!existsSync(dir)) { console.error('check-release: нет каталога ' + dir); process.exit(1); }
+  if (!existsSync(dir)) {
+    console.error('check-release: нет каталога ' + dir);
+    process.exit(1);
+  }
   run(readTree(dir), 'каталог ' + dir);
 }

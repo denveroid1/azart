@@ -20,7 +20,10 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       // Arguments/variables prefixed with _ are intentionally unused: the signature
       // of the fake client and createElement in tests must match the real API.
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
     },
   },
 );

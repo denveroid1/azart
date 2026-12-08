@@ -21,12 +21,13 @@
 // body := '{"confirm": true}'::jsonb
 // );
 // $$);
-import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { pathFromUrl } from "./path-from-url.ts";
+import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { pathFromUrl } from './path-from-url.ts';
 const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-secret",
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers':
+    'authorization, x-client-info, apikey, content-type, x-cron-secret',
 };
 // Mirror of ORPHAN_MIN_AGE_HOURS from src/config.ts: this function is deployed separately,
 // so do not import src/config.ts here. Update both locations if the value changes.
@@ -35,13 +36,20 @@ const MIN_AGE_MS = ORPHAN_MIN_AGE_HOURS * 3600 * 1000; // Do not touch files you
 // and the save_work write, they are not referenced yet, and cron during this window
 // could delete an image belonging to a work that was just uploaded.
 function json(status: number, body: unknown) {
-  return new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, 'Content-Type': 'application/json' },
+  });
 }
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  const secret = Deno.env.get("CRON_SECRET") || "";
-  if (!secret || req.headers.get("x-cron-secret") !== secret) return json(401, { ok: false, error: "unauthorized" });
-  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  const secret = Deno.env.get('CRON_SECRET') || '';
+  if (!secret || req.headers.get('x-cron-secret') !== secret)
+    return json(401, { ok: false, error: 'unauthorized' });
+  const db = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+  );
   // Fetch all gallery references with pagination: PostgREST defaults to a 1,000-row limit,
   // and without range(), references beyond 1,000 works would be missing from referenced, causing live
   // files to be deleted as "orphans". This is irreversible, so pagination is mandatory.
@@ -49,8 +57,11 @@ serve(async (req) => {
   let from = 0;
   const PAGE = 1000;
   while (true) {
-    const { data: rows, error: rowsErr } = await db.from("gallery").select("image_url, thumb_url").range(from, from + PAGE - 1);
-    if (rowsErr) return json(200, { ok: false, error: "gallery", detail: rowsErr.message });
+    const { data: rows, error: rowsErr } = await db
+      .from('gallery')
+      .select('image_url, thumb_url')
+      .range(from, from + PAGE - 1);
+    if (rowsErr) return json(200, { ok: false, error: 'gallery', detail: rowsErr.message });
     if (!rows || !rows.length) break;
     for (const r of rows) {
       for (const u of [r.image_url, r.thumb_url]) {
@@ -65,8 +76,11 @@ serve(async (req) => {
   // Without this, cron would delete the second and third photos as "orphans" because they are not in gallery.
   let imgFrom = 0;
   while (true) {
-    const { data: imgs, error: imgsErr } = await db.from("work_images").select("image_url, thumb_url").range(imgFrom, imgFrom + PAGE - 1);
-    if (imgsErr) return json(200, { ok: false, error: "work_images", detail: imgsErr.message });
+    const { data: imgs, error: imgsErr } = await db
+      .from('work_images')
+      .select('image_url, thumb_url')
+      .range(imgFrom, imgFrom + PAGE - 1);
+    if (imgsErr) return json(200, { ok: false, error: 'work_images', detail: imgsErr.message });
     if (!imgs || !imgs.length) break;
     for (const r of imgs) {
       for (const u of [r.image_url, r.thumb_url]) {
@@ -82,15 +96,20 @@ serve(async (req) => {
   let skippedYoung = 0;
   let offset = 0;
   while (true) {
-    const { data: objs, error } = await db.storage.from("paintings").list("", { limit: PAGE, offset });
-    if (error) return json(200, { ok: false, error: "list", detail: error.message });
+    const { data: objs, error } = await db.storage
+      .from('paintings')
+      .list('', { limit: PAGE, offset });
+    if (error) return json(200, { ok: false, error: 'list', detail: error.message });
     if (!objs || !objs.length) break;
     for (const o of objs) {
       // Delete only files using our naming convention (full_/thumb_); leave folders and unrelated files untouched.
-      if (!o.name || o.name.endsWith("/") || !/^(full|thumb)_/.test(o.name)) continue;
+      if (!o.name || o.name.endsWith('/') || !/^(full|thumb)_/.test(o.name)) continue;
       totalCandidates++;
-      const age = Date.parse(o.created_at || "");
-      if (Number.isNaN(age) || Date.now() - age < MIN_AGE_MS) { skippedYoung++; continue; }
+      const age = Date.parse(o.created_at || '');
+      if (Number.isNaN(age) || Date.now() - age < MIN_AGE_MS) {
+        skippedYoung++;
+        continue;
+      }
       if (!referenced.has(o.name)) orphans.push(o.name);
     }
     if (objs.length < PAGE) break;
@@ -99,13 +118,41 @@ serve(async (req) => {
   // Safety guard against incomplete queries and other disasters: if the orphan count exceeds
   // half of all files, delete nothing, return an error, and investigate manually.
   if (orphans.length > totalCandidates / 2) {
-    return json(200, { ok: false, error: "too_many_orphans", orphans, total: totalCandidates, skipped_young: skippedYoung });
+    return json(200, {
+      ok: false,
+      error: 'too_many_orphans',
+      orphans,
+      total: totalCandidates,
+      skipped_young: skippedYoung,
+    });
   }
   let body: { confirm?: boolean } = {};
-  try { body = await req.json(); } catch { /* empty body — dry run */ }
-  if (body.confirm !== true) return json(200, { ok: true, dry_run: true, orphans, total: totalCandidates, skipped_young: skippedYoung });
-  if (!orphans.length) return json(200, { ok: true, deleted: [], total: totalCandidates, skipped_young: skippedYoung });
-  const { error: delErr } = await db.storage.from("paintings").remove(orphans);
-  if (delErr) return json(200, { ok: false, error: "remove", detail: delErr.message });
-  return json(200, { ok: true, deleted: orphans, total: totalCandidates, skipped_young: skippedYoung });
+  try {
+    body = await req.json();
+  } catch {
+    /* empty body — dry run */
+  }
+  if (body.confirm !== true)
+    return json(200, {
+      ok: true,
+      dry_run: true,
+      orphans,
+      total: totalCandidates,
+      skipped_young: skippedYoung,
+    });
+  if (!orphans.length)
+    return json(200, {
+      ok: true,
+      deleted: [],
+      total: totalCandidates,
+      skipped_young: skippedYoung,
+    });
+  const { error: delErr } = await db.storage.from('paintings').remove(orphans);
+  if (delErr) return json(200, { ok: false, error: 'remove', detail: delErr.message });
+  return json(200, {
+    ok: true,
+    deleted: orphans,
+    total: totalCandidates,
+    skipped_young: skippedYoung,
+  });
 });

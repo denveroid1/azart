@@ -8,7 +8,14 @@ import type { Texts } from '../i18n.ts';
 // after bulk deletion, OrdersTab cleared the selection.
 // The confirmation must be visible where the action was triggered: when it appears,
 // scroll to it (the effect was moved here from OrdersTab).
-export default function OrderBulkBar({ t, selectedCount, unreadSelectedCount, onBulkDelete, onBulkMarkRead, onClearSelection }: {
+export default function OrderBulkBar({
+  t,
+  selectedCount,
+  unreadSelectedCount,
+  onBulkDelete,
+  onBulkMarkRead,
+  onClearSelection,
+}: {
   t: Texts;
   selectedCount: number;
   unreadSelectedCount: number;
@@ -49,11 +56,7 @@ export default function OrderBulkBar({ t, selectedCount, unreadSelectedCount, on
           >
             {deleting ? t.deletingOrders : t.yesDelete}
           </button>
-          <button
-            className="btnNo"
-            disabled={deleting}
-            onClick={() => setPendingBulk(false)}
-          >
+          <button className="btnNo" disabled={deleting} onClick={() => setPendingBulk(false)}>
             {t.cancelEdit}
           </button>
         </div>

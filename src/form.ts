@@ -5,19 +5,39 @@
 // a copy ({ ...EMPTY_FORM }); the object itself is never mutated.
 import type { Work, WorkForm } from './types.ts';
 
-export const EMPTY_FORM: WorkForm = { title_ru:'', title_en:'', category:'paintings', description_ru:'', description_en:'', price:'', status:'available', youtube_url:'', width_cm:'', height_cm:'', depth_cm:'', is_category_main:false, is_on_main_page:false };
+export const EMPTY_FORM: WorkForm = {
+  title_ru: '',
+  title_en: '',
+  category: 'paintings',
+  description_ru: '',
+  description_en: '',
+  price: '',
+  status: 'available',
+  youtube_url: '',
+  width_cm: '',
+  height_cm: '',
+  depth_cm: '',
+  is_category_main: false,
+  is_on_main_page: false,
+};
 
 // Work -> WorkForm: dimensions are numbers in the database and strings in input fields
 // (an empty field is '', not 0). null/undefined also become ''.
 export function workToForm(w: Work): WorkForm {
   return {
-    title_ru: w.title_ru || '', title_en: w.title_en || '', category: w.category,
-    description_ru: w.description_ru || '', description_en: w.description_en || '',
-    price: w.price || '', status: w.status, youtube_url: w.youtube_url || '',
+    title_ru: w.title_ru || '',
+    title_en: w.title_en || '',
+    category: w.category,
+    description_ru: w.description_ru || '',
+    description_en: w.description_en || '',
+    price: w.price || '',
+    status: w.status,
+    youtube_url: w.youtube_url || '',
     width_cm: w.width_cm != null ? String(w.width_cm) : '',
     height_cm: w.height_cm != null ? String(w.height_cm) : '',
     depth_cm: w.depth_cm != null ? String(w.depth_cm) : '',
-    is_category_main: !!w.is_category_main, is_on_main_page: !!w.is_on_main_page,
+    is_category_main: !!w.is_category_main,
+    is_on_main_page: !!w.is_on_main_page,
   };
 }
 

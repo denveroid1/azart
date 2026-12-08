@@ -37,7 +37,9 @@ import type { Work, WorkForm } from './types.ts';
 // used Date.now(), so two files uploaded in the same millisecond got the same name and overwrote
 // each other. The fallback is now unique too: timestamp + random suffix.
 // The parameter exists for tests (mocking crypto without randomUUID).
-export function newFileStamp(c: { randomUUID?: () => string } | undefined = globalThis.crypto): string {
+export function newFileStamp(
+  c: { randomUUID?: () => string } | undefined = globalThis.crypto,
+): string {
   if (c && typeof c.randomUUID === 'function') return c.randomUUID();
   return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
 }

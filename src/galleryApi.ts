@@ -14,7 +14,16 @@ import { reportError, reportWarning } from './errors.ts';
 import { unsafeCast } from './cast.ts';
 import { parseSettings, type SiteSettings } from './settings.ts';
 import type { Work, WorkForm, WorkImage } from './types.ts';
-import { storagePathsForWork, queuePendingStorageCleanup, readPendingStorageCleanup, clearPendingStorageCleanup, isStorageRemoveComplete, splitGoneAlive, probeFilesExist, type PendingStore } from './storage.ts';
+import {
+  storagePathsForWork,
+  queuePendingStorageCleanup,
+  readPendingStorageCleanup,
+  clearPendingStorageCleanup,
+  isStorageRemoveComplete,
+  splitGoneAlive,
+  probeFilesExist,
+  type PendingStore,
+} from './storage.ts';
 import { parseDimension } from './form.ts';
 
 // Minimal structural type: only the methods actually called below.
@@ -43,11 +52,17 @@ export interface GalleryStorageBucket {
   upload: (path: string, file: unknown) => PromiseLike<{ error: { message: string } | null }>;
   remove: (paths: string[]) => PromiseLike<{ error: { message: string } | null }>;
   getPublicUrl: (path: string) => { data: { publicUrl: string } };
-  list: (path: string, opts: { limit: number; search: string }) => PromiseLike<{ data: Array<{ name: string }> | null; error: unknown }>;
+  list: (
+    path: string,
+    opts: { limit: number; search: string },
+  ) => PromiseLike<{ data: Array<{ name: string }> | null; error: unknown }>;
 }
 export interface GalleryClient {
   from: (table: string) => GalleryTableBuilder;
-  rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ error: { message: string } | null }>;
+  rpc: (
+    fn: string,
+    args: Record<string, unknown>,
+  ) => PromiseLike<{ error: { message: string } | null }>;
   storage: { from: (bucket: string) => GalleryStorageBucket };
   auth?: { getSession: () => PromiseLike<{ data: { session: unknown } }> };
 }
@@ -56,57 +71,108 @@ export interface GalleryClient {
 // On error, return failed + an EMPTY list, not a partial list:
 // a partial list is more dangerous than an empty one: the form would show "0 photos" for some
 // works. Editing is blocked when failed (imagesFailed).
-export async function loadWorkImages(client: GalleryClient): Promise<{ images: WorkImage[]; failed: boolean }> {
+export async function loadWorkImages(
+  client: GalleryClient,
+): Promise<{ images: WorkImage[]; failed: boolean }> {
   const out: WorkImage[] = [];
-  for(let from = 0; ; from += GALLERY_IMAGES_PAGE_SIZE){
-    const { data, error } = await client.from('work_images').select('id,work_id,image_url,thumb_url,sort_order').order('sort_order', { ascending: true }).order('created_at', { ascending: true }).order('id', { ascending: true }).range(from, from + GALLERY_IMAGES_PAGE_SIZE - 1);
-    if(error){ reportError(error, 'loadWorkImages'); return { images: [], failed: true }; }
+  for (let from = 0; ; from += GALLERY_IMAGES_PAGE_SIZE) {
+    const { data, error } = await client
+      .from('work_images')
+      .select('id,work_id,image_url,thumb_url,sort_order')
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, from + GALLERY_IMAGES_PAGE_SIZE - 1);
+    if (error) {
+      reportError(error, 'loadWorkImages');
+      return { images: [], failed: true };
+    }
     const page = unsafeCast<WorkImage[] | null>(data);
-    if(page) out.push(...page);
-    if(!page || page.length < GALLERY_IMAGES_PAGE_SIZE) break;
+    if (page) out.push(...page);
+    if (!page || page.length < GALLERY_IMAGES_PAGE_SIZE) break;
   }
   return { images: out, failed: false };
 }
 
-export type LoadWorksResult = { works: Work[]; imagesFailed: boolean; settings: SiteSettings; settingsError: string | null; galleryError: string | null };
+export type LoadWorksResult = {
+  works: Work[];
+  imagesFailed: boolean;
+  settings: SiteSettings;
+  settingsError: string | null;
+  galleryError: string | null;
+};
 
 // Fetch Gallery + work_images + site_settings in parallel.
 // On a gallery error, set galleryError, return an empty works list, and leave settings untouched:
 // useWorks displays a loading error in this case and does not clear the Storage cleanup queue.
 export async function loadWorks(client: GalleryClient): Promise<LoadWorksResult> {
   const [gRes, imgsRes, sRes] = await Promise.all([
-    client.from('gallery').select('id,title_ru,title_en,category,description_ru,description_en,price,status,youtube_url,image_url,thumb_url,sort_order,is_category_main,is_on_main_page,created_at,width_cm,height_cm,depth_cm').order('sort_order', { ascending:false }).order('created_at', { ascending:false }),
+    client
+      .from('gallery')
+      .select(
+        'id,title_ru,title_en,category,description_ru,description_en,price,status,youtube_url,image_url,thumb_url,sort_order,is_category_main,is_on_main_page,created_at,width_cm,height_cm,depth_cm',
+      )
+      .order('sort_order', { ascending: false })
+      .order('created_at', { ascending: false }),
     loadWorkImages(client),
     client.from('site_settings').select('key,value'),
   ]);
   const { data, error } = gRes;
-  if(error){ reportError(error, 'loadWorks'); return { works: [], imagesFailed: imgsRes.failed, settings: parseSettings(null), settingsError: null, galleryError: error.message }; }
-  const worksArr = (unsafeCast<Work[]>(data) || []);
+  if (error) {
+    reportError(error, 'loadWorks');
+    return {
+      works: [],
+      imagesFailed: imgsRes.failed,
+      settings: parseSettings(null),
+      settingsError: null,
+      galleryError: error.message,
+    };
+  }
+  const worksArr = unsafeCast<Work[]>(data) || [];
   // Work photos are stored in a separate work_images table (up to 3 per work).
   // When images fail, do NOT modify them (they remain undefined); editing
   // is blocked by the imagesFailed flag, not by an "empty list".
   const imgs = imgsRes.images;
-  if(imgs.length){
+  if (imgs.length) {
     const byWork = new Map<string, WorkImage[]>();
-    for(const im of imgs){ const arr = byWork.get(im.work_id) || []; arr.push(im); byWork.set(im.work_id, arr); }
-    for(const w of worksArr) w.images = byWork.get(String(w.id)) || [];
+    for (const im of imgs) {
+      const arr = byWork.get(im.work_id) || [];
+      arr.push(im);
+      byWork.set(im.work_id, arr);
+    }
+    for (const w of worksArr) w.images = byWork.get(String(w.id)) || [];
   }
   const settingsError = sRes.error ? sRes.error.message : null;
-  if(sRes.error) reportError(sRes.error, 'loadWorks settings');
-  return { works: worksArr, imagesFailed: imgsRes.failed, settings: sRes.error ? parseSettings(null) : parseSettings(unsafeCast<Array<{ key: string; value: string }>>(sRes.data)), settingsError, galleryError: null };
+  if (sRes.error) reportError(sRes.error, 'loadWorks settings');
+  return {
+    works: worksArr,
+    imagesFailed: imgsRes.failed,
+    settings: sRes.error
+      ? parseSettings(null)
+      : parseSettings(unsafeCast<Array<{ key: string; value: string }>>(sRes.data)),
+    settingsError,
+    galleryError: null,
+  };
 }
 
 // Ordering within a category: a new work gets max + SORT_ORDER_STEP.
 // Editing within the same category preserves sort_order;
 // changing category assigns max + 10 in the new category (the old category is not reordered).
 export function computeSortOrder(works: Work[], form: WorkForm, editing: Work | null): number {
-  const maxIn = (cat: string) => works.filter(w => w.category === cat).reduce((m, w) => Math.max(m, w.sort_order || 0), 0) || 0;
+  const maxIn = (cat: string) =>
+    works.filter((w) => w.category === cat).reduce((m, w) => Math.max(m, w.sort_order || 0), 0) ||
+    0;
   const categoryChanged = editing && editing.category !== form.category;
-  if(categoryChanged) return maxIn(form.category) + SORT_ORDER_STEP;
-  return editing?.sort_order ?? (maxIn(form.category) + SORT_ORDER_STEP);
+  if (categoryChanged) return maxIn(form.category) + SORT_ORDER_STEP;
+  return editing?.sort_order ?? maxIn(form.category) + SORT_ORDER_STEP;
 }
 
-export type SaveWorkInput = { form: WorkForm; editing: Work | null; works: Work[]; images: Array<{ image_url: string; thumb_url: string }> };
+export type SaveWorkInput = {
+  form: WorkForm;
+  editing: Work | null;
+  works: Work[];
+  images: Array<{ image_url: string; thumb_url: string }>;
+};
 
 // ONE save_work_with_images transaction: gallery + flags + photos.
 // Previously there were two (save_work, then save_work_images): if the second failed,
@@ -116,16 +182,27 @@ export type SaveWorkInput = { form: WorkForm; editing: Work | null; works: Work[
 // Storage uploads do NOT happen here: useWorkEditor handles them,
 // and this function receives the uploaded URLs. The cover is the first photo
 // (kept photos come first, followed by new ones); the server takes it from images[0].
-export async function saveWork(client: GalleryClient, input: SaveWorkInput): Promise<{ error: Error | null }> {
+export async function saveWork(
+  client: GalleryClient,
+  input: SaveWorkInput,
+): Promise<{ error: Error | null }> {
   const { form, editing, works, images } = input;
   const { error } = await client.rpc('save_work_with_images', {
     p_id: editing?.id ?? null,
-    p_title_ru: form.title_ru, p_title_en: form.title_en, p_category: form.category,
-    p_description_ru: form.description_ru, p_description_en: form.description_en,
-    p_price: form.price, p_status: form.status, p_youtube_url: form.youtube_url,
+    p_title_ru: form.title_ru,
+    p_title_en: form.title_en,
+    p_category: form.category,
+    p_description_ru: form.description_ru,
+    p_description_en: form.description_en,
+    p_price: form.price,
+    p_status: form.status,
+    p_youtube_url: form.youtube_url,
     p_sort_order: computeSortOrder(works, form, editing),
-    p_width_cm: parseDimension(form.width_cm), p_height_cm: parseDimension(form.height_cm), p_depth_cm: parseDimension(form.depth_cm),
-    p_is_category_main: form.is_category_main, p_is_on_main_page: form.is_on_main_page,
+    p_width_cm: parseDimension(form.width_cm),
+    p_height_cm: parseDimension(form.height_cm),
+    p_depth_cm: parseDimension(form.depth_cm),
+    p_is_category_main: form.is_category_main,
+    p_is_on_main_page: form.is_on_main_page,
     p_images: images,
   });
   return { error: error ? new Error(error.message) : null };
@@ -136,7 +213,12 @@ export async function saveWork(client: GalleryClient, input: SaveWorkInput): Pro
 // via STORAGE_BUCKET. Return uploaded paths separately from URLs:
 // if the thumbnail upload fails, the caller removes the already-uploaded full image
 // (otherwise it would remain orphaned until the cron job runs).
-export async function uploadWorkImagePair(client: GalleryClient, full: File, thumb: File, stamp: string): Promise<{
+export async function uploadWorkImagePair(
+  client: GalleryClient,
+  full: File,
+  thumb: File,
+  stamp: string,
+): Promise<{
   error: Error | null;
   paths: string[];
   images: Array<{ image_url: string; thumb_url: string }>;
@@ -153,10 +235,12 @@ export async function uploadWorkImagePair(client: GalleryClient, full: File, thu
   return {
     error: null,
     paths: [fullPath, thumbPath],
-    images: [{
-      image_url: bucket.getPublicUrl(fullPath).data.publicUrl,
-      thumb_url: bucket.getPublicUrl(thumbPath).data.publicUrl,
-    }],
+    images: [
+      {
+        image_url: bucket.getPublicUrl(fullPath).data.publicUrl,
+        thumb_url: bucket.getPublicUrl(thumbPath).data.publicUrl,
+      },
+    ],
   };
 }
 
@@ -166,12 +250,20 @@ export async function uploadWorkImagePair(client: GalleryClient, full: File, thu
 // and only then consider deletion successful. Unconfirmed files are queued
 // for deferred cleanup (localStorage) and retried on the next load.
 // store is for tests (fake store); by default, use real localStorage via getLocalStorage.
-export async function removePaintingFiles(client: GalleryClient, paths: string[], opts: { store?: PendingStore | null } = {}): Promise<boolean> {
-  if(!paths.length) return true;
+export async function removePaintingFiles(
+  client: GalleryClient,
+  paths: string[],
+  opts: { store?: PendingStore | null } = {},
+): Promise<boolean> {
+  if (!paths.length) return true;
   const { error } = await client.storage.from(STORAGE_BUCKET).remove(paths);
-  if(error){ reportWarning('Storage remove failed, queued for retry', { paths, message: error?.message }); queuePendingStorageCleanup(paths, opts.store); return false; }
+  if (error) {
+    reportWarning('Storage remove failed, queued for retry', { paths, message: error?.message });
+    queuePendingStorageCleanup(paths, opts.store);
+    return false;
+  }
   const exists = await probeFilesExist(client, paths);
-  if(isStorageRemoveComplete(paths, exists)) return true;
+  if (isStorageRemoveComplete(paths, exists)) return true;
   const { alive: stillAlive } = splitGoneAlive(paths, exists);
   reportWarning('Storage remove unverified, queued for retry', { stillAlive, exists });
   queuePendingStorageCleanup(stillAlive, opts.store);
@@ -183,20 +275,31 @@ export async function removePaintingFiles(client: GalleryClient, paths: string[]
 // so explicitly check error on both queries. If either query
 // fails, we cannot know whether references exist, so delete nothing; orphaned files
 // will be handled by the cron job. Return false if the check fails.
-export async function cleanupUnreferencedUploads(client: GalleryClient, paths: string[], opts: { store?: PendingStore | null } = {}): Promise<boolean> {
+export async function cleanupUnreferencedUploads(
+  client: GalleryClient,
+  paths: string[],
+  opts: { store?: PendingStore | null } = {},
+): Promise<boolean> {
   try {
-    const urls = paths.map(p => client.storage.from(STORAGE_BUCKET).getPublicUrl(p).data.publicUrl);
+    const urls = paths.map(
+      (p) => client.storage.from(STORAGE_BUCKET).getPublicUrl(p).data.publicUrl,
+    );
     const r1 = await client.from('work_images').select('image_url').in('image_url', urls);
     const r2 = await client.from('work_images').select('thumb_url').in('thumb_url', urls);
-    if(r1.error || r2.error) return false;
-    const referenced = new Set([...(unsafeCast<Array<{ image_url: string }> | null>(r1.data) || []).map(r => r.image_url), ...(unsafeCast<Array<{ thumb_url: string }> | null>(r2.data) || []).map(r => r.thumb_url)]);
+    if (r1.error || r2.error) return false;
+    const referenced = new Set([
+      ...(unsafeCast<Array<{ image_url: string }> | null>(r1.data) || []).map((r) => r.image_url),
+      ...(unsafeCast<Array<{ thumb_url: string }> | null>(r2.data) || []).map((r) => r.thumb_url),
+    ]);
     const toDelete = paths.filter((_, i) => !referenced.has(urls[i]));
-    if(toDelete.length){
+    if (toDelete.length) {
       const removed = await removePaintingFiles(client, toDelete, opts);
-      if(!removed) return false;
+      if (!removed) return false;
     }
     return true;
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 }
 
 // Retry files that were not removed during previous deletion attempts.
@@ -205,25 +308,40 @@ export async function cleanupUnreferencedUploads(client: GalleryClient, paths: s
 // Clear the queue only after list() confirms that the files
 // have actually disappeared. Otherwise, an entry could be removed from the queue
 // while the file remained, permanently losing track of the orphan.
-export async function flushPendingStorageCleanup(client: GalleryClient, opts: { store?: PendingStore | null } = {}): Promise<void> {
+export async function flushPendingStorageCleanup(
+  client: GalleryClient,
+  opts: { store?: PendingStore | null } = {},
+): Promise<void> {
   const pending = readPendingStorageCleanup(opts.store);
-  if(!pending.length) return;
+  if (!pending.length) return;
   const preExists = await probeFilesExist(client, pending);
   const { gone, alive } = splitGoneAlive(pending, preExists);
-  if(gone.length) clearPendingStorageCleanup(gone, opts.store);
-  if(!alive.length) return;
+  if (gone.length) clearPendingStorageCleanup(gone, opts.store);
+  if (!alive.length) return;
   const { error } = await client.storage.from(STORAGE_BUCKET).remove(alive);
-  if(error){ reportWarning('Pending storage cleanup incomplete, will retry next load', { message: error?.message }); return; }
+  if (error) {
+    reportWarning('Pending storage cleanup incomplete, will retry next load', {
+      message: error?.message,
+    });
+    return;
+  }
   const postExists = await probeFilesExist(client, alive);
   const { gone: confirmedGone, alive: stillAlive } = splitGoneAlive(alive, postExists);
-  if(confirmedGone.length) clearPendingStorageCleanup(confirmedGone, opts.store);
-  if(confirmedGone.length < alive.length) reportWarning('Pending storage cleanup unverified, will retry next load', { stillAlive, postExists });
+  if (confirmedGone.length) clearPendingStorageCleanup(confirmedGone, opts.store);
+  if (confirmedGone.length < alive.length)
+    reportWarning('Pending storage cleanup unverified, will retry next load', {
+      stillAlive,
+      postExists,
+    });
 }
 
 // Work ordering: one reorder_works RPC = one transaction — either the entire
 // order is saved or nothing is. Returns the database error; optimistic
 // rollback and alert are handled in useWorks (persistOrder), along with persistSeq protection.
-export async function reorderWorks(client: GalleryClient, orderedIds: string[]): Promise<{ error: Error | null }> {
+export async function reorderWorks(
+  client: GalleryClient,
+  orderedIds: string[],
+): Promise<{ error: Error | null }> {
   const { error } = await client.rpc('reorder_works', { ordered_ids: orderedIds });
   return { error: error ? new Error(error.message) : null };
 }
@@ -233,22 +351,34 @@ export async function reorderWorks(client: GalleryClient, orderedIds: string[]):
 // while the row remained without images). Files that are not removed on the first
 // attempt are queued for deferred cleanup (removePaintingFiles).
 // Returns the database error; useWorks leaves the local list untouched on error.
-export async function deleteWork(client: GalleryClient, work: Work): Promise<{ error: Error | null }> {
+export async function deleteWork(
+  client: GalleryClient,
+  work: Work,
+): Promise<{ error: Error | null }> {
   const { error } = await client.from('gallery').delete().eq('id', work.id);
-  if(error) return { error: new Error(error.message) };
+  if (error) return { error: new Error(error.message) };
   const files = storagePathsForWork(work);
-  if(files.length) await removePaintingFiles(client, files);
+  if (files.length) await removePaintingFiles(client, files);
   return { error: null };
 }
 
 // Same for multiple works: one .in() query instead of N delete requests.
 // On a database error, nothing was deleted, so Storage is left untouched.
-export async function deleteWorks(client: GalleryClient, works: Work[]): Promise<{ error: Error | null }> {
-  const { error } = await client.from('gallery').delete().in('id', works.map(w => w.id));
-  if(error) return { error: new Error(error.message) };
-  for(const w of works){
+export async function deleteWorks(
+  client: GalleryClient,
+  works: Work[],
+): Promise<{ error: Error | null }> {
+  const { error } = await client
+    .from('gallery')
+    .delete()
+    .in(
+      'id',
+      works.map((w) => w.id),
+    );
+  if (error) return { error: new Error(error.message) };
+  for (const w of works) {
     const files = storagePathsForWork(w);
-    if(files.length) await removePaintingFiles(client, files);
+    if (files.length) await removePaintingFiles(client, files);
   }
   return { error: null };
 }

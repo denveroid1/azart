@@ -28,101 +28,235 @@ import GalleryPage from './components/GalleryPage.tsx';
 import AboutPage from './components/AboutPage.tsx';
 import OrderPage from './components/OrderPage.tsx';
 
-export default function App(){
-  const [lang, setLang] = useState<Lang>(() => { const v = safeGetItem(LANG_STORAGE_KEY); return v === 'ru' ? 'ru' : 'en'; });
+export default function App() {
+  const [lang, setLang] = useState<Lang>(() => {
+    const v = safeGetItem(LANG_STORAGE_KEY);
+    return v === 'ru' ? 'ru' : 'en';
+  });
   const t = T[lang];
   const [menuOpen, setMenuOpen] = useState(false);
   const settingsApi = useSiteSettings();
   const worksApi = useWorks({ t, lang, onSettingsLoaded: settingsApi.applyLoaded });
-  const editor = useWorkEditor({ t, works: worksApi.works, imagesFailed: worksApi.imagesFailed, adminCat: worksApi.adminCat, onSaved: worksApi.load });
+  const editor = useWorkEditor({
+    t,
+    works: worksApi.works,
+    imagesFailed: worksApi.imagesFailed,
+    adminCat: worksApi.adminCat,
+    onSaved: worksApi.load,
+  });
   const { works } = worksApi;
   const deep = useDeepLink({ works, menuOpen, setMenuOpen });
   const auth = useAuth({ t, adminOpen: deep.adminOpen });
   const orderForm = useOrderForm({ t, lang, works, active: deep.page === 'order' });
   const { publicWorks } = deep;
 
-  const setLangSave = (l: Lang) => { setLang(l); safeSetItem(LANG_STORAGE_KEY, l); };
+  const setLangSave = (l: Lang) => {
+    setLang(l);
+    safeSetItem(LANG_STORAGE_KEY, l);
+  };
 
   // Opening the admin panel does NOT scroll the site to the top — the panel overlays
   // the current page (previously goTo also called scrollTo(0,0) for /admin, jumping to the top).
-  const goTo = (p: PageId | 'admin') => { if(p === 'admin'){ const c = CATS.find(x => x.id === deep.page); worksApi.setAdminCat(c ? c.id : 'paintings'); navigate('/admin'); } else { navigate(pathFor(p, false)); window.scrollTo(0,0); } setMenuOpen(false); orderForm.clearStatus(); };
+  const goTo = (p: PageId | 'admin') => {
+    if (p === 'admin') {
+      const c = CATS.find((x) => x.id === deep.page);
+      worksApi.setAdminCat(c ? c.id : 'paintings');
+      navigate('/admin');
+    } else {
+      navigate(pathFor(p, false));
+      window.scrollTo(0, 0);
+    }
+    setMenuOpen(false);
+    orderForm.clearStatus();
+  };
 
   // "Latest works": the LATEST_WORKS_COUNT newest items by created_at, regardless of category.
   // sort_order is calculated within each category (max+10), so a global ranking by it
   // pushed categories with lower values out; only paintings appeared on the home page.
-  const latestWorks = useMemo(() => [...publicWorks].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')) || (b.sort_order || 0) - (a.sort_order || 0) || String(a.id).localeCompare(String(b.id))).slice(0, LATEST_WORKS_COUNT), [publicWorks]);
-  const filtered = deep.page === 'home' ? publicWorks : publicWorks.filter(w => w.category === deep.page);
+  const latestWorks = useMemo(
+    () =>
+      [...publicWorks]
+        .sort(
+          (a, b) =>
+            String(b.created_at || '').localeCompare(String(a.created_at || '')) ||
+            (b.sort_order || 0) - (a.sort_order || 0) ||
+            String(a.id).localeCompare(String(b.id)),
+        )
+        .slice(0, LATEST_WORKS_COUNT),
+    [publicWorks],
+  );
+  const filtered =
+    deep.page === 'home' ? publicWorks : publicWorks.filter((w) => w.category === deep.page);
   // Always use sortedByOrder: publicWorks comes from the database unsorted,
   // so aboutWork could pick an arbitrary publicWorks[0] (while heroWork was sorted).
   const sortedPublic = sortedByOrder(publicWorks);
-  const heroWork = sortedPublic.find(w => w.is_on_main_page) ?? sortedPublic[0];
+  const heroWork = sortedPublic.find((w) => w.is_on_main_page) ?? sortedPublic[0];
   const aboutVideoEmbed = youtubeEmbedUrl(settingsApi.settings.about_video_url);
 
   return (
     <>
-      <Header t={t} lang={lang} page={deep.page} menuOpen={menuOpen} onGoTo={goTo} onLang={setLangSave} onToggleMenu={() => setMenuOpen(o => !o)} onCloseMenu={() => setMenuOpen(false)} />
+      <Header
+        t={t}
+        lang={lang}
+        page={deep.page}
+        menuOpen={menuOpen}
+        onGoTo={goTo}
+        onLang={setLangSave}
+        onToggleMenu={() => setMenuOpen((o) => !o)}
+        onCloseMenu={() => setMenuOpen(false)}
+      />
       <div className="col pageWrap">
-      {!isSupabaseConfigured && <p className="warn">{t.demoWarn}</p>}
-      {worksApi.loadError && <p className="warn">{t.loadFailed}{worksApi.loadError}{t.loadFailedNote}</p>}
-      {worksApi.imagesFailed && deep.adminOpen && auth.isAdminUser && <p className="warn">{t.imagesLoadFailed}</p>}
-      {settingsApi.settingsLoadError && deep.adminOpen && auth.isAdminUser && <p className="warn">{t.settingsLoadFailed}{settingsApi.settingsLoadError}</p>}
-      {deep.page === 'home' && (
-        <HomePage t={t} lang={lang} publicWorks={publicWorks} latestWorks={latestWorks} heroWork={heroWork} onGoTo={goTo} onOpenWork={deep.openWork} />
-      )}
-      {(deep.page === 'paintings' || deep.page === 'stones' || deep.page === 'various') && (
-        <GalleryPage t={t} lang={lang} page={deep.page} filtered={filtered} onGoTo={goTo} onOpenWork={deep.openWork} />
-      )}
-      {deep.page === 'about' && (<AboutPage t={t} aboutVideoEmbed={aboutVideoEmbed} onGoTo={goTo} />)}
-      {deep.page === 'order' && (<OrderPage
-        t={t} lang={lang} publicWorks={publicWorks}
-        order={orderForm.order} setOrder={orderForm.setOrder}
-        orderStatus={orderForm.orderStatus} orderSending={orderForm.orderSending}
-        orderSent={orderForm.orderSent} setOrderSent={orderForm.setOrderSent}
-        turnstileBoxRef={orderForm.turnstileBoxRef}
-        turnstileToken={orderForm.turnstileToken} turnstileFailed={orderForm.turnstileFailed}
-        submitOrder={orderForm.submitOrder} copyEmail={orderForm.copyEmail} copiedEmail={orderForm.copiedEmail}
-      />)}
-      <WorkDetailModal
-        work={deep.selected}
-        t={t} lang={lang}
-        index={deep.selectedIdx} total={deep.selectedCatWorks.length}
-        onPrev={() => deep.goSelected(-1)} onNext={() => deep.goSelected(1)}
-        onClose={() => deep.closeSelected()}
-        onWant={(w) => { deep.setSelected(null); orderForm.openOrder(w); }}
-      />
-      <AdminPanel
-        open={deep.adminOpen} t={t} lang={lang}
-        auth={auth} worksApi={worksApi} editor={editor} settingsApi={settingsApi}
-        onLogout={() => auth.adminLogout(deep.pageBeforeAdmin)}
-        onClose={() => navigate(pathFor(deep.pageBeforeAdmin, false))} onGoHome={() => goTo('home')}
-      />
-      <WorkFormModal
-        open={deep.adminOpen && auth.isAdminUser && editor.showForm}
-        t={t} lang={lang} editing={editor.editing}
-        form={editor.form} setForm={editor.setForm} files={editor.files} setFiles={editor.setFiles}
-        keptImages={editor.editing ? (editor.editing.images || []).filter(im => editor.keptIds.includes(String(im.id))) : []}
-        onRemoveKept={(id) => editor.setKeptIds(prev => prev.filter(x => x !== id))}
-        uploading={editor.uploading} msg={editor.msg}
-        onSubmit={editor.handleUpload}
-        onClose={editor.closeForm}
-      />
+        {!isSupabaseConfigured && <p className="warn">{t.demoWarn}</p>}
+        {worksApi.loadError && (
+          <p className="warn">
+            {t.loadFailed}
+            {worksApi.loadError}
+            {t.loadFailedNote}
+          </p>
+        )}
+        {worksApi.imagesFailed && deep.adminOpen && auth.isAdminUser && (
+          <p className="warn">{t.imagesLoadFailed}</p>
+        )}
+        {settingsApi.settingsLoadError && deep.adminOpen && auth.isAdminUser && (
+          <p className="warn">
+            {t.settingsLoadFailed}
+            {settingsApi.settingsLoadError}
+          </p>
+        )}
+        {deep.page === 'home' && (
+          <HomePage
+            t={t}
+            lang={lang}
+            publicWorks={publicWorks}
+            latestWorks={latestWorks}
+            heroWork={heroWork}
+            onGoTo={goTo}
+            onOpenWork={deep.openWork}
+          />
+        )}
+        {(deep.page === 'paintings' || deep.page === 'stones' || deep.page === 'various') && (
+          <GalleryPage
+            t={t}
+            lang={lang}
+            page={deep.page}
+            filtered={filtered}
+            onGoTo={goTo}
+            onOpenWork={deep.openWork}
+          />
+        )}
+        {deep.page === 'about' && (
+          <AboutPage t={t} aboutVideoEmbed={aboutVideoEmbed} onGoTo={goTo} />
+        )}
+        {deep.page === 'order' && (
+          <OrderPage
+            t={t}
+            lang={lang}
+            publicWorks={publicWorks}
+            order={orderForm.order}
+            setOrder={orderForm.setOrder}
+            orderStatus={orderForm.orderStatus}
+            orderSending={orderForm.orderSending}
+            orderSent={orderForm.orderSent}
+            setOrderSent={orderForm.setOrderSent}
+            turnstileBoxRef={orderForm.turnstileBoxRef}
+            turnstileToken={orderForm.turnstileToken}
+            turnstileFailed={orderForm.turnstileFailed}
+            submitOrder={orderForm.submitOrder}
+            copyEmail={orderForm.copyEmail}
+            copiedEmail={orderForm.copiedEmail}
+          />
+        )}
+        <WorkDetailModal
+          work={deep.selected}
+          t={t}
+          lang={lang}
+          index={deep.selectedIdx}
+          total={deep.selectedCatWorks.length}
+          onPrev={() => deep.goSelected(-1)}
+          onNext={() => deep.goSelected(1)}
+          onClose={() => deep.closeSelected()}
+          onWant={(w) => {
+            deep.setSelected(null);
+            orderForm.openOrder(w);
+          }}
+        />
+        <AdminPanel
+          open={deep.adminOpen}
+          t={t}
+          lang={lang}
+          auth={auth}
+          worksApi={worksApi}
+          editor={editor}
+          settingsApi={settingsApi}
+          onLogout={() => auth.adminLogout(deep.pageBeforeAdmin)}
+          onClose={() => navigate(pathFor(deep.pageBeforeAdmin, false))}
+          onGoHome={() => goTo('home')}
+        />
+        <WorkFormModal
+          open={deep.adminOpen && auth.isAdminUser && editor.showForm}
+          t={t}
+          lang={lang}
+          editing={editor.editing}
+          form={editor.form}
+          setForm={editor.setForm}
+          files={editor.files}
+          setFiles={editor.setFiles}
+          keptImages={
+            editor.editing
+              ? (editor.editing.images || []).filter((im) => editor.keptIds.includes(String(im.id)))
+              : []
+          }
+          onRemoveKept={(id) => editor.setKeptIds((prev) => prev.filter((x) => x !== id))}
+          uploading={editor.uploading}
+          msg={editor.msg}
+          onSubmit={editor.handleUpload}
+          onClose={editor.closeForm}
+        />
       </div>
       <footer className="siteFooter">
         <div className="col footerInner">
-        <div className="footerBrand">
-          <div className="footerLogo" role="button" tabIndex={0} onKeyDown={e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); goTo('home'); } }} onClick={() => goTo('home')}><span className="az">AZ</span><span className="art">art</span></div>
-          <div className="footerTagline">{t.footerTagline}</div>
-        </div>
-        <div className="footerLinks">
-          <a href="https://www.youtube.com/@AnnaZubarart" target="_blank" rel="noreferrer"><IcoYT /><span>YouTube: @AnnaZubarart</span></a>
-          <a href="https://www.facebook.com/AnnaZubarart/" target="_blank" rel="noreferrer"><IcoFB /><span>Facebook</span></a>
-          <a href="https://t.me/AZart_painting" target="_blank" rel="noreferrer"><IcoTG /><span>Telegram</span></a>
-          <button className="quiet writeAnnaBtn" onClick={() => goTo('order')}><IcoMail /><span>{t.writeAnnaLink}</span></button>
-        </div>
-        <div className="footerRight">
-          <div>© {new Date().getFullYear()} AZart</div>
-          <button className="quiet manageLink" onClick={() => goTo('admin')}>{auth.session ? t.manage : t.login}</button>
-        </div>
+          <div className="footerBrand">
+            <div
+              className="footerLogo"
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  goTo('home');
+                }
+              }}
+              onClick={() => goTo('home')}
+            >
+              <span className="az">AZ</span>
+              <span className="art">art</span>
+            </div>
+            <div className="footerTagline">{t.footerTagline}</div>
+          </div>
+          <div className="footerLinks">
+            <a href="https://www.youtube.com/@AnnaZubarart" target="_blank" rel="noreferrer">
+              <IcoYT />
+              <span>YouTube: @AnnaZubarart</span>
+            </a>
+            <a href="https://www.facebook.com/AnnaZubarart/" target="_blank" rel="noreferrer">
+              <IcoFB />
+              <span>Facebook</span>
+            </a>
+            <a href="https://t.me/AZart_painting" target="_blank" rel="noreferrer">
+              <IcoTG />
+              <span>Telegram</span>
+            </a>
+            <button className="quiet writeAnnaBtn" onClick={() => goTo('order')}>
+              <IcoMail />
+              <span>{t.writeAnnaLink}</span>
+            </button>
+          </div>
+          <div className="footerRight">
+            <div>© {new Date().getFullYear()} AZart</div>
+            <button className="quiet manageLink" onClick={() => goTo('admin')}>
+              {auth.session ? t.manage : t.login}
+            </button>
+          </div>
         </div>
       </footer>
     </>

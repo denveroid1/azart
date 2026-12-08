@@ -61,22 +61,24 @@ export function useOrderForm({
   useEffect(() => {
     if (!active || !TURNSTILE_SITE_KEY) return;
     let cancelled = false;
-    loadTurnstileScript().then(() => {
-      if (cancelled) return;
-      const w = getTurnstileApi();
-      const el = turnstileBoxRef.current;
-      if (!w || !el || turnstileWidgetRef.current) return;
-      turnstileWidgetRef.current = w.render(el, {
-        sitekey: TURNSTILE_SITE_KEY,
-        theme: 'light',
-        size: 'flexible',
-        callback: (token: string) => setTurnstileToken(token),
-        'expired-callback': () => setTurnstileToken(''),
+    loadTurnstileScript()
+      .then(() => {
+        if (cancelled) return;
+        const w = getTurnstileApi();
+        const el = turnstileBoxRef.current;
+        if (!w || !el || turnstileWidgetRef.current) return;
+        turnstileWidgetRef.current = w.render(el, {
+          sitekey: TURNSTILE_SITE_KEY,
+          theme: 'light',
+          size: 'flexible',
+          callback: (token: string) => setTurnstileToken(token),
+          'expired-callback': () => setTurnstileToken(''),
+        });
+      })
+      .catch(() => {
+        // Turnstile is unavailable — submitOrder will report it.
+        setTurnstileFailed(true);
       });
-    }).catch(() => {
-      // Turnstile is unavailable — submitOrder will report it.
-      setTurnstileFailed(true);
-    });
     return () => {
       cancelled = true;
       const w = getTurnstileApi();

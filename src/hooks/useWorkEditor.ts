@@ -26,7 +26,13 @@ type EditorT = {
   saved: string;
 };
 
-export function useWorkEditor({ t, works, imagesFailed, adminCat, onSaved }: {
+export function useWorkEditor({
+  t,
+  works,
+  imagesFailed,
+  adminCat,
+  onSaved,
+}: {
   t: EditorT;
   works: Work[];
   imagesFailed: boolean;
@@ -69,9 +75,11 @@ export function useWorkEditor({ t, works, imagesFailed, adminCat, onSaved }: {
       if (!res.ok) {
         if ('reason' in res) {
           notifyUser(
-            res.reason === 'noPhoto' ? t.noPhoto
-              : res.reason === 'photosMax' ? t.photosMax
-              : t.fileTooBig,
+            res.reason === 'noPhoto'
+              ? t.noPhoto
+              : res.reason === 'photosMax'
+                ? t.photosMax
+                : t.fileTooBig,
           );
         } else {
           notifyUser(errorMessage(res.error));
@@ -126,9 +134,20 @@ export function useWorkEditor({ t, works, imagesFailed, adminCat, onSaved }: {
   }
 
   return {
-    editing, form, setForm, files, setFiles, keptIds, setKeptIds,
-    uploading, msg, showForm,
-    handleUpload, openAddForm, openEditForm, closeForm,
+    editing,
+    form,
+    setForm,
+    files,
+    setFiles,
+    keptIds,
+    setKeptIds,
+    uploading,
+    msg,
+    showForm,
+    handleUpload,
+    openAddForm,
+    openEditForm,
+    closeForm,
   };
 }
 

@@ -55,7 +55,11 @@ const DEMO: Work[] = [
   },
 ];
 
-export function useWorks({ t, lang, onSettingsLoaded }: {
+export function useWorks({
+  t,
+  lang,
+  onSettingsLoaded,
+}: {
   t: WorksT;
   lang: Lang;
   onSettingsLoaded: (settings: SiteSettings, error: string | null) => void;
@@ -87,7 +91,9 @@ export function useWorks({ t, lang, onSettingsLoaded }: {
     onSettingsLoaded(res.settings, res.settingsError);
     void flushPendingStorageCleanup(gallery);
   }, [onSettingsLoaded]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   async function handleDelete(w: Work) {
     // Confirmation is shown by AdminPanel (visible bar). No confirm() here - no double prompt.
@@ -125,7 +131,10 @@ export function useWorks({ t, lang, onSettingsLoaded }: {
     if (!isSupabaseConfigured || !supabase || !gallery) return;
     // One RPC call = one transaction: either the entire order is saved or nothing is.
     // Previously, N separate UPDATE calls ran through Promise.all; a mid-way failure left the order inconsistent.
-    const { error } = await reorderWorks(gallery, sortedByOrder(renumbered).map((w) => w.id));
+    const { error } = await reorderWorks(
+      gallery,
+      sortedByOrder(renumbered).map((w) => w.id),
+    );
     // Roll back only if a newer persistOrder has not started since this request:
     // otherwise, a stale error would overwrite a later ordering change.
     if (error) {

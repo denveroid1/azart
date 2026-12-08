@@ -3,7 +3,11 @@
 // the app calls it without arguments; tests pass a fake environment.
 // Promise cache is a WeakMap keyed by window: each window (including test fakes)
 // gets its own promise, so tests do not need to reset the cache.
-export type TurnstileApi = { render: (el: HTMLElement, opts: Record<string, unknown>) => string; reset: (widgetId: string) => void; remove: (widgetId: string) => void; };
+export type TurnstileApi = {
+  render: (el: HTMLElement, opts: Record<string, unknown>) => string;
+  reset: (widgetId: string) => void;
+  remove: (widgetId: string) => void;
+};
 
 // Without VITE_TURNSTILE_SITE_KEY, the widget is not displayed,
 // and the Edge Function skips verification (setup mode).
@@ -24,14 +28,18 @@ export function getTurnstileApi(win: TurnstileWindow = window): TurnstileApi | u
 
 const scriptPromises = new WeakMap<object, Promise<void>>();
 
-export function loadTurnstileScript(win: TurnstileWindow = window, doc: Document = document): Promise<void> {
+export function loadTurnstileScript(
+  win: TurnstileWindow = window,
+  doc: Document = document,
+): Promise<void> {
   if (win.turnstile) return Promise.resolve();
   const cached = scriptPromises.get(win);
   if (cached) return cached;
   const p = new Promise<void>((resolve, reject) => {
     const s = doc.createElement('script');
     s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    s.async = true; s.defer = true;
+    s.async = true;
+    s.defer = true;
     s.onload = () => resolve();
     s.onerror = () => reject(new Error('turnstile load failed'));
     doc.head.appendChild(s);

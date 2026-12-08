@@ -13,7 +13,12 @@ import { pathFor, navigate } from '../router.ts';
 import { reportError, reportWarning, notifyUser } from '../errors.ts';
 import { unsafeCast } from '../cast.ts';
 
-type AuthT = { noSupabase: string; loginFailed: string; orderDeleteFailed: string; orderMarkReadFailed: string };
+type AuthT = {
+  noSupabase: string;
+  loginFailed: string;
+  orderDeleteFailed: string;
+  orderMarkReadFailed: string;
+};
 
 export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
   const [adminEmail, setAdminEmail] = useState('');
@@ -26,88 +31,155 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
   const [orders, setOrders] = useState<OrderRequest[]>([]);
 
   const loadOrders = useCallback(async () => {
-    if(!isSupabaseConfigured || !supabase) return;
-    const { data, error } = await supabase.from('order_requests').select('*').order('created_at', { ascending:false });
-    if(error){ reportError(error, 'loadOrders'); return; }
-    setOrders((unsafeCast<OrderRequest[]>(data) || []));
+    if (!isSupabaseConfigured || !supabase) return;
+    const { data, error } = await supabase
+      .from('order_requests')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) {
+      reportError(error, 'loadOrders');
+      return;
+    }
+    setOrders(unsafeCast<OrderRequest[]>(data) || []);
   }, []);
-  useEffect(() => { if(adminOpen && isAdminUser) loadOrders(); }, [adminOpen, isAdminUser, loadOrders]);
+  useEffect(() => {
+    if (adminOpen && isAdminUser) loadOrders();
+  }, [adminOpen, isAdminUser, loadOrders]);
 
-  async function handleMarkOrderRead(id: string){
+  async function handleMarkOrderRead(id: string) {
     // Opening the detail window = read. Local state updates immediately;
     // the DB write is best-effort (column appears after supabase.sql rerun).
-    setOrders((prev) => prev.map(o => String(o.id) === String(id) ? { ...o, is_read: true } : o));
-    if(isSupabaseConfigured && supabase){
+    setOrders((prev) =>
+      prev.map((o) => (String(o.id) === String(id) ? { ...o, is_read: true } : o)),
+    );
+    if (isSupabaseConfigured && supabase) {
       await supabase.from('order_requests').update({ is_read: true }).eq('id', id);
     }
   }
 
-  async function handleBulkDeleteOrders(ids: Set<string>){
+  async function handleBulkDeleteOrders(ids: Set<string>) {
     const list = [...ids].map(String);
-    if(isSupabaseConfigured && supabase){
+    if (isSupabaseConfigured && supabase) {
       const { error } = await supabase.from('order_requests').delete().in('id', list);
-      if(error){ notifyUser(t.orderDeleteFailed + error.message); return; }
+      if (error) {
+        notifyUser(t.orderDeleteFailed + error.message);
+        return;
+      }
     }
-    setOrders((prev) => prev.filter(o => !list.includes(String(o.id))));
+    setOrders((prev) => prev.filter((o) => !list.includes(String(o.id))));
   }
 
-  async function handleBulkMarkOrdersRead(ids: Set<string>){
+  async function handleBulkMarkOrdersRead(ids: Set<string>) {
     const list = [...ids].map(String);
-    if(isSupabaseConfigured && supabase){
-      const { error } = await supabase.from('order_requests').update({ is_read: true }).in('id', list);
-      if(error){ notifyUser(t.orderMarkReadFailed + error.message); return; }
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase
+        .from('order_requests')
+        .update({ is_read: true })
+        .in('id', list);
+      if (error) {
+        notifyUser(t.orderMarkReadFailed + error.message);
+        return;
+      }
     }
-    setOrders((prev) => prev.map(o => list.includes(String(o.id)) ? { ...o, is_read: true } : o));
+    setOrders((prev) =>
+      prev.map((o) => (list.includes(String(o.id)) ? { ...o, is_read: true } : o)),
+    );
   }
 
-  async function handleDeleteOrder(id: string){
-    if(isSupabaseConfigured && supabase){
+  async function handleDeleteOrder(id: string) {
+    if (isSupabaseConfigured && supabase) {
       const { error } = await supabase.from('order_requests').delete().eq('id', id);
-      if(error){ notifyUser(t.orderDeleteFailed + error.message); return; }
+      if (error) {
+        notifyUser(t.orderDeleteFailed + error.message);
+        return;
+      }
     }
-    setOrders((prev) => prev.filter(o => String(o.id) !== String(id)));
+    setOrders((prev) => prev.filter((o) => String(o.id) !== String(id)));
   }
 
   useEffect(() => {
     // FIX: supabase is null without .env - the old unguarded call crashed the whole App (blank page).
-    if(!supabase){ setAuthLoading(false); return; }
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setAuthLoading(false); });
-    const { data: listener } = supabase.auth.onAuthStateChange((_e, s) => { setSession(s); setAuthLoading(false); });
+    if (!supabase) {
+      setAuthLoading(false);
+      return;
+    }
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setAuthLoading(false);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_e, s) => {
+      setSession(s);
+      setAuthLoading(false);
+    });
     return () => listener.subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
-    if(!supabase || !session){ setIsAdminUser(false); setAdminCheckDone(true); return; }
+    if (!supabase || !session) {
+      setIsAdminUser(false);
+      setAdminCheckDone(true);
+      return;
+    }
     setAdminCheckDone(false);
     let alive = true;
-    supabase.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle().then(({ data, error }) => {
-      if(!alive) return;
-      if(error){ reportWarning('admins check failed, treating as non-admin', error.message); setIsAdminUser(false); }
-      else setIsAdminUser(!!data);
-      setAdminCheckDone(true);
-    });
-    return () => { alive = false; };
+    supabase
+      .from('admins')
+      .select('user_id')
+      .eq('user_id', session.user.id)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!alive) return;
+        if (error) {
+          reportWarning('admins check failed, treating as non-admin', error.message);
+          setIsAdminUser(false);
+        } else setIsAdminUser(!!data);
+        setAdminCheckDone(true);
+      });
+    return () => {
+      alive = false;
+    };
   }, [session]);
 
   // Login errors appear inline in the card (loginError), not in an alert.
-  async function adminLogin(e: React.FormEvent){
+  async function adminLogin(e: React.FormEvent) {
     e.preventDefault();
     setLoginError('');
-    if(!supabase){ setLoginError(t.noSupabase); return; }
-    const { error } = await supabase.auth.signInWithPassword({ email: adminEmail.trim(), password: adminPass });
-    if(error) setLoginError(t.loginFailed + error.message);
+    if (!supabase) {
+      setLoginError(t.noSupabase);
+      return;
+    }
+    const { error } = await supabase.auth.signInWithPassword({
+      email: adminEmail.trim(),
+      password: adminPass,
+    });
+    if (error) setLoginError(t.loginFailed + error.message);
   }
 
   // Logging out does not redirect to the home page — it simply closes the admin panel and stays
   // on the page that was open before it (pageBeforeAdmin).
-  async function adminLogout(pageBeforeAdmin: PageId){ if(supabase) await supabase.auth.signOut(); navigate(pathFor(pageBeforeAdmin, false)); }
+  async function adminLogout(pageBeforeAdmin: PageId) {
+    if (supabase) await supabase.auth.signOut();
+    navigate(pathFor(pageBeforeAdmin, false));
+  }
 
   return {
-    adminEmail, setAdminEmail, adminPass, setAdminPass, loginError,
-    session, authLoading, isAdminUser, adminCheckDone,
-    orders, loadOrders, handleMarkOrderRead, handleBulkDeleteOrders,
-    handleBulkMarkOrdersRead, handleDeleteOrder,
-    adminLogin, adminLogout,
+    adminEmail,
+    setAdminEmail,
+    adminPass,
+    setAdminPass,
+    loginError,
+    session,
+    authLoading,
+    isAdminUser,
+    adminCheckDone,
+    orders,
+    loadOrders,
+    handleMarkOrderRead,
+    handleBulkDeleteOrders,
+    handleBulkMarkOrdersRead,
+    handleDeleteOrder,
+    adminLogin,
+    adminLogout,
   };
 }
 

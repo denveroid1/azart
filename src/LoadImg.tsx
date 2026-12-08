@@ -10,7 +10,15 @@ import { useState } from 'react';
 // (for a cached image), leaving the spinner visible forever.
 // Priority is for the hero (loading=eager instead of lazy); all others use lazy loading.
 // Do not set fetchPriority: in React 18 it is a non-standard prop and triggers a warning.
-export default function LoadImg({ src, alt, priority }: { src?: string; alt: string; priority?: boolean }) {
+export default function LoadImg({
+  src,
+  alt,
+  priority,
+}: {
+  src?: string;
+  alt: string;
+  priority?: boolean;
+}) {
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   if (!src) return <span className="imgLoadWrap" />;
@@ -18,9 +26,25 @@ export default function LoadImg({ src, alt, priority }: { src?: string; alt: str
   const failed = failedSrc === src;
   return (
     <span className="imgLoadWrap">
-      {!loaded && !failed && (<span className="imgLoader"><span className="btnSpinner btnSpinnerDark" /></span>)}
-      <img src={src} alt={alt} loading={priority ? 'eager' : 'lazy'} onLoad={() => setLoadedSrc(src)} onError={() => setFailedSrc(src)} className={loaded ? 'imgLoaded' : 'imgLoading'} aria-hidden={failed} />
-      {failed && (<span className="imgLoadError" role="img" aria-label={alt}>🖼️</span>)}
+      {!loaded && !failed && (
+        <span className="imgLoader">
+          <span className="btnSpinner btnSpinnerDark" />
+        </span>
+      )}
+      <img
+        src={src}
+        alt={alt}
+        loading={priority ? 'eager' : 'lazy'}
+        onLoad={() => setLoadedSrc(src)}
+        onError={() => setFailedSrc(src)}
+        className={loaded ? 'imgLoaded' : 'imgLoading'}
+        aria-hidden={failed}
+      />
+      {failed && (
+        <span className="imgLoadError" role="img" aria-label={alt}>
+          🖼️
+        </span>
+      )}
     </span>
   );
 }

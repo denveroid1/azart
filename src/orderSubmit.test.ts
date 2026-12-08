@@ -97,7 +97,12 @@ test('success: request body contains trimmed fields, work ID, key, token; key re
   const r = recorder(() => OK);
   const keys = makeKeys();
   const res = await submitOrderRequest(
-    input({ invoke: r.invoke, makeKey: keys.make, captchaConfigured: true, turnstileToken: 'tok-1' }),
+    input({
+      invoke: r.invoke,
+      makeKey: keys.make,
+      captchaConfigured: true,
+      turnstileToken: 'tok-1',
+    }),
   );
   assert.deepEqual(res, { kind: 'sent', keyState: null, resetCaptcha: true });
   assert.equal(r.calls.length, 1);
@@ -118,13 +123,17 @@ test('success: request body contains trimmed fields, work ID, key, token; key re
 
 test('custom work and unknown work: label and work_id', async () => {
   const r = recorder(() => OK);
-  await submitOrderRequest(input({ invoke: r.invoke, order: { ...FORM, workId: 'custom', work: 'не важно' } }));
+  await submitOrderRequest(
+    input({ invoke: r.invoke, order: { ...FORM, workId: 'custom', work: 'не важно' } }),
+  );
   assert.equal(r.calls[0].body.work_title, 'Своя работа');
   assert.equal(r.calls[0].body.work_id, null);
   assert.equal(r.calls[0].body.turnstile_token, undefined); // без капчи токена в теле нет
 
   // Работа пропала из списка (скрыли, пока форма была открыта): берём название, сохранённое в форме.
-  await submitOrderRequest(input({ invoke: r.invoke, order: { ...FORM, workId: 'gone', work: 'Старое имя' } }));
+  await submitOrderRequest(
+    input({ invoke: r.invoke, order: { ...FORM, workId: 'gone', work: 'Старое имя' } }),
+  );
   assert.equal(r.calls[1].body.work_title, 'Старое имя');
   assert.equal(r.calls[1].body.work_id, null);
 });
@@ -151,7 +160,9 @@ test('network response lost: retrying the same form sends THE SAME key; after su
 
   // Успех сбросил ключ: следующая заявка (даже с той же формой) получит новый.
   assert.ok(second.kind === 'sent' && second.keyState === null);
-  await submitOrderRequest(input({ invoke: r.invoke, makeKey: keys.make, keyState: second.keyState }));
+  await submitOrderRequest(
+    input({ invoke: r.invoke, makeKey: keys.make, keyState: second.keyState }),
+  );
   assert.equal(r.calls[2].body.idempotency_key, 'key-2');
 });
 
@@ -223,7 +234,10 @@ test('without Supabase, create a mailto draft; CAPTCHA and key remain untouched'
 });
 
 test('mailto: subject is encoded; em dash is part of the template', () => {
-  assert.equal(orderMailtoHref('x@y.z', 'A & B'), 'mailto:x@y.z?subject=AZart%20%E2%80%94%20A%20%26%20B');
+  assert.equal(
+    orderMailtoHref('x@y.z', 'A & B'),
+    'mailto:x@y.z?subject=AZart%20%E2%80%94%20A%20%26%20B',
+  );
 });
 
 test('nextOrderKey: same form snapshot returns the same object; a different one gets a new key', () => {
@@ -245,5 +259,12 @@ test('server accepts the key: both makeOrderKey variants pass the real parseIdem
 });
 
 test('EMPTY_ORDER is a blank custom work; fields satisfy OrderFormState', () => {
-  assert.deepEqual(EMPTY_ORDER, { name: '', contact: '', workId: 'custom', work: '', message: '', budget: '' });
+  assert.deepEqual(EMPTY_ORDER, {
+    name: '',
+    contact: '',
+    workId: 'custom',
+    work: '',
+    message: '',
+    budget: '',
+  });
 });

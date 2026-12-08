@@ -19,9 +19,18 @@ export interface SettingFieldDef {
   placeholder: string;
 }
 export const SETTINGS_FIELDS: SettingFieldDef[] = [
-  { key: 'about_video_url', kind: 'url', labelKey: 'settingsVideoLabel', hintKey: 'settingsVideoHint', invalidKey: 'settingsVideoInvalid', placeholder: 'https://youtu.be/…' },
+  {
+    key: 'about_video_url',
+    kind: 'url',
+    labelKey: 'settingsVideoLabel',
+    hintKey: 'settingsVideoHint',
+    invalidKey: 'settingsVideoInvalid',
+    placeholder: 'https://youtu.be/…',
+  },
 ];
-export function parseSettings(rows: { key: string; value: string }[] | null | undefined): SiteSettings {
+export function parseSettings(
+  rows: { key: string; value: string }[] | null | undefined,
+): SiteSettings {
   const s: SiteSettings = { ...DEFAULT_SETTINGS };
   for (const r of rows || []) {
     // Use an `in` guard + Object.assign instead of a cast (s as Record<...>):
@@ -34,13 +43,24 @@ export function parseSettings(rows: { key: string; value: string }[] | null | un
 // https://evil.example/?x=youtu.be/abcdef passed as a "valid" link
 // (youtu.be appeared in the query), and IDs as short as 6 characters produced an empty player.
 const YOUTUBE_ID_RE = /^[A-Za-z0-9_-]{11}$/;
-const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com']);
+const YOUTUBE_HOSTS = new Set([
+  'youtube.com',
+  'www.youtube.com',
+  'm.youtube.com',
+  'music.youtube.com',
+  'youtube-nocookie.com',
+  'www.youtube-nocookie.com',
+]);
 export function youtubeIdFromUrl(url: string): string | null {
   const u = (url || '').trim();
   if (!u) return null;
   if (YOUTUBE_ID_RE.test(u)) return u;
   let parsed: URL;
-  try { parsed = new URL(u); } catch { return null; }
+  try {
+    parsed = new URL(u);
+  } catch {
+    return null;
+  }
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
   const host = parsed.hostname.toLowerCase();
   if (host === 'youtu.be') {

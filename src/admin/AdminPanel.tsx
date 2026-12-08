@@ -30,46 +30,132 @@ export interface AdminPanelProps {
   onClose: () => void;
   onGoHome: () => void;
 }
-export default function AdminPanel({ open, t, lang, auth, worksApi, editor, settingsApi, onLogout, onClose, onGoHome }: AdminPanelProps){
+export default function AdminPanel({
+  open,
+  t,
+  lang,
+  auth,
+  worksApi,
+  editor,
+  settingsApi,
+  onLogout,
+  onClose,
+  onGoHome,
+}: AdminPanelProps) {
   const { session, authLoading, adminCheckDone, isAdminUser, orders } = auth;
-  const unreadOrders = orders.filter(o => !o.is_read).length;
+  const unreadOrders = orders.filter((o) => !o.is_read).length;
   const [adminSection, setAdminSection] = useState<'works' | 'orders' | 'settings'>('works');
   // Escape closes the panel only when neither an order detail nor a work form is open above it.
   // Order details handle Escape themselves and close first (OrdersTab); the work form
   // uses .formModal. Check DOM classes rather than another component's state: order-detail state belongs to OrdersTab.
   useEffect(() => {
-    if(!open) return;
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if(e.key !== 'Escape') return;
-      if(document.querySelector('.formModal')) return;
-      if(document.querySelector('.orderDetailModal')) return;
+      if (e.key !== 'Escape') return;
+      if (document.querySelector('.formModal')) return;
+      if (document.querySelector('.orderDetailModal')) return;
       onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
-  if(!open) return null;
+  if (!open) return null;
   return (
-    <Modal open={open} label={t.manage} boxClassName={session ? 'admin adminWide' : 'admin loginModal'}>
-      {session && <div className="adminHeadRow"><h2>{t.manage}</h2><span className="adminVersion">v{APP_VERSION}</span><button className="closeBtn" aria-label={t.closeWindow} onClick={onClose}>✕</button></div>}
-      {authLoading || (session && !adminCheckDone) ? <p>{t.checkingSession}</p> : !session ? (
+    <Modal
+      open={open}
+      label={t.manage}
+      boxClassName={session ? 'admin adminWide' : 'admin loginModal'}
+    >
+      {session && (
+        <div className="adminHeadRow">
+          <h2>{t.manage}</h2>
+          <span className="adminVersion">v{APP_VERSION}</span>
+          <button className="closeBtn" aria-label={t.closeWindow} onClick={onClose}>
+            ✕
+          </button>
+        </div>
+      )}
+      {authLoading || (session && !adminCheckDone) ? (
+        <p>{t.checkingSession}</p>
+      ) : !session ? (
         <LoginForm t={t} auth={auth} onGoHome={onGoHome} onClose={onClose} />
       ) : !isAdminUser ? (
-        <><p>{t.noAccess}</p><button className="btnDark" onClick={onLogout}>{t.logout}</button></>
+        <>
+          <p>{t.noAccess}</p>
+          <button className="btnDark" onClick={onLogout}>
+            {t.logout}
+          </button>
+        </>
       ) : (
         <>
-          <div className="adminTop"><span className="adminUser"><span className="adminAvatar">{(session?.user?.email || 'A')[0].toUpperCase()}</span>{session?.user?.email}<button className="adminLogoutBtn" onClick={onLogout}>{t.logout}</button></span></div>
-          <div className="adminSectionTabs">
-            <span className="adminSectionTabsGroup" role="tablist" aria-label={t.worksTab + ' / ' + t.orders + ' / ' + t.settingsTab}>
-              <button onClick={() => setAdminSection('works')} className={adminSection==='works' ? 'active' : ''} role="tab" aria-selected={adminSection==='works'}><span className="adminTabIcon" aria-hidden="true">🖼️</span>{t.worksTab}<span className="adminTabBadge">{worksApi.works.length}</span></button>
-              <button onClick={() => setAdminSection('orders')} className={adminSection==='orders' ? 'active' : ''} role="tab" aria-selected={adminSection==='orders'}><span className="adminTabIcon" aria-hidden="true">✉️</span>{t.orders}{unreadOrders > 0 && <span className="adminTabBadge adminTabBadgeUnread">{unreadOrders}</span>}</button>
-              <button onClick={() => setAdminSection('settings')} className={adminSection==='settings' ? 'active' : ''} role="tab" aria-selected={adminSection==='settings'}><span className="adminTabIcon" aria-hidden="true">⚙️</span>{t.settingsTab}</button>
+          <div className="adminTop">
+            <span className="adminUser">
+              <span className="adminAvatar">{(session?.user?.email || 'A')[0].toUpperCase()}</span>
+              {session?.user?.email}
+              <button className="adminLogoutBtn" onClick={onLogout}>
+                {t.logout}
+              </button>
             </span>
-            {adminSection === 'works' && <button className="btnDark adminAddBtn" onClick={editor.openAddForm}>＋ {t.addWork}</button>}
-            {adminSection === 'orders' && <button className="btnDark adminAddBtn" onClick={auth.loadOrders}>{t.refreshOrders}</button>}
+          </div>
+          <div className="adminSectionTabs">
+            <span
+              className="adminSectionTabsGroup"
+              role="tablist"
+              aria-label={t.worksTab + ' / ' + t.orders + ' / ' + t.settingsTab}
+            >
+              <button
+                onClick={() => setAdminSection('works')}
+                className={adminSection === 'works' ? 'active' : ''}
+                role="tab"
+                aria-selected={adminSection === 'works'}
+              >
+                <span className="adminTabIcon" aria-hidden="true">
+                  🖼️
+                </span>
+                {t.worksTab}
+                <span className="adminTabBadge">{worksApi.works.length}</span>
+              </button>
+              <button
+                onClick={() => setAdminSection('orders')}
+                className={adminSection === 'orders' ? 'active' : ''}
+                role="tab"
+                aria-selected={adminSection === 'orders'}
+              >
+                <span className="adminTabIcon" aria-hidden="true">
+                  ✉️
+                </span>
+                {t.orders}
+                {unreadOrders > 0 && (
+                  <span className="adminTabBadge adminTabBadgeUnread">{unreadOrders}</span>
+                )}
+              </button>
+              <button
+                onClick={() => setAdminSection('settings')}
+                className={adminSection === 'settings' ? 'active' : ''}
+                role="tab"
+                aria-selected={adminSection === 'settings'}
+              >
+                <span className="adminTabIcon" aria-hidden="true">
+                  ⚙️
+                </span>
+                {t.settingsTab}
+              </button>
+            </span>
+            {adminSection === 'works' && (
+              <button className="btnDark adminAddBtn" onClick={editor.openAddForm}>
+                ＋ {t.addWork}
+              </button>
+            )}
+            {adminSection === 'orders' && (
+              <button className="btnDark adminAddBtn" onClick={auth.loadOrders}>
+                {t.refreshOrders}
+              </button>
+            )}
           </div>
           {adminSection === 'settings' && <SettingsTab t={t} settingsApi={settingsApi} />}
-          {adminSection === 'works' && <WorksTab t={t} lang={lang} worksApi={worksApi} editor={editor} />}
+          {adminSection === 'works' && (
+            <WorksTab t={t} lang={lang} worksApi={worksApi} editor={editor} />
+          )}
           {adminSection === 'orders' && <OrdersTab t={t} lang={lang} auth={auth} />}
         </>
       )}
