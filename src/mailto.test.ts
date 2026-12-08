@@ -15,7 +15,7 @@ test('buildOrderMailto: rejects malformed or multi-recipient contact input', () 
     'not-an-email',
     'anna@example.com?bcc=attacker@example.com',
     'anna@example.com,attacker@example.com',
-    'anna@example.com\\r\\nBcc: attacker@example.com',
+    'anna@example.com\r\nBcc: attacker@example.com',
     'anna..name@example.com',
     'anna@-example.com',
     'anna@example',
