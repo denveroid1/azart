@@ -111,7 +111,7 @@ function fakeStore(): { store: PendingStore; map: Map<string, string> } {
 const FORM: WorkForm = { title_ru: 'Т', title_en: 'E', category: 'paintings', description_ru: '', description_en: '', price: '', status: 'available', youtube_url: '', width_cm: '10,5', height_cm: '', depth_cm: '', is_category_main: false, is_on_main_page: false };
 const URL = 'https://fake/paintings/full_1.jpg';
 
-test('loadWorks: галерея + фото + настройки, фото привязаны к работам', async () => {
+test('loadWorks: gallery + photos + settings; photos are linked to works', async () => {
   const f = makeFake();
   f.db.gallery.push({ id: '1', title_ru: 'А', category: 'paintings', status: 'available', sort_order: 100 });
   f.db.gallery.push({ id: '2', title_ru: 'Б', category: 'stones', status: 'available', sort_order: 90 });
@@ -127,7 +127,7 @@ test('loadWorks: галерея + фото + настройки, фото при
   assert.equal(res.settingsError, null);
 });
 
-test('loadWorks: ошибка gallery -> galleryError, works пустой', async () => {
+test('loadWorks: gallery error returns galleryError and an empty works list', async () => {
   const f = makeFake();
   f.flags.galleryError = true;
   f.db.gallery.push({ id: '1', title_ru: 'А', category: 'paintings', status: 'available' });
@@ -136,7 +136,7 @@ test('loadWorks: ошибка gallery -> galleryError, works пустой', asyn
   assert.deepEqual(res.works, []);
 });
 
-test('loadWorkImages: пагинация по 1000 — 1001 фото загружаются все', async () => {
+test('loadWorkImages: pagination by 1,000 loads all 1,001 photos', async () => {
   const f = makeFake();
   for (let i = 0; i < 1001; i++) f.db.work_images.push({ id: 'im' + i, work_id: '1', image_url: URL + i, thumb_url: '', sort_order: i });
   const res = await loadWorkImages(f.client);
@@ -144,7 +144,7 @@ test('loadWorkImages: пагинация по 1000 — 1001 фото загру�
   assert.equal(res.images.length, 1001);
 });
 
-test('computeSortOrder: новая — max+10, редактирование — свой, смена категории — max новой+10', () => {
+test('computeSortOrder: new work gets max+10; edit keeps its value; category change gets new category max+10', () => {
   const works: Work[] = [
     { id: '1', title_ru: 'А', category: 'paintings', status: 'available', sort_order: 100 },
     { id: '2', title_ru: 'Б', category: 'stones', status: 'available', sort_order: 50 },
@@ -154,7 +154,7 @@ test('computeSortOrder: новая — max+10, редактирование — 
   assert.equal(computeSortOrder(works, { ...FORM, category: 'stones' }, works[0]), 60);
 });
 
-test('uploadWorkImagePair: full+thumb загружены, URL через getPublicUrl; ошибка thumb -> full в paths', async () => {
+test('uploadWorkImagePair: full+thumb uploaded, URL via getPublicUrl; thumbnail failure returns full path', async () => {
   const f = makeFake();
   const ok = await uploadWorkImagePair(f.client, new File(['a'], 'a.jpg'), new File(['b'], 'b.jpg'), 's1');
   assert.equal(ok.error, null);
@@ -176,7 +176,7 @@ test('uploadWorkImagePair: full+thumb загружены, URL через getPubl
   assert.deepEqual(badThumb.images, []);
 });
 
-test('saveWork: RPC с sort_order и фото, размеры через parseDimension; ошибка RPC -> error', async () => {
+test('saveWork: RPC includes sort_order and photos, dimensions use parseDimension; RPC error is returned', async () => {
   const f = makeFake();
   f.db.gallery.push({ id: '9', title_ru: 'Старая', category: 'paintings', status: 'available', sort_order: 100 });
   const { error } = await saveWork(f.client, { form: FORM, editing: null, works: unsafeCast<Work[]>(f.db.gallery), images: [{ image_url: URL, thumb_url: URL.replace('full_', 'thumb_') }] });
@@ -194,7 +194,7 @@ test('saveWork: RPC с sort_order и фото, размеры через parseDi
   assert.equal(f.db.gallery.length, 2);
 });
 
-test('deleteWork: запись + файлы удалены; ошибка БД -> error, ничего не тронуто', async () => {
+test('deleteWork: row and files deleted; database error returns error and changes nothing', async () => {
   const f = makeFake();
   const w: Work = { id: '1', title_ru: 'А', category: 'paintings', status: 'available', image_url: URL, thumb_url: URL.replace('full_', 'thumb_') };
   f.db.gallery.push({ id: '1', title_ru: 'А', category: 'paintings', status: 'available' });
@@ -212,7 +212,7 @@ test('deleteWork: запись + файлы удалены; ошибка БД ->
   assert.equal(f.bucket.has('full_2.jpg'), true);
 });
 
-test('deleteWorks: один .in()-запрос — обе работы и их файлы удалены', async () => {
+test('deleteWorks: one .in() query deletes both works and their files', async () => {
   const f = makeFake();
   f.db.gallery.push({ id: '1', title_ru: 'А', category: 'paintings', status: 'available' });
   f.db.gallery.push({ id: '2', title_ru: 'Б', category: 'paintings', status: 'available' });
@@ -226,7 +226,7 @@ test('deleteWorks: один .in()-запрос — обе работы и их �
   assert.equal(f.bucket.size, 0);
 });
 
-test('reorderWorks: ordered_ids одним RPC; ошибка RPC -> error', async () => {
+test('reorderWorks: ordered_ids sent in one RPC; RPC error is returned', async () => {
   const f = makeFake();
   f.db.gallery.push({ id: '1', title_ru: 'А', category: 'paintings', status: 'available', sort_order: 10 });
   f.db.gallery.push({ id: '2', title_ru: 'Б', category: 'paintings', status: 'available', sort_order: 20 });
@@ -239,7 +239,7 @@ test('reorderWorks: ordered_ids одним RPC; ошибка RPC -> error', asyn
   assert.equal(bad.error?.message, 'rpc boom');
 });
 
-test('removePaintingFiles: успех подтвержден list(); ошибка remove / неподтверждение -> очередь', async () => {
+test('removePaintingFiles: success confirmed by list(); remove error / unconfirmed removal is queued', async () => {
   const f = makeFake();
   const { store } = fakeStore();
   f.bucket.set('full_1.jpg', 'x');
@@ -258,7 +258,7 @@ test('removePaintingFiles: успех подтвержден list(); ошибк�
   assert.equal(await removePaintingFiles(f.client, ['full_2.jpg'], { store }), true);
 });
 
-test('cleanupUnreferencedUploads: ссылочный файл жив, сирота удалена; ошибка проверки -> false, ничего не удалено', async () => {
+test('cleanupUnreferencedUploads: referenced file stays, orphan is removed; check error returns false and deletes nothing', async () => {
   const f = makeFake();
   const { store } = fakeStore();
   f.db.work_images.push({ id: 'im1', work_id: '1', image_url: URL, thumb_url: '' });
@@ -272,7 +272,7 @@ test('cleanupUnreferencedUploads: ссылочный файл жив, сирот
   assert.equal(f.bucket.has('full_8.jpg'), true);
 });
 
-test('flushPendingStorageCleanup: исчезнувшие — из очереди без remove; неудача remove — на повтор; успех — очередь пуста', async () => {
+test('flushPendingStorageCleanup: missing files leave the queue without remove; failed remove is retried; success empties the queue', async () => {
   const f = makeFake();
   const { store } = fakeStore();
   queuePendingStorageCleanup(['full_1.jpg', 'full_2.jpg'], store);

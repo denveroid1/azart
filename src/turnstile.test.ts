@@ -13,7 +13,7 @@ function makeEnv() {
   return { scripts, doc: unsafeCast<Document>(doc), win };
 }
 
-test('loadTurnstileScript: один script, src/api.js, async+defer, resolve по onload', async () => {
+test('loadTurnstileScript: one script, src/api.js, async+defer, resolves onload', async () => {
   const { scripts, doc, win } = makeEnv();
   const p = loadTurnstileScript(win, doc);
   assert.equal(scripts.length, 1);
@@ -33,14 +33,14 @@ test('loadTurnstileScript: onerror -> reject', async () => {
   await assert.rejects(p, /turnstile load failed/);
 });
 
-test('loadTurnstileScript: уже загружен -> без script', async () => {
+test('loadTurnstileScript: already loaded -> no script added', async () => {
   const { scripts, doc, win } = makeEnv();
   win.turnstile = {} as TurnstileApi;
   await loadTurnstileScript(win, doc);
   assert.equal(scripts.length, 0);
 });
 
-test('getTurnstileApi: возвращает window.turnstile или undefined', () => {
+test('getTurnstileApi: returns window.turnstile or undefined', () => {
   const api: TurnstileApi = { render: () => 'w', reset: () => {}, remove: () => {} };
   const { win } = makeEnv();
   assert.equal(getTurnstileApi(win), undefined);
@@ -48,6 +48,6 @@ test('getTurnstileApi: возвращает window.turnstile или undefined', 
   assert.equal(getTurnstileApi(win), api);
 });
 
-test('TURNSTILE_SITE_KEY: под Node (без import.meta.env) импорт не падает, ключ — пустая строка', () => {
+test('TURNSTILE_SITE_KEY: Node import does not fail without import.meta.env; key is an empty string', () => {
   assert.equal(TURNSTILE_SITE_KEY, '');
 });

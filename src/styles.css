@@ -242,13 +242,11 @@ nav button.active{border-bottom-color:var(--brand)!important;font-weight:700;col
 
 /* ===== Hero card: short description (2 lines) + category-style price, click opens details ===== */
 .heroCard{cursor:pointer;position:relative}
-/* Стрелка ↗ в hero, как в карточках работ: вверху справа поверх фото,
-   видна всегда (на таче hover нет). */
+/* ↗ arrow in the hero, as on work cards: top-right over the photo, always visible (touch devices have no hover). */
 .heroCard .cardArrow{top:20px;right:20px;bottom:auto;opacity:1;transform:none}
 .heroCardInfo .heroDesc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5}
 .heroCardInfo .cardPrice{margin-top:10px}
-/* Цена в hero — как в карточках работ: алая, а не серая.
-   Без этого .heroCardInfo span перебивал цвет span с ценой. */
+/* Hero price matches work cards: scarlet, not gray. Without this, .heroCardInfo span overrides the price span color. */
 .heroCardInfo .cardPrice span{color:var(--rust)}
 
 /* ===== Page headers: H1 + rust rule + one subtitle line, no kicker ===== */

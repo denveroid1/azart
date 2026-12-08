@@ -1,5 +1,5 @@
-// AZart — иконки (чистый SVG, stroke = currentColor).
-// Вынесены из App.tsx: в файле нет логики и состояния, только отрисовка.
+// AZart icons (pure SVG, stroke = currentColor).
+// Extracted from App.tsx: this file contains no logic or state, only rendering.
 export function IcoPalette(){ return (<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.4-.9 2.4-2.1 0-1.3-1.1-1.7-1.1-2.7 0-.8.7-1.4 1.6-1.4H16a4.6 4.6 0 0 0 4.6-4.6C20.6 6.1 16.8 3 12 3z"/><circle cx="7.6" cy="10.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="11" cy="7.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.2" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="8" cy="15.2" r="1.1" fill="currentColor" stroke="none"/></svg>); }
 
 

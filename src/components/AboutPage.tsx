@@ -1,6 +1,6 @@
-// Страница «Об авторе»: портрет, уникальность, шаги, видео.
-// Вынесена из App.tsx (12.8). Видео — из настроек (about_video_url),
-// embed-URL считает App через youtubeEmbedUrl.
+// About page: portrait, uniqueness, process steps, and video.
+// Extracted from App.tsx (12.8). Video URL comes from settings (about_video_url),
+// and App computes the embed URL using youtubeEmbedUrl.
 import { T } from '../i18n.ts';
 import type { Lang, PageId } from '../types.ts';
 

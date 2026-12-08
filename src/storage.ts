@@ -7,15 +7,15 @@ export function storagePathFromUrl(url: string | null | undefined): string | nul
   const marker = `/${STORAGE_BUCKET}/`;
   const i = url.indexOf(marker);
   if (i < 0) return null;
-  // Битый % — decodeURIComponent бросает URIError; возвращаем null,
-  // как и для любого URL, из которого путь не извлекается.
+  // A malformed % makes decodeURIComponent throw URIError; return null,
+  // just as for any URL from which no path can be extracted.
   let path: string;
   try { path = decodeURIComponent(url.slice(i + marker.length).split('?')[0].split('#')[0]); }
   catch { return null; }
   return path || null;
 }
-// Работа может иметь до 3 фото (work_images) — их файлы тоже сюда,
-// иначе удаление работы оставило бы сирот, а cleanup посчитал бы их чужими.
+// A work can have up to 3 photos (work_images); include those files here too,
+// otherwise deleting a work would leave orphans that cleanup would treat as unrelated.
 export function storagePathsForWork(w: {
   image_url?: string;
   thumb_url?: string;
@@ -31,12 +31,12 @@ export function storagePathsForWork(w: {
   return out;
 }
 
-// Отложенная очистка Storage (pending cleanup).
-// Удаление — две операции без общей транзакции (PostgreSQL + Storage), поэтому
-// идеального порядка нет. Выбран: запись — первой (если DELETE упадёт, работа
-// останется с фото), а файлы, не удалившиеся с первого раза, складываются сюда
-// и добиваются при следующей загрузке (flush в App.tsx). Хранилище — localStorage;
-// тесты передают свой fake-store вторым аргументом (в node localStorage нет).
+// Deferred Storage cleanup (pending cleanup).
+// Deletion consists of two operations without a shared transaction (PostgreSQL + Storage), so
+// there is no perfect ordering. The chosen order is: delete the row first (if DELETE fails, the work
+// remains with its photos); files that are not removed on the first attempt are queued here
+// and retried on the next load (flush in App.tsx). The queue is stored in localStorage;
+// tests pass their own fake store as the second argument (localStorage is unavailable in Node).
 import {
   PENDING_CLEANUP_STORAGE_KEY as PENDING_KEY,
   STORAGE_BUCKET,
@@ -49,11 +49,11 @@ export type PendingStore = {
   removeItem(k: string): void;
 };
 
-// localStorage — единственный модуль, который трогает его напрямую.
-// Доступ к localStorage в приватном режиме Safari бросает исключение,
-// поэтому try/catch для localStorage живёт РОВНО ЗДЕСЬ — остальной код
-// пользуется только safeGetItem/safeSetItem/safeRemoveItem
-// и никогда не ловит исключения localStorage сам.
+// This is the only module that accesses localStorage directly.
+// Accessing localStorage in Safari private mode throws an exception,
+// so the localStorage try/catch lives HERE and ONLY HERE; the rest of the code
+// uses only safeGetItem/safeSetItem/safeRemoveItem
+// and never catches localStorage exceptions itself.
 export function getLocalStorage(): PendingStore | null {
   try {
     return globalThis.localStorage ?? null;
@@ -80,16 +80,16 @@ export function safeSetItem(
   if (!store) return;
   try {
     store.setItem(key, value);
-  } catch { /* localStorage недоступен — запись потеряна, приложение работает дальше */ }
+  } catch { /* localStorage is unavailable — the write is lost, but the app continues running */ }
 }
 export function safeRemoveItem(key: string, store: PendingStore | null = getLocalStorage()): void {
   if (!store) return;
   try {
     store.removeItem(key);
   } catch {
-    // removeItem не удался (приватный режим Safari, квота): ключ очереди
-    // останется, и следующий flush попробует удалить те же файлы ещё раз —
-    // remove() отсутствующих ключей безвреден, а сама очередь — best-effort.
+    // removeItem failed (Safari private mode, quota): the queue key
+    // remains, and the next flush will retry deleting the same files —
+    // remove() on missing keys is harmless, and the queue itself is best-effort.
   }
 }
 function readPending(store: PendingStore | null): string[] {
@@ -127,15 +127,15 @@ export function clearPendingStorageCleanup(
   else safeRemoveItem(PENDING_KEY, store);
 }
 
-// Критерий успеха удаления —
-// существование файлов, а не длина ответа remove(). storage.remove() может
-// вернуть пустой список без ошибки при отсутствии разрешённых для удаления
-// объектов, а повторное удаление уже исчезнувшего файла тоже даёт пустой
-// ответ — поэтому длина ответа ни о чём не говорит. Подтверждение —
-// probeFilesExist ниже (Storage API list()): файл исчез тогда и только
-// тогда, когда записи о нём нет. true — файл есть, false — исчез,
-// null — ошибка проверки / неизвестно: считаем файл живым, очередь не чистим.
-// Используется в removePaintingFiles и flushPendingStorageCleanup (App.tsx).
+// The deletion success criterion is
+// whether files still exist, not the length of the remove() response. storage.remove() may
+// return an empty list without an error when there are no objects it is allowed to delete,
+// and deleting an already-missing file also returns an empty
+// response — so response length tells us nothing. Confirm deletion with
+// probeFilesExist below (Storage API list()): a file is gone if and only if
+// no record for it exists. true means present, false means gone,
+// null means check failed / unknown: treat the file as present and keep it in the queue.
+// Used by removePaintingFiles and flushPendingStorageCleanup (App.tsx).
 export function isStorageRemoveComplete(
   paths: string[],
   exists: Array<boolean | null>,
@@ -143,11 +143,11 @@ export function isStorageRemoveComplete(
   return exists.length === paths.length && exists.every(e => e === false);
 }
 
-// Разбивка файлов по флагу
-// существования. false — исчез, всё остальное (true, null при ошибке) — жив.
-// Та же логика используется в App.tsx (removePaintingFiles,
-// flushPendingStorageCleanup); вынесена сюда, чтобы полный цикл
-// очередь -> проверка -> очистка покрывался интеграционным тестом.
+// Split files by existence flag
+// false means gone; everything else (true, null on error) means present.
+// The same logic is used in App.tsx (removePaintingFiles,
+// flushPendingStorageCleanup); it was moved here so the full cycle
+// queue -> check -> cleanup can be covered by an integration test.
 export function splitGoneAlive(
   paths: string[],
   exists: Array<boolean | null>,
@@ -158,11 +158,11 @@ export function splitGoneAlive(
   return { gone, alive };
 }
 
-// Разбивка пути файла для list(). Storage list() ищет только внутри
-// ОДНОЙ директории: list('', { search: 'legacy/full_1.jpg' }) вложенный файл
-// не найдёт — поиск в корне по имени с '/' не совпадает. Поэтому путь делим:
-// директория -> в list(), имя файла -> в search + точное сравнение o.name.
-// Корневой файл: directory = '' (как раньше).
+// Split a file path for list(). Storage list() searches only within
+// ONE directory: list('', { search: 'legacy/full_1.jpg' }) will not find a nested file
+// because a root-level name containing '/' does not match. Split the path into:
+// directory -> list(); filename -> search + exact comparison against o.name.
+// Root-level file: directory = '' (as before).
 export function splitStoragePath(p: string): {
   directory: string;
   fileName: string;
@@ -171,10 +171,10 @@ export function splitStoragePath(p: string): {
   const fileName = parts.pop() || '';
   return { directory: parts.join('/'), fileName };
 }
-// Проверка существования файлов через Storage API list().
-// Вынесена из App.tsx ради тестов: client — структурный тип, в тестах
-// передаётся fake-клиент (см. storage.test.ts). Возврат: true — есть,
-// false — исчез, null — ошибка проверки / неизвестно (считаем живым).
+// Check whether files exist using the Storage API list().
+// Extracted from App.tsx for testing: client is a structural type; tests
+// pass a fake client (see storage.test.ts). Returns: true = present,
+// false = gone, null = check failed / unknown (treat as present).
 export type StorageListClient = {
   storage: {
     from: (bucket: string) => {
@@ -184,7 +184,7 @@ export type StorageListClient = {
       ) => PromiseLike<{ data: Array<{ name: string }> | null; error: unknown }>;
     };
   };
-  // Опционально — реальный supabase-клиент его даёт, fake в тестах нет.
+  // Optional: the real Supabase client provides this; the test fake does not.
   auth?: { getSession: () => PromiseLike<{ data: { session: unknown } }> };
 };
 export async function probeFilesExist(
@@ -192,10 +192,10 @@ export async function probeFilesExist(
   paths: string[],
 ): Promise<Array<boolean | null>> {
   if (!client) return paths.map(() => null);
-  // Без сессии list() под RLS возвращает пустой список без ошибки,
-  // и живые файлы посчитались бы «исчезнувшими» (например, сессия админа истекла
-  // между удалением и проверкой — очередь очистки сбросилась бы). Нет сессии —
-  // неизвестно (null): очередь не чистим, сирот подберёт крон.
+  // Without a session, list() under RLS returns an empty list without an error,
+  // which would make existing files look "gone" (for example, if the admin session expired
+  // between deletion and verification, the cleanup queue would be cleared). No session means
+  // unknown (null): keep the queue; the cron job will handle orphans.
   if (client.auth) {
     try {
       const { data } = await client.auth.getSession();

@@ -1,12 +1,12 @@
-// Форма добавления/редактирования работы: состояние формы,
-// редактирование, сохранение. Выделено из useWorks (12.9).
-// handleUpload — тонкая обёртка над workUpload.uploadWorkPhotos (12.10):
-// здесь только guards (Supabase, imagesFailed), тексты и сброс формы,
-// а лимиты, загрузка, транзакция и откат — в чистой функции с тестами.
-// Список работ сюда приходит параметром (works) — хук его не владеет,
-// после успешного сохранения просит перезагрузку через onSaved (load из useWorks).
-// Сеть — только через galleryApi: saveWork + uploadWorkImagePair
-// (загрузка пары full+thumb живёт в galleryApi, bucket — только там).
+// Add/edit work form: form state,
+// editing, and saving. Extracted from useWorks (12.9).
+// handleUpload is a thin wrapper around workUpload.uploadWorkPhotos (12.10):
+// this file handles only guards (Supabase, imagesFailed), messages, and form reset,
+// while limits, uploads, transaction, and rollback live in a tested pure function.
+// The work list is passed in as the works parameter; this hook does not own it,
+// and requests a reload through onSaved after a successful save (load from useWorks).
+// All network access goes through galleryApi: saveWork + uploadWorkImagePair
+// (the full+thumb pair upload lives in galleryApi; the bucket is defined there only).
 import { useState } from 'react';
 import type { Work, WorkForm } from '../types.ts';
 import { supabase, isSupabaseConfigured, gallery } from '../supabaseClient.ts';
@@ -35,8 +35,8 @@ export function useWorkEditor({ t, works, imagesFailed, adminCat, onSaved }: {
 }) {
   const [editing, setEditing] = useState<Work | null>(null);
   const [form, setForm] = useState<WorkForm>({ ...EMPTY_FORM });
-  // До MAX_PHOTOS_PER_WORK фото на работу: files — новые файлы, keptIds — id строк
-  // work_images, которые остаются после редактирования (остальные удаляются).
+  // Up to MAX_PHOTOS_PER_WORK photos per work: files are new files; keptIds are IDs of
+  // work_images rows to keep after editing (the rest are deleted).
   const [files, setFiles] = useState<File[]>([]);
   const [keptIds, setKeptIds] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -49,8 +49,8 @@ export function useWorkEditor({ t, works, imagesFailed, adminCat, onSaved }: {
       notifyUser(t.noSupabase);
       return;
     }
-    // Редактирование при незагруженных фото заблокировано (см. openEditForm).
-    // Новая работа безопасна: у неё ещё нет фото в БД.
+    // Editing is blocked if photos have not loaded (see openEditForm).
+    // Adding a new work is safe: it has no photos in the database yet.
     if (imagesFailed && editing) {
       notifyUser(t.imagesFailedAlert);
       return;
@@ -92,8 +92,8 @@ export function useWorkEditor({ t, works, imagesFailed, adminCat, onSaved }: {
 
   function openAddForm() {
     setEditing(null);
-    // Чистая форма при каждом открытии; заодно стираем legacy-черновик,
-    // если он остался в этом браузере от старых версий.
+    // Start with a clean form every time; also remove any legacy draft
+    // left in this browser by older versions.
     safeRemoveItem(FORM_DRAFT_STORAGE_KEY);
     setForm({ ...EMPTY_FORM, category: adminCat === 'all' ? 'paintings' : adminCat });
     setMsg('');
@@ -103,8 +103,8 @@ export function useWorkEditor({ t, works, imagesFailed, adminCat, onSaved }: {
   }
 
   function openEditForm(w: Work) {
-    // Фото не загрузились — форма показала бы «0 фото», а сохранение
-    // перезаписало бы весь список. Редактирование заблокировано до перезагрузки.
+    // If photos failed to load, the form would show "0 photos" and saving
+    // would overwrite the entire list. Editing stays blocked until a reload.
     if (imagesFailed) {
       notifyUser(t.imagesFailedAlert);
       return;

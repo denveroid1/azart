@@ -1,8 +1,8 @@
-// Сборщик (12.8): состояние — в хуках, страницы — в компонентах.
-// useWorks — список/удаление/порядок; useWorkEditor — форма;
-// useSiteSettings — настройки; useAuth — сессия/заявки;
-// useDeepLink — URL <-> карточка; useOrderForm — заказ + Turnstile.
-// Здесь только: язык, меню, производные списки, goTo и рендер.
+// Application composition (12.8): state lives in hooks, pages in components.
+// useWorks — list/deletion/order; useWorkEditor — editor form;
+// useSiteSettings — settings; useAuth — session/orders;
+// useDeepLink — URL ↔ work detail; useOrderForm — order + Turnstile.
+// This file handles only language, menu, derived lists, goTo, and rendering.
 import { useMemo, useState } from 'react';
 import type { Lang, PageId } from './types.ts';
 import { safeGetItem, safeSetItem } from './storage.ts';
@@ -43,17 +43,17 @@ export default function App(){
 
   const setLangSave = (l: Lang) => { setLang(l); safeSetItem(LANG_STORAGE_KEY, l); };
 
-  // Вход в админку НЕ скроллит сайт наверх — админка оверлей поверх
-  // текущей страницы (раньше goTo делал scrollTo(0,0) и для /admin — прыжок вверх).
+  // Opening the admin panel does NOT scroll the site to the top — the panel overlays
+  // the current page (previously goTo also called scrollTo(0,0) for /admin, jumping to the top).
   const goTo = (p: PageId | 'admin') => { if(p === 'admin'){ const c = CATS.find(x => x.id === deep.page); worksApi.setAdminCat(c ? c.id : 'paintings'); navigate('/admin'); } else { navigate(pathFor(p, false)); window.scrollTo(0,0); } setMenuOpen(false); orderForm.clearStatus(); };
 
-  // «Последние работы»: LATEST_WORKS_COUNT самых новых по created_at, независимо от категории.
-  // sort_order считается внутри каждой категории (max+10), поэтому глобальный топ по нему
-  // вытеснял категории с меньшими значениями — на главной были видны только картины.
+  // "Latest works": the LATEST_WORKS_COUNT newest items by created_at, regardless of category.
+  // sort_order is calculated within each category (max+10), so a global ranking by it
+  // pushed categories with lower values out; only paintings appeared on the home page.
   const latestWorks = useMemo(() => [...publicWorks].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')) || (b.sort_order || 0) - (a.sort_order || 0) || String(a.id).localeCompare(String(b.id))).slice(0, LATEST_WORKS_COUNT), [publicWorks]);
   const filtered = deep.page === 'home' ? publicWorks : publicWorks.filter(w => w.category === deep.page);
-  // Порядок — всегда через sortedByOrder: publicWorks из базы приходит без сортировки,
-  // и aboutWork брал publicWorks[0] как попало (а heroWork — отсортированный).
+  // Always use sortedByOrder: publicWorks comes from the database unsorted,
+  // so aboutWork could pick an arbitrary publicWorks[0] (while heroWork was sorted).
   const sortedPublic = sortedByOrder(publicWorks);
   const heroWork = sortedPublic.find(w => w.is_on_main_page) ?? sortedPublic[0];
   const aboutVideoEmbed = youtubeEmbedUrl(settingsApi.settings.about_video_url);

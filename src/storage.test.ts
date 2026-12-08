@@ -23,7 +23,7 @@ test('storagePathsForWork: both files, deduped', () => {
   assert.deepEqual(storagePathsForWork({}), []);
 });
 
-test('storagePathsForWork: фото из work_images тоже, дедуп с обложкой', () => {
+test('storagePathsForWork: include work_images photos and deduplicate the cover', () => {
   assert.deepEqual(
     storagePathsForWork({ image_url: URL, thumb_url: URL.replace('full_', 'thumb_'), images: [{ image_url: URL, thumb_url: URL.replace('full_', 'thumb_') }, { image_url: URL.replace('123', '456'), thumb_url: URL.replace('full_123', 'thumb_456') }] }),
     ['full_123.jpg', 'thumb_123.jpg', 'full_456.jpg', 'thumb_456.jpg']
@@ -42,7 +42,7 @@ test('pending cleanup: queue/read/clear, dedup', () => {
   assert.equal(s.getItem('azart-pending-storage-cleanup'), null);
 });
 
-test('isStorageRemoveComplete: только все gone (false) — удаление подтверждено', () => {
+test('isStorageRemoveComplete: removal is confirmed only when all files are gone (false)', () => {
   assert.equal(isStorageRemoveComplete(['a.jpg', 'b.jpg'], [false, false]), true);
   assert.equal(isStorageRemoveComplete(['a.jpg'], [false]), true);
   assert.equal(isStorageRemoveComplete(['a.jpg', 'b.jpg'], [false, true]), false);
@@ -59,7 +59,7 @@ test('splitGoneAlive: false — gone, true/null — alive', () => {
 
 // Интеграционный тест цикла из App.tsx: remove -> list() -> очистка очереди
 // только по подтверждённым -> повторный flush добивает остаток.
-test('storage cleanup flow: очередь чистится только по list-подтверждению', () => {
+test('storage cleanup flow: queue is cleared only after list() confirmation', () => {
   const m = new Map<string, string>();
   const s: PendingStore = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: (k) => { m.delete(k); } };
   const paths = ['full_1.jpg', 'thumb_1.jpg'];
@@ -80,12 +80,12 @@ test('storage cleanup flow: очередь чистится только по li
   assert.equal(s.getItem('azart-pending-storage-cleanup'), null);
 });
 
-test('splitStoragePath: корень и вложенные пути', () => {
+test('splitStoragePath: root and nested paths', () => {
   assert.deepEqual(splitStoragePath('full_1.jpg'), { directory: '', fileName: 'full_1.jpg' });
   assert.deepEqual(splitStoragePath('legacy/full_123.jpg'), { directory: 'legacy', fileName: 'full_123.jpg' });
   assert.deepEqual(splitStoragePath('a/b/c.jpg'), { directory: 'a/b', fileName: 'c.jpg' });
 });
-test('probeFilesExist: корневой и вложенный файлы, missing, ошибка', async () => {
+test('probeFilesExist: root and nested files, missing file, and error', async () => {
   // fake-клиент: list() видит только свою директорию — как настоящий Storage.
   const filesByDir: Record<string, string[]> = { '': ['full_1.jpg'], 'legacy': ['full_123.jpg'] };
   const fake: StorageListClient = { storage: { from: () => ({ list: async (dir: string, opts: { search: string }) => ({
@@ -101,11 +101,11 @@ test('probeFilesExist: корневой и вложенный файлы, missin
   assert.deepEqual(await probeFilesExist(errClient, ['full_1.jpg']), [null]);
 });
 
-test('storagePathFromUrl: битый % -> null, а не URIError', () => {
+test('storagePathFromUrl: malformed % returns null instead of URIError', () => {
   assert.equal(storagePathFromUrl(URL.replace('full_123', 'bad%2')), null);
   assert.equal(storagePathFromUrl(URL.replace('full_123', 'bad%')), null);
 });
-test('probeFilesExist: без сессии — все null, list() не вызывается', async () => {
+test('probeFilesExist: without a session, all results are null and list() is not called', async () => {
   let listed = 0;
   const client: StorageListClient = {
     storage: { from: () => ({ list: async () => { listed++; return { data: [{ name: 'f.jpg' }], error: null }; } }) },
@@ -114,7 +114,7 @@ test('probeFilesExist: без сессии — все null, list() не вызы
   assert.deepEqual(await probeFilesExist(client, ['f.jpg']), [null]);
   assert.equal(listed, 0);
 });
-test('probeFilesExist: с сессией — list() работает как раньше', async () => {
+test('probeFilesExist: with a session, list() works as before', async () => {
   const client: StorageListClient = {
     storage: { from: () => ({ list: async () => ({ data: [{ name: 'f.jpg' }], error: null }) }) },
     auth: { getSession: async () => ({ data: { session: { user: { id: 'u1' } } } }) },

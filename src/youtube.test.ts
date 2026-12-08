@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { youtubeIdFromUrl, youtubeEmbedUrl, parseSettings } from './settings.ts';
 
-test('youtubeIdFromUrl: watch, youtu.be, embed, shorts, голый ID', () => {
+test('youtubeIdFromUrl: watch, youtu.be, embed, shorts, bare ID', () => {
   assert.equal(youtubeIdFromUrl('https://www.youtube.com/watch?v=gZAvULA5Ssg'), 'gZAvULA5Ssg');
   assert.equal(youtubeIdFromUrl('https://youtu.be/gZAvULA5Ssg'), 'gZAvULA5Ssg');
   assert.equal(youtubeIdFromUrl('https://www.youtube.com/embed/gZAvULA5Ssg'), 'gZAvULA5Ssg');
@@ -10,18 +10,18 @@ test('youtubeIdFromUrl: watch, youtu.be, embed, shorts, голый ID', () => {
   assert.equal(youtubeIdFromUrl('gZAvULA5Ssg'), 'gZAvULA5Ssg');
   assert.equal(youtubeIdFromUrl('https://www.youtube.com/watch?v=gZAvULA5Ssg&t=42s'), 'gZAvULA5Ssg');
 });
-test('youtubeIdFromUrl: мусор и пусто -> null', () => {
+test('youtubeIdFromUrl: invalid and empty input -> null', () => {
   assert.equal(youtubeIdFromUrl(''), null);
   assert.equal(youtubeIdFromUrl('   '), null);
   assert.equal(youtubeIdFromUrl('https://example.com/video'), null);
   assert.equal(youtubeIdFromUrl('не ссылка'), null);
 });
-test('youtubeEmbedUrl: nocookie + rel=0, мусор -> null', () => {
+test('youtubeEmbedUrl: nocookie + rel=0; invalid input -> null', () => {
   assert.equal(youtubeEmbedUrl('https://youtu.be/gZAvULA5Ssg'), 'https://www.youtube-nocookie.com/embed/gZAvULA5Ssg?rel=0');
   assert.equal(youtubeEmbedUrl(''), null);
 });
 
-test('youtubeIdFromUrl: строгий хост и ровно 11 символов', () => {
+test('youtubeIdFromUrl: strict host and exactly 11 characters', () => {
   // evil.example с youtu.be в query/пути — раньше проходил как «верная» ссылка
   assert.equal(youtubeIdFromUrl('https://evil.example/?x=youtu.be/gZAvULA5Ssg'), null);
   assert.equal(youtubeIdFromUrl('https://evil.example/youtu.be/gZAvULA5Ssg'), null);
@@ -39,7 +39,7 @@ test('youtubeIdFromUrl: строгий хост и ровно 11 символо�
   assert.equal(youtubeIdFromUrl('https://www.youtube.com/live/gZAvULA5Ssg'), 'gZAvULA5Ssg');
 });
 
-test('parseSettings: берёт about_video_url, остальное игнорирует', () => {
+test('parseSettings: reads about_video_url and ignores everything else', () => {
   assert.deepEqual(parseSettings([{ key: 'about_video_url', value: 'https://youtu.be/abc' }]), { about_video_url: 'https://youtu.be/abc' });
   assert.deepEqual(parseSettings([{ key: 'other', value: 'x' }]), { about_video_url: '' });
   assert.deepEqual(parseSettings(null), { about_video_url: '' });

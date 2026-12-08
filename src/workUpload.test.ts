@@ -92,7 +92,7 @@ const FORM: WorkForm = { title_ru: 'Т', title_en: 'E', category: 'paintings', d
 const fakeCompress = async (f: File) => new File(['c'], 'compressed-' + f.name, { type: 'image/jpeg' });
 const file = (name: string) => new File(['x'], name, { type: 'image/png' });
 
-test('uploadWorkPhotos: успех — 2 файла, RPC видит kept первыми, файлы в Storage', async () => {
+test('uploadWorkPhotos: success — 2 files, RPC receives kept files first, files are in Storage', async () => {
   const f = makeFake();
   const res = await uploadWorkPhotos({ client: f.client, form: FORM, editing: null, works: [], files: [file('a.png'), file('b.png')], keptIds: [], compress: fakeCompress });
   assert.deepEqual(res, { ok: true });
@@ -108,7 +108,7 @@ test('uploadWorkPhotos: успех — 2 файла, RPC видит kept пер�
   assert.equal(f.bucket.size, 4); // full+thumb на каждый файл
 });
 
-test('uploadWorkPhotos: падение RPC — откат: загруженные файлы удалены из Storage', async () => {
+test('uploadWorkPhotos: RPC failure rolls back and removes uploaded files from Storage', async () => {
   const f = makeFake();
   f.flags.rpcError = true;
   const res = await uploadWorkPhotos({ client: f.client, form: FORM, editing: null, works: [], files: [file('a.png')], keptIds: [], compress: fakeCompress });
@@ -118,7 +118,7 @@ test('uploadWorkPhotos: падение RPC — откат: загруженны�
   assert.equal(f.db.work_images.length, 0);
 });
 
-test('uploadWorkPhotos: падение thumb второго файла — всё загруженное откачено', async () => {
+test('uploadWorkPhotos: second file thumbnail failure rolls back all uploaded files', async () => {
   const f = makeFake();
   f.flags.uploadErrorThumb = true;
   const res = await uploadWorkPhotos({ client: f.client, form: FORM, editing: null, works: [], files: [file('a.png'), file('b.png')], keptIds: [], compress: fakeCompress });
@@ -126,7 +126,7 @@ test('uploadWorkPhotos: падение thumb второго файла — вс�
   assert.equal(f.bucket.size, 0); // пара первого файла + full второго — всё в uploadedPaths
 });
 
-test('uploadWorkPhotos: файл больше лимита — отказ до единого байта', async () => {
+test('uploadWorkPhotos: oversized file is rejected before a single byte is uploaded', async () => {
   const f = makeFake();
   const big = new File([new Uint8Array(MAX_UPLOAD_FILE_SIZE_BYTES + 1)], 'big.png');
   const res = await uploadWorkPhotos({ client: f.client, form: FORM, editing: null, works: [], files: [file('a.png'), big], keptIds: [], compress: fakeCompress });
@@ -135,7 +135,7 @@ test('uploadWorkPhotos: файл больше лимита — отказ до �
   assert.equal(f.rpcCalls.length, 0);
 });
 
-test('uploadWorkPhotos: без фото и больше лимита фото — reason, без сети', async () => {
+test('uploadWorkPhotos: no photos or too many photos returns a reason without network calls', async () => {
   const f = makeFake();
   const empty = await uploadWorkPhotos({ client: f.client, form: FORM, editing: null, works: [], files: [], keptIds: [], compress: fakeCompress });
   assert.deepEqual(empty, { ok: false, reason: 'noPhoto' });
@@ -145,7 +145,7 @@ test('uploadWorkPhotos: без фото и больше лимита фото �
   assert.equal(f.rpcCalls.length, 0);
 });
 
-test('uploadWorkPhotos: редактирование — kept первыми, удалённое старое фото стёрто из Storage', async () => {
+test('uploadWorkPhotos: editing keeps retained photos first and removes deleted old photos from Storage', async () => {
   const f = makeFake();
   // Старые файлы лежат в Storage, как после прошлой загрузки.
   f.bucket.set('full_old1.jpg', 'old1');
@@ -171,7 +171,7 @@ test('uploadWorkPhotos: редактирование — kept первыми, у
   assert.ok(f.bucket.has('full_old1.jpg')); // kept на месте
 });
 
-test('newFileStamp: с randomUUID берёт его, без него — уникальный запасной вариант', () => {
+test('newFileStamp: uses randomUUID when available, otherwise a unique fallback', () => {
   assert.equal(newFileStamp({ randomUUID: () => 'fixed-uuid' }), 'fixed-uuid');
   // Без randomUUID (старый браузер, http): раньше было 'f' + Date.now() —
   // 1000 вызовов в одну миллисекунду давали бы одно имя. Теперь все разные.
@@ -182,7 +182,7 @@ test('newFileStamp: с randomUUID берёт его, без него — уни�
   assert.match(newFileStamp(undefined), /^[a-z0-9-]+$/);
 });
 
-test('uploadWorkPhotos: сбой отката файлов не вылетает наружу и не подменяет исходную ошибку', async () => {
+test('uploadWorkPhotos: rollback cleanup failure does not escape or replace the original error', async () => {
   const f = makeFake();
   f.flags.rpcError = true;
   // Откат (cleanupUnreferencedUploads) обращается к storage.getPublicUrl — ломаем его.
@@ -206,7 +206,7 @@ test('uploadWorkPhotos: сбой отката файлов не вылетает
   assert.ok(calls > 0);
 });
 
-test('uploadWorkPhotos: падение удаления старых файлов после успешного RPC не превращает успех в ошибку', async () => {
+test('uploadWorkPhotos: old-file cleanup failure after successful RPC does not turn success into failure', async () => {
   const f = makeFake();
   const editing = {
     id: '1', title_ru: 'Т', title_en: 'E', category: 'paintings', status: 'available',

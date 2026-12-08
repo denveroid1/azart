@@ -3,10 +3,10 @@ import type { Lang, OrderRequest } from '../types.ts';
 import type { Texts } from '../i18n.ts';
 import Modal from '../Modal.tsx';
 
-// Окно заявки: вынесено из OrdersTab (12.10) — вкладка была 477 строк.
-// Владеет своим состоянием: подтверждение удаления, удаление, «скопировано».
-// Escape закрывает окно здесь же (раньше — эффект в OrdersTab);
-// AdminPanel по-прежнему пропускает Escape при открытом .orderDetailModal.
+// Order detail modal, extracted from OrdersTab (12.10) when the tab had grown to 477 lines.
+// Owns its state: delete confirmation, deletion, and the "copied" indicator.
+// Escape closes the modal here (previously handled by an effect in OrdersTab);
+// AdminPanel still lets Escape through when .orderDetailModal is open.
 export default function OrderDetailModal({ t, lang, order, onClose, onDeleteOrder }: {
   t: Texts;
   lang: Lang;
@@ -32,8 +32,8 @@ export default function OrderDetailModal({ t, lang, order, onClose, onDeleteOrde
     try {
       await navigator.clipboard.writeText(order.contact);
     } catch {
-      // Копия не удалась (нет разрешения на буфер): контакт виден
-      // в детали заявки, пользователь выделит его вручную.
+      // Copy failed (clipboard permission unavailable): the contact is visible
+      // in the order details, so the user can select it manually.
     }
     setCopiedContact(true);
     if (copyTimer.current) window.clearTimeout(copyTimer.current);
@@ -167,9 +167,9 @@ export default function OrderDetailModal({ t, lang, order, onClose, onDeleteOrde
             type="button"
             className="btnDark"
             onClick={async () => {
-              // Копия в буфер — best-effort перед открытием mailto:
-              // если не удалась, письмо всё равно откроется,
-              // а контакт уже есть в поле «Кому».
+              // Best-effort clipboard copy before opening mailto:
+              // if copying fails, the email composer still opens,
+              // and the contact is already in the To field.
               await copyContact();
               if (order.contact.includes('@')) {
                 window.location.href =

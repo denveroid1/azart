@@ -1,8 +1,8 @@
 #!/bin/sh
-# Релиз AZart. Архив собирается ТОЛЬКО через git archive из чистого HEAD,
-# затем проверяется scripts/check-release.mjs. Ручная сборка zip ЗАПРЕЩЕНА:
-# в 12.8.3 она подложила в архив старый код, в 12.9.0 — потеряла supabase.sql.
-# Использование: npm run release   (или: sh scripts/release.sh)
+# AZart release. The archive is built ONLY with git archive from a clean HEAD,
+# then verified by scripts/check-release.mjs. Manual ZIP creation is PROHIBITED:
+# in 12.8.3 it included old code, and in 12.9.0 it omitted supabase.sql.
+# Usage: npm run release (or: sh scripts/release.sh)
 set -eu
 cd "$(dirname "$0")/.."
 command -v git >/dev/null || { echo "release: нужен git"; exit 1; }

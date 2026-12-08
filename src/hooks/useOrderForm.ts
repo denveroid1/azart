@@ -1,10 +1,10 @@
-// Форма заказа + Turnstile. Вынесено из App.tsx (12.8).
-// Владеет полями формы, статусом отправки, капчей и копированием email.
-// Виджет Turnstile рендерится, только когда открыта страница заказа
-// (active) — в App это page === 'order'.
-// Сама отправка (проверки, idempotency-ключ, вызов Edge Function, разбор ответа) —
-// в orderSubmit.ts (12.10.3), покрыта тестами; здесь только React-состояние:
-// хук применяет результат submitOrderRequest к статусу, капче и форме.
+// Order form + Turnstile. Extracted from App.tsx (12.8).
+// Owns form fields, submission status, CAPTCHA, and email copying.
+// The Turnstile widget is rendered only when the order page is active
+// (active) — in App, this means page === 'order'.
+// Submission itself (validation, idempotency key, Edge Function call, response parsing) lives
+// in orderSubmit.ts (12.10.3) and is covered by tests; this file handles React state only:
+// the hook applies the submitOrderRequest result to status, CAPTCHA, and form state.
 import { useEffect, useRef, useState } from 'react';
 import type { Lang, OrderFormState, Work } from '../types.ts';
 import { supabase, isSupabaseConfigured } from '../supabaseClient.ts';
@@ -21,8 +21,8 @@ import {
   type OrderKeyState,
 } from '../orderSubmit.ts';
 
-// Реальные значения — 'err' | 'info' (CSS-классы .orderStatus.err/.info).
-// 'error'/'success' в коде нигде не ставятся — в union их нет намеренно.
+// Actual values are 'err' | 'info' (CSS classes .orderStatus.err/.info).
+// 'error'/'success' are never assigned in the code and are intentionally excluded from the union.
 export type OrderStatus = { type: 'err' | 'info'; text: string };
 
 const getEmail = () => ['azart', 'annazubar'].join('') + '@' + ['gmail', '.com'].join('');
@@ -74,7 +74,7 @@ export function useOrderForm({
         'expired-callback': () => setTurnstileToken(''),
       });
     }).catch(() => {
-      // Turnstile недоступен — submitOrder сообщит об этом.
+      // Turnstile is unavailable — submitOrder will report it.
       setTurnstileFailed(true);
     });
     return () => {
@@ -84,8 +84,8 @@ export function useOrderForm({
         try {
           w.remove(turnstileWidgetRef.current);
         } catch {
-          // remove() при размонтировании: виджет и так уходит вместе
-          // с контейнером, повторного remove не будет, утечки нет.
+          // remove() on unmount: the widget is removed together
+          // with its container, so there is no second remove and no leak.
         }
         turnstileWidgetRef.current = null;
       }
@@ -104,9 +104,9 @@ export function useOrderForm({
     window.scrollTo(0, 0);
   }
 
-  // Сброс капчи после ЛЮБОЙ ошибки (и после успеха — ниже).
-  // Токен Turnstile одноразовый: если отправка упала (сеть, 500, истёкший токен),
-  // повтор со старым токеном получил бы 403. Сбрасываем — повтор получит свежий токен.
+  // Reset CAPTCHA after ANY error (and after success, below).
+  // Turnstile tokens are single-use: if submission fails (network, 500, expired token),
+  // retrying with the old token would return 403. Reset it so the retry gets a fresh token.
   function resetTurnstile() {
     setTurnstileToken('');
     const w = getTurnstileApi();
@@ -114,9 +114,9 @@ export function useOrderForm({
       try {
         w.reset(turnstileWidgetRef.current);
       } catch {
-        // reset() не удался (виджет уже удалён): токен уже сброшен
-        // в состоянии выше, а отправка без токена заблокирована —
-        // устаревший токен никуда не уйдёт.
+        // reset() failed (the widget has already been removed): the token has already been reset
+        // in state above, and submission without a token is blocked —
+        // the stale token will not be sent.
       }
     }
   }
@@ -126,8 +126,8 @@ export function useOrderForm({
     setOrderStatus(null);
     setOrderSending(true);
     try {
-      // Edge Function — единственный путь заявки (прямой INSERT закрыт RLS).
-      // Без настроенного Supabase invoke = null, и остаётся mailto-черновик.
+      // The Edge Function is the only order submission path (direct INSERT is blocked by RLS).
+      // Without configured Supabase, invoke = null and only a mailto draft is available.
       const sb = isSupabaseConfigured ? supabase : null;
       const invoke: OrderInvoke | null = sb
         ? (name, opts) => sb.functions.invoke(name, opts)
@@ -146,8 +146,8 @@ export function useOrderForm({
         email: getEmail(),
       });
       orderKeyRef.current = res.keyState;
-      // Токен Turnstile одноразовый: после отправки, дошедшей до сервера (успех или любая
-      // ошибка), повтор со старым токеном получил бы 403 — сбрасываем, повтор получит свежий.
+      // Turnstile tokens are single-use: after a submission reaches the server (success or any
+      // error), retrying with the old token would return 403. Reset it so the retry gets a fresh token.
       if ('resetCaptcha' in res && res.resetCaptcha) resetTurnstile();
       switch (res.kind) {
         case 'invalid':
@@ -178,16 +178,16 @@ export function useOrderForm({
     const em = getEmail();
     if (navigator.clipboard) {
       navigator.clipboard.writeText(em).catch(() => {
-        // Копия не удалась (нет разрешения на буфер): адрес виден рядом
-        // с кнопкой, пользователь выделит его вручную, а «Скопировано» —
-        // лишь transient-подтверждение нажатия.
+        // Copy failed (clipboard permission unavailable): the address is visible next to
+        // the button and can be selected manually; "Copied" is only
+        // a transient confirmation that the button was clicked.
       });
     }
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), COPIED_EMAIL_RESET_MS);
   }
 
-  // Сброс статуса при уходе со страницы (goTo в App).
+  // Reset status when leaving the page (goTo in App).
   function clearStatus() {
     setOrderStatus(null);
     setOrderSent(false);

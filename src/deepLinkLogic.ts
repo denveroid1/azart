@@ -1,19 +1,19 @@
-// Чистая логика диплинка из useDeepLink (12.10): решения без window/React.
-// Хук остался тонкой обёрткой (состояние, эффекты, navigate),
-// а ветвления — здесь и покрыты тестами: что делать при смене route,
-// как закрывать карточку.
+// Pure deep-link logic extracted from useDeepLink (12.10): decisions without window/React.
+// The hook remains a thin wrapper (state, effects, navigate),
+// while branching lives here and is covered by tests: what to do when the route changes,
+// and how to close the detail card.
 //
-// resolveRouteWork: currentPathname — параметром, а не из window.location:
-// в тесте передаётся строка, в хуке — window.location.pathname.
-// selectedId — id уже открытой карточки (null, если закрыта).
+// resolveRouteWork: currentPathname is passed as an argument instead of read from window.location:
+// tests pass a string; the hook passes window.location.pathname.
+// selectedId is the ID of the currently open card (null when closed).
 import type { Work } from './types.ts';
 import { findWork, workPath, PAGE_PATHS, type Route } from './router.ts';
 
 export type RouteWorkResolution =
-  | { kind: 'waiting' } // works ещё не загрузились — эффект ждёт
+  | { kind: 'waiting' } // works have not loaded yet — wait for the effect
   | { kind: 'found'; work: Work; canonical: string; needsCanonical: boolean }
-  | { kind: 'notFound'; fallbackPath: string } // чужой id/слаг — назад на страницу категории
-  | { kind: 'noWork'; clearSelected: boolean }; // route без работы: «Назад» при открытой карточке
+  | { kind: 'notFound'; fallbackPath: string } // foreign ID/slug — return to the category page
+  | { kind: 'noWork'; clearSelected: boolean }; // route without a work: go back when a card is open
 
 export function resolveRouteWork(
   works: Work[],
@@ -23,14 +23,14 @@ export function resolveRouteWork(
 ): RouteWorkResolution {
   if (route.work) {
     if (!works.length) return { kind: 'waiting' };
-    // Сначала ищем в категории из URL; не нашли — ищем везде и
-    // канонизируем (чужая категория /paintings/<камень> -> /stones/<id>).
-    // ID и чужой слаг канонизируются в /<category>/<слаг>. Повторного редиректа
-    // нет: после navigate route уже совпадает с workPath(found).
+    // First search in the URL category; if not found, search all categories and
+    // canonicalize (foreign category /paintings/<stone> -> /stones/<id>).
+    // IDs and foreign-category slugs are canonicalized to /<category>/<slug>. No second redirect
+    // is needed: after navigate, the route already matches workPath(found).
     const found = findWork(works, route.work, route.page) ?? findWork(works, route.work);
     if (found) {
-      // Канонический URL — слаг из английского названия.
-      // ID и чужая категория канонизируются сюда же.
+      // The canonical URL uses the slug from the English title.
+      // IDs and foreign categories are canonicalized to this URL as well.
       const canonical = workPath(found, works);
       return {
         kind: 'found',
@@ -45,14 +45,14 @@ export function resolveRouteWork(
 }
 
 export type CloseSelectedTarget =
-  | { action: 'none' } // карточка уже закрыта — делать нечего
-  | { action: 'back' } // открыта из приложения — history.back()
-  | { action: 'replace'; url: string }; // прямой заход — replace на страницу категории
+  | { action: 'none' } // card is already closed — nothing to do
+  | { action: 'back' } // opened from within the app — history.back()
+  | { action: 'replace'; url: string }; // direct entry — replace with the category page
 
-// Закрытие: карточка открыта из приложения — history.back(), иначе
-// «Назад» после закрытия крестиком снова открыл бы ту же карточку.
-// Прямой заход по ссылке push'а не делал — закрытие заменяет URL
-// на страницу категории (replaceState).
+// Closing: if the card was opened from within the app, use history.back(); otherwise,
+// browser Back after closing with the X button would reopen the same card.
+// A direct link entry did not push a history entry, so closing replaces the URL
+// with the category page (replaceState).
 export function closeSelectedTarget(
   selected: Work | null,
   openedFromApp: boolean,

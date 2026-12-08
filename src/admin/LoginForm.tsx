@@ -2,8 +2,8 @@ import { useState } from 'react';
 import type { AuthState } from '../hooks/useAuth.ts';
 import type { Texts } from '../i18n.ts';
 
-// Форма входа: только презентация + локальное состояние «глазка» пароля.
-// Данные и вход — из группы auth (useAuth), навигация — из пропсов App.
+// Login form: presentation only, plus local state for the password visibility toggle.
+// Data and authentication come from the auth group (useAuth); navigation comes from App props.
 export interface LoginFormProps {
   t: Texts;
   auth: AuthState;
@@ -11,7 +11,7 @@ export interface LoginFormProps {
   onClose: () => void;
 }
 export default function LoginForm({ t, auth, onGoHome, onClose }: LoginFormProps) {
-  const [showPass, setShowPass] = useState(false); // Глазок у поля пароля
+  const [showPass, setShowPass] = useState(false); // Password visibility toggle
   return (
     <div className="loginWrap">
       <form onSubmit={auth.adminLogin} className="loginCard">

@@ -1,7 +1,7 @@
-# CI для AZart: те же проверки, что разработчик гоняет локально.
-# Запускается на каждый push в main и на каждый pull request.
-# Форматирование (npm run format:check) сюда намеренно не включено: отдельный шаг,
-# отложен (см. CHANGELOG). Включить: добавить шаг `npm run format:check` в job checks.
+# AZart CI: the same checks developers run locally.
+# Runs on every push to main and every pull request.
+# Formatting (npm run format:check) is intentionally excluded here as a separate step,
+# deferred (see CHANGELOG). To enable it, add `npm run format:check` to the checks job.
 name: CI
 
 on:
@@ -9,49 +9,49 @@ on:
     branches: [main]
   pull_request:
 
-# Только чтение: CI ничего не пушит и не публикует.
+# Read-only: CI does not push or publish anything.
 permissions:
   contents: read
 
-# Новый push в ту же ветку отменяет ещё идущий прогон.
+# A new push to the same branch cancels any run still in progress.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   checks:
-    name: Типы, ESLint, тесты, сборка, релизный контроль
+    name: Typecheck, ESLint, tests, build, release checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      # Node 22: тесты запускаются через --experimental-strip-types (engines: >=22.6).
-      # Кэш npm не включаем: он требует package-lock.json, а в репозитории его нет.
+      # Node 22: tests run with --experimental-strip-types (engines: >=22.6).
+      # npm caching is disabled: it requires package-lock.json, which is not in this repository.
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Установка зависимостей
+      - name: Install dependencies
         run: |
           if [ -f package-lock.json ]; then
             npm ci --no-audit --no-fund
           else
             npm install --no-audit --no-fund
           fi
-      - name: Типы (tsc)
+      - name: Typecheck (tsc)
         run: npm run typecheck
       - name: ESLint
         run: npm run lint
-      - name: Тесты (node)
+      - name: Tests (Node)
         run: npm test
-      # prebuild сверяет хост Supabase в public/_headers (CSP) с VITE_SUPABASE_URL.
-      # Задайте переменную репозитория (Settings → Secrets and variables → Actions →
-      # Variables → VITE_SUPABASE_URL), и проверка станет настоящей; без неё она
-      # пропускается с предупреждением, сборка не падает.
-      - name: Сборка (tsc + vite build)
+      # prebuild checks the Supabase host in public/_headers (CSP) against VITE_SUPABASE_URL.
+      # Set the repository variable (Settings → Secrets and variables → Actions →
+      # Variables → VITE_SUPABASE_URL) to enable the actual check; without it, the check
+      # is skipped with a warning and the build does not fail.
+      - name: Build (tsc + vite build)
         run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-      - name: Релизный контроль (обязательные файлы, версии)
+      - name: Release checks (required files, versions)
         run: npm run check-release
 
   deno:
@@ -63,16 +63,16 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      # Здесь jsr.io доступен, поэтому тесты идут с настоящим jsr:@std/assert.
-      - name: Тесты Edge Functions
+      # jsr.io is available here, so tests use the real jsr:@std/assert.
+      - name: Edge Function tests
         run: deno test supabase/functions/
 
   audit:
-    name: npm audit (не блокирует)
+    name: npm audit (non-blocking)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Новая уязвимость в зависимости не должна красить каждый коммит:
-    # результат смотрим в логе, merge не блокируется.
+    # A newly discovered dependency vulnerability should not fail every commit:
+    # inspect the result in the log; merges are not blocked.
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4

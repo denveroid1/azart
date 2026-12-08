@@ -1,18 +1,18 @@
-// Сохранение работы с фото: чистая логика handleUpload из useWorkEditor (12.10).
-// Хук остался тонкой обёрткой (guards про Supabase + тексты + сброс формы),
-// а всё, что можно сломать, живёт здесь и покрыто тестами:
-// проверка лимитов, сжатие, загрузка пар full+thumb, одна транзакция
-// save_work_with_images, удаление старых фото, откат при ошибке.
+// Save a work with photos: pure handleUpload logic extracted from useWorkEditor (12.10).
+// The hook remains a thin wrapper (Supabase guards + messages + form reset),
+// while all failure-prone logic lives here and is covered by tests:
+// limit checks, compression, full+thumb pair uploads, one transaction,
+// save_work_with_images, old-photo deletion, and rollback on failure.
 //
-// compress — параметром: в браузере это настоящий compressImage из image.ts,
-// в тестах — подмена, возвращающая файл без canvas/createImageBitmap
-// (DOM API в node нет). Клиент — GalleryClient, как в galleryApi:
-// реальный SupabaseClient или fake-клиент из теста.
+// compress is passed as a parameter: in the browser it is the real compressImage from image.ts;
+// in tests it is a mock that returns the file without canvas/createImageBitmap
+// (DOM APIs are unavailable in Node). The client is GalleryClient, as in galleryApi:
+// either the real SupabaseClient or a fake test client.
 //
-// Откат: при любой ошибке после начала загрузки уже загруженные файлы
-// чистятся через cleanupUnreferencedUploads — она удаляет только те,
-// на которые нет ссылок в work_images. Storage чистим ТОЛЬКО после
-// успеха RPC: при падении RPC старые фото остаются и в БД, и в Storage.
+// Rollback: on any error after uploads begin, already-uploaded files
+// are cleaned up through cleanupUnreferencedUploads, which removes only files
+// that have no references in work_images. Storage is cleaned up ONLY after
+// the RPC succeeds: if the RPC fails, old photos remain in both the database and Storage.
 import {
   MAX_PHOTOS_PER_WORK,
   MAX_UPLOAD_FILE_SIZE_BYTES,
@@ -32,11 +32,11 @@ import { storagePathsForWork } from './storage.ts';
 import { reportWarning } from './errors.ts';
 import type { Work, WorkForm } from './types.ts';
 
-// Уникальный «штамп» в имени файла (full_<stamp>.jpg). randomUUID есть во всех
-// браузерах на https и на localhost; без него (старый браузер, http) раньше
-// брался Date.now() — два файла в одну миллисекунду получали одно имя и затирали
-// друг друга. Теперь запасной вариант тоже уникален: время + случайный суффикс.
-// Параметр — для теста (подмена crypto без randomUUID).
+// Unique file-name stamp (full_<stamp>.jpg). randomUUID is available in all
+// browsers on HTTPS and localhost; without it (older browser, HTTP), the old fallback
+// used Date.now(), so two files uploaded in the same millisecond got the same name and overwrote
+// each other. The fallback is now unique too: timestamp + random suffix.
+// The parameter exists for tests (mocking crypto without randomUUID).
 export function newFileStamp(c: { randomUUID?: () => string } | undefined = globalThis.crypto): string {
   if (c && typeof c.randomUUID === 'function') return c.randomUUID();
   return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
@@ -61,14 +61,14 @@ export type WorkUploadResult =
 
 export async function uploadWorkPhotos(input: WorkUploadInput): Promise<WorkUploadResult> {
   const { client, form, editing, works, files, keptIds, compress } = input;
-  // До MAX_PHOTOS_PER_WORK фото на работу: kept (старые, не удалённые) + files (новые).
+  // Up to MAX_PHOTOS_PER_WORK photos per work: kept (existing, retained photos) + files (new photos).
   const kept = (editing?.images || []).filter((im) => keptIds.includes(String(im.id)));
   const totalPhotos = kept.length + files.length;
   if (totalPhotos === 0) return { ok: false, reason: 'noPhoto' };
   if (totalPhotos > MAX_PHOTOS_PER_WORK) return { ok: false, reason: 'photosMax' };
-  // Размеры — ВСЕХ файлов ДО начала загрузки: раньше проверка была внутри
-  // цикла, и если второй файл был больше лимита, первый уже лежал в Storage
-  // (его подбирал только крон через 6 часов). Теперь отказ — до единого байта.
+  // Check the size of ALL files BEFORE starting uploads: previously, the check was inside
+  // the loop, so if the second file exceeded the limit, the first was already in Storage
+  // (and would only be removed by cron after 6 hours). Now rejection happens before a single byte is uploaded.
   for (const f of files) {
     if (f.size > MAX_UPLOAD_FILE_SIZE_BYTES) return { ok: false, reason: 'fileTooBig' };
   }
@@ -79,38 +79,38 @@ export async function uploadWorkPhotos(input: WorkUploadInput): Promise<WorkUplo
       const full = await compress(f, IMAGE_FULL_MAX_SIDE_PX, IMAGE_FULL_JPEG_QUALITY);
       const thumb = await compress(f, IMAGE_THUMB_MAX_SIDE_PX, IMAGE_THUMB_JPEG_QUALITY);
       const stamp = newFileStamp();
-      // Пара full+thumb — в galleryApi.uploadWorkImagePair: bucket только там,
-      // литералов 'paintings' для Storage здесь больше нет.
+      // The full+thumb pair is uploaded by galleryApi.uploadWorkImagePair; the bucket is defined there only,
+      // and there are no 'paintings' Storage literals here.
       const up = await uploadWorkImagePair(client, full, thumb, stamp);
-      // Пути — ДО проверки ошибки: при падении thumb пара возвращает
-      // paths=[full], и если бросить throw раньше push, full останется
-      // сиротой в Storage до крона (поймано тестом 12.10.2: bucket был 1, а не 0).
-      // Именно для этого uploadWorkImagePair возвращает paths отдельно от error.
+      // Record paths BEFORE checking the error: if the thumbnail upload fails, the pair returns
+      // paths=[full]; if throw happens before push, the full image remains
+      // orphaned in Storage until cron runs (caught by test 12.10.2: bucket size was 1 instead of 0).
+      // This is why uploadWorkImagePair returns paths separately from error.
       uploadedPaths.push(...up.paths);
       if (up.error) throw up.error;
       newImages.push(...up.images);
     }
-    // Обложка = первое фото (kept идут первыми, новые — после них).
-    // Обложку из finalImages[0] берёт сервер внутри save_work_with_images.
+    // The cover is the first photo (kept photos come first, followed by new ones).
+    // The server takes the cover from finalImages[0] inside save_work_with_images.
     const finalImages = [
       ...kept.map((im) => ({ image_url: im.image_url, thumb_url: im.thumb_url || '' })),
       ...newImages,
     ];
-    // ОДНА транзакция save_work_with_images — см. galleryApi.saveWork:
-    // галерея + флаги + фото, при ошибке RPC в базе не меняется ничего.
+    // ONE save_work_with_images transaction — see galleryApi.saveWork:
+    // gallery + flags + photos; if the RPC fails, nothing changes in the database.
     const { error } = await saveWork(client, { form, editing, works, images: finalImages });
     if (error) throw error;
-    // Storage чистим ТОЛЬКО после успеха RPC: при падении RPC старые
-    // фото остаются и в БД, и в Storage — catch их не трогает.
+    // Clean up Storage ONLY after the RPC succeeds: if the RPC fails, old
+    // photos remain in both the database and Storage; catch does not touch them.
     const removed = (editing?.images || []).filter((im) => !keptIds.includes(String(im.id)));
     if (removed.length) {
       const toRemove = removed.reduce<string[]>(
         (acc, im) => acc.concat(storagePathsForWork(im)),
         [],
       );
-      // Работа уже сохранена в БД. Сбой удаления старых файлов (исключение, а не
-      // только false) не должен превращать успех в «ошибку сохранения»: файлы
-      // без ссылок подберёт крон cleanup-storage-orphans.
+      // The work has already been saved in the database. A failure to remove old files (an exception, not
+      // just false) must not turn a successful save into a "save failed" result; files
+      // without references will be handled by the cleanup-storage-orphans cron job.
       if (toRemove.length) {
         try {
           await removePaintingFiles(client, toRemove);
@@ -121,10 +121,10 @@ export async function uploadWorkPhotos(input: WorkUploadInput): Promise<WorkUplo
     }
     return { ok: true };
   } catch (err) {
-    // Файлы чистит отдельная функция — она возвращает false,
-    // если проверка ссылок не удалась, и тогда не удаляется ничего.
-    // cleanupUnreferencedUploads сама ловит все исключения и возвращает false,
-    // поэтому отдельный try/catch здесь не нужен (тест «исключение при откате»).
+    // A separate function cleans up files; it returns false
+    // if reference checking fails, in which case nothing is deleted.
+    // cleanupUnreferencedUploads catches all exceptions itself and returns false,
+    // so no additional try/catch is needed here (see the "rollback exception" test).
     if (uploadedPaths.length) await cleanupUnreferencedUploads(client, uploadedPaths);
     return { ok: false, error: err instanceof Error ? err : new Error(String(err)) };
   }

@@ -1,9 +1,9 @@
-// prebuild: хост Supabase в public/_headers (CSP) должен совпадать с VITE_SUPABASE_URL.
-// Иначе браузер молча заблокирует и API, и картинки.
-// Источник — СНАЧАЛА process.env: на Cloudflare/CI переменные задаются
-// в настройках билда, а .env там нет. Запасные — .env-файлы в порядке
-// приоритета Vite для production-сборки: .env.production, .env.local, .env.
-// Без всех — только предупреждение, сборка не падает (демо-режим без ключей).
+// prebuild: the Supabase host in public/_headers (CSP) must match VITE_SUPABASE_URL.
+// Otherwise, the browser silently blocks both the API and images.
+// Check process.env FIRST: on Cloudflare/CI, variables are configured
+# as build settings, and there is no .env file there. Fallbacks are .env files in Vite's
+// production-build priority order: .env.production, .env.local, .env.
+// If none are present, print a warning only; do not fail the build (demo mode without keys).
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

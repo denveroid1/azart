@@ -1,5 +1,5 @@
-// Главная: hero, категории, последние работы. Вынесена из App.tsx (12.8).
-// «Последние работы»: 4 самых новых по created_at — latestWorks считает App.
+// Home page: hero, categories, latest works. Extracted from App.tsx (12.8).
+// "Latest works": the 4 newest by created_at; App computes latestWorks.
 import { CATS, catName, catDesc, workTitle, workDesc, T } from '../i18n.ts';
 import { sortedByOrder } from '../sort.ts';
 import type { Lang, PageId, Work } from '../types.ts';

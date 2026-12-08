@@ -8,12 +8,12 @@ import Modal from './Modal.tsx';
 import './WorkDetailModal.css';
 
 // WorkDetailModal: the opened work card, demo layout.
-// До 3 фото на работу — карусель ВНУТРИ карточки: стрелки, точки,
-// миниатюры, свайп, клавиатура ← / → (листает фото, закольцованно).
-// Навигация по работам переехала вниз карточки (workNavRow), клавиатура за фото.
-// Регрессия юзабилити — стрелки должны крутить ВСЮ галерею, как раньше.
-// Поэтому: plain ←/→ — работы, Shift+←/→ — фото внутри работы.
-// Размеры — одна строка «↔ 60 × ↕ 40 × ↗ 4 см», у каждой стрелки title-подсказка.
+// Up to 3 photos per work — a carousel INSIDE the detail card: arrows, dots,
+// thumbnails, swipe, and ← / → keyboard navigation (cycles through photos).
+// Work navigation moved to the bottom of the card (workNavRow); keyboard handling follows the photo logic.
+// Usability regression: the arrows must navigate the ENTIRE gallery, as before.
+// Therefore: plain ←/→ changes works; Shift+←/→ changes photos within a work.
+// Dimensions use one line, e.g. "↔ 60 × ↕ 40 × ↗ 4 cm", with a title tooltip on each arrow.
 // Props: work, t, lang, index, total (in its category), onPrev, onNext, onClose, onWant.
 export interface WorkDetailModalProps {
   work: Work | null; t: Texts; lang: Lang;
@@ -23,34 +23,34 @@ export interface WorkDetailModalProps {
 type Photo = { image_url?: string; thumb_url?: string };
 export default function WorkDetailModal(props: WorkDetailModalProps){
   const { work, t, lang, index, total, onPrev, onNext, onClose, onWant } = props;
-  // Сырой youtube_url из базы НЕЛЬЗЯ класть в href — значение
-  // вида javascript:alert(1) выполнилось бы по клику (React href не чистит).
-  // Ссылка строится только из проверенного ID (11 символов, хост из белого
-  // списка); мусор — ссылка не рендерится вообще.
+  // NEVER put the raw youtube_url from the database into href — a value
+  // such as javascript:alert(1) would execute on click (React does not sanitize href).
+  // Build the link only from a validated ID (11 characters, host from the allowlist);
+  // invalid input means the link is not rendered at all.
   const ytId = youtubeIdFromUrl(work?.youtube_url || '');
-  // Фото: строки work_images, а у старых работ (до backfill) — обложка.
+  // Photos come from work_images; older works (before backfill) use the cover image.
   const photos: Photo[] = work?.images?.length
     ? work.images
     : (work?.image_url ? [{ image_url: work.image_url, thumb_url: work.thumb_url }] : []);
   const [photoIdx, setPhotoIdx] = useState(0);
-  // Новая работа — с первого фото.
+  // A new work starts with its first photo.
   useEffect(() => { setPhotoIdx(0); }, [work?.id]);
   const goPhoto = useCallback((d: number) => { if(photos.length < 2) return; setPhotoIdx(i => (i + d + photos.length) % photos.length); }, [photos.length]);
   useEffect(() => {
     if(!work) return;
     const onKey = (e: KeyboardEvent) => {
-      // Стрелки листают то, что сейчас «активно»: несколько фото —
-      // фото внутри работы, одно фото — работы (как свайп). Shift+←/→ — всегда фото.
+      // Arrows navigate whichever item is currently active: with multiple photos,
+      // they change photos within the work; with one photo, they change works (like swipe). Shift+←/→ always changes photos.
       if(e.key === 'ArrowLeft') { if(e.shiftKey || photos.length > 1) goPhoto(-1); else onPrev(); }
       if(e.key === 'ArrowRight') { if(e.shiftKey || photos.length > 1) goPhoto(1); else onNext(); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [work, photos.length, onClose, onPrev, onNext, goPhoto]);
-  // Свайп / перетаскивание мышью: порог 40px. Стрелки не трогаем —
-  // клик по ним не стартует перетаскивание (closest('button') в onMouseDown).
-  // Фото несколько — свайп листает фото; фото одно — свайп листает работы,
-  // как стрелки клавиатуры без Shift (влево — следующая, вправо — предыдущая).
+  // Swipe / mouse drag threshold: 40px. Ignore arrow buttons —
+  // clicking them must not start a drag (closest('button') in onMouseDown).
+  // With multiple photos, swipe changes photos; with one photo, it changes works,
+  // just like keyboard arrows without Shift (left = next, right = previous).
   const dragX = useRef<number | null>(null);
   const swipeEnd = (x: number) => { if(dragX.current === null) return; const dx = x - dragX.current; dragX.current = null; if(photos.length > 1){ if(dx <= -40) goPhoto(1); else if(dx >= 40) goPhoto(-1); } else { if(dx <= -40) onNext(); else if(dx >= 40) onPrev(); } };
   if(!work) return null;

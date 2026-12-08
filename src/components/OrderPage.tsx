@@ -1,6 +1,6 @@
-// Страница заказа: форма + прямой контакт. Вынесена из App.tsx (12.8).
-// Состояние формы и отправка — в useOrderForm, сюда приходят
-// только значения, сеттеры и колбэки.
+// Order page: form + direct contact. Extracted from App.tsx (12.8).
+// Form state and submission live in useOrderForm; this component receives
+// only values, setters, and callbacks.
 import type { Dispatch, SetStateAction } from 'react';
 import { T, workTitle } from '../i18n.ts';
 import type { Lang, OrderFormState, Work } from '../types.ts';
@@ -13,10 +13,10 @@ type OrderPageProps = {
   order: OrderFormState; setOrder: Dispatch<SetStateAction<OrderFormState>>;
   orderStatus: OrderStatus | null; orderSending: boolean; orderSent: boolean;
   setOrderSent: Dispatch<SetStateAction<boolean>>;
-  // { current } вместо RefObject: в установленных @types/react JSX-ref ждёт
-  // RefObject<HTMLDivElement> (current без null), а useRef<HTMLDivElement | null>
-  // даёт current: HTMLDivElement | null — TS2322. Структурный тип обходит это
-  // без каста, а callback-ref ниже присваивает элемент напрямую.
+  // { current } instead of RefObject: the installed @types/react expects a JSX ref
+  // of type RefObject<HTMLDivElement> (current excludes null), while useRef<HTMLDivElement | null>
+  // gives current: HTMLDivElement | null — TS2322. A structural type avoids this
+  // without a cast; the callback ref below assigns the element directly.
   turnstileBoxRef: { current: HTMLDivElement | null };
   turnstileToken: string; turnstileFailed: boolean;
   submitOrder: (e: React.FormEvent) => void;

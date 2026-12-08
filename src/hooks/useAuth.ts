@@ -1,10 +1,10 @@
-// Сессия, проверка админа, заявки. Вынесено из App.tsx (12.8).
-// Владеет всем, что нужно AdminPanel: сессия, флаг админа,
-// поля входа, список заявок и действия над ними.
-// Admin = user в таблице admins (см. supabase.sql), НЕ любой
-// зарегистрированный. Реальная защита — RLS; это только UI-гейт.
-// Fail CLOSED: при любой ошибке (нет сети, нет таблицы admins,
-// SQL не применён) пользователь НЕ админ.
+// Session, admin verification, and orders. Extracted from App.tsx (12.8).
+// Owns everything AdminPanel needs: session, admin flag,
+// login fields, order list, and order actions.
+// Admin = a user in the admins table (see supabase.sql), NOT just any
+// registered user. RLS provides actual security; this is only a UI gate.
+// Fail CLOSED: on any error (no network, missing admins table,
+// SQL not applied), the user is NOT an admin.
 import { useCallback, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { OrderRequest, PageId } from '../types.ts';
@@ -89,7 +89,7 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
     return () => { alive = false; };
   }, [session]);
 
-  // Ошибка входа — инлайн в карточке (loginError), а не alert.
+  // Login errors appear inline in the card (loginError), not in an alert.
   async function adminLogin(e: React.FormEvent){
     e.preventDefault();
     setLoginError('');
@@ -98,8 +98,8 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
     if(error) setLoginError(t.loginFailed + error.message);
   }
 
-  // Выход не редиректит на главную — просто закрываем админку и остаёмся
-  // на странице, которая была открыта до неё (pageBeforeAdmin).
+  // Logging out does not redirect to the home page — it simply closes the admin panel and stays
+  // on the page that was open before it (pageBeforeAdmin).
   async function adminLogout(pageBeforeAdmin: PageId){ if(supabase) await supabase.auth.signOut(); navigate(pathFor(pageBeforeAdmin, false)); }
 
   return {
@@ -111,5 +111,5 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
   };
 }
 
-// Тип группы auth для AdminPanel: хуки возвращают группу целиком, App не разбирает её на пропсы.
+// auth group type for AdminPanel: hooks return the whole group, and App does not split it into props.
 export type AuthState = ReturnType<typeof useAuth>;

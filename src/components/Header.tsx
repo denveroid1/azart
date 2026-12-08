@@ -1,6 +1,6 @@
-// Шапка: логотип, навигация, переключатель языка, YouTube, бургер.
-// Вынесена из App.tsx (12.8). Состояние меню — в App (Escape в useDeepLink
-// закрывает меню раньше карточки, как было), сюда приходят только флаги и колбэки.
+// Header: logo, navigation, language switcher, YouTube, and menu toggle.
+// Extracted from App.tsx (12.8). Menu state remains in App (Escape in useDeepLink
+// closes the menu before the detail card, as before); this component receives only flags and callbacks.
 import { CATS, catName, T } from '../i18n.ts';
 import type { Lang, PageId } from '../types.ts';
 

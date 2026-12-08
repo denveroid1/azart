@@ -3,22 +3,22 @@ import assert from 'node:assert/strict';
 import { EMPTY_FORM, workToForm, parseDimension } from './form.ts';
 import type { Work } from './types.ts';
 
-test('EMPTY_FORM: чистая форма', () => {
+test('EMPTY_FORM: blank form', () => {
   assert.deepEqual(EMPTY_FORM, { title_ru:'', title_en:'', category:'paintings', description_ru:'', description_en:'', price:'', status:'available', youtube_url:'', width_cm:'', height_cm:'', depth_cm:'', is_category_main:false, is_on_main_page:false });
 });
 
 const WORK: Work = { id: '7', title_ru: 'Т', title_en: 'E', category: 'stones', description_ru: 'Д', description_en: 'D', price: '100', status: 'sold', youtube_url: 'https://youtu.be/abcdefghijk', width_cm: 12.5, height_cm: null, depth_cm: undefined, is_category_main: true, is_on_main_page: false };
 
-test('workToForm: числа -> строки, null/undefined -> пустые', () => {
+test('workToForm: numbers become strings; null/undefined become empty strings', () => {
   assert.deepEqual(workToForm(WORK), { title_ru:'Т', title_en:'E', category:'stones', description_ru:'Д', description_en:'D', price:'100', status:'sold', youtube_url:'https://youtu.be/abcdefghijk', width_cm:'12.5', height_cm:'', depth_cm:'', is_category_main:true, is_on_main_page:false });
 });
 
-test('workToForm: пустая работа -> EMPTY_FORM по полям', () => {
+test('workToForm: empty work maps to EMPTY_FORM field by field', () => {
   const f = workToForm({ id: 'x', title_ru: '', category: 'paintings', status: 'available' });
   assert.deepEqual(f, { ...EMPTY_FORM, category: 'paintings', status: 'available' });
 });
 
-test('parseDimension: запятая, пустое, 0, минус, мусор', () => {
+test('parseDimension: comma, empty, zero, negative, invalid input', () => {
   assert.equal(parseDimension('1,5'), 1.5);
   assert.equal(parseDimension('2'), 2);
   assert.equal(parseDimension(''), null);

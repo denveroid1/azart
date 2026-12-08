@@ -16,7 +16,7 @@ export const ROUTES: Record<string, Route> = {
 export const PAGE_PATHS: Record<PageId, string> = { home: '/', paintings: '/paintings', stones: '/stones', various: '/various', about: '/about', order: '/order' };
 const CATEGORIES: CategoryId[] = ['paintings', 'stones', 'various'];
 function safeDecode(s: string): string { try { return decodeURIComponent(s); } catch { return s; } }
-// Слаг из названия: кириллица -> латиница, остальное -> дефисы.
+// Slug from title: transliterate Cyrillic to Latin; replace everything else with hyphens.
 export function slugifyTitle(title: string): string {
   const map: Record<string, string> = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'zh', з: 'z', и: 'i', й: 'j', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya' };
   return title.toLowerCase().split('').map(ch => map[ch] ?? ch).join('')

@@ -1,7 +1,7 @@
-// AZart — чистые помощники idempotency для send-order-email.
-// Вынесены в отдельный модуль, чтобы их можно было покрыть тестами
-// (idempotency.test.ts, `deno test`) без запуска самой функции и без сети:
-// index.ts импортирует их, логика проверки ключа живёт только здесь.
+// AZart — pure idempotency helpers for send-order-email.
+// Extracted into a separate module so they can be tested
+// (idempotency.test.ts, `deno test`) without running the function itself or using the network:
+// index.ts imports them; key validation logic lives here only.
 export function parseIdempotencyKey(value: unknown): string | null {
   if (typeof value !== "string") return null;
   return /^[A-Za-z0-9_-]{8,128}$/.test(value) ? value : null;

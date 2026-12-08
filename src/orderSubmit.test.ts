@@ -68,7 +68,7 @@ const httpFailure = (status: number, message = 'Edge Function returned a non-2xx
   error: Object.assign(new Error(message), { context: { status } }),
 });
 
-test('валидация: пустое имя или контакт — invalid, сервер не вызывается', async () => {
+test('validation: empty name or contact returns invalid; server is not called', async () => {
   const r = recorder(() => OK);
   for (const order of [
     { ...FORM, name: '' },
@@ -82,7 +82,7 @@ test('валидация: пустое имя или контакт — invalid,
   assert.equal(r.calls.length, 0);
 });
 
-test('капча: настроена, но токена нет — invalid; не настроена — заявка уходит', async () => {
+test('CAPTCHA: configured without a token returns invalid; unconfigured allows submission', async () => {
   const r = recorder(() => OK);
   const blocked = await submitOrderRequest(input({ invoke: r.invoke, captchaConfigured: true }));
   assert.deepEqual(blocked, { kind: 'invalid', reason: 'captchaRequired', keyState: null });
@@ -93,7 +93,7 @@ test('капча: настроена, но токена нет — invalid; не
   assert.equal(r.calls.length, 1);
 });
 
-test('успех: тело запроса — обрезанные поля, id работы, ключ, токен; ключ после успеха сбрасывается', async () => {
+test('success: request body contains trimmed fields, work ID, key, token; key resets after success', async () => {
   const r = recorder(() => OK);
   const keys = makeKeys();
   const res = await submitOrderRequest(
@@ -116,7 +116,7 @@ test('успех: тело запроса — обрезанные поля, id 
   });
 });
 
-test('своя работа и неизвестная работа: подпись и work_id', async () => {
+test('custom work and unknown work: label and work_id', async () => {
   const r = recorder(() => OK);
   await submitOrderRequest(input({ invoke: r.invoke, order: { ...FORM, workId: 'custom', work: 'не важно' } }));
   assert.equal(r.calls[0].body.work_title, 'Своя работа');
@@ -129,7 +129,7 @@ test('своя работа и неизвестная работа: подпис
   assert.equal(r.calls[1].body.work_id, null);
 });
 
-test('ответ потерян по сети: повтор той же формы шлёт ТОТ ЖЕ ключ; после успеха — новый', async () => {
+test('network response lost: retrying the same form sends THE SAME key; after success, a new one', async () => {
   const keys = makeKeys();
   const r = recorder((n) => (n === 1 ? fetchFailure() : OK));
 
@@ -155,7 +155,7 @@ test('ответ потерян по сети: повтор той же форм
   assert.equal(r.calls[2].body.idempotency_key, 'key-2');
 });
 
-test('правка полей после неудачи — новый ключ (это уже другая заявка)', async () => {
+test('editing fields after failure creates a new key (it is a different request)', async () => {
   const keys = makeKeys();
   const r = recorder((n) => (n === 1 ? fetchFailure() : OK));
   const first = await submitOrderRequest(input({ invoke: r.invoke, makeKey: keys.make }));
@@ -171,7 +171,7 @@ test('правка полей после неудачи — новый ключ 
   assert.equal(r.calls[1].body.idempotency_key, 'key-2');
 });
 
-test('403 от капчи — failed с кодом, капча сбрасывается, ключ сохраняется (НЕ mailto)', async () => {
+test('CAPTCHA 403 returns failed with status; CAPTCHA resets, key is retained (NOT mailto)', async () => {
   const r = recorder(() => httpFailure(403, 'turnstile failed'));
   const res = await submitOrderRequest(
     input({ invoke: r.invoke, captchaConfigured: true, turnstileToken: 'used-token' }),
@@ -185,7 +185,7 @@ test('403 от капчи — failed с кодом, капча сбрасыва�
   );
 });
 
-test('HTTP 500 и 404 не маскируются под «функция недоступна» (регрессия 12.3)', async () => {
+test('HTTP 500 and 404 are not disguised as "function unavailable" (12.3 regression)', async () => {
   for (const status of [500, 404]) {
     const r = recorder(() => httpFailure(status));
     const res = await submitOrderRequest(input({ invoke: r.invoke }));
@@ -193,7 +193,7 @@ test('HTTP 500 и 404 не маскируются под «функция нед
   }
 });
 
-test('ответ без ok:true — failed с текстом ошибки сервера, без кода HTTP', async () => {
+test('response without ok:true returns failed with server error text and no HTTP status', async () => {
   const r1 = recorder(() => ({ data: { ok: false, error: 'rate limit' }, error: null }));
   const a = await submitOrderRequest(input({ invoke: r1.invoke }));
   assert.ok(a.kind === 'failed' && a.httpStatus === undefined && a.detail === 'rate limit');
@@ -204,13 +204,13 @@ test('ответ без ok:true — failed с текстом ошибки сер
   assert.ok(b.kind === 'failed' && b.detail === 'order failed');
 });
 
-test('invoke бросил исключение — failed, а не падение', async () => {
+test('invoke throwing an exception returns failed instead of crashing', async () => {
   const r = recorder(() => new Error('boom'));
   const res = await submitOrderRequest(input({ invoke: r.invoke }));
   assert.ok(res.kind === 'failed' && res.detail === 'boom' && res.resetCaptcha === true);
 });
 
-test('без Supabase — mailto-черновик, капча и ключ не трогаются', async () => {
+test('without Supabase, create a mailto draft; CAPTCHA and key remain untouched', async () => {
   const keyState: OrderKeyState = { key: 'old', snapshot: 'x' };
   const res = await submitOrderRequest(input({ invoke: null, keyState }));
   assert.deepEqual(res, {
@@ -222,11 +222,11 @@ test('без Supabase — mailto-черновик, капча и ключ не �
   });
 });
 
-test('mailto: тема кодируется, длинное тире — часть шаблона', () => {
+test('mailto: subject is encoded; em dash is part of the template', () => {
   assert.equal(orderMailtoHref('x@y.z', 'A & B'), 'mailto:x@y.z?subject=AZart%20%E2%80%94%20A%20%26%20B');
 });
 
-test('nextOrderKey: тот же снимок формы — тот же объект, иной — новый ключ', () => {
+test('nextOrderKey: same form snapshot returns the same object; a different one gets a new key', () => {
   const keys = makeKeys();
   const a = nextOrderKey(null, FORM, keys.make);
   assert.equal(nextOrderKey(a, FORM, keys.make), a);
@@ -235,7 +235,7 @@ test('nextOrderKey: тот же снимок формы — тот же объе
   assert.notEqual(b.key, a.key);
 });
 
-test('ключ принимается сервером: оба варианта makeOrderKey проходят настоящий parseIdempotencyKey', () => {
+test('server accepts the key: both makeOrderKey variants pass the real parseIdempotencyKey', () => {
   const withUuid = makeOrderKey({ randomUUID: () => '123e4567-e89b-12d3-a456-426614174000' });
   const fallback = makeOrderKey({});
   assert.equal(parseIdempotencyKey(withUuid), withUuid);
@@ -244,6 +244,6 @@ test('ключ принимается сервером: оба варианта 
   assert.ok(parseIdempotencyKey(makeOrderKey()) !== null); // реальный crypto из Node
 });
 
-test('EMPTY_ORDER — пустая «своя работа», полей достаточно для OrderFormState', () => {
+test('EMPTY_ORDER is a blank custom work; fields satisfy OrderFormState', () => {
   assert.deepEqual(EMPTY_ORDER, { name: '', contact: '', workId: 'custom', work: '', message: '', budget: '' });
 });

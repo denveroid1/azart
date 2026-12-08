@@ -9,10 +9,10 @@ import { IMAGE_FULL_MAX_SIDE_PX, IMAGE_FULL_JPEG_QUALITY } from '../config.ts';
 
 // WorkFormModal: ONLY the add/edit form. No backend calls, no list state.
 // Props come from App: form values, files, keptImages, uploading, msg, callbacks.
-// До 3 фото на работу (kept + новые) + размеры Ш/В/Г в см.
-// Двухколоночная модалка — слева липкое превью целиком (contain),
-// справа форма по секциям, внизу липкий футер. Добавление — то же окно в пустом
-// состоянии: превью-заглушка «Фото не выбрано», кнопка «Добавить работу».
+// Up to 3 photos per work (kept + new), plus width/height/depth in cm.
+// Two-column modal: sticky full-image preview (contain) on the left,
+// sectioned form on the right, sticky footer below. Adding a work uses the same modal in an empty
+// state: a "No photo selected" placeholder and an "Add work" button.
 export interface WorkFormModalProps {
   open: boolean; t: Texts; lang: Lang;
   editing: Work | null; form: WorkForm; setForm: (f: WorkForm) => void;
@@ -22,12 +22,12 @@ export interface WorkFormModalProps {
   onSubmit: (e: React.FormEvent) => void; onClose: () => void;
 }
 
-// Уменьшает фото до IMAGE_FULL_MAX_SIDE_PX по длинной стороне и кодирует в base64 JPEG:
-// телефонные фото по 5-10 МБ в Gemini слать незачем — меньше трафик и быстрее ответ.
+// Resizes the photo so its longest side is IMAGE_FULL_MAX_SIDE_PX and encodes it as base64 JPEG:
+// there is no need to send 5–10 MB phone photos to Gemini; this reduces traffic and speeds up responses.
 async function blobToBase64Scaled(blob: Blob): Promise<{ image: string; mimeType: string }> {
   const bmp = await createImageBitmap(blob);
-  // Bmp.close() в finally + FileReader вместо цикла String.fromCharCode
-  // (цикл строил промежуточные строки на каждый байт — на больших фото это медленно).
+  // Bmp.close() in finally + FileReader instead of a String.fromCharCode loop
+  // (the loop created an intermediate string for every byte, which is slow for large photos).
   try {
     const maxSide = IMAGE_FULL_MAX_SIDE_PX;
     const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
@@ -57,7 +57,7 @@ export default function WorkFormModal(props: WorkFormModalProps){
   const [describeMsg, setDescribeMsg] = useState('');
   const fileUrls = useMemo(() => files.map(f => URL.createObjectURL(f)), [files]);
   useEffect(() => () => { for (const u of fileUrls) URL.revokeObjectURL(u); }, [fileUrls]);
-  // Превью — первое фото: новый файл, иначе первое kept, иначе обложка.
+  // Preview priority: first new file, otherwise first kept photo, otherwise the cover.
   const previewSrc = fileUrls[0] || (keptImages[0] ? (keptImages[0].thumb_url || keptImages[0].image_url) : (editing ? (editing.thumb_url || editing.image_url) : null));
   const totalPhotos = keptImages.length + files.length;
   const addFiles = (list: File[]) => {
@@ -66,8 +66,8 @@ export default function WorkFormModal(props: WorkFormModalProps){
     setFiles([...files, ...list.slice(0, room)]);
   };
 
-  // AI-описание: фото -> Edge Function describe-artwork (Gemini) -> черновик в поля формы.
-  // Ничего не сохраняет: значения только подставляются, править и сохранять — вручную.
+  // AI description: photo -> describe-artwork Edge Function (Gemini) -> draft text in the form fields.
+  // Nothing is saved automatically: values are inserted into the fields; editing and saving remain manual.
   async function handleDescribe(){
     setDescribeMsg('');
     if (!previewSrc) { setDescribeMsg(t.describeNoPhoto); return; }

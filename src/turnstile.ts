@@ -1,16 +1,16 @@
-// Cloudflare Turnstile — загрузка скрипта виджета и ключ сайта.
-// Вынесено из App.tsx. window/document — параметры с дефолтами:
-// в приложении вызов без аргументов, в тестах передаётся fake-окружение.
-// Кэш промисов — WeakMap по window: каждый window (включая fake в тестах)
-// получает свой промис, сброса кэша для тестов не нужно.
+// Cloudflare Turnstile — widget script loading and site key.
+// Extracted from App.tsx. window/document are parameters with defaults:
+// the app calls it without arguments; tests pass a fake environment.
+// Promise cache is a WeakMap keyed by window: each window (including test fakes)
+// gets its own promise, so tests do not need to reset the cache.
 export type TurnstileApi = { render: (el: HTMLElement, opts: Record<string, unknown>) => string; reset: (widgetId: string) => void; remove: (widgetId: string) => void; };
 
-// Без VITE_TURNSTILE_SITE_KEY виджет не показывается,
-// а Edge Function пропускает проверку (режим настройки).
-// import.meta.env есть только под Vite; под Node (npm test) его нет, и прямое
-// import.meta.env.VITE_TURNSTILE_SITE_KEY падает с TypeError при импорте модуля.
-// typeof-гвард: Vite при сборке статически подставляет объект env, поэтому
-// ветка с чтением ключа в бандле остаётся, а под Node берётся ''.
+// Without VITE_TURNSTILE_SITE_KEY, the widget is not displayed,
+// and the Edge Function skips verification (setup mode).
+// import.meta.env exists only under Vite; it is unavailable in Node (npm test), so direct
+// access to import.meta.env.VITE_TURNSTILE_SITE_KEY throws a TypeError when the module is imported.
+// Use a typeof guard: Vite statically injects the env object at build time, so
+// the key-reading branch remains in the bundle, while Node uses ''.
 export const TURNSTILE_SITE_KEY =
   typeof import.meta.env === 'object'
     ? (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) || ''

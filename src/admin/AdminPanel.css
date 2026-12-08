@@ -6,18 +6,18 @@
 .adminAvatar{width:32px;height:32px;flex:none;border-radius:50%;background:#1e2f56;color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
 .adminLogoutBtn{border:none;background:none;padding:0 0 0 2px;font-weight:500;color:#6b7a8a;cursor:pointer;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
 .adminLogoutBtn:hover{color:#1e2f56}
-/* Карточка входа — узкая, по центру, вместо формы в широкой модалке. */
+/* Login card: narrow and centered, instead of a form in a wide modal. */
 .loginWrap{display:flex;justify-content:center;padding:8px 0 4px}
 .loginCard{width:100%;max-width:420px;display:grid;gap:14px;background:#faf6ef;border-radius:20px;padding:28px;box-shadow:0 8px 32px rgba(0,0,0,.08)}
-/* Логотип в карточке — та же разметка/классы, что в шапке сайта (styles.css). */
-/* Маленькое окошко входа — узкая модалка (400px) вместо широкой adminWide.
-   Карточка внутри плоская: само окошко и есть модалка, без карточки-в-карточке.
-   Лого и заголовок по центру, отступ после лого больше, подчёркивания лого нет. */
+/* The card logo uses the same markup/classes as the site header (styles.css). */
+/* Compact login window: a narrow modal (400px) instead of the wide adminWide.
+   The inner card is flat: the window itself is the modal, with no nested card.
+   Center the logo and heading, increase spacing below the logo, and remove its underline. */
 .modalBox.admin.loginModal{max-width:400px;width:min(400px,calc(100vw - 32px));max-height:92vh;overflow-y:auto;padding:28px;background:#faf6ef;border-radius:20px}
 .modalBox.admin.loginModal .loginWrap{padding:0}
 .modalBox.admin.loginModal .loginCard{background:transparent;box-shadow:none;padding:0;max-width:none}
 .loginCard .logoBlock{justify-content:center;margin-bottom:26px}
-/* Центрирование заголовка/подзаголовка — в основных правилах ниже. */
+/* Heading/subheading alignment is defined in the main rules below. */
 .loginEyeBtn{color:#1e2f56}
 .loginEyeIcon{width:20px;height:20px;display:block}
 .loginTitle{font-family:'Playfair Display',Georgia,serif;font-size:30px;font-weight:600;letter-spacing:-.01em;line-height:1.08;margin:0;text-align:center;color:#1e2f56}
@@ -146,17 +146,17 @@
 .formChecks{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .workForm .formCheck{display:flex;flex-direction:row;align-items:center;gap:10px}
 
-/* Подтверждение липкое и видно там, где нажали */
+/* Keep the confirmation sticky and visible where the action was triggered. */
 .adminConfirm{position:sticky;top:8px;z-index:5;box-shadow:0 10px 24px rgba(0,0,0,.08)}
 .adminConfirmBulk{margin:16px 0 0}
-/* Красивый баннер пустого списка в админке */
+/* Empty-list banner in the admin panel. */
 .adminEmptyState{text-align:center;background:linear-gradient(180deg,#fff 0%,#faf3ea 100%);border:1px solid #e8ddd0;border-radius:24px;padding:48px 24px 44px}
 .adminEmptyIcon{font-size:44px;line-height:1;margin-bottom:16px}
 .adminEmptyState h3{font-family:'Playfair Display',Georgia,serif;font-size:28px;margin:0 0 10px;color:#1e2f56}
 .adminEmptyState p{color:#6b7a8a;font-size:15px;line-height:1.6;margin:0 auto;max-width:420px}
 
-/* ===== редизайн модалок заявки и формы работы ===== */
-/* Заявка: компактная карточка 560px, шапка с аватаром и статусом, сообщение — цитата, мета — сетка 2x2. */
+/* ===== Order and work-form modal redesign ===== */
+/* Order: compact 560px card, header with avatar and status, message as a quote, metadata in a 2x2 grid. */
 .modalBox.orderDetailBox{max-width:720px;width:min(720px,calc(100vw - 32px));background:#fff;padding:0;overflow:hidden;border-radius:20px;display:flex;flex-direction:column;max-height:92vh}
 .orderDetailHead{display:flex;align-items:center;gap:14px;padding:20px 24px 16px;border-bottom:1px solid #e8ddd0;flex:0 0 auto}
 .orderDetailAvatar{flex:none;width:48px;height:48px;border-radius:50%;background:#1e2f56;color:#fff;display:grid;place-items:center;font-family:'Playfair Display',Georgia,serif;font-size:22px}
@@ -182,7 +182,7 @@
 .orderDetailBox .adminConfirm{margin:16px 24px 20px}
 .orderDetailBox .adminProgress{margin:12px 24px 16px}
 
-/* Форма работы: две колонки, слева липкое превью целиком (contain), справа форма по секциям, внизу липкий футер. */
+/* Work form: two columns, sticky full-image preview (contain) on the left, sectioned form on the right, sticky footer below. */
 .modalBox.workFormBox{max-width:1080px;width:min(1080px,calc(100vw - 32px));background:#fff;padding:0;overflow:hidden;border-radius:20px;display:flex;flex-direction:column;height:min(96vh,calc(100vh - 16px));max-height:96vh}
 .workFormBox .closeBtn{position:absolute}
 .workFormHead{padding:18px 28px 12px;border-bottom:1px solid #e8ddd0;flex:0 0 auto;grid-column:2;grid-row:1;min-width:0}
@@ -222,13 +222,13 @@
   .orderDetailActions .btnLight{margin-left:0}
 }
 
-/* До 3 фото в форме работы — миниатюры с кнопкой удаления */
+/* Up to 3 photos in the work form — thumbnails with a remove button. */
 .workFormPhotos{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .workFormPhotoItem{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .workFormPhotoItem img{width:96px;height:96px;object-fit:cover;border-radius:10px;display:block}
 .workFormPhotoItem button{font-size:13px;padding:0}
 
-/* Настройки — каждое поле отдельный блок, отступ от полосы вкладок как у остальных секций */
+/* Settings: each field is a separate block, with the same spacing below the tab bar as other sections. */
 .settingsSection{margin:20px 0 8px;display:flex;flex-direction:column;gap:24px}
 .settingsBlock{display:flex;flex-direction:column;gap:10px;max-width:720px}
 .settingsBlock h3{margin:0;font-size:20px}

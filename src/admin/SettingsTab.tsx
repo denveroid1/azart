@@ -3,8 +3,8 @@ import type { SiteSettingsState } from '../hooks/useSiteSettings.ts';
 import { SETTINGS_FIELDS, youtubeIdFromUrl } from '../settings.ts';
 import type { Texts } from '../i18n.ts';
 
-// Вкладка настроек: черновик, валидация YouTube-ссылок, сохранение.
-// Всё локальное состояние вкладки живёт здесь, а не в AdminPanel.
+// Settings tab: draft values, YouTube URL validation, and saving.
+// All local tab state lives here, not in AdminPanel.
 export interface SettingsTabProps {
   t: Texts;
   settingsApi: SiteSettingsState;

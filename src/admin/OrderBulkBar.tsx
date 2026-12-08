@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Texts } from '../i18n.ts';
 
-// Массовые действия по заявкам: вынесено из OrdersTab (12.10).
-// Владеет своим состоянием: подтверждение массового удаления, удаление,
-// отметка прочитанными. Родитель передаёт только счётчики и сами действия
-// (auth.*), а очистку выбора делает в своём onBulkDelete — как раньше:
-// после массового удаления выбор сбрасывался в OrdersTab.
-// Подтверждение должно быть видно там, где нажали: при появлении —
-// скроллим к нему (эффект переехал сюда же из OrdersTab).
+// Bulk order actions, extracted from OrdersTab (12.10).
+// Owns its state: bulk-delete confirmation, deletion,
+// and mark-as-read. The parent passes only counters and actions
+// (auth.*); selection is cleared in its own onBulkDelete, as before:
+// after bulk deletion, OrdersTab cleared the selection.
+// The confirmation must be visible where the action was triggered: when it appears,
+// scroll to it (the effect was moved here from OrdersTab).
 export default function OrderBulkBar({ t, selectedCount, unreadSelectedCount, onBulkDelete, onBulkMarkRead, onClearSelection }: {
   t: Texts;
   selectedCount: number;
@@ -25,7 +25,7 @@ export default function OrderBulkBar({ t, selectedCount, unreadSelectedCount, on
       confirmRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }, [pendingBulk]);
-  // Нет выбора — нет подтверждения (и сбрасываем зависшее подтверждение).
+  // No selection means no confirmation (also clear any stale confirmation).
   useEffect(() => {
     if (selectedCount === 0) setPendingBulk(false);
   }, [selectedCount]);

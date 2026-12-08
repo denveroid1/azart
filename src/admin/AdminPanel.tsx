@@ -14,10 +14,10 @@ import SettingsTab from './SettingsTab.tsx';
 import './AdminPanel.css';
 
 // AdminPanel: ONLY shell + local tab state.
-// Секции — в WorksTab/OrdersTab/SettingsTab, логин — в LoginForm;
-// бизнес-логика (save/delete/move/auth) — в хуках, приходит группами auth/worksApi.
+// Sections live in WorksTab/OrdersTab/SettingsTab; login lives in LoginForm;
+// business logic (save/delete/move/auth) lives in hooks and is passed in auth/worksApi groups.
 // Delete confirmation — VISIBLE bar inside the tab, not native confirm().
-// onLogout/onClose/onGoHome — навигация из App (logout нужен pageBeforeAdmin из App).
+// onLogout/onClose/onGoHome handle navigation from App (logout needs pageBeforeAdmin from App).
 export interface AdminPanelProps {
   open: boolean;
   t: Texts;
@@ -34,9 +34,9 @@ export default function AdminPanel({ open, t, lang, auth, worksApi, editor, sett
   const { session, authLoading, adminCheckDone, isAdminUser, orders } = auth;
   const unreadOrders = orders.filter(o => !o.is_read).length;
   const [adminSection, setAdminSection] = useState<'works' | 'orders' | 'settings'>('works');
-  // Escape: панель закрывается только когда поверх нет детали заявки и формы работы.
-  // Деталь заявки сама ловит Escape и закрывается первой (OrdersTab); форма работы —
-  // через .formModal. Проверяем DOM-классы, а не чужое состояние: состояние детали живёт в OrdersTab.
+  // Escape closes the panel only when neither an order detail nor a work form is open above it.
+  // Order details handle Escape themselves and close first (OrdersTab); the work form
+  // uses .formModal. Check DOM classes rather than another component's state: order-detail state belongs to OrdersTab.
   useEffect(() => {
     if(!open) return;
     const onKey = (e: KeyboardEvent) => {

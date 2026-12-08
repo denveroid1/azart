@@ -1,10 +1,10 @@
-// Список работ: загрузка, удаление, сортировка/порядок. Вынесено из App.tsx (12.8),
-// ужато в 12.9: форма — в useWorkEditor, настройки — в useSiteSettings.
-// Владеет только списком, ошибками загрузки и категорией админки.
-// Настройки сюда не принадлежат: loadWorks возвращает их вместе с галереей
-// одним запросом, и useWorks передаёт их наружу через onSettingsLoaded.
-// Сеть — только через galleryApi. notifyUser — здесь же: это решения хука,
-// а не App (App только рендерит).
+// Work list: loading, deletion, sorting/order. Extracted from App.tsx (12.8),
+// then split further in 12.9: the form moved to useWorkEditor, settings to useSiteSettings.
+// Owns only the work list, loading errors, and admin category.
+// Settings do not belong here: loadWorks returns them together with the gallery
+// in one request, and useWorks passes them out through onSettingsLoaded.
+// All network access goes through galleryApi. notifyUser is also here because these are hook decisions,
+// not App decisions (App only renders).
 import { useCallback, useEffect, useState } from 'react';
 import type { Lang, Work } from '../types.ts';
 import { supabase, isSupabaseConfigured, gallery } from '../supabaseClient.ts';
@@ -25,7 +25,7 @@ type WorksT = {
   saveFailed: string;
 };
 
-// Счётчик persistOrder — откат применяется только от последнего запроса.
+// persistOrder counter: rollback is applied only for the latest request.
 let persistSeq = 0;
 
 const DEMO: Work[] = [
@@ -65,10 +65,10 @@ export function useWorks({ t, lang, onSettingsLoaded }: {
   const [imagesFailed, setImagesFailed] = useState(false);
   const [adminCat, setAdminCat] = useState<'all' | Work['category']>('paintings');
 
-  // Загрузка работ/фото/настроек — galleryApi.loadWorks через адаптер
-  // gallery (см. supabaseClient.ts); файлы из отложенной очистки
-  // добиваются после успешной загрузки галереи.
-  // Настройки не храним здесь: отдаём в useSiteSettings через onSettingsLoaded.
+  // Works/photos/settings are loaded through galleryApi.loadWorks using the adapter
+  // gallery (see supabaseClient.ts); deferred-cleanup files
+  // are retried after the gallery loads successfully.
+  // Settings are not stored here; pass them to useSiteSettings through onSettingsLoaded.
   const load = useCallback(async () => {
     if (!isSupabaseConfigured || !supabase || !gallery) {
       setWorks(DEMO);
@@ -106,8 +106,8 @@ export function useWorks({ t, lang, onSettingsLoaded }: {
     // Confirmation is shown by AdminPanel (visible bar). No confirm() here - no double prompt.
     const toDelete = works.filter((w) => selectedIds.has(String(w.id)));
     if (isSupabaseConfigured && supabase && gallery) {
-      // Один .in()-запрос вместо N последовательных delete — см. galleryApi.deleteWorks.
-      // При ошибке БД ничего не удалено — Storage не трогаем.
+      // One .in() query instead of N sequential deletes — see galleryApi.deleteWorks.
+      // On a database error, nothing was deleted, so Storage is left untouched.
       const { error } = await deleteWorks(gallery, toDelete);
       if (error) {
         notifyUser(t.deleteFailed + toDelete.map((w) => workTitle(w, lang)).join(', '));
@@ -123,11 +123,11 @@ export function useWorks({ t, lang, onSettingsLoaded }: {
     const seq = ++persistSeq;
     setWorks(renumbered);
     if (!isSupabaseConfigured || !supabase || !gallery) return;
-    // Один RPC-вызов = одна транзакция: либо весь порядок сохранён, либо ничего.
-    // Раньше было N отдельных UPDATE через Promise.all — падение посередине оставляло порядок «поплывшим».
+    // One RPC call = one transaction: either the entire order is saved or nothing is.
+    // Previously, N separate UPDATE calls ran through Promise.all; a mid-way failure left the order inconsistent.
     const { error } = await reorderWorks(gallery, sortedByOrder(renumbered).map((w) => w.id));
-    // Откатываем только если после нас не стартовал более новый persistOrder:
-    // иначе устаревшая ошибка затёрла бы более позднее изменение порядка.
+    // Roll back only if a newer persistOrder has not started since this request:
+    // otherwise, a stale error would overwrite a later ordering change.
     if (error) {
       if (seq === persistSeq) {
         setWorks(prev);
@@ -164,5 +164,5 @@ export function useWorks({ t, lang, onSettingsLoaded }: {
   };
 }
 
-// Тип группы worksApi для AdminPanel: см. AuthState в useAuth.
+// worksApi group type for AdminPanel: see AuthState in useAuth.
 export type WorksState = ReturnType<typeof useWorks>;

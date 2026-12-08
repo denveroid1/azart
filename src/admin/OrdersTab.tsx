@@ -35,7 +35,7 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
     if (!o.is_read) auth.handleMarkOrderRead(String(o.id));
   }
   // Live order for the detail window: App state updates is_read after opening,
-  // the snapshot in openOrder would keep showing «Новая» otherwise.
+  // Otherwise, the snapshot in openOrder would keep showing "New".
   const liveOpenOrder = openOrder
     ? (orders.find((o) => String(o.id) === String(openOrder.id)) ?? openOrder)
     : null;

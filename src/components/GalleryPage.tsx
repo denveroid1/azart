@@ -1,5 +1,5 @@
-// Страница категории: сетка работ или пустое состояние.
-// Вынесена из App.tsx (12.8).
+// Category page: work grid or empty state.
+// Extracted from App.tsx (12.8).
 import { CATS, catName, workTitle, workDesc, T } from '../i18n.ts';
 import { sortedByOrder } from '../sort.ts';
 import type { Lang, PageId, Work } from '../types.ts';

@@ -31,9 +31,9 @@ const cors = {
 // Зеркало ORPHAN_MIN_AGE_HOURS из src/config.ts: функция деплоится отдельно,
 // src/config.ts сюда не импортировать. При изменении менять в обоих местах.
 const ORPHAN_MIN_AGE_HOURS = 6;
-const MIN_AGE_MS = ORPHAN_MIN_AGE_HOURS * 3600 * 1000; // Файлы младше 6 часов не трогаем: между загрузкой
-// файлов и записью save_work они ни на что не ссылаются, и крон в это окно
-// удалил бы картинку только что загруженной работы.
+const MIN_AGE_MS = ORPHAN_MIN_AGE_HOURS * 3600 * 1000; // Do not touch files younger than 6 hours: between upload
+// and the save_work write, they are not referenced yet, and cron during this window
+// could delete an image belonging to a work that was just uploaded.
 function json(status: number, body: unknown) {
   return new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 }

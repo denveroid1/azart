@@ -6,8 +6,8 @@ import { CATS, catName, workTitle } from '../i18n.ts';
 import type { Texts } from '../i18n.ts';
 import { sortedByOrder } from '../sort.ts';
 
-// Вкладка работ: фильтры, выбор, подтверждение удаления, перетаскивание.
-// Всё локальное состояние вкладки живёт здесь, а не в AdminPanel.
+// Works tab: filters, selection, delete confirmation, and drag-and-drop.
+// All local tab state lives here, not in AdminPanel.
 export interface WorksTabProps {
   t: Texts;
   lang: Lang;
@@ -20,8 +20,8 @@ export default function WorksTab({ t, lang, worksApi, editor }: WorksTabProps) {
   type AdminStatusFilter = 'all' | WorkStatus;
   const [adminStatus, setAdminStatus] = useState<AdminStatusFilter>('all');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set<string>());
-  // Выбор не должен хранить «мёртвые» id: одиночное удаление выбор не чистит,
-  // и счётчик «Выбрано: N» + кнопка «Удалить выбранные» висели вечно. Чистим при каждом изменении списка.
+  // Selection must not retain "dead" IDs: single-item deletion does not clear the selection,
+  // so the "Selected: N" counter and "Delete selected" button remained forever. Clean up whenever the list changes.
   useEffect(() => {
     setSelectedIds((prev) => {
       if(prev.size === 0) return prev;
@@ -36,13 +36,13 @@ export default function WorksTab({ t, lang, worksApi, editor }: WorksTabProps) {
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [singleDeleting, setSingleDeleting] = useState(false);
   const confirmRef = useRef<HTMLDivElement | null>(null);
-  // Подтверждение должно быть видно там, где нажали: при появлении — скроллим к нему.
+  // The confirmation must be visible where the action was triggered: scroll to it when it appears.
   useEffect(() => {
     if((pendingBulk || pendingDelete) && confirmRef.current){
       confirmRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }, [pendingBulk, pendingDelete]);
-  // Нет выбора — нет подтверждения (и сбрасываем зависшее подтверждение).
+  // No selection means no confirmation (also clear any stale confirmation).
   useEffect(() => { if(selectedIds.size === 0) setPendingBulk(false); }, [selectedIds.size]);
   const adminList = useMemo(() => {
     let list = worksApi.adminCat === 'all' ? [...works] : works.filter(w => w.category === worksApi.adminCat);

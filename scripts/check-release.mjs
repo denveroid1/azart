@@ -1,22 +1,22 @@
-// check-release.mjs — проверка релизного дерева AZart. Без зависимостей, чистый Node.
-// Использование:
-//   node scripts/check-release.mjs            — проверить рабочее дерево (.)
-//   node scripts/check-release.mjs <каталог> — проверить каталог
-//   node scripts/check-release.mjs --zip <файл.zip> — проверить архив (имена + содержимое
-//     ключевых файлов; zip читается напрямую, без распаковки и без внешних утилит)
-// Что проверяет:
-//   - все обязательные файлы на месте
-//   - package-lock.json НЕ в REQUIRED: он никогда не коммитился (его нет ни в одном
-//     архиве, а .gitignore его не исключает). Подтверждение: git ls-files package-lock.json
-//     в репозитории — пусто. Если файл появится — вернуть его сюда. (иначе релиз молча теряет файлы —
-//     так в 12.9.0 пропал supabase.sql, а .env.example/.gitignore/.prettierrc
-//     отсутствовали уже на диске);
-//   - нет дубликатов вида *_N.* (артефакт среды, в релиз не попадает);
-//   - нет *.zip и настоящего .env в дереве (только .env.example);
-//   - версия согласована: src/version.ts <-> CHANGELOG <-> README;
-//   - .env.example без секретов (без JWT/ключей вида sbp_...);
-//   - supabase.sql — канонический (ключевые маркеры на месте).
-// Выход: 0 — OK, 1 — есть ошибки (список печатается).
+// check-release.mjs — validate the AZart release tree. No dependencies; plain Node.
+// Usage:
+//   node scripts/check-release.mjs            — validate the working tree (.)
+//   node scripts/check-release.mjs <directory> — validate a directory
+//   node scripts/check-release.mjs --zip <file.zip> — validate an archive (filenames + contents
+//     of key files; ZIP is read directly without extraction or external utilities)
+// Checks:
+//   - all required files are present
+//   - package-lock.json is NOT in REQUIRED: it has never been committed (it is absent from every
+//     archive, and .gitignore does not exclude it). Verify with: git ls-files package-lock.json
+//     returns nothing in this repository. If the file appears, add it here (otherwise releases silently omit files —
+//     supabase.sql was omitted in 12.9.0, while .env.example/.gitignore/.prettierrc
+//     were already missing from the working directory);
+//   - no *_N.* duplicates (environment artifacts that must not enter a release);
+//   - no *.zip files or real .env file in the tree (only .env.example);
+//   - version is consistent across src/version.ts <-> CHANGELOG <-> README;
+//   - .env.example contains no secrets (no JWTs/keys such as sbp_...);
+//   - supabase.sql is canonical (required markers are present).
+// Exit code: 0 = OK, 1 = errors found (the list is printed).
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { inflateRawSync } from 'node:zlib';

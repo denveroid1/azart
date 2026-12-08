@@ -1,12 +1,12 @@
-// Роутинг и открытая карточка: URL <-> selected. Вынесено из App.tsx (12.8).
-// Владеет route, страницей (с учётом админки), карточкой и её
-// синхронизацией с URL, Escape, popstate, блокировкой скролла body.
-// История карточки. Открытие из приложения — push (как было),
-// листание стрелками — replace (одна карточка = один шаг истории).
-// Закрытие: карточка открыта из приложения — history.back(), иначе
-// «Назад» после закрытия крестиком снова открыл бы ту же карточку.
-// Прямой заход по ссылке push'а не делал — закрытие заменяет URL
-// на страницу категории (replaceState).
+// Routing and open detail card: URL ↔ selected. Extracted from App.tsx (12.8).
+// Owns the route, page (including admin mode), detail card, and its
+// URL synchronization, Escape handling, popstate, and body scroll locking.
+// Detail-card history. Opening from within the app uses push (as before);
+// arrow navigation uses replace (one card = one history entry).
+// Closing: if the card was opened from within the app, use history.back(); otherwise
+// browser Back after closing with the X button would reopen the same card.
+// Direct link entry did not push a history entry, so closing replaces the URL
+// with the category page (replaceState).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PageId, Work } from '../types.ts';
 import { sortedByOrder } from '../sort.ts';
@@ -16,9 +16,9 @@ import { resolveRouteWork, closeSelectedTarget } from '../deepLinkLogic.ts';
 export function useDeepLink({ works, menuOpen, setMenuOpen }: { works: Work[]; menuOpen: boolean; setMenuOpen: React.Dispatch<React.SetStateAction<boolean>> }) {
   const [route, setRoute] = useState(() => parseRoute(window.location.pathname));
   const adminOpen = route.admin;
-  // Вход в админку не сбрасывает страницу сайта. Роутер мапит /admin на page 'home',
-  // поэтому запоминаем страницу до открытия админки и показываем её за панелью.
-  // При прямой загрузке /admin страница неизвестна — home, как раньше.
+  // Opening the admin panel does not reset the site page. The router maps /admin to page 'home',
+  // so store the page before opening the panel and display it behind the panel.
+  // On a direct /admin load, the previous page is unknown, so use home as before.
   const [pageBeforeAdmin, setPageBeforeAdmin] = useState<PageId>('home');
   useEffect(() => { if(!adminOpen) setPageBeforeAdmin(route.page); }, [adminOpen, route.page]);
   const page = adminOpen ? pageBeforeAdmin : route.page;
@@ -46,10 +46,10 @@ export function useDeepLink({ works, menuOpen, setMenuOpen }: { works: Work[]; m
 
   useEffect(() => { const onPop = () => setRoute(parseRoute(window.location.pathname)); window.addEventListener('popstate', onPop); return () => window.removeEventListener('popstate', onPop); }, []);
 
-  // Синхронизация открытой карточки с URL. Диплинк /paintings/<id>
-  // открывает работу после загрузки списка; назад/закрытие — закрывает карточку.
-  // selected намеренно не в зависимостях: эффект запускается сменой route/works.
-  // Решения — в deepLinkLogic.resolveRouteWork (12.10), здесь только действия.
+  // Synchronize the open detail card with the URL. A /paintings/<id> deep link
+  // opens the work after the list loads; Back/close dismisses the card.
+  // selected is intentionally omitted from dependencies: the effect runs when route/works change.
+  // Decisions live in deepLinkLogic.resolveRouteWork (12.10); this hook performs the actions only.
   /* eslint-disable react-hooks/exhaustive-deps */
   useEffect(() => {
     const res = resolveRouteWork(works, route, window.location.pathname, selected ? String(selected.id) : null);
@@ -60,8 +60,8 @@ export function useDeepLink({ works, menuOpen, setMenuOpen }: { works: Work[]; m
     } else if (res.kind === 'notFound') {
       if (window.location.pathname !== res.fallbackPath) navigate(res.fallbackPath, { replace: true });
     } else if (res.clearSelected) {
-      // «Назад» браузера при открытой карточке: сбрасываем флаг, чтобы
-      // крестик потом не сделал лишний history.back().
+      // Browser Back while a card is open: reset the flag so
+      // the close button does not call history.back() a second time.
       setSelected(null);
       openedFromAppRef.current = false;
     }
@@ -70,8 +70,8 @@ export function useDeepLink({ works, menuOpen, setMenuOpen }: { works: Work[]; m
 
   useEffect(() => { document.body.style.overflow = (selected || adminOpen) ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [selected, adminOpen]);
 
-  // Порядок — всегда через sortedByOrder: publicWorks из базы приходит без сортировки,
-  // и aboutWork брал publicWorks[0] как попало (а heroWork — отсортированный).
+  // Always use sortedByOrder: publicWorks comes from the database unsorted,
+  // so aboutWork could pick an arbitrary publicWorks[0] (while heroWork was sorted).
   const selectedCatWorks = selected ? sortedByOrder(publicWorks.filter(w => w.category === selected.category)) : [];
   const selectedIdx = selected ? selectedCatWorks.findIndex(w => String(w.id) === String(selected.id)) : -1;
   const goSelected = (d: number) => { if(selectedCatWorks.length < 2 || selectedIdx < 0) return; openWork(selectedCatWorks[(selectedIdx + d + selectedCatWorks.length) % selectedCatWorks.length], { replace: true }); };

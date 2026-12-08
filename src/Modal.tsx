@@ -13,26 +13,26 @@ interface ModalProps {
 
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
-// Счётчик открытых модалок: overflow запоминает только первая открывшаяся,
-// а восстанавливает только последняя закрывшаяся. Иначе закрытие внешнего окна
-// раньше внутреннего вернуло бы hidden, и страница осталась бы без прокрутки навсегда.
+// Open-modal counter: only the first modal stores the original overflow value,
+// and only the last one to close restores it. Otherwise, closing the outer modal
+// before the inner one would restore hidden, leaving the page permanently unscrollable.
 let openModalCount = 0;
 let savedBodyOverflow: string | null = null;
 
 // Shared modal: focus trap (Tab stays inside) + focus returns to the opener.
-// Escape is handled here only when onEscape is passed — на window в фазе capture:
-// тогда он срабатывает и при фокусе на body (клик по пустому месту в форме),
-// и раньше bubble-обработчиков AdminPanel/App, так что форма не закрывает админку.
+// Escape is handled here only when onEscape is passed — on window in the capture phase:
+// this catches it when focus is on body (for example, after clicking an empty area in a form),
+// and before AdminPanel/App bubble handlers, so the form does not close the admin panel.
 export default function Modal(props: ModalProps){
   const { open, label, className, boxClassName, onOverlayClick, onEscape, children } = props;
   const boxRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<Element | null>(null);
   const escapeRef = useRef(onEscape);
   escapeRef.current = onEscape;
-  // Opener запоминаем при первом рендере открытого модала.
-  // К моменту useEffect React уже применил autoFocus внутри модала (кнопка «✕»),
-  // и document.activeElement — это она, а не открывашка: возврат фокуса уходил в body.
-  // В рендере коммит ещё не произошёл, activeElement — по-прежнему открывашка.
+  // Store the opener on the first render of the open modal.
+  // By the time useEffect runs, React has already applied autoFocus inside the modal (the "×" button),
+  // so document.activeElement is that button, not the opener; focus restoration would target body.
+  // During render, the commit has not happened yet, so activeElement is still the opener.
   if(open && openerRef.current === null) openerRef.current = document.activeElement;
   useEffect(() => {
     if(!open) return;
@@ -41,13 +41,13 @@ export default function Modal(props: ModalProps){
     if (openModalCount === 0) { savedBodyOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; }
     openModalCount++;
     const t = window.setTimeout(() => {
-      // Focus только с preventScroll — иначе браузер скроллит страницу
-      // к фокусируемому элементу (прыжки при входе/выходе из админки).
+      // Focus with preventScroll only; otherwise the browser scrolls the page
+      // to the focused element (causing jumps when entering or leaving the admin panel).
       const el = box.querySelector<HTMLElement>(FOCUSABLE);
       if(el) el.focus({ preventScroll: true }); else { box.tabIndex = -1; box.focus({ preventScroll: true }); }
     }, 0);
-    // Escape — на window в capture: ловим и при фокусе внутри бокса, и при фокусе на body.
-    // stopPropagation не даёт событию дойти до bubble-обработчиков AdminPanel/App.
+    // Handle Escape on window in capture phase: catch it both inside the modal and when body has focus.
+    // stopPropagation prevents the event from reaching AdminPanel/App bubble handlers.
     const onEscapeKey = (e: KeyboardEvent) => {
       if(e.key !== 'Escape' || !escapeRef.current) return;
       e.stopPropagation();

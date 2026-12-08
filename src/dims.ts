@@ -1,11 +1,11 @@
-// Размеры работы — ширина, высота, глубина (см), три числовых поля в админке.
-// Одна компактная строка «↔ 60 × ↕ 40 × ↗ 4 см»: каждая стрелка — свой <span title=...>,
-// подсказка берётся из i18n (Ширина/Высота/Глубина). Глубина необязательна:
-// без неё строка «↔ 60 × ↕ 40 см». Диаметра нет — у камней тоже Ш × В × Г.
+// Work dimensions — width, height, and depth (cm), three numeric fields in the admin panel.
+// One compact line, e.g. "↔ 60 × ↕ 40 × ↗ 4 cm": each arrow has its own <span title=...>,
+// with tooltip text from i18n (Width/Height/Depth). Depth is optional:
+// without it, the line is "↔ 60 × ↕ 40 cm". There is no diameter field; stones also use W × H × D.
 export type DimKey = 'width' | 'height' | 'depth';
 export interface DimPart { key: DimKey; glyph: string; value: number; }
 const GLYPHS: Record<DimKey, string> = { width: '\u2194', height: '\u2195', depth: '\u2197' };
-// 60.0 -> '60', 60.25 -> '60.3': без хвостов .0 и без шума float.
+// 60.0 -> '60', 60.25 -> '60.3': strip trailing .0 and floating-point noise.
 export function formatDimValue(n: number): string {
   const r = Math.round(n * 10) / 10;
   return String(r);
