@@ -41,3 +41,17 @@ Deno.test('readJsonBody: rejects oversized chunked bodies without Content-Length
   }
   assert(caught instanceof RequestBodyTooLargeError);
 });
+
+Deno.test('readJsonBody: rejects malformed JSON', async () => {
+  const request = new Request('https://example.com', {
+    method: 'POST',
+    body: '{invalid',
+  });
+  let caught: unknown;
+  try {
+    await readJsonBody(request, 100);
+  } catch (error) {
+    caught = error;
+  }
+  assert(caught instanceof SyntaxError);
+});
