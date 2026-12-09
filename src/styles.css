@@ -56,6 +56,30 @@
   --navy-alpha-007: rgba(30, 47, 86, 0.07);
   --navy-alpha-014: rgba(30, 47, 86, 0.14);
   --navy-alpha-025: rgba(30, 47, 86, 0.25);
+  --navy-2: #1c2f4a;
+  --line-2: #e3ddd0;
+  --text-dark: #2a3442;
+  --gray-warm: #9a8f80;
+  --gray-line: #eeeeee;
+  --sand-5: #fdfaf5;
+  --sand-border: #d8cfc0;
+  --sand-text: #b8a894;
+  --danger: #b3261e;
+  --danger-dark: #8a2a2a;
+  --danger-border: #f0c9c9;
+  --danger-border-2: #e5a9a0;
+  --danger-bg: #fdf0ec;
+  --danger-bg-2: #fdf2f0;
+  --flag-orange-bg: #f7e8d5;
+  --flag-orange: #8a5a22;
+  --flag-blue-bg: #dde7f3;
+  --white-alpha-082: rgba(255, 255, 255, 0.82);
+  --white-alpha-018: rgba(255, 255, 255, 0.18);
+  --yt-red: #cc0000;
+  --white-alpha-092: rgba(255, 255, 255, 0.92);
+  --black-alpha-018: rgba(0, 0, 0, 0.18);
+  --black-alpha-055: rgba(0, 0, 0, 0.55);
+  --sand-border-soft: #d8cfc0;
 }
 * {
   box-sizing: border-box;
