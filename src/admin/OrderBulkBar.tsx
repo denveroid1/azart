@@ -19,7 +19,7 @@ export default function OrderBulkBar({
   t: Texts;
   selectedCount: number;
   unreadSelectedCount: number;
-  onBulkDelete: () => Promise<void>;
+  onBulkDelete: () => Promise<boolean>;
   onBulkMarkRead: () => Promise<void>;
   onClearSelection: () => void;
 }) {
@@ -47,10 +47,10 @@ export default function OrderBulkBar({
             onClick={async () => {
               setDeleting(true);
               try {
-                await onBulkDelete();
+                const deleted = await onBulkDelete();
+                if (deleted) setPendingBulk(false);
               } finally {
                 setDeleting(false);
-                setPendingBulk(false);
               }
             }}
           >
