@@ -118,10 +118,10 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
             onClick={async () => {
               setSingleOrderDeleting(true);
               try {
-                await auth.handleDeleteOrder(String(pendingOrder.id));
+                const deleted = await auth.handleDeleteOrder(String(pendingOrder.id));
+                if (deleted) setPendingOrder(null);
               } finally {
                 setSingleOrderDeleting(false);
-                setPendingOrder(null);
               }
             }}
           >
@@ -199,8 +199,9 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
         selectedCount={selectedOrderIds.size}
         unreadSelectedCount={unreadSelectedOrderIds.size}
         onBulkDelete={async () => {
-          await auth.handleBulkDeleteOrders(selectedOrderIds);
-          setSelectedOrderIds(new Set());
+          const deleted = await auth.handleBulkDeleteOrders(selectedOrderIds);
+          if (deleted) setSelectedOrderIds(new Set());
+          return deleted;
         }}
         onBulkMarkRead={async () => {
           await auth.handleBulkMarkOrdersRead(unreadSelectedOrderIds);
@@ -213,9 +214,7 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
           lang={lang}
           order={liveOpenOrder}
           onClose={() => setOpenOrder(null)}
-          onDeleteOrder={async (id) => {
-            await auth.handleDeleteOrder(id);
-          }}
+          onDeleteOrder={async (id) => auth.handleDeleteOrder(id)}
         />
       )}
     </>
