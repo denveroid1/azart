@@ -1,14 +1,14 @@
-# Защитные заголовки. Комментарии — только ВНЕ блока /*: парсер Cloudflare
-# может не понять # внутри блока, а блок без заголовков оставит сайт без CSP.
-# script-src БЕЗ 'unsafe-inline': инлайн-скриптов в dist нет (только внешний
-# бандл), Turnstile грузится с challenges.cloudflare.com. style-src и
-# style-src-attr с 'unsafe-inline' нужны: React ставит инлайн-стили.
-# Домен Supabase в CSP должен совпадать с VITE_SUPABASE_URL —
-# проверяет scripts/check-csp-host.mjs на prebuild.
-# blob: — превью новых фото в форме админки (WorkFormModal: URL.createObjectURL).
-# frame-src: только плеер и Turnstile.
-# Turnstile: challenges.cloudflare.com нужен и в connect-src (проверка токена),
-# и в script-src/frame-src — иначе браузер молча режет запросы виджета.
+# Security headers. Keep comments OUTSIDE the /* block: the Cloudflare parser
+# may not understand # inside the block, and a block without headers leaves the site without CSP.
+# script-src WITHOUT 'unsafe-inline': dist contains no inline scripts (only an external
+# bundle); Turnstile loads from challenges.cloudflare.com. style-src and
+# style-src-attr require 'unsafe-inline' because React applies inline styles.
+# The Supabase domain in CSP must match VITE_SUPABASE_URL —
+# scripts/check-csp-host.mjs verifies this during prebuild.
+# blob: is used for new-photo previews in the admin form (WorkFormModal: URL.createObjectURL).
+# frame-src: player and Turnstile only.
+# Turnstile: challenges.cloudflare.com is required in connect-src (token verification),
+# and in script-src/frame-src; otherwise the browser silently blocks widget requests.
 /*
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff

@@ -1,0 +1,81 @@
+# AZart CI: the same checks developers run locally.
+# Runs on every push to main and every pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read-only: CI does not push or publish anything.
+permissions:
+  contents: read
+
+# A new push to the same branch cancels any run still in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Typecheck, ESLint, tests, build, release checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      # Node 22: tests run with --experimental-strip-types (engines: >=22.6).
+      # package-lock.json is committed (check-release requires it), so installs use `npm ci`
+      # and the npm cache is keyed by the lockfile.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Formatting (Prettier)
+        run: npm run format:check
+      - name: Typecheck (tsc)
+        run: npm run typecheck
+      - name: ESLint
+        run: npm run lint
+      - name: Tests (Node)
+        run: npm test
+      # prebuild checks the Supabase host in public/_headers (CSP) against VITE_SUPABASE_URL.
+      # Set the repository variable (Settings → Secrets and variables → Actions →
+      # Variables → VITE_SUPABASE_URL) to enable the actual check; without it, the check
+      # is skipped with a warning and the build does not fail.
+      - name: Build (tsc + vite build)
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      - name: Release checks (required files, versions)
+        run: npm run check-release
+
+  deno:
+    name: Edge Functions (Deno)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      # jsr.io is available here, so tests use the real jsr:@std/assert.
+      - name: Edge Function tests
+        run: deno test supabase/functions/
+
+  audit:
+    name: npm audit (non-blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # A newly discovered dependency vulnerability should not fail every commit:
+    # inspect the result in the log; merges are not blocked.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm audit --omit=dev

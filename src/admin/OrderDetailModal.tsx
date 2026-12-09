@@ -2,25 +2,35 @@ import { useEffect, useRef, useState } from 'react';
 import type { Lang, OrderRequest } from '../types.ts';
 import type { Texts } from '../i18n.ts';
 import Modal from '../Modal.tsx';
+import { buildOrderMailto } from '../mailto.ts';
 
-// Окно заявки: вынесено из OrdersTab (12.10) — вкладка была 477 строк.
-// Владеет своим состоянием: подтверждение удаления, удаление, «скопировано».
-// Escape закрывает окно здесь же (раньше — эффект в OrdersTab);
-// AdminPanel по-прежнему пропускает Escape при открытом .orderDetailModal.
-export default function OrderDetailModal({ t, lang, order, onClose, onDeleteOrder }: {
+// Order detail modal, extracted from OrdersTab (12.10) when the tab had grown to 477 lines.
+// Owns its state: delete confirmation, deletion, and the "copied" indicator.
+// Escape closes the modal here (previously handled by an effect in OrdersTab);
+// AdminPanel still lets Escape through when .orderDetailModal is open.
+export default function OrderDetailModal({
+  t,
+  lang,
+  order,
+  onClose,
+  onDeleteOrder,
+}: {
   t: Texts;
   lang: Lang;
   order: OrderRequest;
   onClose: () => void;
-  onDeleteOrder: (id: string) => Promise<void>;
+  onDeleteOrder: (id: string) => Promise<boolean>;
 }) {
   const [pendingDelete, setPendingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [copiedContact, setCopiedContact] = useState(false);
   const copyTimer = useRef<number | null>(null);
-  useEffect(() => () => {
-    if (copyTimer.current) window.clearTimeout(copyTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+    },
+    [],
+  );
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -32,8 +42,8 @@ export default function OrderDetailModal({ t, lang, order, onClose, onDeleteOrde
     try {
       await navigator.clipboard.writeText(order.contact);
     } catch {
-      // Копия не удалась (нет разрешения на буфер): контакт виден
-      // в детали заявки, пользователь выделит его вручную.
+      // Copy failed (clipboard permission unavailable): the contact is visible
+      // in the order details, so the user can select it manually.
     }
     setCopiedContact(true);
     if (copyTimer.current) window.clearTimeout(copyTimer.current);
@@ -53,19 +63,11 @@ export default function OrderDetailModal({ t, lang, order, onClose, onDeleteOrde
         </span>
         <div className="orderDetailHeadText">
           <h2>{order.name}</h2>
-          <span
-            className={
-              order.is_read ? 'adminOrderStatus read' : 'adminOrderStatus new'
-            }
-          >
+          <span className={order.is_read ? 'adminOrderStatus read' : 'adminOrderStatus new'}>
             {order.is_read ? t.orderRead : t.orderNew}
           </span>
         </div>
-        <button
-          className="closeBtn"
-          aria-label={t.closeWindow}
-          onClick={onClose}
-        >
+        <button className="closeBtn" aria-label={t.closeWindow} onClick={onClose}>
           ✕
         </button>
       </div>
@@ -75,17 +77,11 @@ export default function OrderDetailModal({ t, lang, order, onClose, onDeleteOrde
             <span className="orderDetailLabel">{t.orderContactLabel}</span>
             <b>{order.contact}</b>
           </div>
-          <button
-            type="button"
-            className="btnCopyContact"
-            onClick={copyContact}
-          >
+          <button type="button" className="btnCopyContact" onClick={copyContact}>
             {copiedContact ? t.copied : t.copyContact}
           </button>
         </div>
-        {order.message && (
-          <blockquote className="orderDetailMessage">{order.message}</blockquote>
-        )}
+        {order.message && <blockquote className="orderDetailMessage">{order.message}</blockquote>}
         <div className="orderDetailMeta">
           <div>
             <span className="orderDetailLabel">{t.orderTypeLabel}</span>
@@ -95,16 +91,13 @@ export default function OrderDetailModal({ t, lang, order, onClose, onDeleteOrde
             <span className="orderDetailLabel">{t.orderDateLabel}</span>
             <span>
               {order.created_at
-                ? new Date(order.created_at).toLocaleString(
-                    lang === 'en' ? 'en-US' : 'ru-RU',
-                    {
-                      day: '2-digit',
-                      month: '2-digit',
-                      year: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    },
-                  )
+                ? new Date(order.created_at).toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })
                 : ''}
             </span>
           </div>
@@ -134,21 +127,19 @@ export default function OrderDetailModal({ t, lang, order, onClose, onDeleteOrde
               onClick={async () => {
                 setDeleting(true);
                 try {
-                  await onDeleteOrder(String(order.id));
+                  const deleted = await onDeleteOrder(String(order.id));
+                  if (deleted) {
+                    setPendingDelete(false);
+                    onClose();
+                  }
                 } finally {
                   setDeleting(false);
                 }
-                setPendingDelete(false);
-                onClose();
               }}
             >
               {deleting ? t.deletingOrders : t.yesDelete}
             </button>
-            <button
-              className="btnNo"
-              disabled={deleting}
-              onClick={() => setPendingDelete(false)}
-            >
+            <button className="btnNo" disabled={deleting} onClick={() => setPendingDelete(false)}>
               {t.cancelEdit}
             </button>
           </div>
@@ -167,26 +158,17 @@ export default function OrderDetailModal({ t, lang, order, onClose, onDeleteOrde
             type="button"
             className="btnDark"
             onClick={async () => {
-              // Копия в буфер — best-effort перед открытием mailto:
-              // если не удалась, письмо всё равно откроется,
-              // а контакт уже есть в поле «Кому».
+              // Best-effort clipboard copy before opening mailto:
+              // if copying fails, the email composer still opens,
+              // and the contact is already in the To field.
               await copyContact();
-              if (order.contact.includes('@')) {
-                window.location.href =
-                  'mailto:' +
-                  order.contact +
-                  '?subject=' +
-                  encodeURIComponent(
-                    'Re: AZart — ' + (order.work_title || t.custom),
-                  ) +
-                  '&body=' +
-                  encodeURIComponent(
-                    'Здравствуйте! Спасибо за заявку.' +
-                      (order.message
-                        ? ' Ваше сообщение: ' + order.message
-                        : ''),
-                  );
-              }
+              const mailto = buildOrderMailto(
+                order.contact,
+                'Re: AZart — ' + (order.work_title || t.custom),
+                'Здравствуйте! Спасибо за заявку.' +
+                  (order.message ? ' Ваше сообщение: ' + order.message : ''),
+              );
+              if (mailto) window.location.href = mailto;
             }}
           >
             {copiedContact ? t.copied : t.orderReply}

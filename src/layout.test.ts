@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const dir = path.dirname(fileURLToPath(import.meta.url));
-// Вёрстка тестируется только по styles.css. App.tsx как строку НЕ читаем:
-// такой тест ломался от любого переформатирования JSX. Размещение emptyState
-// внутри секции catPage проверяется визуальным QA и typecheck, а не строковым тестом.
+// Layout is tested against styles.css only. Do NOT read App.tsx as a string:
+// that test broke whenever JSX was reformatted. The placement of emptyState
+// inside the catPage section is verified by visual QA and typecheck, not by a string-based test.
 const css = readFileSync(path.join(dir, 'styles.css'), 'utf-8');
 function rule(selector: string): string {
   const m = css.match(new RegExp(`\\.${selector}\\s*\\{[^}]*\\}`, 's'));

@@ -1,11 +1,11 @@
 {
-  // Деплой: npm run build, затем npx wrangler deploy.
-  // not_found_handling: без него обновление страницы на /paintings, /order, /admin даёт 404:
-  // Workers по умолчанию отдают 404 на несуществующие пути, а это маршруты SPA.
+  // Deploy: npm run build, then npx wrangler deploy.
+  // not_found_handling: without it, reloading /paintings, /order or /admin returns 404:
+  // Workers return 404 for paths that do not exist as files by default, but these are SPA routes.
   "name": "azart",
   "compatibility_date": "2026-12-03",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
-  }
+    "not_found_handling": "single-page-application",
+  },
 }

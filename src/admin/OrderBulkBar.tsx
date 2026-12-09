@@ -1,18 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Texts } from '../i18n.ts';
 
-// Массовые действия по заявкам: вынесено из OrdersTab (12.10).
-// Владеет своим состоянием: подтверждение массового удаления, удаление,
-// отметка прочитанными. Родитель передаёт только счётчики и сами действия
-// (auth.*), а очистку выбора делает в своём onBulkDelete — как раньше:
-// после массового удаления выбор сбрасывался в OrdersTab.
-// Подтверждение должно быть видно там, где нажали: при появлении —
-// скроллим к нему (эффект переехал сюда же из OrdersTab).
-export default function OrderBulkBar({ t, selectedCount, unreadSelectedCount, onBulkDelete, onBulkMarkRead, onClearSelection }: {
+// Bulk order actions, extracted from OrdersTab (12.10).
+// Owns its state: bulk-delete confirmation, deletion,
+// and mark-as-read. The parent passes only counters and actions
+// (auth.*); the parent clears selection only after the delete action succeeds.
+// The confirmation must be visible where the action was triggered: when it appears,
+// scroll to it (the effect was moved here from OrdersTab).
+export default function OrderBulkBar({
+  t,
+  selectedCount,
+  unreadSelectedCount,
+  onBulkDelete,
+  onBulkMarkRead,
+  onClearSelection,
+}: {
   t: Texts;
   selectedCount: number;
   unreadSelectedCount: number;
-  onBulkDelete: () => Promise<void>;
+  onBulkDelete: () => Promise<boolean>;
   onBulkMarkRead: () => Promise<void>;
   onClearSelection: () => void;
 }) {
@@ -25,7 +31,7 @@ export default function OrderBulkBar({ t, selectedCount, unreadSelectedCount, on
       confirmRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }, [pendingBulk]);
-  // Нет выбора — нет подтверждения (и сбрасываем зависшее подтверждение).
+  // No selection means no confirmation (also clear any stale confirmation).
   useEffect(() => {
     if (selectedCount === 0) setPendingBulk(false);
   }, [selectedCount]);
@@ -40,20 +46,16 @@ export default function OrderBulkBar({ t, selectedCount, unreadSelectedCount, on
             onClick={async () => {
               setDeleting(true);
               try {
-                await onBulkDelete();
+                const deleted = await onBulkDelete();
+                if (deleted) setPendingBulk(false);
               } finally {
                 setDeleting(false);
-                setPendingBulk(false);
               }
             }}
           >
             {deleting ? t.deletingOrders : t.yesDelete}
           </button>
-          <button
-            className="btnNo"
-            disabled={deleting}
-            onClick={() => setPendingBulk(false)}
-          >
+          <button className="btnNo" disabled={deleting} onClick={() => setPendingBulk(false)}>
             {t.cancelEdit}
           </button>
         </div>

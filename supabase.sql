@@ -1,23 +1,23 @@
--- AZart — Supabase SQL. ЕДИНСТВЕННЫЙ канонический SQL-файл проекта.
--- Выполнить целиком в Supabase -> SQL Editor -> Run. Можно запускать повторно (idempotent).
--- Проект: https://giepcxbhvbeeksaclgbd.supabase.co
+-- AZart — Supabase SQL. The ONLY canonical SQL file in the project.
+-- Run the entire file in Supabase -> SQL Editor -> Run. Safe to run repeatedly (idempotent).
+-- Project: https://giepcxbhvbeeksaclgbd.supabase.co
 --
--- ПОРЯДОК НАСТРОЙКИ:
--- 1. Supabase -> Authentication -> Sign-in / Providers -> Email: выключи "Allow new users to sign up".
--- Иначе любой сможет зарегистрироваться и увидеть форму входа (писать всё равно не сможет — см. п.3).
--- 2. Создай админа: Authentication -> Add user -> email + надёжный пароль.
--- Скопируй UUID этого пользователя (колонка UID в списке пользователей).
--- 3. Вставь UUID в INSERT INTO admins внизу этого файла (раскомментируй строку) и выполни весь SQL.
--- 4. Перезагрузи сайт, зайди в Управление сайтом с этим email+паролем.
+-- SETUP ORDER:
+-- 1. Supabase -> Authentication -> Sign-in / Providers -> Email: turn off "Allow new users to sign up".
+-- Otherwise, anyone can register and see the login form (they still cannot write anything; see step 3).
+-- 2. Create an admin: Authentication -> Add user -> email + a strong password.
+-- Copy this user's UUID (the UID column in the user list).
+-- 3. Insert the UUID into INSERT INTO admins at the bottom of this file (uncomment the line) and run the entire SQL.
+-- 4. Reload the site and open Site Management with this email and password.
 --
--- БЕЗОПАСНОСТЬ: писать в галерею и Storage, читать заявки могут ТОЛЬКО пользователи
--- из таблицы admins. Просто залогиненный (authenticated) пользователь — НЕ админ.
--- Форма заказа ходит только через Edge Function + Turnstile (публичный INSERT в заявки закрыт, см. раздел 2).
--- Email Анне отправляет Edge Function supabase/functions/send-order-email (см. README).
+-- SECURITY: ONLY users in the admins table can write to the gallery and Storage or read orders
+-- . An authenticated user is NOT automatically an admin.
+-- The order form submits only through the Edge Function + Turnstile (public INSERT into orders is blocked; see section 2).
+-- Email to Anna is sent by the supabase/functions/send-order-email Edge Function (see README).
 
--- ============ 0. АДМИНЫ ============
--- Кто админ — решает только эта таблица. Добавить/убрать админа можно только
--- через SQL Editor (service role): политик на INSERT/UPDATE/DELETE здесь нет.
+-- ============ 0. ADMINS ============
+-- This table alone determines who is an admin. Admins can only be added/removed
+-- through SQL Editor (service role): there are no INSERT/UPDATE/DELETE policies here.
 create table if not exists admins (
   user_id uuid primary key references auth.users(id) on delete cascade,
   created_at timestamptz not null default now()
@@ -25,29 +25,29 @@ create table if not exists admins (
 alter table admins enable row level security;
 drop policy if exists "admins_select_own" on admins;
 create policy "admins_select_own" on admins for select using (auth.uid() = user_id);
--- ВСТАВЬ СЮДА UUID АДМИНА (скопируй из Authentication -> Users -> UID) и раскомментируй:
--- insert into admins (user_id) values ('<UUID админа>');
--- Убрать админа: delete from admins where user_id = '<UUID>';
+-- INSERT THE ADMIN UUID HERE (copy it from Authentication -> Users -> UID) and uncomment:
+-- insert into admins (user_id) values ('<admin UUID>');
+-- Remove an admin: delete from admins where user_id = '<UUID>';
 
--- ============ 1. ГАЛЕРЕЯ ============
+-- ============ 1. GALLERY ============
 create table if not exists gallery (
   id uuid primary key default gen_random_uuid(),
   title_ru text not null,
   title_en text,
   category text not null check (category in ('paintings','stones','various')),
-  -- paintings = Картины, stones = Камни, various = Разное (вазы, бутылки)
+  -- paintings = Paintings, stones = Painted stones, various = Various (vases, bottles)
   description_ru text,
   description_en text,
-  price text, -- опционально, пусто = Цена по запросу
+  price text, -- optional; empty means Price on request
   status text not null default 'available'
     check (status in ('available','sold','hidden')),
-  -- available = В наличии / Available
-  -- sold = Продана / Sold
-  -- hidden = Скрыта, не удалена, не показывается посетителям
-  youtube_url text, -- опционально, Анна вставляет сама ссылку на ролик
+  -- available = Available
+  -- sold = Sold
+  -- hidden = Hidden, not deleted, and not displayed to visitors
+  youtube_url text, -- optional; Anna adds the video URL herself
   image_url text not null, -- full, 1600px
-  thumb_url text, -- thumbnail, 800px, для сетки галереи
-  sort_order int not null default 0, -- порядок ВНУТРИ категории, больше = выше
+  thumb_url text, -- thumbnail, 800px, for the gallery grid
+  sort_order int not null default 0, -- order WITHIN the category; higher values appear first
   created_at timestamptz not null default now()
 );
 alter table gallery enable row level security;
@@ -63,10 +63,10 @@ drop policy if exists "gallery_delete_auth" on gallery;
 drop policy if exists "gallery_insert_admin" on gallery;
 drop policy if exists "gallery_update_admin" on gallery;
 drop policy if exists "gallery_delete_admin" on gallery;
--- Читать: всем — только не hidden. Hidden видит только админ.
+-- Read access: everyone can read non-hidden rows. Only admins can see hidden rows.
 create policy "gallery_select_public" on gallery for select
   using (status is distinct from 'hidden' or exists (select 1 from admins where user_id = auth.uid()));
--- Писать: ТОЛЬКО админы из таблицы admins.
+-- Write access: ONLY admins listed in the admins table.
 create policy "gallery_insert_admin" on gallery for insert
   with check (exists (select 1 from admins where user_id = auth.uid()));
 create policy "gallery_update_admin" on gallery for update
@@ -74,15 +74,15 @@ create policy "gallery_update_admin" on gallery for update
   with check (exists (select 1 from admins where user_id = auth.uid()));
 create policy "gallery_delete_admin" on gallery for delete
   using (exists (select 1 from admins where user_id = auth.uid()));
--- Индексы: выборка по категории + сортировка внутри категории
+-- Indexes: category filtering + sorting within each category
 create index if not exists gallery_category_sort_idx
   on gallery (category, sort_order desc, created_at desc);
 create index if not exists gallery_status_idx on gallery (status);
 
--- ============ 1b. ПОРЯДОК (атомарно) ============
--- persistOrder (App.tsx) сохраняет порядок одним RPC-вызовом: либо весь порядок
--- сохранён, либо ничего. Раньше было N отдельных UPDATE через Promise.all —
--- падение посередине оставляло порядок «поплывшим».
+-- ============ 1b. ORDERING (ATOMIC) ============
+-- persistOrder (App.tsx) saves the order with one RPC call: either the entire order
+-- is saved or nothing is. Previously, N separate UPDATE calls ran through Promise.all —
+-- a mid-way failure left the order inconsistent.
 create or replace function reorder_works(ordered_ids uuid[])
 returns void
 language plpgsql
@@ -102,16 +102,16 @@ $$;
 revoke execute on function reorder_works(uuid[]) from public;
 grant execute on function reorder_works(uuid[]) to authenticated;
 
--- Save_work — сохранение работы + сброс флагов «главная» одной транзакцией.
--- Раньше флаги сбрасывались с фронта до сохранения: падение сохранения оставляло
--- прежнюю главную работу без флага, а .neq('id', '') для новой работы падало
--- с ошибкой приведения uuid. Теперь всё внутри одной функции: либо всё, либо ничего.
+-- save_work saves a work and resets the "main" flags in one transaction.
+-- Previously, the frontend reset the flags before saving; a save failure left
+-- the previous main work without its flag, while .neq('id', '') for a new work failed
+-- with a UUID cast error. Now everything happens inside one function: all or nothing.
 
 
--- ============ 1c. ФОТО РАБОТ + РАЗМЕРЫ ============
--- До 3 фото на работу: строки в work_images. Обложка (gallery.image_url/thumb_url)
--- остаётся первым фото — сетка, главная и форма заказа её уже используют.
--- Размеры: width_cm / height_cm / depth_cm (числа, см). Глубина необязательна.
+-- ============ 1c. WORK PHOTOS + DIMENSIONS ============
+-- Up to 3 photos per work: rows in work_images. The cover (gallery.image_url/thumb_url)
+-- remains the first photo; the grid, home page, and order form already use it.
+-- Dimensions: width_cm / height_cm / depth_cm (numeric, cm). Depth is optional.
 alter table gallery add column if not exists width_cm numeric;
 alter table gallery add column if not exists height_cm numeric;
 alter table gallery add column if not exists depth_cm numeric;
@@ -120,7 +120,7 @@ create table if not exists work_images (
   work_id uuid not null references gallery(id) on delete cascade,
   image_url text not null, -- full, 1600px
   thumb_url text, -- thumbnail, 800px
-  sort_order int not null default 0, -- порядок фото внутри работы, больше = раньше
+  sort_order int not null default 0, -- photo order within a work; higher values come first
   created_at timestamptz not null default now()
 );
 alter table work_images enable row level security;
@@ -128,7 +128,7 @@ drop policy if exists "work_images_select_public" on work_images;
 drop policy if exists "work_images_insert_admin" on work_images;
 drop policy if exists "work_images_update_admin" on work_images;
 drop policy if exists "work_images_delete_admin" on work_images;
--- Читать: фото не-hidden работ — всем; фото hidden — только админам.
+-- Read access: photos of non-hidden works are public; photos of hidden works are admin-only.
 create policy "work_images_select_public" on work_images for select
   using (exists (select 1 from gallery g where g.id = work_images.work_id and (g.status is distinct from 'hidden' or exists (select 1 from admins where user_id = auth.uid()))));
 create policy "work_images_insert_admin" on work_images for insert
@@ -140,32 +140,32 @@ create policy "work_images_delete_admin" on work_images for delete
   using (exists (select 1 from admins where user_id = auth.uid()));
 create index if not exists work_images_work_idx on work_images (work_id, sort_order);
 
--- ============ 1d. ФОТО РАБОТ: АТОМАРНАЯ ПЕРЕЗАПИСЬ ===========
--- save_work_images: весь итоговый список фото одной транзакцией.
--- Раньше фронт делал delete + insert двумя запросами: падение insert после
--- delete теряло удалённые фото, а sort_order новых фото мог совпасть
--- с sort_order оставшихся. Теперь: либо весь список сохранён, либо старый
--- на месте. sort_order назначает сервер по позиции в массиве: 0, 10, 20
--- (порядок отображения — sort_order ASC, см. load() во фронте).
--- ПОРЯДОК ВЫКАТКИ: этот SQL — ПЕРВЫМ, фронт — вторым (см. README).
+-- ============ 1d. WORK PHOTOS: ATOMIC REPLACEMENT ===========
+-- save_work_images: replace the entire final photo list in one transaction.
+-- Previously, the frontend used two requests (delete + insert): if insert failed after
+-- delete, the photos were lost, and new photos could receive a sort_order that collided
+-- with the sort_order of retained photos. Now either the entire list is saved or the old list
+-- remains intact. The server assigns sort_order by array position: 0, 10, 20
+-- (display order is sort_order ASC; see load() in the frontend).
+-- DEPLOYMENT ORDER: run this SQL FIRST, then deploy the frontend (see README).
 
--- Backfill (idempotent): существующие работы получают своё единственное фото
--- в work_images, иначе в карточке после обновления оно бы пропало.
+-- Backfill (idempotent): existing works receive their single existing photo
+-- in work_images; otherwise, it would disappear from the detail card after the update.
 insert into work_images (work_id, image_url, thumb_url, sort_order)
 select id, image_url, thumb_url, 0 from gallery g
 where image_url is not null
   and not exists (select 1 from work_images wi where wi.work_id = g.id);
 
 
--- ============ 1e. СОХРАНЕНИЕ РАБОТЫ: ОДНА ТРАНЗАКЦИЯ ===========
--- save_work_with_images: галерея + сброс флагов + фото + обложка — одним RPC.
--- Раньше было две транзакции (save_work, потом save_work_images): падение
--- второй оставляло обложку новой, а список фото старым, а catch откатывал
--- галерею отдельным запросом, который сам мог упасть. Теперь при ошибке
--- RPC в базе не меняется ничего — откат в catch не нужен.
--- Обложка (gallery.image_url/thumb_url) берётся из первого фото p_images —
--- фронт её больше не считает, расхождение обложки и фото невозможно.
--- Старые save_work / save_work_images остаются в базе для отката фронта.
+-- ============ 1e. SAVE WORK: ONE TRANSACTION ===========
+-- save_work_with_images: gallery + flag resets + photos + cover in a single RPC.
+-- Previously there were two transactions (save_work, then save_work_images): if the second
+-- failed, the cover was new while the photo list remained old, and catch attempted to roll back
+-- the gallery with a separate request that could also fail. Now, on an RPC error,
+-- nothing in the database changes, so catch does not need a rollback.
+-- The cover (gallery.image_url/thumb_url) is taken from the first photo in p_images —
+-- the frontend no longer calculates it, so the cover and photo list cannot diverge.
+-- The old save_work / save_work_images functions are intentionally retained for frontend rollback.
 
 create or replace function save_work_with_images(
   p_id uuid,
@@ -224,10 +224,10 @@ end; $$;
 revoke execute on function save_work_with_images(uuid, text, text, text, text, text, text, text, text, int, numeric, numeric, numeric, boolean, boolean, jsonb) from public;
 grant execute on function save_work_with_images(uuid, text, text, text, text, text, text, text, text, int, numeric, numeric, numeric, boolean, boolean, jsonb) to authenticated;
 
--- ============ 1c. НАСТРОЙКИ САЙТА ============
--- Ключ-значение: одна строка = одна настройка. Новые настройки (тексты About и т.д.)
--- добавляются новыми ключами без изменения схемы.
--- Читать: всем. Писать: ТОЛЬКО админы из таблицы admins.
+-- ============ 1c. SITE SETTINGS ============
+-- Key-value storage: one row = one setting. New settings (About text, etc.)
+-- are added as new keys without changing the schema.
+-- Read access: everyone. Write access: ONLY admins listed in the admins table.
 create table if not exists site_settings (
   key text primary key,
   value text not null default '',
@@ -249,17 +249,17 @@ create policy "site_settings_delete_admin" on site_settings for delete
 insert into site_settings (key, value) values ('about_video_url', '')
   on conflict (key) do nothing;
 
--- ============ 2. ЗАЯВКИ ============
--- Форма "Хочу эту работу" / "Хочу заказную" пишет СЮДА (код: order_requests).
--- Внимание: старая таблица orders кодом не используется — если она пустая,
--- её можно удалить вручную: drop table orders;
--- Email Анне уходит через Edge Function, копия заявки хранится здесь для истории.
+-- ============ 2. ORDERS ============
+-- The "I want this work" / "I want a custom work" form writes HERE (table: order_requests).
+-- Note: the old orders table is not used by the code; if it is empty,
+-- it can be dropped manually: drop table orders;
+-- Email to Anna is sent through the Edge Function; a copy of each request is stored here for history.
 create table if not exists order_requests (
   id uuid primary key default gen_random_uuid(),
   name text not null,
-  contact text not null, -- email / телефон / telegram, адрес НЕ показывается на сайте открыто
+  contact text not null, -- email / phone / Telegram; the address is NOT displayed publicly on the site
   work_id uuid references gallery(id) on delete set null,
-  work_title text, -- какая работа интересует, может быть пусто для заказной
+  work_title text, -- the work the customer is interested in; may be empty for a custom order
   message text,
   budget text,
   lang text not null default 'ru' check (lang in ('ru','en')),
@@ -269,27 +269,27 @@ create table if not exists order_requests (
 );
 -- Read/unread for orders (opening the detail window = read).
 alter table order_requests add column if not exists is_read boolean not null default false;
--- Idempotency-ключ заявки (клиент + Edge Function): повторная отправка
--- той же формы не создаёт вторую заявку. Частичный индекс: NULL не трогает.
+-- Order idempotency key (client + Edge Function): resubmitting
+-- the same form does not create a second request. Partial index: NULL values are ignored.
 alter table order_requests add column if not exists idempotency_key text;
 create unique index if not exists order_requests_idempotency_key on order_requests (idempotency_key) where idempotency_key is not null;
 -- Main works.
--- is_category_main = работа представляет свою категорию на главной (карточка категории).
--- is_on_main_page  = главная работа на главной странице (большая карточка справа).
+-- is_category_main = this work represents its category on the home page (category card).
+-- is_on_main_page = featured work on the home page (large card on the right).
 alter table gallery add column if not exists is_category_main boolean not null default false;
 alter table gallery add column if not exists is_on_main_page boolean not null default false;
--- Единственность: не более одной главной в категории и не более одной главной на сайте.
--- Частичный уникальный индекс: действует только на строки с true, остальные не трогает.
--- Перед уникальным индексом чистим дубли главных работ по категориям
--- (аналогично чистке is_on_main_page ниже): в каждой категории остаётся самая свежая.
+-- Uniqueness: at most one featured work per category and one featured work on the entire site.
+-- Partial unique index: applies only to rows with true; all other rows are unaffected.
+-- Before creating the unique index, remove duplicate featured works within categories
+-- (as with the is_on_main_page cleanup below): keep the newest work in each category.
 update gallery set is_category_main = false
 where is_category_main
   and id not in (select distinct on (category) id from gallery where is_category_main order by category, created_at desc, id desc);
 create unique index if not exists gallery_one_category_main on gallery (category) where is_category_main;
--- Индекс «одна главная на сайте» был на (id) — id и так уникален,
--- поэтому индекс ничего не гарантировал. Правильно: уникальный ключ-константа.
--- Старый индекс сбрасываем (if not exists иначе оставил бы старый),
--- дубли, накопившиеся из-за бага, чистим — оставляем самую свежую главную.
+-- The "one featured work on the site" index used (id), which is already unique,
+-- so the index guaranteed nothing. The correct approach is a unique constant key.
+-- Drop the old index (IF NOT EXISTS would otherwise leave it in place),
+-- and remove duplicates accumulated due to the bug, keeping the newest featured work.
 update gallery set is_on_main_page = false
 where is_on_main_page
   and id <> (select id from gallery where is_on_main_page order by created_at desc, id desc limit 1);
@@ -305,11 +305,11 @@ drop policy if exists "order_requests_delete_auth" on order_requests;
 drop policy if exists "order_requests_select_admin" on order_requests;
 drop policy if exists "order_requests_update_admin" on order_requests;
 drop policy if exists "order_requests_delete_admin" on order_requests;
--- Создать заявку может ТОЛЬКО Edge Function (service_role, обход RLS).
--- Публичный INSERT закрыт: иначе бот слал бы POST напрямую по anon-ключу,
--- а запасная вставка с фронта давала дубли. Форма ходит только в Edge Function.
--- (Политика order_requests_insert_public удалена; строка drop выше чистит её в существующих БД.)
--- Читать/менять/удалять заявки — только админы. В админке есть раздел «Заявки».
+-- ONLY the Edge Function can create an order (service_role bypasses RLS).
+-- Public INSERT is blocked: otherwise, a bot could POST directly using the anon key,
+-- and a frontend fallback insert could create duplicates. The form calls only the Edge Function.
+-- (The order_requests_insert_public policy was removed; the DROP statement above removes it from existing databases.)
+-- Only admins can read/update/delete orders. The admin panel has an Orders section.
 create policy "order_requests_select_admin" on order_requests for select
   using (exists (select 1 from admins where user_id = auth.uid()));
 create policy "order_requests_update_admin" on order_requests for update
@@ -320,7 +320,7 @@ create policy "order_requests_delete_admin" on order_requests for delete
 
 -- ============ 3. STORAGE ============
 -- Bucket: Dashboard -> Storage -> New bucket, Name: paintings, Public = ON.
--- Эта строка создаёт его же через SQL (безопасно при повторном запуске).
+-- This statement also creates it through SQL (safe to run repeatedly).
 insert into storage.buckets (id, name, public) values ('paintings', 'paintings', true)
   on conflict (id) do update set public = true;
 drop policy if exists "read paintings" on storage.objects;
@@ -336,13 +336,13 @@ drop policy if exists "paintings_delete_auth" on storage.objects;
 drop policy if exists "paintings_insert_admin" on storage.objects;
 drop policy if exists "paintings_update_admin" on storage.objects;
 drop policy if exists "paintings_delete_admin" on storage.objects;
--- Список файлов бакета (storage list) — ТОЛЬКО админы. Иначе любой с anon-ключом
--- (он есть в бандле сайта) перечислял бы все файлы, включая фото hidden-работ.
--- Публичные ссылки на файлы работают и без этой политики (бакет public),
--- поэтому картинки на сайте и загрузка/удаление админом не пострадают.
+-- Listing bucket files (Storage list) is admin-only. Otherwise, anyone with the anon key
+-- (which is included in the site bundle) could list every file, including photos of hidden works.
+-- Public file URLs work without this policy (the bucket is public),
+-- so site images and admin uploads/deletions are unaffected.
 create policy "paintings_select_admin" on storage.objects for select
   using (bucket_id = 'paintings' and exists (select 1 from admins where user_id = auth.uid()));
--- Загружать/менять/удалять — только админы.
+-- Only admins can upload, update, or delete.
 create policy "paintings_insert_admin" on storage.objects for insert
   with check (bucket_id = 'paintings' and exists (select 1 from admins where user_id = auth.uid()));
 create policy "paintings_update_admin" on storage.objects for update
@@ -351,29 +351,22 @@ create policy "paintings_update_admin" on storage.objects for update
 create policy "paintings_delete_admin" on storage.objects for delete
   using (bucket_id = 'paintings' and exists (select 1 from admins where user_id = auth.uid()));
 
--- ============ 4. ПРИМЕРЫ ============
--- Как добавить работу вручную (файлы лежат в КОРНЕ бакета, без paintings/paintings/):
+-- ============ 4. EXAMPLES ============
+-- How to add a work manually (files are stored at the BUCKET ROOT, without a paintings/paintings/ prefix):
 -- insert into gallery (title_ru, title_en, category, description_ru, image_url, thumb_url, sort_order)
 -- values (
--- 'Цветы ночи', 'Night Flowers', 'paintings',
--- 'Флюид-арт, яркие лепестки на чёрном фоне',
+-- 'Night Flowers', 'Night Flowers', 'paintings',
+-- 'Fluid art, bright petals on a black background',
 -- 'https://giepcxbhvbeeksaclgbd.supabase.co/storage/v1/object/public/paintings/full_xxx.jpg',
 -- 'https://giepcxbhvbeeksaclgbd.supabase.co/storage/v1/object/public/paintings/thumb_xxx.jpg',
 -- 100
 -- );
--- Как поменять порядок внутри одной категории (пример: поднять картину вверх):
+-- How to change the order within one category (example: move a painting up):
 -- update gallery set sort_order = 200 where id = '...';
--- Сортировка на сайте: ORDER BY category, sort_order DESC, created_at DESC
--- Как скрыть работу, не удаляя:
+-- Site sorting: ORDER BY category, sort_order DESC, created_at DESC
+-- How to hide a work without deleting it:
 -- update gallery set status = 'hidden' where id = '...';
 
--- ============ 5. CLEANUP: удалить старые RPC (окончательно) ============
--- Старые RPC больше не нужны: фронт вызывает только save_work_with_images.
--- Порядок: СНАЧАЛА деплой фронта и проверка сохранения работы,
--- ПОТОМ этот блок. Если выполнить DROP раньше деплоя, старый фронт в кеше
--- потеряет сохранение. Повторный запуск безопасен (IF EXISTS).
--- Откат после этого: восстановить старые RPC из архивной копии (его supabase.sql),
--- потом передеплоить старый фронт. Просто передеплоить старый фронт — не хватит.
-drop function if exists save_work(uuid, text, text, text, text, text, text, text, text, text, text, int, boolean, boolean);
-drop function if exists save_work(uuid, text, text, text, text, text, text, text, text, text, text, int, numeric, numeric, numeric, boolean, boolean);
-drop function if exists save_work_images(uuid, jsonb);
+-- Legacy save_work / save_work_images RPCs are intentionally retained.
+-- The current frontend uses save_work_with_images; keeping the legacy functions
+-- allows a frontend rollback without a database-function restore.

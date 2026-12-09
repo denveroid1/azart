@@ -1,10 +1,10 @@
-// Единственное место с unsafe-кастом в приложении.
-// Граница Supabase: supabase-js возвращает untyped-данные (unknown),
-// а наши типы — Work/WorkImage/OrderRequest. Каст неизбежен, но он
-// должен быть ровно один, с именем, которое видно в поиске, —
-// а не россыпь кастов по модулям. Приведения к any в коде нет вообще.
-// Если каст понадобился в новом месте — сначала проверить, нельзя ли
-// сузить через рантайм-проверку (Array.isArray / 'key' in obj).
+// The only place in the application that uses an unsafe cast.
+// Supabase boundary: supabase-js returns untyped data (unknown),
+// while our types are Work/WorkImage/OrderRequest. A cast is unavoidable, but it
+// must exist in exactly one place, with a searchable name —
+// not scattered across modules. There are no conversions to any anywhere in the code.
+// If a cast seems necessary elsewhere, first check whether the value can be
+// narrowed with a runtime check (Array.isArray / 'key' in obj).
 export function unsafeCast<T>(value: unknown): T {
   return value as T;
 }

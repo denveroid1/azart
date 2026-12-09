@@ -5,10 +5,10 @@ import type { Texts } from '../i18n.ts';
 import OrderDetailModal from './OrderDetailModal.tsx';
 import OrderBulkBar from './OrderBulkBar.tsx';
 
-// Вкладка заявок: поиск, список, выбор, подтверждение удаления одной заявки.
-// Деталь заявки — в OrderDetailModal, массовые действия — в OrderBulkBar
-// (12.10: вкладка была 477 строк, вынос сделал её большой, а не простой).
-// Всё локальное состояние вкладки живёт здесь, а не в AdminPanel.
+// Orders tab: search, list, selection, and single-order deletion confirmation.
+// Order details are in OrderDetailModal; bulk actions are in OrderBulkBar
+// (12.10: the tab had 477 lines; extraction made it smaller and simpler).
+// All local tab state lives here, not in AdminPanel.
 export interface OrdersTabProps {
   t: Texts;
   lang: Lang;
@@ -18,13 +18,11 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
   const { orders } = auth;
   const [pendingOrder, setPendingOrder] = useState<OrderRequest | null>(null);
   const [orderSearch, setOrderSearch] = useState('');
-  const [selectedOrderIds, setSelectedOrderIds] = useState<Set<string>>(
-    () => new Set<string>(),
-  );
+  const [selectedOrderIds, setSelectedOrderIds] = useState<Set<string>>(() => new Set<string>());
   const [openOrder, setOpenOrder] = useState<OrderRequest | null>(null);
   const [singleOrderDeleting, setSingleOrderDeleting] = useState(false);
   const confirmRef = useRef<HTMLDivElement | null>(null);
-  // Подтверждение должно быть видно там, где нажали: при появлении — скроллим к нему.
+  // The confirmation must be visible where the action was triggered: scroll to it when it appears.
   useEffect(() => {
     if (pendingOrder && confirmRef.current) {
       confirmRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -34,8 +32,8 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
     setOpenOrder(o);
     if (!o.is_read) auth.handleMarkOrderRead(String(o.id));
   }
-  // Live order for the detail window: App state updates is_read after opening,
-  // the snapshot in openOrder would keep showing «Новая» otherwise.
+  // Live order for the detail window: use the latest auth state after a successful
+  // mark-as-read update; otherwise, the snapshot in openOrder would keep showing "New".
   const liveOpenOrder = openOrder
     ? (orders.find((o) => String(o.id) === String(openOrder.id)) ?? openOrder)
     : null;
@@ -59,8 +57,8 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
         .includes(q),
     );
   }, [orders, orderSearch]);
-  // «Отметить прочитанными» — только непрочитанные из выбранных.
-  // Кнопка активна, пока среди выбранных есть хоть одна непрочитанная; подтверждение не нужно (действие безопасное и в одну сторону, как «открыл → прочитано»).
+  // "Mark as read" applies only to unread items among the selected orders.
+  // The button is enabled while at least one selected order is unread; no confirmation is needed (this is a safe, one-way action, like opening an order to mark it read).
   const unreadSelectedOrderIds = useMemo(
     () =>
       new Set(
@@ -103,8 +101,7 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
           <input
             type="checkbox"
             checked={
-              orderList.length > 0 &&
-              orderList.every((o) => selectedOrderIds.has(String(o.id)))
+              orderList.length > 0 && orderList.every((o) => selectedOrderIds.has(String(o.id)))
             }
             onChange={toggleSelectAllOrders}
           />{' '}
@@ -121,10 +118,10 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
             onClick={async () => {
               setSingleOrderDeleting(true);
               try {
-                await auth.handleDeleteOrder(String(pendingOrder.id));
+                const deleted = await auth.handleDeleteOrder(String(pendingOrder.id));
+                if (deleted) setPendingOrder(null);
               } finally {
                 setSingleOrderDeleting(false);
-                setPendingOrder(null);
               }
             }}
           >
@@ -149,11 +146,11 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
       )}
       <section className="adminListPanel adminListFull">
         {orderList.length === 0 && (
-        <div className="adminEmptyState">
-          <div className="adminEmptyIcon">✉️</div>
-          <h3>{t.ordersEmpty}</h3>
-        </div>
-      )}
+          <div className="adminEmptyState">
+            <div className="adminEmptyIcon">✉️</div>
+            <h3>{t.ordersEmpty}</h3>
+          </div>
+        )}
         {orderList.map((o) => (
           <div
             key={o.id}
@@ -176,13 +173,11 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
             />
             <span className="adminRowTitle">
               <b>{o.name}</b>
-              <small>{o.contact} • {o.work_title || t.custom}</small>
+              <small>
+                {o.contact} • {o.work_title || t.custom}
+              </small>
             </span>
-            <span
-              className={
-                o.is_read ? 'adminOrderStatus read' : 'adminOrderStatus new'
-              }
-            >
+            <span className={o.is_read ? 'adminOrderStatus read' : 'adminOrderStatus new'}>
               {o.is_read ? t.orderRead : t.orderNew}
             </span>
             <span className="adminRowBtns">
@@ -204,8 +199,9 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
         selectedCount={selectedOrderIds.size}
         unreadSelectedCount={unreadSelectedOrderIds.size}
         onBulkDelete={async () => {
-          await auth.handleBulkDeleteOrders(selectedOrderIds);
-          setSelectedOrderIds(new Set());
+          const deleted = await auth.handleBulkDeleteOrders(selectedOrderIds);
+          if (deleted) setSelectedOrderIds(new Set());
+          return deleted;
         }}
         onBulkMarkRead={async () => {
           await auth.handleBulkMarkOrdersRead(unreadSelectedOrderIds);
@@ -218,9 +214,7 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
           lang={lang}
           order={liveOpenOrder}
           onClose={() => setOpenOrder(null)}
-          onDeleteOrder={async (id) => {
-            await auth.handleDeleteOrder(id);
-          }}
+          onDeleteOrder={async (id) => auth.handleDeleteOrder(id)}
         />
       )}
     </>

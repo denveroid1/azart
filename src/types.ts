@@ -3,8 +3,8 @@ export type CategoryId = 'paintings' | 'stones' | 'various';
 export type PageId = 'home' | CategoryId | 'about' | 'order';
 export type WorkStatus = 'available' | 'sold' | 'hidden';
 
-// Одно фото работы = одна строка work_images (до 3 на работу).
-// Обложка (image_url/thumb_url) остаётся первым фото.
+// One work photo = one work_images row (up to 3 photos per work).
+// The cover (image_url/thumb_url) remains the first photo.
 export interface WorkImage {
   id: string;
   work_id: string;
@@ -25,8 +25,8 @@ export interface Work {
   youtube_url?: string;
   image_url?: string;
   thumb_url?: string;
-  images?: WorkImage[]; // Все фото работы, по sort_order
-  // Размеры в см. Глубина необязательна.
+  images?: WorkImage[]; // All work photos, ordered by sort_order
+  // Dimensions in cm. Depth is optional.
   width_cm?: number | null;
   height_cm?: number | null;
   depth_cm?: number | null;
@@ -46,7 +46,7 @@ export interface WorkForm {
   price: string;
   status: WorkStatus;
   youtube_url: string;
-  // Размеры — строки, потому что в поле ввода может быть пусто.
+  // Dimensions are strings because an input field may be empty.
   width_cm: string;
   height_cm: string;
   depth_cm: string;

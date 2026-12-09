@@ -1,150 +1,188 @@
 // AZart — Edge Function send-order-email.
-// ЕДИНСТВЕННЫЙ путь заявки: фронт (App.tsx -> submitOrder) ходит только сюда.
-// Прямой INSERT в order_requests из браузера закрыт RLS (см. supabase.sql) —
-// поэтому дублей быть не может: функция вставляет заявку один раз (service_role),
-// а ошибка отправки письма НЕ откатывает вставку и НЕ возвращает 500.
+// The ONLY order submission path: the frontend (App.tsx -> submitOrder) calls this function only.
+// Direct INSERT into order_requests from the browser is blocked by RLS (see supabase.sql) —
+// so duplicates cannot be created: the function inserts the request once (service_role),
+// and an email delivery error does NOT roll back the insert or return 500.
 //
-// Защита от спама: Cloudflare Turnstile. Если задан TURNSTILE_SECRET — токен
-// проверяется через siteverify ДО вставки; без токена при включённой проверке — 403.
-// Без секрета проверка НЕ работает: каждый запрос пишет предупреждение в лог.
-// TURNSTILE_REQUIRED=true — fail-closed: без секрета функция отклоняет все заявки (503),
-// чтобы забытый секрет не оставил форму открытой для ботов.
+// Spam protection: Cloudflare Turnstile. If TURNSTILE_SECRET is set, the token
+// is verified through siteverify BEFORE insertion; with verification enabled, a missing token returns 403.
+// Without the secret, verification does NOT work: every request logs a warning.
+// TURNSTILE_REQUIRED=true — fail-closed: without the secret, the function rejects all requests (503),
+// so a forgotten secret cannot leave the form open to bots.
 //
-// Deploy (нужен Supabase CLI + supabase link):
+// Deploy (requires Supabase CLI + supabase link):
 // supabase functions deploy send-order-email
-// supabase secrets set RESEND_API_KEY=<ключ из resend.com> ADMIN_EMAIL=azartannazubar@gmail.com TURNSTILE_SECRET=<секрет из Cloudflare> TURNSTILE_REQUIRED=true
-// Без RESEND_API_KEY письмо не отправляется, но заявка сохраняется (email: 'skipped').
-import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { parseIdempotencyKey, isUniqueViolation, duplicateResponse } from "./idempotency.ts";
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+// supabase secrets set RESEND_API_KEY=<key from resend.com> ADMIN_EMAIL=azartannazubar@gmail.com TURNSTILE_SECRET=<secret from Cloudflare> TURNSTILE_REQUIRED=true
+// Without RESEND_API_KEY, no email is sent, but the order is still saved (email: 'skipped').
+import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { parseIdempotencyKey, isUniqueViolation, duplicateResponse } from './idempotency.ts';
+import { createCorsHeaders } from '../_shared/cors.ts';
+import { readJsonBody, RequestBodyTooLargeError } from '../_shared/request-body.ts';
+const cors = createCorsHeaders('POST, OPTIONS');
+const MAX_REQUEST_BODY_BYTES = 16 * 1024;
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
-    const body = await req.json();
-    const name = String(body.name ?? "").slice(0, 100);
-    const contact = String(body.contact ?? "").slice(0, 200);
-    if (!name.trim() || !contact.trim()) {
-      return new Response(JSON.stringify({ error: "name/contact required" }), {
+    let body: Record<string, unknown>;
+    try {
+      body = await readJsonBody<Record<string, unknown>>(req, MAX_REQUEST_BODY_BYTES);
+    } catch (error) {
+      if (error instanceof RequestBodyTooLargeError) {
+        return new Response(JSON.stringify({ error: 'request body too large' }), {
+          status: 413,
+          headers: { ...cors, 'Content-Type': 'application/json' },
+        });
+      }
+      if (error instanceof SyntaxError) {
+        return new Response(JSON.stringify({ error: 'invalid JSON body' }), {
+          status: 400,
+          headers: { ...cors, 'Content-Type': 'application/json' },
+        });
+      }
+      throw error;
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return new Response(JSON.stringify({ error: 'JSON object required' }), {
         status: 400,
-        headers: { ...cors, "Content-Type": "application/json" },
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+    const name = String(body.name ?? '').slice(0, 100);
+    const contact = String(body.contact ?? '').slice(0, 200);
+    if (!name.trim() || !contact.trim()) {
+      return new Response(JSON.stringify({ error: 'name/contact required' }), {
+        status: 400,
+        headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
     const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     );
-    // Idempotency — ДО Turnstile. Токен Turnstile одноразовый: если
-    // ответ на первую отправку потерялся, повтор с тем же ключом получил бы 403
-    // ещё до проверки ключа. Поэтому сначала ищем заявку по ключу и возвращаем
-    // её, а капчу проверяем только для новых заявок.
+    // Idempotency runs BEFORE Turnstile. Turnstile tokens are single-use: if
+    // the response to the first submission is lost, a retry with the same key would get 403
+    // before the key could be checked. Therefore, first find and return the request by key,
+    // and verify CAPTCHA only for new requests.
     const idempotency_key = parseIdempotencyKey(body.idempotency_key);
     if (idempotency_key) {
-      const { data: existing } = await supabase.from("order_requests").select("id").eq("idempotency_key", idempotency_key).maybeSingle();
+      const { data: existing } = await supabase
+        .from('order_requests')
+        .select('id')
+        .eq('idempotency_key', idempotency_key)
+        .maybeSingle();
       if (existing) return duplicateResponse(existing.id, cors);
     }
-    // Turnstile: проверяем ДО вставки, чтобы боты не забивали таблицу.
-    const turnstileSecret = Deno.env.get("TURNSTILE_SECRET");
-    const turnstileRequired = Deno.env.get("TURNSTILE_REQUIRED") === "true";
+    // Turnstile: verify BEFORE insertion so bots cannot flood the table.
+    const turnstileSecret = Deno.env.get('TURNSTILE_SECRET');
+    const turnstileRequired = Deno.env.get('TURNSTILE_REQUIRED') === 'true';
     if (!turnstileSecret) {
-      console.warn("TURNSTILE_SECRET is not set — Turnstile check skipped. Set the secret in Supabase secrets; with TURNSTILE_REQUIRED=true requests are rejected until it is set.");
+      console.warn(
+        'TURNSTILE_SECRET is not set — Turnstile check skipped. Set the secret in Supabase secrets; with TURNSTILE_REQUIRED=true requests are rejected until it is set.',
+      );
       if (turnstileRequired) {
-        return new Response(JSON.stringify({ error: "turnstile not configured" }), {
+        return new Response(JSON.stringify({ error: 'turnstile not configured' }), {
           status: 503,
-          headers: { ...cors, "Content-Type": "application/json" },
+          headers: { ...cors, 'Content-Type': 'application/json' },
         });
       }
     }
     if (turnstileSecret) {
-      const token = String(body.turnstile_token ?? "");
+      const token = String(body.turnstile_token ?? '');
       if (!token) {
-        return new Response(JSON.stringify({ error: "turnstile required" }), {
+        return new Response(JSON.stringify({ error: 'turnstile required' }), {
           status: 403,
-          headers: { ...cors, "Content-Type": "application/json" },
+          headers: { ...cors, 'Content-Type': 'application/json' },
         });
       }
-      const verifyRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ secret: turnstileSecret, response: token }),
       });
       const verifyJson = await verifyRes.json().catch(() => ({}));
       if (!verifyJson.success) {
-        return new Response(JSON.stringify({ error: "turnstile failed" }), {
+        return new Response(JSON.stringify({ error: 'turnstile failed' }), {
           status: 403,
-          headers: { ...cors, "Content-Type": "application/json" },
+          headers: { ...cors, 'Content-Type': 'application/json' },
         });
       }
     }
-    // work_id — uuid или null: мусор от ботов (не-uuid) ронял бы вставку в uuid-колонку 500-й.
+    // work_id must be a UUID or null: bot garbage (non-UUID) would make insertion into the UUID column fail with 500.
     const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    const work_id = typeof body.work_id === 'string' && UUID_RE.test(body.work_id) ? body.work_id : null;
+    const work_id =
+      typeof body.work_id === 'string' && UUID_RE.test(body.work_id) ? body.work_id : null;
     const payload = {
       name: name.trim(),
       contact: contact.trim(),
       work_id,
-      work_title: String(body.work_title ?? "").slice(0, 200),
-      message: String(body.message ?? "").slice(0, 2000),
-      budget: String(body.budget ?? "").slice(0, 100),
-      lang: body.lang === "en" ? "en" : "ru",
-      status: "new",
+      work_title: String(body.work_title ?? '').slice(0, 200),
+      message: String(body.message ?? '').slice(0, 2000),
+      budget: String(body.budget ?? '').slice(0, 100),
+      lang: body.lang === 'en' ? 'en' : 'ru',
+      status: 'new',
       idempotency_key,
     };
-    const { data: inserted, error } = await supabase.from("order_requests").insert(payload).select("id").single();
+    const { data: inserted, error } = await supabase
+      .from('order_requests')
+      .insert(payload)
+      .select('id')
+      .single();
     if (error) {
-      // Гонка: два параллельных повтора с одним ключом — второй получает 23505
-      // (уникальный индекс). Возвращаем уже сохранённую заявку, а не 500.
+      // Race condition: two parallel retries with the same key — the second gets 23505
+      // (unique index). Return the already-saved request instead of 500.
       if (isUniqueViolation(error) && idempotency_key) {
-        const { data: existing } = await supabase.from("order_requests").select("id").eq("idempotency_key", idempotency_key).maybeSingle();
+        const { data: existing } = await supabase
+          .from('order_requests')
+          .select('id')
+          .eq('idempotency_key', idempotency_key)
+          .maybeSingle();
         if (existing) return duplicateResponse(existing.id, cors);
       }
       throw error;
     }
-    console.log("order saved", inserted?.id ?? null);
-    // Письмо — в отдельном try/catch: его падение НЕ должно дать 500,
-    // иначе фронт решил бы, что заявка не сохранилась, и продублировал бы её.
-    let email: "sent" | "failed" | "skipped" = "skipped";
+    console.log('order saved', inserted?.id ?? null);
+    // Email is handled in a separate try/catch: its failure must NOT return 500,
+    // or the frontend would assume the request was not saved and submit it again.
+    let email: 'sent' | 'failed' | 'skipped' = 'skipped';
     let emailStatus: number | null = null;
-    const apiKey = Deno.env.get("RESEND_API_KEY");
+    const apiKey = Deno.env.get('RESEND_API_KEY');
     if (apiKey) {
       try {
-        const adminEmail = Deno.env.get("ADMIN_EMAIL") ?? "azartannazubar@gmail.com";
-        // Resend: для продакшена верифицируй свой домен и поменяй from на него.
-        // onboarding@resend.dev — тестовый отправитель, письма идут только на твой email.
-        const res = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        const adminEmail = Deno.env.get('ADMIN_EMAIL') ?? 'azartannazubar@gmail.com';
+        // Resend: verify your own domain for production and change the from address accordingly.
+        // onboarding@resend.dev is a test sender; emails are delivered only to your own address.
+        const res = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            from: "AZart <onboarding@resend.dev>",
+            from: 'AZart <onboarding@resend.dev>',
             to: [adminEmail],
-            subject: `AZart — новая заявка: ${payload.work_title || "заказная работа"}`,
-            text: `Имя: ${payload.name}\nКонтакт: ${payload.contact}\nРабота: ${payload.work_title || "—"}\nБюджет: ${payload.budget || "—"}\nЯзык: ${payload.lang}\n\n${payload.message || ""}`,
+            subject: `AZart — новая заявка: ${payload.work_title || 'заказная работа'}`,
+            text: `Имя: ${payload.name}\nКонтакт: ${payload.contact}\nРабота: ${payload.work_title || '—'}\nБюджет: ${payload.budget || '—'}\nЯзык: ${payload.lang}\n\n${payload.message || ''}`,
           }),
         });
         emailStatus = res.status;
         if (!res.ok) {
-          email = "failed";
-          const errText = await res.text().catch(() => "");
-          console.log("resend failed", res.status, errText.slice(0, 500));
+          email = 'failed';
+          const errText = await res.text().catch(() => '');
+          console.log('resend failed', res.status, errText.slice(0, 500));
         } else {
-          email = "sent";
-          console.log("resend ok", res.status);
+          email = 'sent';
+          console.log('resend ok', res.status);
         }
       } catch (e) {
-        email = "failed";
-        console.log("resend error", String(e));
+        email = 'failed';
+        console.log('resend error', String(e));
       }
     }
     return new Response(JSON.stringify({ ok: true, email, email_status: emailStatus }), {
-      headers: { ...cors, "Content-Type": "application/json" },
+      headers: { ...cors, 'Content-Type': 'application/json' },
     });
   } catch (e) {
     return new Response(JSON.stringify({ error: String(e) }), {
       status: 500,
-      headers: { ...cors, "Content-Type": "application/json" },
+      headers: { ...cors, 'Content-Type': 'application/json' },
     });
   }
 });

@@ -1,10 +1,97 @@
-// AZart — иконки (чистый SVG, stroke = currentColor).
-// Вынесены из App.tsx: в файле нет логики и состояния, только отрисовка.
-export function IcoPalette(){ return (<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.4-.9 2.4-2.1 0-1.3-1.1-1.7-1.1-2.7 0-.8.7-1.4 1.6-1.4H16a4.6 4.6 0 0 0 4.6-4.6C20.6 6.1 16.8 3 12 3z"/><circle cx="7.6" cy="10.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="11" cy="7.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.2" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="8" cy="15.2" r="1.1" fill="currentColor" stroke="none"/></svg>); }
-
+// AZart icons (pure SVG, stroke = currentColor).
+// Extracted from App.tsx: this file contains no logic or state, only rendering.
+export function IcoPalette() {
+  return (
+    <svg
+      width="34"
+      height="34"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.4-.9 2.4-2.1 0-1.3-1.1-1.7-1.1-2.7 0-.8.7-1.4 1.6-1.4H16a4.6 4.6 0 0 0 4.6-4.6C20.6 6.1 16.8 3 12 3z" />
+      <circle cx="7.6" cy="10.6" r="1.1" fill="currentColor" stroke="none" />
+      <circle cx="11" cy="7.4" r="1.1" fill="currentColor" stroke="none" />
+      <circle cx="15.2" cy="9" r="1.1" fill="currentColor" stroke="none" />
+      <circle cx="8" cy="15.2" r="1.1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
 
 // Footer social icons (inline SVG, stroke = currentColor) - as in the demo footer.
-export function IcoYT(){ return (<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="M10.5 9.5l4.5 2.5-4.5 2.5z" fill="currentColor" stroke="none"/></svg>); }
-export function IcoFB(){ return (<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M13.5 20.5v-6.7h2.2l.35-2.6h-2.55V9.4c0-.75.25-1.3 1.35-1.3h1.45V5.8c-.25-.03-1.1-.1-2.1-.1-2.1 0-3.55 1.28-3.55 3.65v2.85H8v2.6h2.35v6.7z" fill="currentColor" stroke="none"/></svg>); }
-export function IcoTG(){ return (<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 3.5L10.5 13.5"/><path d="M21 3.5l-6.5 17-3.5-6.5L3.5 10z"/><path d="M10.5 13.5L14 20"/></svg>); }
-export function IcoMail(){ return (<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>); }
+export function IcoYT() {
+  return (
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="2.5" y="5.5" width="19" height="13" rx="3.5" />
+      <path d="M10.5 9.5l4.5 2.5-4.5 2.5z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+export function IcoFB() {
+  return (
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path
+        d="M13.5 20.5v-6.7h2.2l.35-2.6h-2.55V9.4c0-.75.25-1.3 1.35-1.3h1.45V5.8c-.25-.03-1.1-.1-2.1-.1-2.1 0-3.55 1.28-3.55 3.65v2.85H8v2.6h2.35v6.7z"
+        fill="currentColor"
+        stroke="none"
+      />
+    </svg>
+  );
+}
+export function IcoTG() {
+  return (
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M21 3.5L10.5 13.5" />
+      <path d="M21 3.5l-6.5 17-3.5-6.5L3.5 10z" />
+      <path d="M10.5 13.5L14 20" />
+    </svg>
+  );
+}
+export function IcoMail() {
+  return (
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path d="M3.5 7l8.5 6 8.5-6" />
+    </svg>
+  );
+}

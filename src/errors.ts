@@ -1,12 +1,12 @@
-// Единый способ сообщать об ошибках.
-// Было: разбросанные console.error/console.warn и alert(...) по хукам и api.
-// reportError — лог для разработчика (ошибки).
-// reportWarning — лог для разработчика (предупреждения, не ошибки).
-// notifyUser — сообщение пользователю (раньше alert напрямую).
-// errorMessage — безопасное извлечение текста из catch-переменной (было: err as Error).
-// httpStatusOf — код HTTP-ответа из ошибки Supabase Functions
-// (было: err as { context?: { status?: number } }) — через рантайм-сужаение, без каста.
-// В тестах (Node) window.alert нет — notifyUser молча ничего не делает.
+// Unified error-reporting utilities.
+// Previously, console.error/console.warn and alert(...) were scattered across hooks and APIs.
+// reportError — developer log for errors.
+// reportWarning — developer log for warnings, not errors.
+// notifyUser — message for the user (previously a direct alert call).
+// errorMessage — safely extract text from a catch variable (previously: err as Error).
+// httpStatusOf — HTTP response code from a Supabase Functions error
+// (previously: err as { context?: { status?: number } }), using runtime narrowing instead of a cast.
+// In Node tests, window.alert is unavailable, so notifyUser does nothing.
 export function reportError(error: unknown, context?: string): void {
   if (context) console.error(`[AZart] ${context}:`, error);
   else console.error('[AZart] error:', error);

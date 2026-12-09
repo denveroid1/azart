@@ -2,9 +2,9 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { GalleryClient } from './galleryApi.ts';
 import { unsafeCast } from './cast.ts';
 
-// import.meta.env есть только под Vite; под Node (npm test) его нет — тот же
-// TypeError при импорте, что был в turnstile.ts. typeof-гвард (см. turnstile.ts):
-// Vite при сборке статически подставляет объект env, под Node — undefined.
+// import.meta.env exists only under Vite; it is unavailable in Node (npm test), causing the same
+// import-time TypeError as in turnstile.ts. Use a typeof guard (see turnstile.ts):
+// Vite statically injects the env object during build; under Node it is undefined.
 const url =
   typeof import.meta.env === 'object'
     ? (import.meta.env.VITE_SUPABASE_URL as string | undefined)
@@ -19,9 +19,9 @@ const key =
 export const supabase: SupabaseClient | null = url && key ? createClient(url, key) : null;
 export const isSupabaseConfigured = supabase !== null;
 
-// Один каст на границе: проверка присваивания SupabaseClient -> GalleryClient
-// на каждом вызове galleryApi доводит tsc до TS2589 (глубокая рекурсия
-// generic-типов Postgrest). Кастуем один раз здесь, дальше хуки вызывают
-// galleryApi уже через gallery — на вызовах проверки совместимости нет.
-// gallery === null ровно тогда, когда supabase === null (DEMO-режим).
+// One cast at the boundary: checking SupabaseClient -> GalleryClient assignment
+// on every galleryApi call makes tsc fail with TS2589 (deep recursion
+// in Postgrest generic types). Cast once here; hooks then call
+// galleryApi through gallery, with no compatibility checks at each call.
+// gallery === null exactly when supabase === null (DEMO mode).
 export const gallery: GalleryClient | null = unsafeCast<GalleryClient | null>(supabase);

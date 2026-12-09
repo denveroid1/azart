@@ -1,58 +1,149 @@
-// Главная: hero, категории, последние работы. Вынесена из App.tsx (12.8).
-// «Последние работы»: 4 самых новых по created_at — latestWorks считает App.
+// Home page: hero, categories, latest works. Extracted from App.tsx (12.8).
+// "Latest works": the 4 newest by created_at; App computes latestWorks.
 import { CATS, catName, catDesc, workTitle, workDesc, T } from '../i18n.ts';
 import { sortedByOrder } from '../sort.ts';
 import type { Lang, PageId, Work } from '../types.ts';
 import LoadImg from '../LoadImg.tsx';
 
 type HomePageProps = {
-  t: (typeof T)[Lang]; lang: Lang; publicWorks: Work[]; latestWorks: Work[];
-  heroWork: Work | undefined; onGoTo: (p: PageId) => void; onOpenWork: (w: Work) => void;
+  t: (typeof T)[Lang];
+  lang: Lang;
+  publicWorks: Work[];
+  latestWorks: Work[];
+  heroWork: Work | undefined;
+  onGoTo: (p: PageId) => void;
+  onOpenWork: (w: Work) => void;
 };
 
-export default function HomePage({ t, lang, publicWorks, latestWorks, heroWork, onGoTo, onOpenWork }: HomePageProps){
+export default function HomePage({
+  t,
+  lang,
+  publicWorks,
+  latestWorks,
+  heroWork,
+  onGoTo,
+  onOpenWork,
+}: HomePageProps) {
   return (
     <>
       <section className="heroDemo">
         <div className="heroLeft">
           <div className="heroBadge">{t.heroBadge}</div>
-          <h1>{t.heroTitleA}<em>{t.heroTitleEm}</em></h1><div className="heroRule"></div>
+          <h1>
+            {t.heroTitleA}
+            <em>{t.heroTitleEm}</em>
+          </h1>
+          <div className="heroRule"></div>
           <p className="heroSub">{t.heroSub}</p>
           <p className="heroSub heroSub2">{t.heroSub2}</p>
           <div className="heroBtns">
-            <button className="btnDark" onClick={() => onGoTo('paintings')}>{t.viewGallery} →</button>
-            <button className="btnLight" onClick={() => onGoTo('order')}>{t.orderWork}</button>
+            <button className="btnDark" onClick={() => onGoTo('paintings')}>
+              {t.viewGallery} →
+            </button>
+            <button className="btnLight" onClick={() => onGoTo('order')}>
+              {t.orderWork}
+            </button>
           </div>
           <div className="heroStats">
-            <div><b>{publicWorks.length}</b><span>{t.worksInGallery}</span></div>
-            <div><b>{CATS.length}</b><span>{t.statsDirs}</span></div>
-            <div><b>1</b><span>{t.statsUnique}</span></div>
+            <div>
+              <b>{publicWorks.length}</b>
+              <span>{t.worksInGallery}</span>
+            </div>
+            <div>
+              <b>{CATS.length}</b>
+              <span>{t.statsDirs}</span>
+            </div>
+            <div>
+              <b>1</b>
+              <span>{t.statsUnique}</span>
+            </div>
           </div>
         </div>
         <div className="heroRight">
           {heroWork ? (
-            <div className="heroCard" role="button" tabIndex={0} onKeyDown={e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); onOpenWork(heroWork); } }} onClick={() => onOpenWork(heroWork)}>
-              <LoadImg alt={workTitle(heroWork, lang)} src={heroWork.image_url || heroWork.thumb_url} priority /><span className="cardArrow" aria-hidden="true">↗</span>
-              <div className="heroCardInfo"><b>«{workTitle(heroWork, lang)}»</b>{workDesc(heroWork, lang) && <span className="heroDesc">{workDesc(heroWork, lang)}</span>}<div className="cardPrice">{heroWork.price ? <span>{heroWork.price}</span> : heroWork.status === 'sold' ? <span className="cardStatusBottom sold">{t.sold}</span> : <span>{t.priceRequest}</span>}</div></div>
+            <div
+              className="heroCard"
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onOpenWork(heroWork);
+                }
+              }}
+              onClick={() => onOpenWork(heroWork)}
+            >
+              <LoadImg
+                alt={workTitle(heroWork, lang)}
+                src={heroWork.image_url || heroWork.thumb_url}
+                priority
+              />
+              <span className="cardArrow" aria-hidden="true">
+                ↗
+              </span>
+              <div className="heroCardInfo">
+                <b>«{workTitle(heroWork, lang)}»</b>
+                {workDesc(heroWork, lang) && (
+                  <span className="heroDesc">{workDesc(heroWork, lang)}</span>
+                )}
+                <div className="cardPrice">
+                  {heroWork.price ? (
+                    <span>{heroWork.price}</span>
+                  ) : heroWork.status === 'sold' ? (
+                    <span className="cardStatusBottom sold">{t.sold}</span>
+                  ) : (
+                    <span>{t.priceRequest}</span>
+                  )}
+                </div>
+              </div>
             </div>
-          ) : (<div className="heroCard heroCardEmpty"><span>AZart</span></div>)}
+          ) : (
+            <div className="heroCard heroCardEmpty">
+              <span>AZart</span>
+            </div>
+          )}
         </div>
       </section>
-      <div className="catsHead"><h2>{t.galleryTitle}</h2><div className="catRule"></div><p className="catSub">{t.categoryIntro}</p></div>
+      <div className="catsHead">
+        <h2>{t.galleryTitle}</h2>
+        <div className="catRule"></div>
+        <p className="catSub">{t.categoryIntro}</p>
+      </div>
       <section className="cats">
-        {CATS.map(c => {
-          const list = sortedByOrder(publicWorks.filter(w => w.category === c.id));
-          const first = list.find(w => w.is_category_main) ?? list[0];
+        {CATS.map((c) => {
+          const list = sortedByOrder(publicWorks.filter((w) => w.category === c.id));
+          const first = list.find((w) => w.is_category_main) ?? list[0];
           return (
-            <div key={c.id} className="catCard" role="button" tabIndex={0} onKeyDown={e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); onGoTo(c.id); } }} onClick={() => onGoTo(c.id)}>
+            <div
+              key={c.id}
+              className="catCard"
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onGoTo(c.id);
+                }
+              }}
+              onClick={() => onGoTo(c.id)}
+            >
               <div className="catImg">
-                {first?.thumb_url || first?.image_url ? <LoadImg alt={catName(c, lang)} src={first.thumb_url || first.image_url} /> : <div className="noimg">{catName(c, lang)}</div>}
-                <span className="catArrow" aria-hidden="true">↗</span>
+                {first?.thumb_url || first?.image_url ? (
+                  <LoadImg alt={catName(c, lang)} src={first.thumb_url || first.image_url} />
+                ) : (
+                  <div className="noimg">{catName(c, lang)}</div>
+                )}
+                <span className="catArrow" aria-hidden="true">
+                  ↗
+                </span>
               </div>
               <div className="catBody">
-                  <div className="catTitleRow"><h3>{catName(c, lang)}</h3><span>{t.worksCount(list.length)}</span></div>
-                  <p>{catDesc(c, lang)}</p>
+                <div className="catTitleRow">
+                  <h3>{catName(c, lang)}</h3>
+                  <span>{t.worksCount(list.length)}</span>
                 </div>
+                <p>{catDesc(c, lang)}</p>
+              </div>
             </div>
           );
         })}
@@ -60,16 +151,45 @@ export default function HomePage({ t, lang, publicWorks, latestWorks, heroWork, 
       <div className="featuredHead">
         <h2>{t.featuredTitle}</h2>
         <div className="catRule"></div>
-        <div className="featuredSubRow"><p>{t.featuredSub}</p><button className="btnLight" onClick={() => onGoTo('paintings')}>{t.allWorks} →</button></div>
+        <div className="featuredSubRow">
+          <p>{t.featuredSub}</p>
+          <button className="btnLight" onClick={() => onGoTo('paintings')}>
+            {t.allWorks} →
+          </button>
+        </div>
       </div>
       <main className="grid">
-        {latestWorks.map(w => (
-          <article key={w.id} className="card" role="button" tabIndex={0} onKeyDown={e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); onOpenWork(w); } }} onClick={() => onOpenWork(w)}>
-            {w.thumb_url || w.image_url ? <LoadImg alt={workTitle(w, lang)} src={w.thumb_url || w.image_url} /> : <div className="noimg">{workTitle(w, lang)}</div>}
+        {latestWorks.map((w) => (
+          <article
+            key={w.id}
+            className="card"
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onOpenWork(w);
+              }
+            }}
+            onClick={() => onOpenWork(w)}
+          >
+            {w.thumb_url || w.image_url ? (
+              <LoadImg alt={workTitle(w, lang)} src={w.thumb_url || w.image_url} />
+            ) : (
+              <div className="noimg">{workTitle(w, lang)}</div>
+            )}
             <div className="cardBody">
               <h3>{workTitle(w, lang)}</h3>
               {workDesc(w, lang) && <p>{workDesc(w, lang)}</p>}
-              <div className="cardPrice">{w.price ? <span>{w.price}</span> : w.status === 'sold' ? <span className="cardStatusBottom sold">{t.sold}</span> : <span>{t.priceRequest}</span>}</div>
+              <div className="cardPrice">
+                {w.price ? (
+                  <span>{w.price}</span>
+                ) : w.status === 'sold' ? (
+                  <span className="cardStatusBottom sold">{t.sold}</span>
+                ) : (
+                  <span>{t.priceRequest}</span>
+                )}
+              </div>
             </div>
           </article>
         ))}
