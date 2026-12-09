@@ -2,6 +2,19 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 12.11.1 — Admin failure handling, reorder rollback fix, CI, and remaining translation
+
+- **Admin actions keep their state when they fail:** `handleDelete`, `handleBulkDelete` and the order delete handlers now return a boolean. Confirmation dialogs, the selection, and the open order details are closed or cleared only after the action succeeds (previously they were closed and cleared even when the database call had failed, so the failed action looked as if it had worked).
+- **Order read state:** opening an order marks it read only after the database confirms the update, and shows an error otherwise.
+- **Reorder rollback:** a failed reorder request left the new, unsaved order on screen while the database kept the old one. The rollback rebuilt the list in the confirmed order, but `renumberOrder` re-sorted it by the unconfirmed `sort_order` values it still carried. The new pure helper `restoreOrder(works, ids)` renumbers by position in the confirmed list; covered by tests, including the regression and works missing from the list.
+- **`describe-artwork`:** the request body limit is enforced while streaming (shared `readJsonBody`), so it also applies to chunked requests without `Content-Length`; valid JSON that is not an object returns `bad_image` instead of failing with a 500. Added a malformed-JSON test for `readJsonBody`.
+- **CI:** installs with `npm ci` and the npm cache (the lockfile is committed) and runs `format:check`.
+- **Dimension unit in the work card:** `WorkDetailModal` showed a hardcoded " см" even in the English interface; it now uses the new `unitCm` i18n key ("см" / "cm"). Added `i18n.test.ts` (RU and EN define the same keys, types and non-empty values) and an ESLint rule that rejects Cyrillic text written directly in JSX, so the same mistake fails the lint step.
+- **`index.html`:** removed the duplicate `<meta name="description">` (the second one carried an invalid `lang` attribute); the page keeps the English description that matches `<html lang="en">` and the English `og:` tags.
+- **Translation:** the remaining Russian developer-facing text is now English — messages of `check-release`, `check-csp-host` and `release.sh`, CSS, test and config comments, and log/diagnostic strings in `workUpload` and `describe-artwork`. Product text is unchanged: the Russian/English interface, emails to the artist, the customer reply template, the Gemini prompt, demo data, and test data.
+- **Housekeeping:** corrected the keyboard-navigation comments in `WorkDetailModal`; added `.clineignore`.
+- No database or SQL changes are required.
+
 ## 12.11.0 — Reliability, formatting, and technical improvements
 
 - **Consistent formatting:** Applied Prettier formatting across the project and added the `format:check` verification script.
