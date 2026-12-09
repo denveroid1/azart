@@ -49,7 +49,10 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
   async function handleMarkOrderRead(id: string): Promise<boolean> {
     // Opening the detail window marks the order read only after the database confirms the update.
     if (isSupabaseConfigured && supabase) {
-      const { error } = await supabase.from('order_requests').update({ is_read: true }).eq('id', id);
+      const { error } = await supabase
+        .from('order_requests')
+        .update({ is_read: true })
+        .eq('id', id);
       if (error) {
         notifyUser(t.orderMarkReadFailed + error.message);
         return false;
