@@ -9,10 +9,8 @@ import './WorkDetailModal.css';
 
 // WorkDetailModal: the opened work card, demo layout.
 // Up to 3 photos per work — a carousel INSIDE the detail card: arrows, dots,
-// thumbnails, swipe, and ← / → keyboard navigation (cycles through photos).
-// Work navigation moved to the bottom of the card (workNavRow); keyboard handling follows the photo logic.
-// Usability regression: the arrows must navigate the ENTIRE gallery, as before.
-// Therefore: plain ←/→ changes works; Shift+←/→ changes photos within a work.
+// thumbnails, and swipe. Keyboard arrows change photos when multiple photos exist;
+// with one photo, they navigate between works. Shift+←/→ is reserved for photo navigation.
 // Dimensions use one line, e.g. "↔ 60 × ↕ 40 × ↗ 4 cm", with a title tooltip on each arrow.
 // Props: work, t, lang, index, total (in its category), onPrev, onNext, onClose, onWant.
 export interface WorkDetailModalProps {
@@ -55,8 +53,8 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
   useEffect(() => {
     if (!work) return;
     const onKey = (e: KeyboardEvent) => {
-      // Arrows navigate whichever item is currently active: with multiple photos,
-      // they change photos within the work; with one photo, they change works (like swipe). Shift+←/→ always changes photos.
+      // Plain arrows mirror swipe: with multiple photos they change photos; with one photo they change works.
+      // Shift+←/→ forces photo navigation and does nothing when the work has only one photo.
       if (e.key === 'ArrowLeft') {
         if (e.shiftKey || photos.length > 1) goPhoto(-1);
         else onPrev();
