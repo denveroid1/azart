@@ -4,8 +4,7 @@ import type { Texts } from '../i18n.ts';
 // Bulk order actions, extracted from OrdersTab (12.10).
 // Owns its state: bulk-delete confirmation, deletion,
 // and mark-as-read. The parent passes only counters and actions
-// (auth.*); selection is cleared in its own onBulkDelete, as before:
-// after bulk deletion, OrdersTab cleared the selection.
+// (auth.*); the parent clears selection only after the delete action succeeds.
 // The confirmation must be visible where the action was triggered: when it appears,
 // scroll to it (the effect was moved here from OrdersTab).
 export default function OrderBulkBar({
