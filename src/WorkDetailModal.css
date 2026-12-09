@@ -1,24 +1,4 @@
-:root {
-  --bg: #faf6ef;
-  --white: #ffffff;
-  --ink: #1e2a3a;
-  --navy: #1e2f56;
-  --brand: #e62e1b;
-  --terracotta: #b85c3a;
-  --line: #e8ddd0;
-  --line-2: #e3ddd0;
-  --muted: #6b7a8a;
-  --muted-2: #7a8a9a;
-  --text-soft: #5b6b7d;
-  --sand: #efe8db;
-  --sand-border: #d8cfc0;
-  --danger: #b3261e;
-  --green: #1a7f4b;
-  --yt-red: #cc0000;
-  --white-alpha-092: rgba(255, 255, 255, 0.92);
-  --black-alpha-018: rgba(0, 0, 0, 0.18);
-  --black-alpha-055: rgba(0, 0, 0, 0.55);
-}
+
 .statusAvailable {
   color: var(--green);
   font-weight: 700;
@@ -294,7 +274,7 @@
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: var(--sand-border);
+  background: var(--sand-border-soft);
   cursor: pointer;
   transition: width 0.25s;
 }
