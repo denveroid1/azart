@@ -32,8 +32,8 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
     setOpenOrder(o);
     if (!o.is_read) auth.handleMarkOrderRead(String(o.id));
   }
-  // Live order for the detail window: App state updates is_read after opening,
-  // Otherwise, the snapshot in openOrder would keep showing "New".
+  // Live order for the detail window: use the latest auth state after a successful
+  // mark-as-read update; otherwise, the snapshot in openOrder would keep showing "New".
   const liveOpenOrder = openOrder
     ? (orders.find((o) => String(o.id) === String(openOrder.id)) ?? openOrder)
     : null;
