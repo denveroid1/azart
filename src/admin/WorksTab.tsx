@@ -132,10 +132,10 @@ export default function WorksTab({ t, lang, worksApi, editor }: WorksTabProps) {
             onClick={async () => {
               setSingleDeleting(true);
               try {
-                await worksApi.handleDelete(pendingDelete);
+                const deleted = await worksApi.handleDelete(pendingDelete);
+                if (deleted) setPendingDelete(null);
               } finally {
                 setSingleDeleting(false);
-                setPendingDelete(null);
               }
             }}
           >
@@ -277,11 +277,13 @@ export default function WorksTab({ t, lang, worksApi, editor }: WorksTabProps) {
             onClick={async () => {
               setBulkDeleting(true);
               try {
-                await worksApi.handleBulkDelete(selectedIds);
+                const deleted = await worksApi.handleBulkDelete(selectedIds);
+                if (deleted) {
+                  setSelectedIds(new Set());
+                  setPendingBulk(false);
+                }
               } finally {
                 setBulkDeleting(false);
-                setSelectedIds(new Set());
-                setPendingBulk(false);
               }
             }}
           >
