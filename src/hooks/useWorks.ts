@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Lang, Work } from '../types.ts';
 import { supabase, isSupabaseConfigured, gallery } from '../supabaseClient.ts';
-import { sortedByOrder, swapOrder, moveItem, renumberOrder } from '../sort.ts';
+import { sortedByOrder, swapOrder, moveItem, renumberOrder, restoreOrder } from '../sort.ts';
 import { workTitle } from '../i18n.ts';
 import {
   loadWorks,
@@ -153,17 +153,7 @@ export function useWorks({
       // Restore the last database-confirmed order only for the latest failed request.
       // This also handles a preceding queued request that failed.
       if (seq === persistSeq.current) {
-        setWorks((current) => {
-          const byId = new Map(current.map((work) => [work.id, work]));
-          const restored = (persistedOrder.current ?? [])
-            .map((id) => byId.get(id))
-            .filter((work): work is Work => Boolean(work));
-          const restoredIds = new Set(restored.map((work) => work.id));
-          return renumberOrder([
-            ...restored,
-            ...current.filter((work) => !restoredIds.has(work.id)),
-          ]);
-        });
+        setWorks((current) => restoreOrder(current, persistedOrder.current ?? []));
         notifyUser(t.saveFailed);
       }
     });

@@ -49,3 +49,28 @@ export function moveItem(works: Work[], id: string | number, dir: number): Work[
   if (!swap) return works;
   return swapOrder(works, id, swap.id);
 }
+
+// Rebuilds the visual order from a list of ids (first id = top of the list) and renumbers
+// sort_order by POSITION in that list. renumberOrder cannot do this: it sorts by the
+// sort_order the objects already carry, so objects holding unconfirmed values (for example
+// after a failed save) would keep the wrong order instead of being rolled back.
+// Works missing from `ids` (for example added after the last load) go after the listed ones,
+// keeping their current relative order. Unknown and duplicate ids are ignored.
+export function restoreOrder(works: Work[], ids: Array<string | number>): Work[] {
+  const byId = new Map(works.map((w) => [String(w.id), w]));
+  const seen = new Set<string>();
+  const listed: Work[] = [];
+  for (const id of ids) {
+    const key = String(id);
+    const w = byId.get(key);
+    if (w && !seen.has(key)) {
+      seen.add(key);
+      listed.push(w);
+    }
+  }
+  const rest = sortedByOrder(works.filter((w) => !seen.has(String(w.id))));
+  const ordered = [...listed, ...rest];
+  const n = ordered.length;
+  const orderOf = new Map(ordered.map((w, i) => [String(w.id), (n - i) * 10]));
+  return works.map((w) => ({ ...w, sort_order: orderOf.get(String(w.id)) ?? w.sort_order ?? 0 }));
+}

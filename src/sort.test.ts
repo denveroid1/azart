@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sortedByOrder, swapOrder, moveItem, renumberOrder } from './sort.ts';
+import { sortedByOrder, swapOrder, moveItem, renumberOrder, restoreOrder } from './sort.ts';
 import type { Work } from './types.ts';
 
 const mk = (id: string, cat: Work['category'], order: number): Work => ({
@@ -85,4 +85,61 @@ test('renumberOrder assigns distinct values in visual order', () => {
     ['a', 'b', 'c'],
   );
   assert.equal(new Set(out.map((w) => w.sort_order)).size, 3);
+});
+
+const idsOf = (arr: Work[]): string[] => sortedByOrder(arr).map((w) => String(w.id));
+
+test('restoreOrder: rolls back a failed reorder to the confirmed order (regression)', () => {
+  // The database confirmed a, b, c. The user swapped a and b, the save failed.
+  const confirmed = [mk('a', 'paintings', 30), mk('b', 'paintings', 20), mk('c', 'paintings', 10)];
+  const confirmedIds = idsOf(confirmed);
+  const current = renumberOrder(swapOrder(confirmed, 'a', 'b'));
+  assert.deepEqual(idsOf(current), ['b', 'a', 'c']);
+
+  // renumberOrder alone does NOT roll back: it re-sorts by the unconfirmed sort_order values.
+  const byRenumber = renumberOrder(confirmedIds.map((id) => current.find((w) => w.id === id)!));
+  assert.deepEqual(idsOf(byRenumber), ['b', 'a', 'c']);
+
+  const restored = restoreOrder(current, confirmedIds);
+  assert.deepEqual(idsOf(restored), ['a', 'b', 'c']);
+  assert.deepEqual(
+    ['a', 'b', 'c'].map((id) => orderOf(restored, id)),
+    [30, 20, 10],
+  );
+});
+
+test('restoreOrder: works across categories, positions and other fields are preserved', () => {
+  const current = [
+    { ...mk('x', 'stones', 5), title_ru: 'Stone' },
+    mk('a', 'paintings', 10),
+    mk('b', 'paintings', 20),
+  ];
+  const restored = restoreOrder(current, ['a', 'x', 'b']);
+  assert.deepEqual(
+    restored.map((w) => w.id),
+    ['x', 'a', 'b'],
+    'array position is unchanged, only sort_order is rewritten',
+  );
+  assert.deepEqual(idsOf(restored), ['a', 'x', 'b']);
+  assert.equal(restored[0].title_ru, 'Stone');
+  assert.equal(current[0].sort_order, 5, 'the input is not mutated');
+});
+
+test('restoreOrder: works missing from the list go after the listed ones', () => {
+  // d was added after the last confirmed order was loaded; e is newer still.
+  const current = [
+    mk('a', 'paintings', 10),
+    mk('b', 'paintings', 20),
+    mk('d', 'paintings', 50),
+    mk('e', 'paintings', 40),
+  ];
+  const restored = restoreOrder(current, ['a', 'b']);
+  assert.deepEqual(idsOf(restored), ['a', 'b', 'd', 'e']);
+});
+
+test('restoreOrder: unknown and duplicate ids are ignored, an empty list keeps the current order', () => {
+  const current = [mk('a', 'paintings', 10), mk('b', 'paintings', 20), mk('c', 'paintings', 30)];
+  assert.deepEqual(idsOf(restoreOrder(current, ['ghost', 'a', 'a', 'b', 'c'])), ['a', 'b', 'c']);
+  assert.deepEqual(idsOf(restoreOrder(current, [])), ['c', 'b', 'a']);
+  assert.deepEqual(restoreOrder([], ['a']), []);
 });
