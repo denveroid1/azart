@@ -46,15 +46,19 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
     if (adminOpen && isAdminUser) loadOrders();
   }, [adminOpen, isAdminUser, loadOrders]);
 
-  async function handleMarkOrderRead(id: string) {
-    // Opening the detail window = read. Local state updates immediately;
-    // the DB write is best-effort (column appears after supabase.sql rerun).
+  async function handleMarkOrderRead(id: string): Promise<boolean> {
+    // Opening the detail window marks the order read only after the database confirms the update.
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase.from('order_requests').update({ is_read: true }).eq('id', id);
+      if (error) {
+        notifyUser(t.orderMarkReadFailed + error.message);
+        return false;
+      }
+    }
     setOrders((prev) =>
       prev.map((o) => (String(o.id) === String(id) ? { ...o, is_read: true } : o)),
     );
-    if (isSupabaseConfigured && supabase) {
-      await supabase.from('order_requests').update({ is_read: true }).eq('id', id);
-    }
+    return true;
   }
 
   async function handleBulkDeleteOrders(ids: Set<string>) {
@@ -63,10 +67,11 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
       const { error } = await supabase.from('order_requests').delete().in('id', list);
       if (error) {
         notifyUser(t.orderDeleteFailed + error.message);
-        return;
+        return false;
       }
     }
     setOrders((prev) => prev.filter((o) => !list.includes(String(o.id))));
+    return true;
   }
 
   async function handleBulkMarkOrdersRead(ids: Set<string>) {
@@ -78,12 +83,13 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
         .in('id', list);
       if (error) {
         notifyUser(t.orderMarkReadFailed + error.message);
-        return;
+        return false;
       }
     }
     setOrders((prev) =>
       prev.map((o) => (list.includes(String(o.id)) ? { ...o, is_read: true } : o)),
     );
+    return true;
   }
 
   async function handleDeleteOrder(id: string) {
@@ -91,10 +97,11 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
       const { error } = await supabase.from('order_requests').delete().eq('id', id);
       if (error) {
         notifyUser(t.orderDeleteFailed + error.message);
-        return;
+        return false;
       }
     }
     setOrders((prev) => prev.filter((o) => String(o.id) !== String(id)));
+    return true;
   }
 
   useEffect(() => {
