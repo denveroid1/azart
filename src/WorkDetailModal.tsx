@@ -196,7 +196,7 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
                 </span>
               </Fragment>
             ))}
-            <span className="workDetailDimUnit"> см</span>
+            <span className="workDetailDimUnit"> {t.unitCm}</span>
           </div>
         )}
         {workDesc(work, lang) && <p className="workDetailDesc">{workDesc(work, lang)}</p>}
