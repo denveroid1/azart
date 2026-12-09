@@ -103,14 +103,15 @@ export function useWorks({
       const { error } = await deleteWork(gallery, w);
       if (error) {
         notifyUser(t.deleteFailed + error.message);
-        return;
+        return false;
       }
     }
     setWorks((prev) => prev.filter((x) => x.id !== w.id));
+    return true;
   }
 
   async function handleBulkDelete(selectedIds: Set<string>) {
-    if (!selectedIds || selectedIds.size === 0) return;
+    if (!selectedIds || selectedIds.size === 0) return false;
     // Confirmation is shown by AdminPanel (visible bar). No confirm() here - no double prompt.
     const toDelete = works.filter((w) => selectedIds.has(String(w.id)));
     if (isSupabaseConfigured && supabase && gallery) {
@@ -119,10 +120,11 @@ export function useWorks({
       const { error } = await deleteWorks(gallery, toDelete);
       if (error) {
         notifyUser(t.deleteFailed + toDelete.map((w) => workTitle(w, lang)).join(', '));
-        return;
+        return false;
       }
     }
     setWorks((prev) => prev.filter((x) => !selectedIds.has(String(x.id))));
+    return true;
   }
 
   async function persistOrder(next: Work[]) {
