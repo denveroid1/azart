@@ -1,7 +1,5 @@
 # AZart CI: the same checks developers run locally.
 # Runs on every push to main and every pull request.
-# Formatting (npm run format:check) is intentionally excluded here as a separate step,
-# deferred (see CHANGELOG). To enable it, add `npm run format:check` to the checks job.
 name: CI
 
 on:
@@ -26,17 +24,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # Node 22: tests run with --experimental-strip-types (engines: >=22.6).
-      # npm caching is disabled: it requires package-lock.json, which is not in this repository.
+      # package-lock.json is committed (check-release requires it), so installs use `npm ci`
+      # and the npm cache is keyed by the lockfile.
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund
-          else
-            npm install --no-audit --no-fund
-          fi
+        run: npm ci --no-audit --no-fund
+      - name: Formatting (Prettier)
+        run: npm run format:check
       - name: Typecheck (tsc)
         run: npm run typecheck
       - name: ESLint
@@ -79,5 +76,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
+          cache: npm
+      - run: npm ci --no-audit --no-fund
       - run: npm audit --omit=dev
