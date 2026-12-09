@@ -1,6 +1,6 @@
 -- AZart — Supabase SQL. The ONLY canonical SQL file in the project.
 -- Run the entire file in Supabase -> SQL Editor -> Run. Safe to run repeatedly (idempotent).
--- Проект: https://giepcxbhvbeeksaclgbd.supabase.co
+-- Project: https://giepcxbhvbeeksaclgbd.supabase.co
 --
 -- SETUP ORDER:
 -- 1. Supabase -> Authentication -> Sign-in / Providers -> Email: turn off "Allow new users to sign up".

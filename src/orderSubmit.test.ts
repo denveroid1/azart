@@ -24,7 +24,7 @@ const FORM: OrderFormState = {
   budget: '100',
 };
 
-// Счётчик ключей: makeKey вызывается ровно тогда, когда нужен НОВЫЙ ключ.
+// Key counter: makeKey is called exactly when a NEW key is needed.
 function makeKeys() {
   let n = 0;
   return { make: () => 'key-' + ++n, calls: () => n };
@@ -60,9 +60,9 @@ function recorder(respond: (n: number) => { data: unknown; error: unknown } | Er
 }
 
 const OK = { data: { ok: true, order_id: 'o1' }, error: null };
-// Так supabase-js сообщает о сетевом сбое: ошибка без context.status (нет HTTP-ответа).
+// This is how supabase-js reports a network failure: an error without context.status (no HTTP response).
 const fetchFailure = () => ({ data: null, error: new Error('Failed to fetch') });
-// FunctionsHttpError: код ответа лежит в error.context.status.
+// FunctionsHttpError: the response code is in error.context.status.
 const httpFailure = (status: number, message = 'Edge Function returned a non-2xx status code') => ({
   data: null,
   error: Object.assign(new Error(message), { context: { status } }),
@@ -128,9 +128,9 @@ test('custom work and unknown work: label and work_id', async () => {
   );
   assert.equal(r.calls[0].body.work_title, 'Своя работа');
   assert.equal(r.calls[0].body.work_id, null);
-  assert.equal(r.calls[0].body.turnstile_token, undefined); // без капчи токена в теле нет
+  assert.equal(r.calls[0].body.turnstile_token, undefined); // without a captcha there is no token in the body
 
-  // Работа пропала из списка (скрыли, пока форма была открыта): берём название, сохранённое в форме.
+  // The work disappeared from the list (hidden while the form was open): use the title saved in the form.
   await submitOrderRequest(
     input({ invoke: r.invoke, order: { ...FORM, workId: 'gone', work: 'Старое имя' } }),
   );
@@ -142,14 +142,14 @@ test('network response lost: retrying the same form sends THE SAME key; after su
   const keys = makeKeys();
   const r = recorder((n) => (n === 1 ? fetchFailure() : OK));
 
-  // Попытка 1: сервер мог сохранить заявку, но ответ не дошёл.
+  // Attempt 1: the server may have saved the order, but the response never arrived.
   const first = await submitOrderRequest(input({ invoke: r.invoke, makeKey: keys.make }));
   assert.equal(first.kind, 'mailto');
   assert.ok(first.kind === 'mailto' && first.why === 'functionDown');
   assert.ok(first.kind === 'mailto' && first.resetCaptcha === true);
   assert.deepEqual(first.keyState, { key: 'key-1', snapshot: JSON.stringify(FORM) });
 
-  // Попытка 2: хук передал сохранённый keyState — ключ тот же, новый не создаётся.
+  // Attempt 2: the hook passes the stored keyState — same key, no new key is created.
   const second = await submitOrderRequest(
     input({ invoke: r.invoke, makeKey: keys.make, keyState: first.keyState }),
   );
@@ -158,7 +158,7 @@ test('network response lost: retrying the same form sends THE SAME key; after su
   assert.equal(r.calls[1].body.idempotency_key, 'key-1');
   assert.equal(keys.calls(), 1);
 
-  // Успех сбросил ключ: следующая заявка (даже с той же формой) получит новый.
+  // Success cleared the key: the next order (even with the same form) gets a new one.
   assert.ok(second.kind === 'sent' && second.keyState === null);
   await submitOrderRequest(
     input({ invoke: r.invoke, makeKey: keys.make, keyState: second.keyState }),
@@ -254,8 +254,8 @@ test('server accepts the key: both makeOrderKey variants pass the real parseIdem
   const fallback = makeOrderKey({});
   assert.equal(parseIdempotencyKey(withUuid), withUuid);
   assert.equal(parseIdempotencyKey(fallback), fallback);
-  assert.notEqual(makeOrderKey({}), makeOrderKey({})); // запасной вариант тоже не повторяется
-  assert.ok(parseIdempotencyKey(makeOrderKey()) !== null); // реальный crypto из Node
+  assert.notEqual(makeOrderKey({}), makeOrderKey({})); // the fallback never repeats either
+  assert.ok(parseIdempotencyKey(makeOrderKey()) !== null); // the real crypto from Node
 });
 
 test('EMPTY_ORDER is a blank custom work; fields satisfy OrderFormState', () => {

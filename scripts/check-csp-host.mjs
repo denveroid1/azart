@@ -23,7 +23,7 @@ if (!raw) {
 }
 if (!raw) {
   console.warn(
-    '[check-csp-host] VITE_SUPABASE_URL не задан ни в окружении, ни в .env-файлах — проверка пропущена',
+    '[check-csp-host] VITE_SUPABASE_URL is not set in the environment or in .env files — check skipped',
   );
   process.exit(0);
 }
@@ -31,7 +31,7 @@ let origin;
 try {
   origin = new URL(raw).origin;
 } catch {
-  console.error(`[check-csp-host] VITE_SUPABASE_URL не URL: ${raw}`);
+  console.error(`[check-csp-host] VITE_SUPABASE_URL is not a valid URL: ${raw}`);
   process.exit(1);
 }
 const headers = readFileSync(join(root, 'public', '_headers'), 'utf8');

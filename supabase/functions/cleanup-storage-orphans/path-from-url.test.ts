@@ -1,4 +1,4 @@
-// Deno-тесты pathFromUrl: `deno test supabase/functions/cleanup-storage-orphans/`
+// Deno tests for pathFromUrl: `deno test supabase/functions/cleanup-storage-orphans/`
 import { assertEquals } from 'jsr:@std/assert';
 import { pathFromUrl } from './path-from-url.ts';
 const BASE = 'https://xyz.supabase.co/storage/v1/object/public/paintings/';

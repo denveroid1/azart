@@ -87,7 +87,7 @@ export default function Modal(props: ModalProps) {
       box.removeEventListener('keydown', onKey);
       window.removeEventListener('keydown', onEscapeKey, true);
       const opener = openerRef.current;
-      openerRef.current = null; // чтобы следующее открытие запомнило нового opener
+      openerRef.current = null; // so the next open remembers the new opener
       if (opener instanceof HTMLElement && document.contains(opener))
         opener.focus({ preventScroll: true });
       openModalCount = Math.max(0, openModalCount - 1);

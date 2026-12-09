@@ -12,7 +12,7 @@
 //
 // Deploy (requires Supabase CLI + supabase link):
 // supabase functions deploy send-order-email
-// supabase secrets set RESEND_API_KEY=<ключ из resend.com> ADMIN_EMAIL=azartannazubar@gmail.com TURNSTILE_SECRET=<секрет из Cloudflare> TURNSTILE_REQUIRED=true
+// supabase secrets set RESEND_API_KEY=<key from resend.com> ADMIN_EMAIL=azartannazubar@gmail.com TURNSTILE_SECRET=<secret from Cloudflare> TURNSTILE_REQUIRED=true
 // Without RESEND_API_KEY, no email is sent, but the order is still saved (email: 'skipped').
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';

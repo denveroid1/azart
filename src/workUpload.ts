@@ -117,7 +117,10 @@ export async function uploadWorkPhotos(input: WorkUploadInput): Promise<WorkUplo
         try {
           await removePaintingFiles(client, toRemove);
         } catch (removeErr) {
-          reportWarning('uploadWorkPhotos: старые файлы не удалены, их подберёт крон', removeErr);
+          reportWarning(
+            'uploadWorkPhotos: old files were not removed; the cron job will pick them up',
+            removeErr,
+          );
         }
       }
     }

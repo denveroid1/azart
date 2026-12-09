@@ -1,4 +1,4 @@
-// Deno-тесты extractJson: `deno test supabase/functions/describe-artwork/`
+// Deno tests for extractJson: `deno test supabase/functions/describe-artwork/`
 import { assertEquals } from 'jsr:@std/assert';
 import { extractJson } from './extract-json.ts';
 Deno.test('extractJson: plain JSON is returned unchanged', () => {

@@ -16,11 +16,11 @@
 .workDetailOverlay {
   z-index: 110;
 }
-/* У бокса ОБЯЗАТЕЛЬНО определённая height, а не только max-height.
-   Без неё цепочка высот не разрешается: img{height:100%} от неопределённой высоты
-   считается как auto, картинка встаёт в полный интринсик-размер, медиаблок сжимается
-   флексом, а overflow:hidden обрезает картинку сверху/снизу — выглядит как cover,
-   хотя стоит contain. С определённой height contain работает, картина видна целиком. */
+/* The box MUST have a definite height, not only max-height.
+   Without it the chain of heights does not resolve: img{height:100%} of an indefinite height
+   is treated as auto, the image takes its full intrinsic size, flex shrinks the media block,
+   and overflow:hidden crops the image top and bottom — it looks like cover even though
+   contain is set. With a definite height, contain works and the whole picture is visible. */
 .modalBox.workDetailBox {
   display: flex;
   flex-direction: column;
@@ -186,12 +186,12 @@
   z-index: 2;
 }
 @media (max-width: 900px) {
-  /* Мобильный баг — основное фото не показывалось, а навигация
-     между работами обрезалась низом карточки. Причина: бокс — flex-колонка
-     фиксированной высоты с overflow:hidden, а инфоблок не скроллится:
-     длинный текст выдавливал .workDetailMedia в нулевую высоту, а
-     workNavRow уходил за край бокса. На мобильном бокс скроллится целиком,
-     а у фото — своя фиксированная высота, которую текст уже не съедает. */
+  /* Mobile bug — the main photo was not shown, and the navigation
+     between works was cut off by the bottom of the card. Cause: the box is a flex column
+     of fixed height with overflow:hidden, and the info block does not scroll:
+     long text squeezed .workDetailMedia down to zero height, and
+     workNavRow went past the edge of the box. On mobile the whole box scrolls,
+     and the photo has its own fixed height that the text can no longer eat. */
   .modalBox.workDetailBox {
     height: auto;
     overflow-y: auto;
@@ -216,8 +216,8 @@
     width: 40px;
     height: 40px;
   }
-  /* Навигация между работами: не обрезается, кнопки переносятся на вторую
-     строку, а не вылезают за край карточки. */
+  /* Navigation between works: not cropped, the buttons wrap onto a second
+     line instead of overflowing the edge of the card. */
   .workNavRow {
     flex-wrap: wrap;
     row-gap: 8px;
@@ -270,7 +270,7 @@
   }
 }
 
-/* Карусель фото внутри карточки + компактные размеры + навигация по работам */
+/* Photo carousel inside the card + compact dimensions + navigation between works */
 .photoThumbs {
   display: flex;
   gap: 8px;
@@ -323,7 +323,7 @@
   border-radius: 999px;
   background: var(--brand, #e62e1b);
 }
-/* Размеры: одна строка «↔ 60 × ↕ 40 × ↗ 4 см». Каждая стрелка — span с title. */
+/* Dimensions: one line “↔ 60 × ↕ 40 × ↗ 4 cm”. Each arrow is a span with a title. */
 .workDetailDims {
   font-size: 15px;
   color: #1e2f56;

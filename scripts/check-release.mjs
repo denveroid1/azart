@@ -90,12 +90,12 @@ function readZip(buf) {
       break;
     }
   }
-  if (eocd < 0) throw new Error('не найден End Of Central Directory — не zip');
+  if (eocd < 0) throw new Error('End Of Central Directory not found — not a zip');
   const total = buf.readUInt16LE(eocd + 10);
   let off = buf.readUInt32LE(eocd + 16);
   const entries = new Map();
   for (let k = 0; k < total; k++) {
-    if (buf.readUInt32LE(off) !== 0x02014b50) throw new Error('битый central directory');
+    if (buf.readUInt32LE(off) !== 0x02014b50) throw new Error('corrupt central directory');
     const method = buf.readUInt16LE(off + 10);
     const compSize = buf.readUInt32LE(off + 20);
     const nameLen = buf.readUInt16LE(off + 28);
@@ -109,14 +109,15 @@ function readZip(buf) {
   const get = (name) => {
     const e = entries.get(name);
     if (!e) return null;
-    if (buf.readUInt32LE(e.localOff) !== 0x04034b50) throw new Error('битый local header: ' + name);
+    if (buf.readUInt32LE(e.localOff) !== 0x04034b50)
+      throw new Error('corrupt local header: ' + name);
     const nameLen = buf.readUInt16LE(e.localOff + 26);
     const extraLen = buf.readUInt16LE(e.localOff + 28);
     const start = e.localOff + 30 + nameLen + extraLen;
     const raw = buf.subarray(start, start + e.compSize);
     if (e.method === 0) return raw.toString('utf8');
     if (e.method === 8) return inflateRawSync(raw).toString('utf8');
-    throw new Error('неподдерживаемый метод сжатия в ' + name);
+    throw new Error('unsupported compression method in ' + name);
   };
   return { names: [...entries.keys()], get };
 }
@@ -146,43 +147,43 @@ function readTree(dir) {
 
 function run(tree, label) {
   for (const req of REQUIRED) {
-    if (!tree.names.includes(req)) fail('нет обязательного файла: ' + req);
+    if (!tree.names.includes(req)) fail('required file missing: ' + req);
   }
   for (const n of tree.names) {
-    if (isDup(n)) fail('дубликат *_N: ' + n);
-    if (n.endsWith('.zip')) fail('архив внутри дерева: ' + n);
+    if (isDup(n)) fail('duplicate *_N file: ' + n);
+    if (n.endsWith('.zip')) fail('archive inside the tree: ' + n);
     if (n === '.env')
       fail(
-        'настоящий .env в дереве — он нужен только локально, в релиз не попадает. Уберите его из каталога релиза и проверьте заново, либо проверяйте архив: node scripts/check-release.mjs --zip AZart-vX.Y.Z.zip',
+        'real .env file in the tree — it is needed only locally and must not be released. Remove it from the release directory and check again, or check the archive instead: node scripts/check-release.mjs --zip AZart-vX.Y.Z.zip',
       );
   }
   const versionSrc = tree.get('src/version.ts');
   const m = versionSrc && versionSrc.match(/APP_VERSION\s*=\s*'([^']+)'/);
   const version = m ? m[1] : null;
-  if (!version) fail('не нашёл APP_VERSION в src/version.ts');
+  if (!version) fail('APP_VERSION not found in src/version.ts');
   if (version) {
     const cl = tree.get('CHANGELOG.md') || '';
-    if (!cl.includes('## ' + version)) fail('CHANGELOG без записи ## ' + version);
+    if (!cl.includes('## ' + version)) fail('CHANGELOG has no entry ## ' + version);
     const rm = tree.get('README.md') || '';
-    if (!rm.includes('(v' + version + ')')) fail('README без (v' + version + ')');
+    if (!rm.includes('(v' + version + ')')) fail('README does not contain (v' + version + ')');
     const vf = (tree.get('VERSION') || '').trim();
-    if (vf !== version) fail('VERSION (' + vf + ') не совпадает с ' + version);
+    if (vf !== version) fail('VERSION (' + vf + ') does not match ' + version);
   }
   const envExample = tree.get('.env.example') || '';
   if (/eyJ[A-Za-z0-9_-]{10,}/.test(envExample) || /sbp_[A-Za-z0-9]{10,}/.test(envExample)) {
-    fail('.env.example содержит похожее на секрет значение');
+    fail('.env.example contains a value that looks like a secret');
   }
   const sql = tree.get('supabase.sql') || '';
   for (const marker of ['create table if not exists gallery', 'save_work', 'idempotency_key']) {
-    if (!sql.includes(marker)) fail('supabase.sql без маркера: ' + marker);
+    if (!sql.includes(marker)) fail('supabase.sql is missing marker: ' + marker);
   }
   if (errors.length) {
-    console.error('check-release: FAIL (' + label + '), ' + errors.length + ' ошибок:');
+    console.error('check-release: FAIL (' + label + '), ' + errors.length + ' errors:');
     for (const e of errors) console.error('  - ' + e);
     process.exit(1);
   }
   console.log(
-    'check-release: OK (' + label + ', ' + tree.names.length + ' файлов, версия ' + version + ')',
+    'check-release: OK (' + label + ', ' + tree.names.length + ' files, version ' + version + ')',
   );
 }
 
@@ -193,8 +194,8 @@ if (args[0] === '--zip') {
 } else {
   const dir = args[0] || '.';
   if (!existsSync(dir)) {
-    console.error('check-release: нет каталога ' + dir);
+    console.error('check-release: directory not found: ' + dir);
     process.exit(1);
   }
-  run(readTree(dir), 'каталог ' + dir);
+  run(readTree(dir), 'directory ' + dir);
 }

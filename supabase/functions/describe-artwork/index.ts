@@ -12,9 +12,10 @@
 // API key: https://aistudio.google.com/apikey (Google account; no payment card required).
 // Deploy (requires Supabase CLI + supabase link):
 // supabase functions deploy describe-artwork
-// supabase secrets set GEMINI_API_KEY=<ключ из AI Studio> GEMINI_MODEL=gemini-3.5-flash-lite
+// supabase secrets set GEMINI_API_KEY=<key from AI Studio> GEMINI_MODEL=gemini-3.5-flash-lite
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+// extractJson pulls a JSON object out of the model response, even if it is wrapped in text.
 import { extractJson } from './extract-json.ts';
 import { createCorsHeaders } from '../_shared/cors.ts';
 import { readJsonBody, RequestBodyTooLargeError } from '../_shared/request-body.ts';
@@ -28,7 +29,6 @@ function json(status: number, body: unknown) {
     headers: { ...cors, 'Content-Type': 'application/json' },
   });
 }
-// Extracts a JSON object from the model response, even if it is wrapped in text.
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return json(405, { ok: false, error: 'method' });
@@ -144,7 +144,7 @@ serve(async (req) => {
   try {
     data = await res.json();
   } catch {
-    return json(200, { ok: false, error: 'upstream', detail: 'Gemini вернул не-JSON' });
+    return json(200, { ok: false, error: 'upstream', detail: 'Gemini returned non-JSON' });
   }
   const candidates = data.candidates as
     Array<{ content?: { parts?: Array<{ text?: string }> } }> | undefined;
@@ -163,7 +163,7 @@ serve(async (req) => {
     return json(200, {
       ok: false,
       error: 'bad_json',
-      detail: 'Gemini вернул не-JSON: ' + rawText.slice(0, 200),
+      detail: 'Gemini returned non-JSON: ' + rawText.slice(0, 200),
     });
   }
   const pick = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : '');
@@ -177,7 +177,7 @@ serve(async (req) => {
     return json(200, {
       ok: false,
       error: 'bad_json',
-      detail: 'Gemini вернул пустые поля: ' + rawText.slice(0, 200),
+      detail: 'Gemini returned empty fields: ' + rawText.slice(0, 200),
     });
   return json(200, { ok: true, ...out });
 });
