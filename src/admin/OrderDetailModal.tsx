@@ -19,7 +19,7 @@ export default function OrderDetailModal({
   lang: Lang;
   order: OrderRequest;
   onClose: () => void;
-  onDeleteOrder: (id: string) => Promise<void>;
+  onDeleteOrder: (id: string) => Promise<boolean>;
 }) {
   const [pendingDelete, setPendingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -127,12 +127,14 @@ export default function OrderDetailModal({
               onClick={async () => {
                 setDeleting(true);
                 try {
-                  await onDeleteOrder(String(order.id));
+                  const deleted = await onDeleteOrder(String(order.id));
+                  if (deleted) {
+                    setPendingDelete(false);
+                    onClose();
+                  }
                 } finally {
                   setDeleting(false);
                 }
-                setPendingDelete(false);
-                onClose();
               }}
             >
               {deleting ? t.deletingOrders : t.yesDelete}
