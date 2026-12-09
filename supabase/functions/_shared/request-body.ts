@@ -6,16 +6,9 @@ export class RequestBodyTooLargeError extends Error {
   }
 }
 
-export async function readJsonBody<T>(
-  request: Request,
-  maxBytes: number,
-): Promise<T> {
+export async function readJsonBody<T>(request: Request, maxBytes: number): Promise<T> {
   const contentLength = request.headers.get('content-length');
-  if (
-    contentLength &&
-    /^\d+$/.test(contentLength) &&
-    Number(contentLength) > maxBytes
-  ) {
+  if (contentLength && /^\d+$/.test(contentLength) && Number(contentLength) > maxBytes) {
     throw new RequestBodyTooLargeError(maxBytes);
   }
 
