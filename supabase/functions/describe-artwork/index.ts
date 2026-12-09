@@ -17,8 +17,9 @@ import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { extractJson } from './extract-json.ts';
 import { createCorsHeaders } from '../_shared/cors.ts';
+import { readJsonBody, RequestBodyTooLargeError } from '../_shared/request-body.ts';
 const cors = createCorsHeaders('POST, OPTIONS');
-const MAX_BODY = 9000000; // base64 photo after resizing is up to ~8 MB, with some headroom
+const MAX_BODY_BYTES = 9000000; // base64 photo after resizing is up to ~8 MB, with some headroom
 const PROMPT =
   "You are a curator writing for an art gallery website. Look at this artwork and invent a poetic, gallery-worthy title and description - the kind of text that makes a visitor stop and feel something, not a museum inventory entry. Title: 2 to 5 words, evocative and artistic, like 'Танец под луной' - never a literal list of objects, never starting with 'Картина с' or 'Натюрморт с'. Description: 2 to 3 sentences in a warm, sensory tone: the mood, the light, the feeling, what moment or interior this work belongs to. Do NOT write 'на картине изображено', 'мы видим', 'на фото'. Never start with 'На этой картине', 'На картине', 'изображена', 'изображено', 'изображён', 'depicts' or 'the painting shows'. Start directly with the mood or feeling. Do not invent an artist name, price or dimensions. Return ONLY a JSON object, no markdown, no code fences, with exactly these keys: title_ru, title_en, description_ru, description_en. The English title and description should be equally poetic, not a word-for-word translation.";
 function json(status: number, body: unknown) {
@@ -53,18 +54,18 @@ serve(async (req) => {
   if (!admin) return json(200, { ok: false, error: 'forbidden' });
   const key = Deno.env.get('GEMINI_API_KEY') || '';
   if (!key) return json(200, { ok: false, error: 'no_key' });
-  // 2. Enforce the body limit BEFORE parsing JSON: first check Content-Length cheaply,
-  // then check the actual length (the header can be incorrect).
-  const contentLength = Number(req.headers.get('content-length') || '0');
-  if (contentLength > MAX_BODY) return json(200, { ok: false, error: 'too_large' });
-  const raw = await req.text();
-  if (raw.length > MAX_BODY) return json(200, { ok: false, error: 'too_large' });
+  // 2. Enforce the body limit while streaming, even when Content-Length is absent or incorrect.
   let body: { image?: string; mimeType?: string; medium?: string; excludeId?: string | null };
   try {
-    body = JSON.parse(raw);
-  } catch {
-    return json(200, { ok: false, error: 'bad_image' });
+    body = await readJsonBody<typeof body>(req, MAX_BODY_BYTES);
+  } catch (error) {
+    if (error instanceof RequestBodyTooLargeError)
+      return json(200, { ok: false, error: 'too_large' });
+    if (error instanceof SyntaxError) return json(200, { ok: false, error: 'bad_image' });
+    throw error;
   }
+  if (!body || typeof body !== 'object' || Array.isArray(body))
+    return json(200, { ok: false, error: 'bad_image' });
   const image = body.image || '';
   // The medium is a FACT from the form's category selector, not a model guess:
   // previously, the prompt "if this is a stone, say so" made the model see stones in canvas textures.
