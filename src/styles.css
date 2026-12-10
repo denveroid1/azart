@@ -1080,30 +1080,13 @@ nav button.active {
 .footerBrand {
   max-width: 300px;
 }
-.footerLogo {
-  font-family: 'Playfair Display', Georgia, serif;
+.brandLogo--compact .logo {
   font-size: 34px;
   line-height: 1;
-  cursor: pointer;
 }
-.footerLogo .az {
-  color: var(--brand);
-  font-weight: 700;
-}
-.footerLogo .art {
-  color: var(--black-soft);
-  font-style: italic;
-  font-weight: 600;
-}
-.footerLogo .art::after {
-  content: '';
-  display: inline-block;
+.brandLogo--compact .logo .art::after {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
-  background: var(--dot);
-  margin-left: 3px;
-  vertical-align: baseline;
 }
 .footerLeft {
   display: flex;
