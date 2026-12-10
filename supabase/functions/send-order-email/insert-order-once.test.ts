@@ -7,7 +7,9 @@ import {
 
 const KEY = '550e8400-e29b-41d4-a716-446655440000';
 
-Deno.test('lost response retry: finds the saved order before CAPTCHA and does not insert again', async () => {
+Deno.test(
+  'lost response retry: finds the saved order before CAPTCHA and does not insert again',
+  async () => {
   const orders = new Map<string, string>();
   let insertCalls = 0;
   const store: IdempotentOrderStore = {
@@ -31,7 +33,9 @@ Deno.test('lost response retry: finds the saved order before CAPTCHA and does no
   assertEquals(orders.size, 1);
 });
 
-Deno.test('concurrent retry: unique violation resolves to the order inserted by the other request', async () => {
+Deno.test(
+  'concurrent retry: unique violation resolves to the order inserted by the other request',
+  async () => {
   const orders = new Map<string, string>();
   let lookupCalls = 0;
   let insertCalls = 0;
@@ -86,7 +90,9 @@ Deno.test('missing key skips lookup and inserts normally', async () => {
   assertEquals(lookups, 0);
 });
 
-Deno.test('insert errors are propagated unless a unique violation resolves to an existing duplicate', async () => {
+Deno.test(
+  'insert errors are propagated unless a unique violation resolves to an existing duplicate',
+  async () => {
   const failure = { code: '42501', message: 'permission denied' };
   const store: IdempotentOrderStore = {
     findByKey: async () => null,
