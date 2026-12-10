@@ -57,10 +57,7 @@ Deno.test('concurrent duplicate insert resolves unique violation', async () => {
   ]);
   assertEquals(initialLookups, [null, null]);
 
-  const results = await Promise.all([
-    insertOrderOnce(KEY, store),
-    insertOrderOnce(KEY, store),
-  ]);
+  const results = await Promise.all([insertOrderOnce(KEY, store), insertOrderOnce(KEY, store)]);
 
   assert(results.every((result) => result.orderId === 'order-race'));
   assertEquals(results.filter((result) => result.duplicate).length, 1);
