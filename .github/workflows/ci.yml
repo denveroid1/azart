@@ -32,6 +32,10 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      - name: Debug Prettier output (temporary)
+        run: |
+          npx prettier supabase/functions/send-order-email/insert-order-once.test.ts > /tmp/pretty.ts
+          diff -u supabase/functions/send-order-email/insert-order-once.test.ts /tmp/pretty.ts || true
       - name: Formatting (Prettier)
         run: npm run format:check
       - name: Typecheck (tsc)
