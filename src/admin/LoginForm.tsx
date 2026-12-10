@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { AuthState } from '../hooks/useAuth.ts';
 import type { Texts } from '../i18n.ts';
+import Logo from '../components/Logo.tsx';
 
 // Login form: presentation only, plus local state for the password visibility toggle.
 // Data and authentication come from the auth group (useAuth); navigation comes from App props.
@@ -15,28 +16,13 @@ export default function LoginForm({ t, auth, onGoHome, onClose }: LoginFormProps
   return (
     <div className="loginWrap">
       <form onSubmit={auth.adminLogin} className="loginCard">
-        <div
-          className="logoBlock loginLogoLink"
-          role="button"
-          tabIndex={0}
-          title={t.home}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              onGoHome();
-            }
-          }}
+        <Logo
+          variant="full"
+          subtitle="Acrylic art"
+          className="loginLogoLink"
           onClick={onGoHome}
-        >
-          <div className="logo">
-            <span className="az">AZ</span>
-            <span className="art">art</span>
-          </div>
-          <div className="logoSub">
-            <span className="logoName">ANNA ZUBAR</span>
-            <span className="logoTag">Acrylic art</span>
-          </div>
-        </div>
+          title={t.home}
+        />
         <h3 className="loginTitle">{t.adminLoginTitle}</h3>
         <p className="loginSubtitle">{t.loginSubtitle}</p>
         <label className="loginField">
