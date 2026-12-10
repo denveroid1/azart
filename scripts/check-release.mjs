@@ -152,7 +152,8 @@ function run(tree, label) {
   for (const n of tree.names) {
     if (isDup(n)) fail('duplicate *_N file: ' + n);
     if (n.endsWith('.zip')) fail('archive inside the tree: ' + n);
-    if (/(^|\\/)\\.env(?:\\..+)?$/.test(n) && n !== '.env.example') {
+    const baseName = n.split('/').pop();
+    if (baseName === '.env' || (baseName.startsWith('.env.') && baseName !== '.env.example')) {
       fail(
     if (/(^|\/)\.env(?:\..+)?$/.test(n) && n !== '.env.example') {
       );
