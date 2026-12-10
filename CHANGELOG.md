@@ -2,6 +2,13 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 12.11.2 — useTurnstile and cleanup of stale references
+
+- **`useTurnstile`:** the Turnstile widget lifecycle (effect, container ref, token, "script unavailable" flag, reset) moved out of `useOrderForm` into `useTurnstile(active)`, which returns `{ token, failed, boxRef, reset }`. `useOrderForm` keeps its public API, so `OrderPage` and `App` are unchanged; the hook goes from 216 to 160 lines. Behavior is unchanged: a jsdom characterization test of nine scenarios gives identical output before and after the move (it is not committed, to avoid adding `jsdom` to the dev dependencies).
+- **Stale references removed:** `supabase.sql` and the README no longer describe the retired `save_work` / `save_work_images` RPCs (they are not defined in the file and no longer exist in the production database). The executable SQL is unchanged, so there is nothing to re-run in Supabase.
+- **`check-release`:** the required `supabase.sql` marker is now `save_work_with_images`; the old marker `save_work` also matched the removed comments, so it did not prove that the current function exists. Fixed a comment in `cleanup-storage-orphans` that still named `save_work`.
+- No frontend behavior changes and no database changes.
+
 ## 12.11.1 — Admin failure handling, reorder rollback fix, CI, and remaining translation
 
 - **Admin actions keep their state when they fail:** `handleDelete`, `handleBulkDelete` and the order delete handlers now return a boolean. Confirmation dialogs, the selection, and the open order details are closed or cleared only after the action succeeds (previously they were closed and cleared even when the database call had failed, so the failed action looked as if it had worked).

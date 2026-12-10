@@ -31,7 +31,7 @@ const cors = createCorsHeaders('POST, OPTIONS', ['x-cron-secret']);
 // so do not import src/config.ts here. Update both locations if the value changes.
 const ORPHAN_MIN_AGE_HOURS = 6;
 const MIN_AGE_MS = ORPHAN_MIN_AGE_HOURS * 3600 * 1000; // Do not touch files younger than 6 hours: between upload
-// and the save_work write, they are not referenced yet, and cron during this window
+// and the save_work_with_images write, they are not referenced yet, and cron during this window
 // could delete an image belonging to a work that was just uploaded.
 function json(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {

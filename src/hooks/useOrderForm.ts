@@ -1,15 +1,16 @@
-// Order form + Turnstile. Extracted from App.tsx (12.8).
-// Owns form fields, submission status, CAPTCHA, and email copying.
-// The Turnstile widget is rendered only when the order page is active
+// Order form. Extracted from App.tsx (12.8).
+// Owns form fields, submission status, and email copying; the CAPTCHA widget lives in
+// useTurnstile (12.11.2) and is rendered only when the order page is active
 // (active) — in App, this means page === 'order'.
 // Submission itself (validation, idempotency key, Edge Function call, response parsing) lives
 // in orderSubmit.ts (12.10.3) and is covered by tests; this file handles React state only:
 // the hook applies the submitOrderRequest result to status, CAPTCHA, and form state.
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Lang, OrderFormState, Work } from '../types.ts';
 import { supabase, isSupabaseConfigured } from '../supabaseClient.ts';
 import { workTitle } from '../i18n.ts';
-import { TURNSTILE_SITE_KEY, getTurnstileApi, loadTurnstileScript } from '../turnstile.ts';
+import { TURNSTILE_SITE_KEY } from '../turnstile.ts';
+import { useTurnstile } from './useTurnstile.ts';
 import { navigate } from '../router.ts';
 import { COPIED_EMAIL_RESET_MS } from '../config.ts';
 import {
@@ -52,47 +53,8 @@ export function useOrderForm({
   const [orderSending, setOrderSending] = useState(false);
   const [orderSent, setOrderSent] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [turnstileToken, setTurnstileToken] = useState('');
   const orderKeyRef = useRef<OrderKeyState>(null);
-  const [turnstileFailed, setTurnstileFailed] = useState(false);
-  const turnstileBoxRef = useRef<HTMLDivElement | null>(null);
-  const turnstileWidgetRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (!active || !TURNSTILE_SITE_KEY) return;
-    let cancelled = false;
-    loadTurnstileScript()
-      .then(() => {
-        if (cancelled) return;
-        const w = getTurnstileApi();
-        const el = turnstileBoxRef.current;
-        if (!w || !el || turnstileWidgetRef.current) return;
-        turnstileWidgetRef.current = w.render(el, {
-          sitekey: TURNSTILE_SITE_KEY,
-          theme: 'light',
-          size: 'flexible',
-          callback: (token: string) => setTurnstileToken(token),
-          'expired-callback': () => setTurnstileToken(''),
-        });
-      })
-      .catch(() => {
-        // Turnstile is unavailable — submitOrder will report it.
-        setTurnstileFailed(true);
-      });
-    return () => {
-      cancelled = true;
-      const w = getTurnstileApi();
-      if (w && turnstileWidgetRef.current) {
-        try {
-          w.remove(turnstileWidgetRef.current);
-        } catch {
-          // remove() on unmount: the widget is removed together
-          // with its container, so there is no second remove and no leak.
-        }
-        turnstileWidgetRef.current = null;
-      }
-    };
-  }, [active]);
+  const turnstile = useTurnstile(active);
 
   function openOrder(w?: Work) {
     if (w) {
@@ -104,23 +66,6 @@ export function useOrderForm({
     setOrderSent(false);
     navigate('/order');
     window.scrollTo(0, 0);
-  }
-
-  // Reset CAPTCHA after ANY error (and after success, below).
-  // Turnstile tokens are single-use: if submission fails (network, 500, expired token),
-  // retrying with the old token would return 403. Reset it so the retry gets a fresh token.
-  function resetTurnstile() {
-    setTurnstileToken('');
-    const w = getTurnstileApi();
-    if (w && turnstileWidgetRef.current) {
-      try {
-        w.reset(turnstileWidgetRef.current);
-      } catch {
-        // reset() failed (the widget has already been removed): the token has already been reset
-        // in state above, and submission without a token is blocked —
-        // the stale token will not be sent.
-      }
-    }
   }
 
   async function submitOrder(e: React.FormEvent) {
@@ -141,7 +86,7 @@ export function useOrderForm({
         customLabel: t.custom,
         titleOf: (w) => workTitle(w, lang),
         captchaConfigured: Boolean(TURNSTILE_SITE_KEY),
-        turnstileToken,
+        turnstileToken: turnstile.token,
         keyState: orderKeyRef.current,
         makeKey: makeOrderKey,
         invoke,
@@ -150,7 +95,7 @@ export function useOrderForm({
       orderKeyRef.current = res.keyState;
       // Turnstile tokens are single-use: after a submission reaches the server (success or any
       // error), retrying with the old token would return 403. Reset it so the retry gets a fresh token.
-      if ('resetCaptcha' in res && res.resetCaptcha) resetTurnstile();
+      if ('resetCaptcha' in res && res.resetCaptcha) turnstile.reset();
       switch (res.kind) {
         case 'invalid':
           setOrderStatus({ type: 'err', text: t[res.reason] });
@@ -203,10 +148,10 @@ export function useOrderForm({
     orderSent,
     setOrderSent,
     copiedEmail,
-    turnstileToken,
-    turnstileFailed,
-    turnstileBoxRef,
-    resetTurnstile,
+    turnstileToken: turnstile.token,
+    turnstileFailed: turnstile.failed,
+    turnstileBoxRef: turnstile.boxRef,
+    resetTurnstile: turnstile.reset,
     openOrder,
     submitOrder,
     copyEmail,
