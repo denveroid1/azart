@@ -102,12 +102,6 @@ $$;
 revoke execute on function reorder_works(uuid[]) from public;
 grant execute on function reorder_works(uuid[]) to authenticated;
 
--- save_work saves a work and resets the "main" flags in one transaction.
--- Previously, the frontend reset the flags before saving; a save failure left
--- the previous main work without its flag, while .neq('id', '') for a new work failed
--- with a UUID cast error. Now everything happens inside one function: all or nothing.
-
-
 -- ============ 1c. WORK PHOTOS + DIMENSIONS ============
 -- Up to 3 photos per work: rows in work_images. The cover (gallery.image_url/thumb_url)
 -- remains the first photo; the grid, home page, and order form already use it.
@@ -140,14 +134,9 @@ create policy "work_images_delete_admin" on work_images for delete
   using (exists (select 1 from admins where user_id = auth.uid()));
 create index if not exists work_images_work_idx on work_images (work_id, sort_order);
 
--- ============ 1d. WORK PHOTOS: ATOMIC REPLACEMENT ===========
--- save_work_images: replace the entire final photo list in one transaction.
--- Previously, the frontend used two requests (delete + insert): if insert failed after
--- delete, the photos were lost, and new photos could receive a sort_order that collided
--- with the sort_order of retained photos. Now either the entire list is saved or the old list
--- remains intact. The server assigns sort_order by array position: 0, 10, 20
--- (display order is sort_order ASC; see load() in the frontend).
+-- ============ 1d. WORK PHOTOS: BACKFILL ===========
 -- DEPLOYMENT ORDER: run this SQL FIRST, then deploy the frontend (see README).
+-- (Saving the photo list is done by save_work_with_images in 1e, in one transaction.)
 
 -- Backfill (idempotent): existing works receive their single existing photo
 -- in work_images; otherwise, it would disappear from the detail card after the update.
@@ -165,7 +154,6 @@ where image_url is not null
 -- nothing in the database changes, so catch does not need a rollback.
 -- The cover (gallery.image_url/thumb_url) is taken from the first photo in p_images —
 -- the frontend no longer calculates it, so the cover and photo list cannot diverge.
--- The old save_work / save_work_images functions are intentionally retained for frontend rollback.
 
 create or replace function save_work_with_images(
   p_id uuid,
@@ -366,7 +354,3 @@ create policy "paintings_delete_admin" on storage.objects for delete
 -- Site sorting: ORDER BY category, sort_order DESC, created_at DESC
 -- How to hide a work without deleting it:
 -- update gallery set status = 'hidden' where id = '...';
-
--- Legacy save_work / save_work_images RPCs are intentionally retained.
--- The current frontend uses save_work_with_images; keeping the legacy functions
--- allows a frontend rollback without a database-function restore.

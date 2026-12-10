@@ -176,7 +176,11 @@ function run(tree, label) {
     fail('.env.example contains a value that looks like a secret');
   }
   const sql = tree.get('supabase.sql') || '';
-  for (const marker of ['create table if not exists gallery', 'save_work', 'idempotency_key']) {
+  for (const marker of [
+    'create table if not exists gallery',
+    'save_work_with_images',
+    'idempotency_key',
+  ]) {
     if (!sql.includes(marker)) fail('supabase.sql is missing marker: ' + marker);
   }
   if (errors.length) {

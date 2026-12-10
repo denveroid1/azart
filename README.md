@@ -1,4 +1,4 @@
-# AZart (v12.11.1)
+# AZart (v12.11.2)
 
 Anna Zubar's gallery: fluid art and acrylic — paintings, painted stones, and commissioned works. RU/EN.
 
@@ -104,8 +104,6 @@ The current frontend uses `save_work_with_images`. The database function and its
 1. Supabase → SQL Editor → run the entire `supabase.sql` file. It creates/updates the schema and the current `save_work_with_images` RPC.
 2. `npm run build` → `npx wrangler deploy`.
 3. Check: save a work from the admin panel and verify that it succeeds through `save_work_with_images`.
-
-The legacy `save_work` and `save_work_images` RPCs are deliberately retained in the database. They do not affect the current frontend, which calls only `save_work_with_images`, and keeping them allows an immediate frontend rollback without restoring old SQL functions. Do not remove the legacy RPCs until all cached/previous frontend versions are no longer in use and a separate cleanup has been planned.
 
 After deployment, verify:
 
