@@ -137,7 +137,7 @@
 }
 .loginSubtitle {
   margin: 0 0 12px;
-  color: var(--gray-dark);
+  color: var(--gray-light);
   font-size: 14px;
   text-align: center;
 }
@@ -442,6 +442,10 @@
 }
 .adminStatusSold {
   color: var(--terracotta);
+  font-weight: 600;
+}
+.adminStatusAvailable {
+  color: var(--green-dark);
   font-weight: 600;
 }
 .adminFlags {

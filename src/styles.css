@@ -10,9 +10,9 @@
   --line: #e8ddd0;
   --line-soft: #e5ddd2;
   --line-soft2: #e6dfd3;
-  --muted: #6b7a8a;
-  --muted-2: #7a8a9a;
-  --text-soft: #5b6b7d;
+  --muted: #888888;
+  --muted-2: #999999;
+  --text-soft: #666666;
   --black-soft: #141414;
   --black: #111111;
   --gray-dark: #333333;
@@ -28,7 +28,7 @@
   --sand-4: #f0e9dc;
   --blue-pale: #e8edf3;
   --blue-pale-2: #eef2ff;
-  --green: #1d6a44;
+  --green: #2e7d32;
   --green-dark: #1f6b3a;
   --green-pale: #e6f7ec;
   --green-pale-2: #dcefe2;
@@ -739,8 +739,7 @@ nav button.active {
 .orderRight {
   padding: 36px 36px 40px;
 }
-.orderFormDemo label,
-.orderForm label {
+.orderFormDemo label {
   display: block;
   font-weight: 600;
   margin: 18px 0 8px;
@@ -748,10 +747,7 @@ nav button.active {
 }
 .orderFormDemo input,
 .orderFormDemo select,
-.orderFormDemo textarea,
-.orderForm input,
-.orderForm select,
-.orderForm textarea {
+.orderFormDemo textarea {
   width: 100%;
   padding: 14px 16px;
   border: 1px solid var(--line-soft);
@@ -759,9 +755,17 @@ nav button.active {
   font-size: 15px;
   background: var(--white);
   font-family: inherit;
+  margin-top: 4px;
 }
-.orderFormDemo textarea,
-.orderForm textarea {
+
+.orderFormDemo input::placeholder,
+.orderFormDemo textarea::placeholder {
+  opacity: 0.5;
+  color: var(--gray-light);
+  font-style: italic;
+}
+
+.orderFormDemo textarea {
   min-height: 96px;
   resize: vertical;
 }
@@ -776,10 +780,7 @@ nav button.active {
 .orderFormDemo .formRow2 > * {
   min-width: 0;
 }
-.orderTypeLabel {
-  font-weight: 600;
-  margin: 18px 0 8px;
-}
+
 .orderTypePills {
   display: flex;
   gap: 10px;
@@ -1056,6 +1057,7 @@ nav button.active {
   min-height: 65px;
   display: flex;
   align-items: center;
+  margin-top: 14px;
 }
 .turnstileWrap > div {
   width: 100%;
