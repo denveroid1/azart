@@ -8,7 +8,7 @@
 //   - all required files are present
 //   - package-lock.json is required so release installs use the exact dependency tree;
 //   - no *_N.* duplicates (environment artifacts that must not enter a release);
-//   - no *.zip files or real .env file in the tree (only .env.example);
+//   - no *.zip files or real .env files in the tree (only .env.example);
 //   - version is consistent across src/version.ts <-> CHANGELOG <-> README;
 //   - .env.example contains no secrets (no JWTs/keys such as sbp_...);
 //   - supabase.sql is canonical (required markers are present).
@@ -152,10 +152,12 @@ function run(tree, label) {
   for (const n of tree.names) {
     if (isDup(n)) fail('duplicate *_N file: ' + n);
     if (n.endsWith('.zip')) fail('archive inside the tree: ' + n);
-    if (n === '.env')
+    const baseName = n.split('/').pop();
+    if (baseName === '.env' || (baseName.startsWith('.env.') && baseName !== '.env.example')) {
       fail(
-        'real .env file in the tree — it is needed only locally and must not be released. Remove it from the release directory and check again, or check the archive instead: node scripts/check-release.mjs --zip AZart-vX.Y.Z.zip',
+        'real environment file in the tree — only .env.example is allowed. Remove it from the release directory and check again, or check the archive instead: node scripts/check-release.mjs --zip AZart-vX.Y.Z.zip',
       );
+    }
   }
   const versionSrc = tree.get('src/version.ts');
   const m = versionSrc && versionSrc.match(/APP_VERSION\s*=\s*'([^']+)'/);
