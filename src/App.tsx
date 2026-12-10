@@ -23,6 +23,7 @@ import { useAuth } from './hooks/useAuth.ts';
 import { useDeepLink } from './hooks/useDeepLink.ts';
 import { useOrderForm } from './hooks/useOrderForm.ts';
 import Header from './components/Header.tsx';
+import Logo from './components/Logo.tsx';
 import HomePage from './components/HomePage.tsx';
 import GalleryPage from './components/GalleryPage.tsx';
 import AboutPage from './components/AboutPage.tsx';
@@ -216,21 +217,7 @@ export default function App() {
       <footer className="siteFooter">
         <div className="col footerInner">
           <div className="footerBrand">
-            <div
-              className="footerLogo"
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  goTo('home');
-                }
-              }}
-              onClick={() => goTo('home')}
-            >
-              <span className="az">AZ</span>
-              <span className="art">art</span>
-            </div>
+            <Logo variant="compact" onClick={() => goTo('home')} title={t.home} />
             <div className="footerTagline">{t.footerTagline}</div>
           </div>
           <div className="footerLinks">
