@@ -154,7 +154,7 @@ function run(tree, label) {
     if (n.endsWith('.zip')) fail('archive inside the tree: ' + n);
     if (/(^|\\/)\\.env(?:\\..+)?$/.test(n) && n !== '.env.example') {
       fail(
-        'real environment file in the tree — only .env.example is allowed. Remove it from the release directory and check again, or check the archive instead: node scripts/check-release.mjs --zip AZart-vX.Y.Z.zip',
+    if (/(^|\/)\.env(?:\..+)?$/.test(n) && n !== '.env.example') {
       );
     }
   }
