@@ -30,7 +30,12 @@ export default function Header({
     <>
       <header>
         <div className="col headerInner">
-          <Logo variant="full" subtitle={t.footerTagline} onClick={() => onGoTo('home')} title={t.home} />
+          <Logo
+            variant="full"
+            subtitle={t.footerTagline}
+            onClick={() => onGoTo('home')}
+            title={t.home}
+          />
           <nav className={menuOpen ? 'open' : ''}>
             <button onClick={() => onGoTo('home')} className={page === 'home' ? 'active' : ''}>
               {t.home}

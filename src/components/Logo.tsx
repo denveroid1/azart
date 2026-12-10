@@ -8,18 +8,9 @@ type LogoProps = {
   title?: string;
 };
 
-export default function Logo({
-  variant,
-  subtitle,
-  className = '',
-  onClick,
-  title,
-}: LogoProps) {
+export default function Logo({ variant, subtitle, className = '', onClick, title }: LogoProps) {
   const isCompact = variant === 'compact';
-  const rootClassName = [
-    isCompact ? 'brandLogo brandLogo--compact' : 'logoBlock',
-    className,
-  ]
+  const rootClassName = [isCompact ? 'brandLogo brandLogo--compact' : 'logoBlock', className]
     .filter(Boolean)
     .join(' ');
 
