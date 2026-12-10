@@ -155,7 +155,7 @@ function run(tree, label) {
     const baseName = n.split('/').pop();
     if (baseName === '.env' || (baseName.startsWith('.env.') && baseName !== '.env.example')) {
       fail(
-    if (/(^|\/)\.env(?:\..+)?$/.test(n) && n !== '.env.example') {
+        'real environment file in the tree — only .env.example is allowed. Remove it from the release directory and check again, or check the archive instead: node scripts/check-release.mjs --zip AZart-vX.Y.Z.zip',
       );
     }
   }
