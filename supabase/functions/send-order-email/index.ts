@@ -16,7 +16,8 @@
 // Without RESEND_API_KEY, no email is sent, but the order is still saved (email: 'skipped').
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
-import { parseIdempotencyKey, isUniqueViolation, duplicateResponse } from './idempotency.ts';
+import { parseIdempotencyKey, duplicateResponse } from './idempotency.ts';
+import { insertOrderOnce } from './insert-order-once.ts';
 import { createCorsHeaders } from '../_shared/cors.ts';
 import { readJsonBody, RequestBodyTooLargeError } from '../_shared/request-body.ts';
 const cors = createCorsHeaders('POST, OPTIONS');
@@ -60,19 +61,9 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     );
-    // Idempotency runs BEFORE Turnstile. Turnstile tokens are single-use: if
-    // the response to the first submission is lost, a retry with the same key would get 403
-    // before the key could be checked. Therefore, first find and return the request by key,
-    // and verify CAPTCHA only for new requests.
+    // Idempotency runs BEFORE Turnstile: a retry after a lost response may carry
+    // an already-used CAPTCHA token, so existing orders must be returned first.
     const idempotency_key = parseIdempotencyKey(body.idempotency_key);
-    if (idempotency_key) {
-      const { data: existing } = await supabase
-        .from('order_requests')
-        .select('id')
-        .eq('idempotency_key', idempotency_key)
-        .maybeSingle();
-      if (existing) return duplicateResponse(existing.id, cors);
-    }
     // Turnstile: verify BEFORE insertion so bots cannot flood the table.
     const turnstileSecret = Deno.env.get('TURNSTILE_SECRET');
     const turnstileRequired = Deno.env.get('TURNSTILE_REQUIRED') === 'true';
@@ -123,25 +114,27 @@ serve(async (req) => {
       status: 'new',
       idempotency_key,
     };
-    const { data: inserted, error } = await supabase
-      .from('order_requests')
-      .insert(payload)
-      .select('id')
-      .single();
-    if (error) {
-      // Race condition: two parallel retries with the same key — the second gets 23505
-      // (unique index). Return the already-saved request instead of 500.
-      if (isUniqueViolation(error) && idempotency_key) {
-        const { data: existing } = await supabase
+    const persisted = await insertOrderOnce(idempotency_key, {
+      findByKey: async (key) => {
+        const { data, error } = await supabase
           .from('order_requests')
           .select('id')
-          .eq('idempotency_key', idempotency_key)
+          .eq('idempotency_key', key)
           .maybeSingle();
-        if (existing) return duplicateResponse(existing.id, cors);
-      }
-      throw error;
-    }
-    console.log('order saved', inserted?.id ?? null);
+        if (error) throw error;
+        return data?.id ?? null;
+      },
+      insert: async () => {
+        const { data, error } = await supabase
+          .from('order_requests')
+          .insert(payload)
+          .select('id')
+          .single();
+        return { id: data?.id ?? null, error };
+      },
+    });
+    if (persisted.duplicate) return duplicateResponse(persisted.orderId, cors);
+    console.log('order saved', persisted.orderId);
     // Email is handled in a separate try/catch: its failure must NOT return 500,
     // or the frontend would assume the request was not saved and submit it again.
     let email: 'sent' | 'failed' | 'skipped' = 'skipped';
