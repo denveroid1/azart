@@ -1,26 +1,29 @@
-// Persist an order exactly once for a given idempotency key.
-// The store adapter keeps Supabase details out of this logic so the retry and race paths
-// can be tested without a live database.
+// Idempotency helpers for send-order-email.
+// Keep the Supabase adapter outside this module so retry and race paths can be tested offline.
 import { isUniqueViolation } from './idempotency.ts';
 
+export type FindOrderByKey = (key: string) => Promise<string | null>;
+
 export interface IdempotentOrderStore {
-  findByKey: (key: string) => Promise<string | null>;
+  findByKey: FindOrderByKey;
   insert: () => Promise<{ id: string | null; error: unknown }>;
 }
 
+// This lookup must run BEFORE Turnstile verification: a retry may carry an already-used token.
+export async function findExistingOrder(
+  key: string | null,
+  findByKey: FindOrderByKey,
+): Promise<string | null> {
+  return key ? findByKey(key) : null;
+}
+
+// Insert a new order; if a concurrent request wins the unique-index race, return its order instead.
 export async function insertOrderOnce(
   key: string | null,
   store: IdempotentOrderStore,
 ): Promise<{ orderId: string; duplicate: boolean }> {
-  if (key) {
-    const existing = await store.findByKey(key);
-    if (existing) return { orderId: existing, duplicate: true };
-  }
-
   const { id, error } = await store.insert();
   if (error) {
-    // Two requests can both miss the initial lookup. The unique index makes the
-    // second insert fail; fetch and return the order created by the first request.
     if (key && isUniqueViolation(error)) {
       const existing = await store.findByKey(key);
       if (existing) return { orderId: existing, duplicate: true };
