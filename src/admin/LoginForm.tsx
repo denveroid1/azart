@@ -18,7 +18,7 @@ export default function LoginForm({ t, auth, onGoHome, onClose }: LoginFormProps
       <form onSubmit={auth.adminLogin} className="loginCard">
         <Logo
           variant="full"
-          subtitle="Acrylic art"
+          subtitle={t.footerTagline}
           className="loginLogoLink"
           onClick={onGoHome}
           title={t.home}
