@@ -244,7 +244,7 @@ export default function WorksTab({ t, lang, worksApi, editor }: WorksTabProps) {
                 ) : w.status === 'hidden' ? (
                   t.hidden
                 ) : (
-                  t.available
+                  <span className="adminStatusAvailable">{t.available}</span>
                 )}
               </small>
               <small style={{ color: '#b85c3a' }}>{w.price || t.priceRequest}</small>

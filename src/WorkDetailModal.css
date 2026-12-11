@@ -1,16 +1,8 @@
-.statusAvailable {
-  color: var(--green);
-  font-weight: 700;
-}
 .statusSold {
-  color: var(--danger);
+  font-size: 20px;
   font-weight: 700;
-}
-.cardMeta {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  align-items: center;
+  color: var(--brand);
+  white-space: nowrap;
 }
 .workDetailOverlay {
   z-index: 110;
@@ -67,13 +59,6 @@
   align-items: flex-start;
   gap: 24px;
 }
-.workDetailEyebrow {
-  letter-spacing: 0.22em;
-  color: var(--terracotta);
-  font-weight: 700;
-  font-size: 13px;
-  text-transform: uppercase;
-}
 .workDetailTitle {
   font-size: 36px;
   margin: 0;
@@ -90,27 +75,6 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.workDetailSpecs {
-  border-top: 1px solid var(--line);
-  padding-top: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-top: 4px;
-}
-.workDetailSpec {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 16px;
-}
-.workDetailSpec span {
-  color: var(--muted-2);
-}
-.workDetailSpec b {
-  font-weight: 600;
-  text-align: right;
-}
 .workDetailPriceBox {
   flex: none;
   display: flex;
@@ -123,7 +87,7 @@
 .workDetailPrice {
   font-size: 20px;
   font-weight: 700;
-  color: var(--terracotta);
+  color: var(--brand);
   white-space: nowrap;
 }
 .workDetailPriceBox .statusSold {

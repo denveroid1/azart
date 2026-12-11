@@ -119,7 +119,7 @@ export default function OrderPage({
               <span className="orderSticker">✦ {t.orderNoObligation}</span>
             </div>
             <form className="orderFormDemo" onSubmit={submitOrder}>
-              <div className="orderTypeLabel">{t.orderType}</div>
+              <label>{t.orderType}</label>
               <div className="orderTypePills">
                 <button
                   type="button"
@@ -163,18 +163,21 @@ export default function OrderPage({
                   />
                 </label>
               </div>
-              <label>{t.workInterest}</label>
-              <select
-                value={order.workId}
-                onChange={(e) => setOrder({ ...order, workId: e.target.value })}
-              >
-                <option value="custom">{t.custom}</option>
-                {publicWorks.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {workTitle(w, lang)}
-                  </option>
-                ))}
-              </select>
+              <label>
+                {t.workInterest}
+                <select
+                  value={order.workId}
+                  onChange={(e) => setOrder({ ...order, workId: e.target.value })}
+                >
+                  <option value="custom">{t.custom}</option>
+                  {publicWorks.map((w) => (
+                    <option key={w.id} value={w.id}>
+                      {workTitle(w, lang)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
               <label>
                 {t.wishes}
                 <textarea
