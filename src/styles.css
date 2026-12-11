@@ -255,16 +255,6 @@ nav button.active {
 .ytBtn:hover {
   border-color: var(--red-dark);
 }
-.ytIcon {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--red-dark);
-  color: var(--white);
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-}
 .btnDark {
   background: var(--brand);
   color: var(--white);
@@ -494,17 +484,6 @@ nav button.active {
   place-items: center;
   color: var(--brown-muted);
 }
-.count {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  background: var(--white);
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: 0 4px 12px var(--black-alpha-08);
-}
 .catBody {
   padding: 22px 24px 24px;
 }
@@ -566,20 +545,6 @@ nav button.active {
   font-weight: 600;
   font-size: 14px;
   white-space: nowrap;
-}
-.sectionIntro {
-  color: var(--text-soft);
-  font-size: 17px;
-  line-height: 1.6;
-  margin: 8px 0 18px;
-  max-width: 720px;
-}
-.eyebrow {
-  letter-spacing: 0.22em;
-  color: var(--terracotta);
-  font-weight: 700;
-  font-size: 12px;
-  margin: 44px 0 10px;
 }
 .featuredHead {
   display: block;
@@ -724,18 +689,6 @@ nav button.active {
   color: var(--text-soft);
   line-height: 1.65;
 }
-.orderBullets {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 16px;
-  margin: 24px 0 0;
-}
-.orderBullets li {
-  display: flex;
-  gap: 12px;
-  line-height: 1.5;
-}
 .orderRight {
   padding: 36px 36px 40px;
 }
@@ -863,13 +816,6 @@ nav button.active {
   margin: 12px 0 0;
   text-align: center;
 }
-.writeAnnaDemo {
-  background: var(--white);
-  border: 1px solid var(--gray-border);
-  border-radius: 999px;
-  padding: 10px 16px;
-  margin-top: 26px;
-}
 .btnSubmit {
   margin-top: 18px;
 }
@@ -971,15 +917,6 @@ nav button.active {
 }
 .orderDirectBtns .btnLight {
   border-color: var(--white);
-}
-.orderDirectBtns a.orderDirectLink {
-  background: transparent;
-  color: var(--white);
-  border: 1px solid var(--white-alpha-065);
-  text-decoration: none;
-}
-.orderDirectBtns a.orderDirectLink:hover {
-  background: var(--white-alpha-012);
 }
 .orderSticker {
   display: inline-flex;
@@ -1089,15 +1026,6 @@ nav button.active {
 .brandLogo--compact .logo .art::after {
   width: 8px;
   height: 8px;
-}
-.footerLeft {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.footerTag {
-  color: var(--muted-2);
-  font-size: 14px;
 }
 .footerTagline {
   color: var(--muted-2);
@@ -1231,25 +1159,11 @@ nav button.active {
   text-align: left;
   margin-bottom: 36px;
 }
-.catEyebrow {
-  color: var(--brand);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  margin-bottom: 14px;
-}
 .catTitle {
   font-size: 64px;
   margin: 0;
   line-height: 1.02;
   text-align: left;
-}
-.catMeta {
-  color: var(--muted-2);
-  font-size: 15px;
-  padding-bottom: 10px;
-  white-space: nowrap;
 }
 .catRule {
   width: 64px;
@@ -1293,35 +1207,6 @@ nav button.active {
   padding: 20px;
   text-align: center;
   color: var(--muted-2);
-}
-.cardCat {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  background: var(--white-alpha-095);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
-  padding: 7px 13px;
-  border-radius: 999px;
-  box-shadow: 0 2px 8px var(--black-alpha-08);
-}
-.cardStatus {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 7px 13px;
-  border-radius: 999px;
-}
-.pillAvailable {
-  background: var(--green-bg);
-  color: var(--green);
-}
-.pillSold {
-  background: var(--red-pale-2);
-  color: var(--red-brown);
 }
 .cardArrow {
   position: absolute;
@@ -1388,11 +1273,6 @@ nav button.active {
   font-weight: 600;
   font-size: 15px;
 }
-.cardMeta .statusSold {
-  color: var(--brand);
-  font-weight: 600;
-  font-size: 15px;
-}
 .pageWrap {
   flex: 1 0 auto;
 }
@@ -1448,16 +1328,6 @@ nav button.active {
 .aboutHeroText {
   min-width: 0;
 }
-.aboutHeroName {
-  font-size: 36px;
-  margin: 0 0 18px;
-}
-.aboutHeroSub {
-  color: var(--text-soft);
-  font-size: 17px;
-  line-height: 1.55;
-  margin: 0;
-}
 .aboutHeroBio {
   color: var(--text-soft);
   font-size: 18px;
@@ -1466,10 +1336,6 @@ nav button.active {
 }
 .aboutHeroBio + .aboutHeroBio {
   margin-top: 14px;
-}
-.aboutRandom {
-  margin: 0 0 64px;
-  text-align: left;
 }
 .aboutRandomHead {
   display: flex;
@@ -1486,92 +1352,10 @@ nav button.active {
 .aboutRandomBtn {
   white-space: nowrap;
 }
-.aboutRandomCard {
-  display: block;
-  width: 100%;
-  text-align: left;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  font-family: inherit;
-  color: inherit;
-}
-.aboutRandomCard .imgLoadWrap {
-  aspect-ratio: 4/3;
-  height: auto;
-  border-radius: 24px;
-  overflow: hidden;
-}
-.aboutRandomCard .imgLoadWrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  aspect-ratio: auto;
-}
-.aboutRandomCard .noimg {
-  aspect-ratio: 4/3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--sand-3);
-  border-radius: 24px;
-  color: var(--muted-2);
-}
-.aboutRandomMeta {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-  padding: 12px 4px 0;
-  font-size: 17px;
-}
-.aboutRandomMeta b {
-  font-family: 'Playfair Display', serif;
-  font-size: 21px;
-}
-.aboutRandomMeta span {
-  color: var(--brand);
-  font-weight: 600;
-  white-space: nowrap;
-}
 .aboutRandomNote {
   color: var(--muted-2);
   font-size: 14px;
   margin: 8px 0 14px;
-}
-.aboutGrid {
-  display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  gap: 36px;
-  align-items: start;
-  margin-bottom: 40px;
-}
-.aboutPhoto {
-  margin: 0;
-}
-.aboutPhoto img {
-  width: 100%;
-  aspect-ratio: 4/5;
-  object-fit: cover;
-  border-radius: 24px;
-}
-.aboutPhoto .noimg {
-  aspect-ratio: 4/5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--sand-3);
-  border-radius: 24px;
-  color: var(--muted-2);
-}
-.aboutPhoto figcaption {
-  color: var(--muted-2);
-  font-size: 14px;
-  margin-top: 10px;
-}
-.aboutBody .aboutText + .aboutText {
-  margin-top: 16px;
 }
 .aboutSteps {
   margin-bottom: 64px;
@@ -1606,27 +1390,6 @@ nav button.active {
   line-height: 1.6;
   margin: 0;
   font-size: 15px;
-}
-.aboutChips {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: 28px 0;
-}
-.aboutChip {
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 8px 16px;
-  font-size: 14px;
-  font-weight: 600;
-  font-family: inherit;
-  color: var(--ink);
-  cursor: pointer;
-}
-.aboutChip:hover {
-  border-color: var(--brand);
-  color: var(--brand);
 }
 .aboutCtas {
   display: flex;
@@ -1957,12 +1720,6 @@ nav button.active {
   .aboutPortrait {
     width: 180px;
     height: 180px;
-  }
-  .aboutRandom {
-    text-align: left;
-  }
-  .aboutGrid {
-    grid-template-columns: 1fr;
   }
   .aboutStepsGrid {
     grid-template-columns: 1fr;
