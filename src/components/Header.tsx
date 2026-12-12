@@ -3,6 +3,7 @@
 // closes the menu before the detail card, as before); this component receives only flags and callbacks.
 import { CATS, catName, T } from '../i18n.ts';
 import type { Lang, PageId } from '../types.ts';
+import Logo from './Logo.tsx';
 
 type HeaderProps = {
   t: (typeof T)[Lang];
@@ -29,28 +30,12 @@ export default function Header({
     <>
       <header>
         <div className="col headerInner">
-          <div
-            className="logoBlock"
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onGoTo('home');
-              }
-            }}
+          <Logo
+            variant="full"
+            subtitle={t.footerTagline}
             onClick={() => onGoTo('home')}
             title={t.home}
-          >
-            <div className="logo">
-              <span className="az">AZ</span>
-              <span className="art">art</span>
-            </div>
-            <div className="logoSub">
-              <span className="logoName">ANNA ZUBAR</span>
-              <span className="logoTag">Art works</span>
-            </div>
-          </div>
+          />
           <nav className={menuOpen ? 'open' : ''}>
             <button onClick={() => onGoTo('home')} className={page === 'home' ? 'active' : ''}>
               {t.home}
