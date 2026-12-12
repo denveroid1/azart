@@ -5,11 +5,11 @@ import { CATS, catName, workTitle } from '../i18n.ts';
 import type { Texts } from '../i18n.ts';
 import type { Lang, Work, WorkForm, WorkImage } from '../types.ts';
 import './AdminPanel.css';
-import { IMAGE_FULL_MAX_SIDE_PX, IMAGE_FULL_JPEG_QUALITY } from '../config.ts';
+import { IMAGE_FULL_MAX_SIDE_PX, IMAGE_FULL_JPEG_QUALITY, MAX_PHOTOS_PER_WORK } from '../config.ts';
 
 // WorkFormModal: ONLY the add/edit form. No backend calls, no list state.
 // Props come from App: form values, files, keptImages, uploading, msg, callbacks.
-// Up to 3 photos per work (kept + new), plus width/height/depth in cm.
+// Up to MAX_PHOTOS_PER_WORK photos per work (kept + new), plus width/height/depth in cm.
 // Two-column modal: sticky full-image preview (contain) on the left,
 // sectioned form on the right, sticky footer below. Adding a work uses the same modal in an empty
 // state: a "No photo selected" placeholder and an "Add work" button.
@@ -100,7 +100,7 @@ export default function WorkFormModal(props: WorkFormModalProps) {
         : null);
   const totalPhotos = keptImages.length + files.length;
   const addFiles = (list: File[]) => {
-    const room = 3 - totalPhotos;
+    const room = MAX_PHOTOS_PER_WORK - totalPhotos;
     if (room <= 0) return;
     setFiles([...files, ...list.slice(0, room)]);
   };
@@ -395,7 +395,7 @@ export default function WorkFormModal(props: WorkFormModalProps) {
                 ))}
               </div>
             )}
-            {totalPhotos < 3 ? (
+            {totalPhotos < MAX_PHOTOS_PER_WORK ? (
               <label
                 className={dragOver ? 'workFormDropzone dragOver' : 'workFormDropzone'}
                 onDragOver={(e) => {
