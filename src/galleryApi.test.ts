@@ -248,6 +248,23 @@ const FORM: WorkForm = {
 };
 const URL = 'https://fake/paintings/full_1.jpg';
 
+test('loadWorks: pagination loads all 1,001 gallery records', async () => {
+  const f = makeFake();
+  for (let i = 0; i < 1001; i++) {
+    f.db.gallery.push({
+      id: String(i).padStart(4, '0'),
+      title_ru: 'Work ' + i,
+      category: 'paintings',
+      status: 'available',
+      sort_order: 1001 - i,
+      created_at: new Date(1700000000000 + i).toISOString(),
+    });
+  }
+  const res = await loadWorks(f.client);
+  assert.equal(res.galleryError, null);
+  assert.equal(res.works.length, 1001);
+});
+
 test('loadWorks: gallery + photos + settings; photos are linked to works', async () => {
   const f = makeFake();
   f.db.gallery.push({

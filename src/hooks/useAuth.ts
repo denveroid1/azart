@@ -10,8 +10,8 @@ import type { Session } from '@supabase/supabase-js';
 import type { OrderRequest, PageId } from '../types.ts';
 import { supabase, isSupabaseConfigured } from '../supabaseClient.ts';
 import { pathFor, navigate } from '../router.ts';
-import { reportError, reportWarning, notifyUser } from '../errors.ts';
-import { unsafeCast } from '../cast.ts';
+import { errorMessage, reportError, reportWarning, notifyUser } from '../errors.ts';
+import { loadAllPages } from '../galleryApi.ts';
 
 type AuthT = {
   noSupabase: string;
@@ -32,15 +32,20 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
 
   const loadOrders = useCallback(async () => {
     if (!isSupabaseConfigured || !supabase) return;
-    const { data, error } = await supabase
-      .from('order_requests')
-      .select('*')
-      .order('created_at', { ascending: false });
-    if (error) {
-      reportError(error, 'loadOrders');
+    const client = supabase;
+    const result = await loadAllPages<OrderRequest>((from, to) =>
+      client
+        .from('order_requests')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(from, to),
+    );
+    if (result.error) {
+      reportError(result.error, 'loadOrders');
       return;
     }
-    setOrders(unsafeCast<OrderRequest[]>(data) || []);
+    setOrders(result.rows);
   }, []);
   useEffect(() => {
     if (adminOpen && isAdminUser) loadOrders();
@@ -108,20 +113,39 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
   }
 
   useEffect(() => {
-    // FIX: supabase is null without .env - the old unguarded call crashed the whole App (blank page).
     if (!supabase) {
       setAuthLoading(false);
       return;
     }
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setAuthLoading(false);
-    });
+    let alive = true;
+    let authEventReceived = false;
     const { data: listener } = supabase.auth.onAuthStateChange((_e, s) => {
+      authEventReceived = true;
+      if (!alive) return;
       setSession(s);
       setAuthLoading(false);
     });
-    return () => listener.subscription.unsubscribe();
+    void supabase.auth
+      .getSession()
+      .then(({ data, error }) => {
+        if (!alive || authEventReceived) return;
+        if (error) {
+          reportWarning('session restore failed; treating as signed out', error.message);
+          setSession(null);
+        } else setSession(data.session);
+      })
+      .catch((error: unknown) => {
+        if (!alive || authEventReceived) return;
+        reportError(error, 'getSession');
+        setSession(null);
+      })
+      .finally(() => {
+        if (alive) setAuthLoading(false);
+      });
+    return () => {
+      alive = false;
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
@@ -130,21 +154,29 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
       setAdminCheckDone(true);
       return;
     }
+    setIsAdminUser(false);
     setAdminCheckDone(false);
     let alive = true;
-    supabase
-      .from('admins')
-      .select('user_id')
-      .eq('user_id', session.user.id)
-      .maybeSingle()
-      .then(({ data, error }) => {
+    void (async () => {
+      try {
+        const { data, error } = await supabase
+          .from('admins')
+          .select('user_id')
+          .eq('user_id', session.user.id)
+          .maybeSingle();
         if (!alive) return;
         if (error) {
           reportWarning('admins check failed, treating as non-admin', error.message);
           setIsAdminUser(false);
         } else setIsAdminUser(!!data);
-        setAdminCheckDone(true);
-      });
+      } catch (error) {
+        if (!alive) return;
+        reportWarning('admins check threw, treating as non-admin', error);
+        setIsAdminUser(false);
+      } finally {
+        if (alive) setAdminCheckDone(true);
+      }
+    })();
     return () => {
       alive = false;
     };
@@ -158,11 +190,16 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
       setLoginError(t.noSupabase);
       return;
     }
-    const { error } = await supabase.auth.signInWithPassword({
-      email: adminEmail.trim(),
-      password: adminPass,
-    });
-    if (error) setLoginError(t.loginFailed + error.message);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: adminEmail.trim(),
+        password: adminPass,
+      });
+      if (error) setLoginError(t.loginFailed + error.message);
+    } catch (error) {
+      reportError(error, 'adminLogin');
+      setLoginError(t.loginFailed + errorMessage(error));
+    }
   }
 
   // Logging out does not redirect to the home page — it simply closes the admin panel and stays

@@ -31,6 +31,7 @@ import {
 import { storagePathsForWork } from './storage.ts';
 import { reportWarning } from './errors.ts';
 import type { Work, WorkForm } from './types.ts';
+import { isSupportedImageFile } from './image.ts';
 
 // Unique file-name stamp (full_<stamp>.jpg). randomUUID is available in all
 // browsers on HTTPS and localhost; without it (older browser, HTTP), the old fallback
@@ -58,7 +59,7 @@ export interface WorkUploadInput {
 
 export type WorkUploadResult =
   | { ok: true }
-  | { ok: false; reason: 'noPhoto' | 'photosMax' | 'fileTooBig' }
+  | { ok: false; reason: 'noPhoto' | 'photosMax' | 'fileTooBig' | 'unsupportedImage' }
   | { ok: false; error: Error };
 
 export async function uploadWorkPhotos(input: WorkUploadInput): Promise<WorkUploadResult> {
@@ -73,13 +74,24 @@ export async function uploadWorkPhotos(input: WorkUploadInput): Promise<WorkUplo
   // (and would only be removed by cron after 6 hours). Now rejection happens before a single byte is uploaded.
   for (const f of files) {
     if (f.size > MAX_UPLOAD_FILE_SIZE_BYTES) return { ok: false, reason: 'fileTooBig' };
+    if (!isSupportedImageFile(f)) return { ok: false, reason: 'unsupportedImage' };
   }
   const uploadedPaths: string[] = [];
   try {
-    const newImages: Array<{ image_url: string; thumb_url: string }> = [];
+    const compressedPairs: Array<{ full: File; thumb: File }> = [];
     for (const f of files) {
       const full = await compress(f, IMAGE_FULL_MAX_SIDE_PX, IMAGE_FULL_JPEG_QUALITY);
       const thumb = await compress(f, IMAGE_THUMB_MAX_SIDE_PX, IMAGE_THUMB_JPEG_QUALITY);
+      if (full.type !== 'image/jpeg' || thumb.type !== 'image/jpeg') {
+        throw new Error('Image processing did not produce JPEG files.');
+      }
+      if (full.size > MAX_UPLOAD_FILE_SIZE_BYTES || thumb.size > MAX_UPLOAD_FILE_SIZE_BYTES) {
+        return { ok: false, reason: 'fileTooBig' };
+      }
+      compressedPairs.push({ full, thumb });
+    }
+    const newImages: Array<{ image_url: string; thumb_url: string }> = [];
+    for (const { full, thumb } of compressedPairs) {
       const stamp = newFileStamp();
       // The full+thumb pair is uploaded by galleryApi.uploadWorkImagePair; the bucket is defined there only,
       // and there are no 'paintings' Storage literals here.

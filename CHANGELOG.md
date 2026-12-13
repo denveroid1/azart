@@ -2,6 +2,13 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 12.11.4 — Auth reliability, safe image uploads, and complete pagination
+
+- **Authentication:** session restoration and admin membership checks now handle rejected requests as well as Supabase-returned errors. Loading flags always settle, stale async results are ignored, and any failed admin check remains fail-closed. Login network exceptions are shown in the login form.
+- **Image uploads:** only JPEG, PNG and WebP are accepted. Compression failures no longer silently return the original file, preventing non-JPEG data from being stored with a `.jpg` extension. All selected photos are compressed and validated before the first Storage upload; failures and oversized compressed results stop the save cleanly.
+- **Pagination:** gallery works and admin orders are fetched in 1,000-row pages with deterministic ordering, avoiding the PostgREST default row cap. A failed page discards the partial result rather than presenting an incomplete list.
+- Added regression tests for pagination, unsupported image types, and compression failures. No database schema changes or SQL migration required.
+
 ## 12.11.3 — Page titles, lazy admin, shared Logo, new icons, CSS cleanup
 
 - **Page title and language:** `<html lang>` and `document.title` now follow the interface language, the current page and the open work (`Paintings — AZart`, `<work title> — AZart`; the home page keeps the full site title, English text unchanged). The logic is the pure `pageTitle()` in `pageTitle.ts`, covered by `pageTitle.test.ts`; new i18n keys `siteTitle` and `adminLoadFailed`.

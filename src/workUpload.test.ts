@@ -196,6 +196,47 @@ test('uploadWorkPhotos: second file thumbnail failure rolls back all uploaded fi
   assert.equal(f.bucket.size, 0); // first file pair + second file full image — all are in uploadedPaths
 });
 
+test('uploadWorkPhotos: unsupported image formats are rejected before compression or upload', async () => {
+  const f = makeFake();
+  let compressCalls = 0;
+  const res = await uploadWorkPhotos({
+    client: f.client,
+    form: FORM,
+    editing: null,
+    works: [],
+    files: [new File(['x'], 'photo.heic', { type: 'image/heic' })],
+    keptIds: [],
+    compress: async (input) => {
+      compressCalls += 1;
+      return fakeCompress(input);
+    },
+  });
+  assert.deepEqual(res, { ok: false, reason: 'unsupportedImage' });
+  assert.equal(compressCalls, 0);
+  assert.equal(f.bucket.size, 0);
+  assert.equal(f.rpcCalls.length, 0);
+});
+
+test('uploadWorkPhotos: compression failure happens before any Storage upload', async () => {
+  const f = makeFake();
+  const res = await uploadWorkPhotos({
+    client: f.client,
+    form: FORM,
+    editing: null,
+    works: [],
+    files: [file('a.png'), file('b.png')],
+    keptIds: [],
+    compress: async (input) => {
+      if (input.name === 'b.png') throw new Error('decode failed');
+      return fakeCompress(input);
+    },
+  });
+  assert.equal(res.ok, false);
+  assert.ok('error' in res && res.error.message === 'decode failed');
+  assert.equal(f.bucket.size, 0);
+  assert.equal(f.rpcCalls.length, 0);
+});
+
 test('uploadWorkPhotos: oversized file is rejected before a single byte is uploaded', async () => {
   const f = makeFake();
   const big = new File([new Uint8Array(MAX_UPLOAD_FILE_SIZE_BYTES + 1)], 'big.png');

@@ -9,7 +9,12 @@
 // (useWorks decides that: when supabase === null, it displays DEMO).
 //
 // Use explicit extensions (.ts/.tsx) for imports throughout src: one consistent style.
-import { GALLERY_IMAGES_PAGE_SIZE, SORT_ORDER_STEP, STORAGE_BUCKET } from './config.ts';
+import {
+  DB_PAGE_SIZE,
+  GALLERY_IMAGES_PAGE_SIZE,
+  SORT_ORDER_STEP,
+  STORAGE_BUCKET,
+} from './config.ts';
 import { reportError, reportWarning } from './errors.ts';
 import { unsafeCast } from './cast.ts';
 import { parseSettings, type SiteSettings } from './settings.ts';
@@ -67,6 +72,27 @@ export interface GalleryClient {
   auth?: { getSession: () => PromiseLike<{ data: { session: unknown } }> };
 }
 
+// Fetch every row in bounded PostgREST requests. A failed page discards the partial result,
+// so callers never mistake an incomplete list for the complete one.
+export async function loadAllPages<T>(
+  fetchPage: (from: number, to: number) => PromiseLike<DbResult<unknown>>,
+  pageSize = DB_PAGE_SIZE,
+): Promise<{ rows: T[]; error: string | null }> {
+  const rows: T[] = [];
+  for (let from = 0; ; from += pageSize) {
+    try {
+      const { data, error } = await fetchPage(from, from + pageSize - 1);
+      if (error) return { rows: [], error: error.message };
+      const page = unsafeCast<T[] | null>(data);
+      if (page) rows.push(...page);
+      if (!page || page.length < pageSize) break;
+    } catch (error) {
+      return { rows: [], error: error instanceof Error ? error.message : String(error) };
+    }
+  }
+  return { rows, error: null };
+}
+
 // Work photos are stored in a separate work_images table (up to 3 per work).
 // On error, return failed + an EMPTY list, not a partial list:
 // a partial list is more dangerous than an empty one: the form would show "0 photos" for some
@@ -107,28 +133,31 @@ export type LoadWorksResult = {
 // useWorks displays a loading error in this case and does not clear the Storage cleanup queue.
 export async function loadWorks(client: GalleryClient): Promise<LoadWorksResult> {
   const [gRes, imgsRes, sRes] = await Promise.all([
-    client
-      .from('gallery')
-      .select(
-        'id,title_ru,title_en,category,description_ru,description_en,price,status,youtube_url,image_url,thumb_url,sort_order,is_category_main,is_on_main_page,created_at,width_cm,height_cm,depth_cm',
-      )
-      .order('sort_order', { ascending: false })
-      .order('created_at', { ascending: false }),
+    loadAllPages<Work>((from, to) =>
+      client
+        .from('gallery')
+        .select(
+          'id,title_ru,title_en,category,description_ru,description_en,price,status,youtube_url,image_url,thumb_url,sort_order,is_category_main,is_on_main_page,created_at,width_cm,height_cm,depth_cm',
+        )
+        .order('sort_order', { ascending: false })
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: true })
+        .range(from, to),
+    ),
     loadWorkImages(client),
     client.from('site_settings').select('key,value'),
   ]);
-  const { data, error } = gRes;
-  if (error) {
-    reportError(error, 'loadWorks');
+  if (gRes.error) {
+    reportError(gRes.error, 'loadWorks');
     return {
       works: [],
       imagesFailed: imgsRes.failed,
       settings: parseSettings(null),
       settingsError: null,
-      galleryError: error.message,
+      galleryError: gRes.error,
     };
   }
-  const worksArr = unsafeCast<Work[]>(data) || [];
+  const worksArr = gRes.rows;
   // Work photos are stored in a separate work_images table (up to 3 per work).
   // When images fail, do NOT modify them (they remain undefined); editing
   // is blocked by the imagesFailed flag, not by an "empty list".

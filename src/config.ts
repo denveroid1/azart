@@ -12,7 +12,8 @@ export const IMAGE_THUMB_MAX_SIDE_PX = 800;
 export const IMAGE_THUMB_JPEG_QUALITY = 0.8;
 
 // Gallery / ordering
-export const GALLERY_IMAGES_PAGE_SIZE = 1000;
+export const DB_PAGE_SIZE = 1000;
+export const GALLERY_IMAGES_PAGE_SIZE = DB_PAGE_SIZE;
 export const SORT_ORDER_STEP = 10;
 export const LATEST_WORKS_COUNT = 4;
 

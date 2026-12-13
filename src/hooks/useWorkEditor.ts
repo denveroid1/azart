@@ -23,6 +23,8 @@ type EditorT = {
   noPhoto: string;
   photosMax: string;
   fileTooBig: string;
+  unsupportedImage: string;
+  imageProcessFailed: string;
   saved: string;
 };
 
@@ -79,10 +81,12 @@ export function useWorkEditor({
               ? t.noPhoto
               : res.reason === 'photosMax'
                 ? t.photosMax
-                : t.fileTooBig,
+                : res.reason === 'unsupportedImage'
+                  ? t.unsupportedImage
+                  : t.fileTooBig,
           );
         } else {
-          notifyUser(errorMessage(res.error));
+          notifyUser(t.imageProcessFailed + errorMessage(res.error));
         }
         return;
       }

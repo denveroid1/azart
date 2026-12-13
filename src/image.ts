@@ -1,29 +1,38 @@
-// Compress photos before uploading to Storage; dimensions come from config.ts
-// (IMAGE_FULL_MAX_SIDE_PX / IMAGE_THUMB_MAX_SIDE_PX) and are passed in as parameters.
-// Extracted from App.tsx unchanged. No Node test: this requires DOM APIs
-// (createImageBitmap, canvas), which are unavailable in Node, as are other
-// browser helpers. Behavior: on any decode/render failure,
-// return the original file rather than an error.
+// Compress supported raster photos to JPEG before uploading to Storage.
+const SUPPORTED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+export function isSupportedImageFile(file: File): boolean {
+  return SUPPORTED_IMAGE_TYPES.has(file.type.toLowerCase());
+}
+
 export async function compressImage(f: File, maxSide: number, quality: number): Promise<File> {
+  if (!isSupportedImageFile(f)) {
+    throw new Error('Unsupported image format. Use JPEG, PNG or WebP.');
+  }
   let bmp: ImageBitmap;
   try {
     bmp = await createImageBitmap(f);
   } catch {
-    return f;
+    throw new Error('Could not decode the selected image. Please choose another file.');
   }
-  // Bmp.close() in finally releases the decoded bitmap
-  // even on an early return (no ctx / no blob), preventing memory leaks with large photos.
   try {
     const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
     const c = document.createElement('canvas');
-    c.width = bmp.width * scale;
-    c.height = bmp.height * scale;
+    c.width = Math.max(1, Math.round(bmp.width * scale));
+    c.height = Math.max(1, Math.round(bmp.height * scale));
     const ctx = c.getContext('2d');
-    if (!ctx) return f;
+    if (!ctx) throw new Error('Could not process the selected image in this browser.');
     ctx.drawImage(bmp, 0, 0, c.width, c.height);
-    const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/jpeg', quality));
-    if (!blob) return f;
-    return new File([blob], f.name.replace(/\.\w+$/, '.jpg'), { type: 'image/jpeg' });
+    const blob = await new Promise<Blob | null>((resolve) =>
+      c.toBlob(resolve, 'image/jpeg', quality),
+    );
+    if (!blob || blob.size === 0) {
+      throw new Error('Image compression failed. Please try another image.');
+    }
+    return new File([blob], f.name.replace(/\.[^/.]+$/, '') + '.jpg', {
+      type: 'image/jpeg',
+      lastModified: f.lastModified,
+    });
   } finally {
     bmp.close();
   }

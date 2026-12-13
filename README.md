@@ -1,4 +1,4 @@
-# AZart (v12.11.3)
+# AZart (v12.11.4)
 
 Anna Zubar's gallery: fluid art and acrylic — paintings, painted stones, and commissioned works. RU/EN.
 
@@ -81,6 +81,9 @@ Sorting works only within the selected category; drag-and-drop is disabled in "A
 Order is saved to the database with one `reorder_works` RPC call (one transaction, rolled back on error).
 Deleting a work also deletes its Storage files (bucket root, without the `paintings/` prefix).
 Replacing a photo deletes the old files; a failed upload does not leave orphan files.
+Photo uploads accept JPEG, PNG and WebP; images are compressed to JPEG before they are stored.
+Gallery works and admin orders load in 1,000-row pages; a failed page is reported instead of displaying incomplete data.
+This release changes frontend behavior only; no Supabase SQL migration is required.
 Orders: opening a card marks the request as read; **Mark selected as read (N)** marks selected unread requests without opening each one. The unread count appears on the **Orders (N)** tab.
 All admin actions (add, delete, mark as read) display a progress bar.
 
