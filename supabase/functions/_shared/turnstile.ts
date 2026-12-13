@@ -7,8 +7,7 @@ export function isValidTurnstileResponse(
   if (value === null || typeof value !== 'object') return false;
 
   const result = value as Record<string, unknown>;
-  const hostname =
-    typeof result.hostname === 'string' ? result.hostname.toLowerCase() : '';
+  const hostname = typeof result.hostname === 'string' ? result.hostname.toLowerCase() : '';
 
   let normalizedHostname = hostname;
   if (normalizedHostname.endsWith('.')) {
@@ -19,9 +18,5 @@ export function isValidTurnstileResponse(
     (allowed) => allowed.toLowerCase() === normalizedHostname,
   );
 
-  return (
-    result.success === true &&
-    result.action === expectedAction &&
-    hostnameAllowed
-  );
+  return result.success === true && result.action === expectedAction && hostnameAllowed;
 }
