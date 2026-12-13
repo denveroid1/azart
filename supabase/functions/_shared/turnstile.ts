@@ -7,7 +7,9 @@ export function isValidTurnstileResponse(
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const result = value as Record<string, unknown>;
   const hostname =
-    typeof result.hostname === 'string' ? result.hostname.toLowerCase().replace(/\.$/, '') : '';
+    typeof result.hostname === 'string'
+      ? result.hostname.toLowerCase().replace(/\.$/, '')
+      : '';
   return (
     result.success === true &&
     result.action === expectedAction &&
