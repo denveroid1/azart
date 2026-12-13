@@ -5,13 +5,23 @@ export function isValidTurnstileResponse(
   allowedHostnames: readonly string[],
 ): boolean {
   if (value === null || typeof value !== 'object') return false;
+
   const result = value as Record<string, unknown>;
   const hostname =
     typeof result.hostname === 'string' ? result.hostname.toLowerCase() : '';
-  const normalizedHostname = hostname.endsWith('.') ? hostname.slice(0, -1) : hostname;
+
+  let normalizedHostname = hostname;
+  if (normalizedHostname.endsWith('.')) {
+    normalizedHostname = normalizedHostname.slice(0, -1);
+  }
+
+  const hostnameAllowed = allowedHostnames.some(
+    (allowed) => allowed.toLowerCase() === normalizedHostname,
+  );
+
   return (
     result.success === true &&
     result.action === expectedAction &&
-    allowedHostnames.some((allowed) => allowed.toLowerCase() === normalizedHostname)
+    hostnameAllowed
   );
 }
