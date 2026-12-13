@@ -25,6 +25,7 @@ export function useTurnstile(active: boolean) {
           sitekey: TURNSTILE_SITE_KEY,
           theme: 'light',
           size: 'flexible',
+          action: 'order',
           callback: (value: string) => setToken(value),
           'expired-callback': () => setToken(''),
         });

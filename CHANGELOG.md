@@ -1,6 +1,13 @@
 # CHANGELOG — AZart
 
-Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
+## 12.11.6 — Stricter order Turnstile validation
+
+- The order form now requests Turnstile tokens with the `order` action.
+- The `send-order-email` Edge Function now requires Siteverify to confirm success, the expected action, and an allowed AZart hostname (`annazubar.com` or `www.annazubar.com`).
+- Added focused tests for the server-side Turnstile response validation.
+- No database schema changes or SQL migration required.
+
+Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
 ## 12.11.5 — Dynamic artwork social previews on Cloudflare Workers
 

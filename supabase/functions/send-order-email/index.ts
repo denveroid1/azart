@@ -19,6 +19,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { parseIdempotencyKey, duplicateResponse } from './idempotency.ts';
 import { findExistingOrder, insertOrderOnce } from './insert-order-once.ts';
 import { createCorsHeaders } from '../_shared/cors.ts';
+import { isValidTurnstileResponse } from '../_shared/turnstile.ts';
 import { readJsonBody, RequestBodyTooLargeError } from '../_shared/request-body.ts';
 const cors = createCorsHeaders('POST, OPTIONS');
 const MAX_REQUEST_BODY_BYTES = 16 * 1024;
@@ -104,8 +105,13 @@ serve(async (req) => {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ secret: turnstileSecret, response: token }),
       });
-      const verifyJson = await verifyRes.json().catch(() => ({}));
-      if (!verifyJson.success) {
+      const verifyJson = await verifyRes.json().catch(() => null);
+      // Accept tokens only when Cloudflare confirms the expected site and the order-form action.
+      // This prevents a valid token issued for another hostname or widget action from being reused.
+      if (
+        !verifyRes.ok ||
+        !isValidTurnstileResponse(verifyJson, 'order', ['annazubar.com', 'www.annazubar.com'])
+      ) {
         return new Response(JSON.stringify({ error: 'turnstile failed' }), {
           status: 403,
           headers: { ...cors, 'Content-Type': 'application/json' },
