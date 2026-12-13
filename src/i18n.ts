@@ -27,6 +27,9 @@ export const CATS: { id: CategoryId; ru: string; en: string; desc_ru: string; de
 export const T = {
   ru: {
     home: 'Главная',
+    // Browser tab title of the home page (other pages: "<page> — AZart", see pageTitle.ts).
+    siteTitle: 'AZart - Art works - Акрил · Флюид-арт · Камни · DIY',
+    adminLoadFailed: 'Не удалось загрузить админ-панель. Обновите страницу и попробуйте ещё раз.',
     about: 'О художнице',
     aboutVideoT: 'Процесс на видео',
     aboutVideoChannel: 'YouTube-канал →',
@@ -297,6 +300,8 @@ export const T = {
   },
   en: {
     home: 'Home',
+    siteTitle: 'AZart - Art works - Acrylic · Fluid art · Stones · DIY',
+    adminLoadFailed: 'Could not load the admin panel. Reload the page and try again.',
     about: 'About the artist',
     aboutVideoT: 'The process on video',
     aboutVideoChannel: 'YouTube channel →',
