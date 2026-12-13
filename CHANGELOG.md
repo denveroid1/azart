@@ -2,6 +2,13 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 12.11.5 — Dynamic artwork social previews on Cloudflare Workers
+
+- **Per-artwork OG/Twitter metadata:** artwork detail URLs now return server-rendered Open Graph and Twitter Card tags using the work title, description and cover image. ID links and English/Russian slug aliases resolve using the same canonical URL rules as the SPA; hidden works are never exposed.
+- **Cloudflare Worker entry point:** added a Worker in front of Static Assets for artwork detail routes only. All other requests continue through the existing asset handler and SPA fallback. Supabase lookup failures fall back to the regular app HTML.
+- **Caching and domain:** gallery metadata and rendered previews are edge-cached; generic metadata now uses `https://annazubar.com` instead of the old workers.dev hostname. No Supabase schema changes.
+- Added unit tests for slug resolution, hidden works, duplicate slugs, metadata escaping and canonical URLs.
+
 ## 12.11.4 — Auth reliability, safe image uploads, and complete pagination
 
 - **Authentication:** session restoration and admin membership checks now handle rejected requests as well as Supabase-returned errors. Loading flags always settle, stale async results are ignored, and any failed admin check remains fail-closed. Login network exceptions are shown in the login form.

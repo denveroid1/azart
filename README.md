@@ -1,4 +1,4 @@
-# AZart (v12.11.4)
+# AZart (v12.11.5)
 
 Anna Zubar's gallery: fluid art and acrylic — paintings, painted stones, and commissioned works. RU/EN.
 
@@ -20,7 +20,7 @@ Anna Zubar's gallery: fluid art and acrylic — paintings, painted stones, and c
 - `src/i18n.ts` — ALL RU/EN strings. Translations are edited here only
 - `src/sort.ts` — pure sorting logic (`swapOrder`/`moveItem`/`sortedByOrder`/`renumberOrder`/`buildOrderUpdates`)
 - `src/storage.ts` — Storage file paths (`storagePathFromUrl`/`storagePathsForWork`)
-- `src/sort.test.ts`, `src/router.test.ts`, `src/storage.test.ts`, `src/galleryApi.test.ts`, `src/form.test.ts`, `src/turnstile.test.ts`, `src/workUpload.test.ts`, `src/deepLinkLogic.test.ts` — unit tests: `npm test`
+- `src/sort.test.ts`, `src/router.test.ts`, `src/storage.test.ts`, `src/galleryApi.test.ts`, `src/form.test.ts`, `src/turnstile.test.ts`, `src/workUpload.test.ts`, `src/deepLinkLogic.test.ts`, `src/worker.test.ts` — unit tests: `npm test`
 - `src/styles.css`, `src/admin/AdminPanel.css` — styles
 - `src/icons.tsx` — SVG icons (pure SVG, no logic)
 - `.prettierrc`, `eslint.config.js` — formatting and linting (see "Code quality")
@@ -29,7 +29,8 @@ Anna Zubar's gallery: fluid art and acrylic — paintings, painted stones, and c
 - `supabase/functions/send-order-email/index.ts` — Edge Function: order request → email to Anna (Resend)
 - `public/og.jpg` — social sharing preview image (OG, 1200×630)
 - `public/favicon.svg`, `favicon.ico`, `favicon.png`, `apple-touch-icon.png` — site icons (stacked AZart logo)
-- `wrangler.jsonc` — Cloudflare Workers deployment config (assets: `dist`, SPA fallback — see "Deployment")
+- `src/worker.ts` — Cloudflare Worker entry point: dynamic artwork OG metadata; all other requests pass through to Static Assets
+- `wrangler.jsonc` — Cloudflare Workers deployment config (assets: `dist`, SPA fallback, selective Worker-first artwork routes — see "Deployment")
 - `.env.example` — `.env` template (no secrets); `.gitignore` — node_modules/dist/.env/.wrangler/archives
 
 ## Version history
@@ -111,22 +112,35 @@ The current frontend uses `save_work_with_images`. The database function and its
 
 After deployment, verify:
 
-- `curl -I https://azart.denveroid.workers.dev/` — CSP and X-Frame-Options headers should be present (the # comments in `_headers` are outside the `/*` block; otherwise the Cloudflare parser might not understand them).
+- `curl -I https://annazubar.com/` — CSP and X-Frame-Options headers should be present (the # comments in `_headers` are outside the `/*` block; otherwise the Cloudflare parser might not understand them).
 - Open the site and check the browser console: Turnstile on `/order` and admin login should work; `script-src` no longer uses `'unsafe-inline'`.
 - Rename check (once, on a test work): change `title_en` — the old slug should lead to the category page, while the ID link should open the work and canonicalize to the new slug.
 
 ## Deployment (Cloudflare Workers)
 
-The site is static content from `dist`, deployed with Wrangler, not Pages. Config: `wrangler.jsonc` in the archive:
+The site is deployed with Workers + Static Assets, not Pages. `src/worker.ts` handles only `/paintings/<key>`, `/stones/<key>` and `/various/<key>` to generate per-work Open Graph and Twitter Card tags. Every other request is passed to the existing Static Assets binding, which keeps the SPA behavior unchanged.
+
+Build and deploy:
 
 ```
 npm run build
 npx wrangler deploy
 ```
 
+### Artwork social previews (OG)
+
+The Worker reads public, non-hidden gallery rows from Supabase using the anon key. Configure these values in Cloudflare Dashboard → Workers & Pages → `azart` → Settings → Variables and Secrets:
+
+- `SUPABASE_ANON_KEY` — add the same Supabase anon/public key used by the frontend (Secret type is recommended).
+- `SUPABASE_URL` — optional; defaults to the AZart Supabase project URL. Set it only if the project URL changes.
+
+For local `wrangler dev`, copy `.dev.vars.example` to `.dev.vars` and enter the same values. `.dev.vars` is ignored by Git. If the Worker variables are absent or Supabase is unavailable, the request falls back to the normal SPA HTML and the site remains available; only the per-work social preview is unavailable.
+
+The Worker and artwork HTML are cached at the edge for up to five minutes. Social platforms may keep their own preview cache longer; use their preview/debug tools to request a refresh after changing an artwork image or title.
+
 Local check before deployment: `npm run dev` (port 5173).
 Important: `assets.not_found_handling: "single-page-application"` is required. Without it, refreshing `/paintings`, `/order`, or `/admin` returns 404 because Workers return 404 by default for paths that do not exist as files, while these are SPA routes. If you already have a local `wrangler.jsonc`, do not overwrite it with the archive; copy the `not_found_handling` setting into it.
-The domain is hardcoded: `og:url` and `og:image` in `index.html` point to `azart.denveroid.workers.dev` — update them there if the domain changes.
+The public canonical domain is `https://annazubar.com`; the generic OG metadata in `index.html` uses it. Artwork detail pages receive per-work OG/Twitter metadata from `src/worker.ts`.
 
 ## Release
 
