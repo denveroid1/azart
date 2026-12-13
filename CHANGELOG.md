@@ -1,5 +1,12 @@
 # CHANGELOG — AZart
 
+## 12.11.7 — WorkFormModal refactor
+
+- **AI description:** the request logic moved out of `WorkFormModal` into `describeArtwork.ts` (pure, with injected dependencies, 11 node tests) and the `useDescribeArtwork` hook; `blobToBase64Scaled` moved to `image.ts`. The old and the new logic were compared on 768 combinations (7 photo sources × 16 server answers × 2 forms × download/scaling failures) with identical messages, resulting forms, downloaded URLs and request bodies.
+- **Two small fixes in the same code:** the generated text is merged into the form as it is when the answer arrives, not as it was at the click (text typed while the request was running used to be overwritten); non-string values in the answer are treated as empty instead of being put into the form.
+- **Form structure:** the preview column, the "Publishing" section and the "Photo" section moved to `src/admin/workForm/` (`PreviewColumn`, `PublishSection`, `PhotosSection`) and the object-URL lifecycle to `useObjectUrls`; `WorkFormModal` goes from 366 to 226 lines. Rendering the form with `react-dom/server` before and after the move gives identical HTML in 9 scenarios in Russian and English (the comparison is not committed, to avoid adding a DOM test dependency).
+- No behavior changes apart from the merge fix above; no database changes.
+
 ## 12.11.6 — Stricter order Turnstile validation
 
 - The order form now requests Turnstile tokens with the `order` action.
