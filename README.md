@@ -27,7 +27,8 @@ Anna Zubar's gallery: fluid art and acrylic — paintings, painted stones, and c
 - `CHANGELOG.md` — version history
 - `supabase.sql` — the ONLY SQL file: gallery, order_requests, admins tables + Storage + RLS
 - `supabase/functions/send-order-email/index.ts` — Edge Function: order request → email to Anna (Resend)
-- `public/og.jpg` — social sharing preview image (OG)
+- `public/og.jpg` — social sharing preview image (OG, 1200×630)
+- `public/favicon.svg`, `favicon.ico`, `favicon.png`, `apple-touch-icon.png` — site icons (stacked AZart logo)
 - `wrangler.jsonc` — Cloudflare Workers deployment config (assets: `dist`, SPA fallback — see "Deployment")
 - `.env.example` — `.env` template (no secrets); `.gitignore` — node_modules/dist/.env/.wrangler/archives
 
