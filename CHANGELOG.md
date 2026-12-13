@@ -2,6 +2,17 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 12.11.3 — Page titles, lazy admin, shared Logo, new icons, CSS cleanup
+
+- **Page title and language:** `<html lang>` and `document.title` now follow the interface language, the current page and the open work (`Paintings — AZart`, `<work title> — AZart`; the home page keeps the full site title, English text unchanged). The logic is the pure `pageTitle()` in `pageTitle.ts`, covered by `pageTitle.test.ts`; new i18n keys `siteTitle` and `adminLoadFailed`.
+- **Lazy admin:** `AdminPanel` and `WorkFormModal` (with their CSS) are loaded when `/admin` is first opened instead of being part of the main bundle: about 6 kB gzip less JS and about 3 kB gzip less CSS for public visitors. After the first open the panel stays mounted, so its selected tab survives closing and reopening. A new `ChunkErrorBoundary` shows a message instead of a blank page when the lazy chunk cannot be loaded (for example a tab kept open across a deploy).
+- **Shared `Logo` component:** the site header, the footer and the admin login use one `Logo` component (`full` and `compact` variants) and shared logo styles; the localized brand tagline is used in the site and admin logo.
+- **CSS cleanup:** removed 34 unused classes (337 lines) from `styles.css`, `AdminPanel.css` and `WorkDetailModal.css`. Checked by comparing the classes of the built CSS before and after: only the unused ones disappeared, and every class used in JSX kept its styles.
+- **Icons and OG image:** new `favicon.svg`, `favicon.ico` (16/32/48), `favicon.png` (192 px, 79 kB → 13 kB) and `apple-touch-icon.png` with the stacked AZart logo, and a new `og.jpg` in the style of the site header logo. `index.html` links the icons.
+- **Photo limit:** `WorkFormModal` uses `MAX_PHOTOS_PER_WORK` instead of the literal `3`.
+- **Tests and CI:** `npm test` runs `src/**/*.test.ts` (tests in subfolders were silently skipped before); CI also runs on pushes to `ai-dev`.
+- No database changes.
+
 ## 12.11.2 — useTurnstile and cleanup of stale references
 
 - **`useTurnstile`:** the Turnstile widget lifecycle (effect, container ref, token, "script unavailable" flag, reset) moved out of `useOrderForm` into `useTurnstile(active)`, which returns `{ token, failed, boxRef, reset }`. `useOrderForm` keeps its public API, so `OrderPage` and `App` are unchanged; the hook goes from 216 to 160 lines. Behavior is unchanged: a jsdom characterization test of nine scenarios gives identical output before and after the move (it is not committed, to avoid adding `jsdom` to the dev dependencies).

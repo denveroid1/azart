@@ -2,8 +2,10 @@
 // useWorks — list/deletion/order; useWorkEditor — editor form;
 // useSiteSettings — settings; useAuth — session/orders;
 // useDeepLink — URL ↔ work detail; useOrderForm — order + Turnstile.
-// This file handles only language, menu, derived lists, goTo, and rendering.
-import { useMemo, useState } from 'react';
+// This file handles only language, menu, derived lists, goTo, and rendering,
+// plus two page-level concerns: <html lang>/document.title (pageTitle.ts) and the lazy
+// admin area (AdminPanel + WorkFormModal are separate chunks, see the lazy() calls below).
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { Lang, PageId } from './types.ts';
 import { safeGetItem, safeSetItem } from './storage.ts';
 import { LANG_STORAGE_KEY, LATEST_WORKS_COUNT } from './config.ts';
@@ -11,8 +13,6 @@ import { T, CATS } from './i18n.ts';
 import { isSupabaseConfigured } from './supabaseClient.ts';
 import { youtubeEmbedUrl } from './settings.ts';
 import { sortedByOrder } from './sort.ts';
-import AdminPanel from './admin/AdminPanel.tsx';
-import WorkFormModal from './admin/WorkFormModal.tsx';
 import WorkDetailModal from './WorkDetailModal.tsx';
 import { IcoYT, IcoFB, IcoTG, IcoMail } from './icons.tsx';
 import { pathFor, navigate } from './router.ts';
@@ -22,12 +22,19 @@ import { useSiteSettings } from './hooks/useSiteSettings.ts';
 import { useAuth } from './hooks/useAuth.ts';
 import { useDeepLink } from './hooks/useDeepLink.ts';
 import { useOrderForm } from './hooks/useOrderForm.ts';
+import { pageTitle } from './pageTitle.ts';
+import ChunkErrorBoundary from './components/ChunkErrorBoundary.tsx';
 import Header from './components/Header.tsx';
 import Logo from './components/Logo.tsx';
 import HomePage from './components/HomePage.tsx';
 import GalleryPage from './components/GalleryPage.tsx';
 import AboutPage from './components/AboutPage.tsx';
 import OrderPage from './components/OrderPage.tsx';
+
+// The admin area (panel + work form + their CSS) is loaded only when /admin is first opened,
+// so public visitors do not download it.
+const AdminPanel = lazy(() => import('./admin/AdminPanel.tsx'));
+const WorkFormModal = lazy(() => import('./admin/WorkFormModal.tsx'));
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => {
@@ -50,6 +57,16 @@ export default function App() {
   const auth = useAuth({ t, adminOpen: deep.adminOpen });
   const orderForm = useOrderForm({ t, lang, works, active: deep.page === 'order' });
   const { publicWorks } = deep;
+  // Mount the lazy admin once it has been opened and keep it mounted afterwards, so the panel
+  // keeps its local state (selected tab) when it is closed and reopened.
+  const [adminLoaded, setAdminLoaded] = useState(false);
+  if (deep.adminOpen && !adminLoaded) setAdminLoaded(true);
+
+  // <html lang> and the tab title follow the interface language and the current page/work.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = pageTitle({ t, lang, page: deep.page, work: deep.selected });
+  }, [t, lang, deep.page, deep.selected]);
 
   const setLangSave = (l: Lang) => {
     setLang(l);
@@ -181,38 +198,46 @@ export default function App() {
             orderForm.openOrder(w);
           }}
         />
-        <AdminPanel
-          open={deep.adminOpen}
-          t={t}
-          lang={lang}
-          auth={auth}
-          worksApi={worksApi}
-          editor={editor}
-          settingsApi={settingsApi}
-          onLogout={() => auth.adminLogout(deep.pageBeforeAdmin)}
-          onClose={() => navigate(pathFor(deep.pageBeforeAdmin, false))}
-          onGoHome={() => goTo('home')}
-        />
-        <WorkFormModal
-          open={deep.adminOpen && auth.isAdminUser && editor.showForm}
-          t={t}
-          lang={lang}
-          editing={editor.editing}
-          form={editor.form}
-          setForm={editor.setForm}
-          files={editor.files}
-          setFiles={editor.setFiles}
-          keptImages={
-            editor.editing
-              ? (editor.editing.images || []).filter((im) => editor.keptIds.includes(String(im.id)))
-              : []
-          }
-          onRemoveKept={(id) => editor.setKeptIds((prev) => prev.filter((x) => x !== id))}
-          uploading={editor.uploading}
-          msg={editor.msg}
-          onSubmit={editor.handleUpload}
-          onClose={editor.closeForm}
-        />
+        {adminLoaded && (
+          <ChunkErrorBoundary message={t.adminLoadFailed}>
+            <Suspense fallback={null}>
+              <AdminPanel
+                open={deep.adminOpen}
+                t={t}
+                lang={lang}
+                auth={auth}
+                worksApi={worksApi}
+                editor={editor}
+                settingsApi={settingsApi}
+                onLogout={() => auth.adminLogout(deep.pageBeforeAdmin)}
+                onClose={() => navigate(pathFor(deep.pageBeforeAdmin, false))}
+                onGoHome={() => goTo('home')}
+              />
+              <WorkFormModal
+                open={deep.adminOpen && auth.isAdminUser && editor.showForm}
+                t={t}
+                lang={lang}
+                editing={editor.editing}
+                form={editor.form}
+                setForm={editor.setForm}
+                files={editor.files}
+                setFiles={editor.setFiles}
+                keptImages={
+                  editor.editing
+                    ? (editor.editing.images || []).filter((im) =>
+                        editor.keptIds.includes(String(im.id)),
+                      )
+                    : []
+                }
+                onRemoveKept={(id) => editor.setKeptIds((prev) => prev.filter((x) => x !== id))}
+                uploading={editor.uploading}
+                msg={editor.msg}
+                onSubmit={editor.handleUpload}
+                onClose={editor.closeForm}
+              />
+            </Suspense>
+          </ChunkErrorBoundary>
+        )}
       </div>
       <footer className="siteFooter">
         <div className="col footerInner">
