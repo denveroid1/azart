@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { uploadWorkPhotos, newFileStamp } from './workUpload.ts';
+import { uploadWorkPhotos, newFileStamp } from '@/features/admin/works/workUpload.ts';
 import type { GalleryClient } from '@/data/works/galleryApi.ts';
 import type { Work, WorkForm } from '@/shared/core/types.ts';
 import { MAX_UPLOAD_FILE_SIZE_BYTES } from '@/shared/core/config.ts';

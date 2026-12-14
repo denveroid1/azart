@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Lang, OrderRequest } from '@/shared/core/types.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import Modal from '@/shared/ui/Modal.tsx';
-import { buildOrderMailto } from '../mailto.ts';
+import { buildOrderMailto } from '@/features/admin/orders/mailto.ts';
 
 // Order detail modal, extracted from OrdersTab (12.10) when the tab had grown to 477 lines.
 // Owns its state: delete confirmation, deletion, and the "copied" indicator.

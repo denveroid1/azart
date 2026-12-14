@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Lang, OrderRequest } from '@/shared/core/types.ts';
-import type { AuthState } from '../hooks/useAuth.ts';
+import type { AuthState } from '@/features/admin/auth/useAuth.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
-import OrderDetailModal from './OrderDetailModal.tsx';
-import OrderBulkBar from './OrderBulkBar.tsx';
+import OrderDetailModal from '@/features/admin/orders/OrderDetailModal.tsx';
+import OrderBulkBar from '@/features/admin/orders/OrderBulkBar.tsx';
 
 // Orders tab: search, list, selection, and single-order deletion confirmation.
 // Order details are in OrderDetailModal; bulk actions are in OrderBulkBar

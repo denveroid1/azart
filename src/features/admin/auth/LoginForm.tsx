@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { AuthState } from '../hooks/useAuth.ts';
+import type { AuthState } from '@/features/admin/auth/useAuth.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import Logo from '@/shared/ui/Logo.tsx';
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildOrderMailto } from './mailto.ts';
+import { buildOrderMailto } from '@/features/admin/orders/mailto.ts';
 
 test('buildOrderMailto: encodes the address, subject, and body', () => {
   assert.equal(

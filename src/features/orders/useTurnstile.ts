@@ -4,7 +4,7 @@
 // only when VITE_TURNSTILE_SITE_KEY is set; without a key nothing is loaded or rendered,
 // and the Edge Function skips verification (setup mode).
 import { useEffect, useRef, useState } from 'react';
-import { TURNSTILE_SITE_KEY, getTurnstileApi, loadTurnstileScript } from '../turnstile.ts';
+import { TURNSTILE_SITE_KEY, getTurnstileApi, loadTurnstileScript } from '@/features/orders/turnstile.ts';
 
 export function useTurnstile(active: boolean) {
   const [token, setToken] = useState('');

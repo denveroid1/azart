@@ -9,7 +9,7 @@ import {
   type DescribeInput,
   type DescribeInvoke,
   type DescribeMessages,
-} from './describeArtwork.ts';
+} from '@/features/admin/works/describeArtwork.ts';
 import { EMPTY_FORM } from '@/data/works/form.ts';
 import type { Work, WorkImage } from '@/shared/core/types.ts';
 

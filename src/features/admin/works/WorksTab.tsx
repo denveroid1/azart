@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Lang, Work, WorkStatus } from '@/shared/core/types.ts';
 import type { WorksState } from '@/data/works/useWorks.ts';
-import type { WorkEditorState } from '../hooks/useWorkEditor.ts';
+import type { WorkEditorState } from '@/features/admin/works/useWorkEditor.ts';
 import { CATS, catName, workTitle } from '@/shared/i18n/i18n.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import { sortedByOrder } from '@/data/works/sort.ts';

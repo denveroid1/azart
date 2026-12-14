@@ -4,8 +4,8 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { T, workTitle } from '@/shared/i18n/i18n.ts';
 import type { Lang, OrderFormState, Work } from '@/shared/core/types.ts';
-import { TURNSTILE_SITE_KEY } from '../turnstile.ts';
-import type { OrderStatus } from '../hooks/useOrderForm.ts';
+import { TURNSTILE_SITE_KEY } from '@/features/orders/turnstile.ts';
+import type { OrderStatus } from '@/features/orders/useOrderForm.ts';
 import { IcoFB, IcoTG, IcoYT } from '@/shared/ui/icons.tsx';
 
 type OrderPageProps = {

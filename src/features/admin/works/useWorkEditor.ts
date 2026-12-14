@@ -13,7 +13,7 @@ import { supabase, isSupabaseConfigured, gallery } from '@/data/supabase/supabas
 import { safeRemoveItem } from '@/shared/lib/localStorage.ts';
 import { compressImage } from '@/shared/lib/image.ts';
 import { EMPTY_FORM, workToForm } from '@/data/works/form.ts';
-import { uploadWorkPhotos } from '../workUpload.ts';
+import { uploadWorkPhotos } from '@/features/admin/works/workUpload.ts';
 import { FORM_DRAFT_STORAGE_KEY } from '@/shared/core/config.ts';
 import { notifyUser, errorMessage } from '@/shared/core/errors.ts';
 

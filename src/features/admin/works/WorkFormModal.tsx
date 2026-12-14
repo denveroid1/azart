@@ -3,13 +3,13 @@ import Modal from '@/shared/ui/Modal.tsx';
 import { CATS, catName, workTitle } from '@/shared/i18n/i18n.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import type { Lang, Work, WorkForm, WorkImage } from '@/shared/core/types.ts';
-import './AdminPanel.css';
-import { useDescribeArtwork } from '../hooks/useDescribeArtwork.ts';
-import { useObjectUrls } from '../hooks/useObjectUrls.ts';
-import PreviewColumn from './workForm/PreviewColumn.tsx';
-import PublishSection from './workForm/PublishSection.tsx';
-import PhotosSection from './workForm/PhotosSection.tsx';
-import { applyDescription, workPhotoSourceUrl } from '../describeArtwork.ts';
+import '../AdminPanel.css';
+import { useDescribeArtwork } from '@/features/admin/works/useDescribeArtwork.ts';
+import { useObjectUrls } from '@/features/admin/works/useObjectUrls.ts';
+import PreviewColumn from '@/features/admin/works/workForm/PreviewColumn.tsx';
+import PublishSection from '@/features/admin/works/workForm/PublishSection.tsx';
+import PhotosSection from '@/features/admin/works/workForm/PhotosSection.tsx';
+import { applyDescription, workPhotoSourceUrl } from '@/features/admin/works/describeArtwork.ts';
 
 // WorkFormModal: ONLY the add/edit form. No backend calls (the AI description request is in
 // useDescribeArtwork / describeArtwork.ts), no list state.

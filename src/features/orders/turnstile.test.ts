@@ -5,7 +5,7 @@ import {
   loadTurnstileScript,
   getTurnstileApi,
   type TurnstileApi,
-} from './turnstile.ts';
+} from '@/features/orders/turnstile.ts';
 import { unsafeCast } from '@/data/supabase/cast.ts';
 
 type FakeScript = {

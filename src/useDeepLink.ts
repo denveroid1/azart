@@ -11,7 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PageId, Work } from '@/shared/core/types.ts';
 import { sortedByOrder } from '@/data/works/sort.ts';
 import { parseRoute, navigate, workPath } from '@/shared/routing/router.ts';
-import { resolveRouteWork, closeSelectedTarget } from '../deepLinkLogic.ts';
+import { resolveRouteWork, closeSelectedTarget } from '@/deepLinkLogic.ts';
 
 export function useDeepLink({
   works,

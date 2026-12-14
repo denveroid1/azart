@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dimensionParts, formatDimValue } from './dims.ts';
+import { dimensionParts, formatDimValue } from '@/features/gallery/dims.ts';
 
 test('dimensionParts: all three dimensions, W x H x D order', () => {
   assert.deepEqual(dimensionParts({ width_cm: 60, height_cm: 40, depth_cm: 4 }), [

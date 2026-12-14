@@ -9,8 +9,8 @@ import { useRef, useState } from 'react';
 import type { Lang, OrderFormState, Work } from '@/shared/core/types.ts';
 import { supabase, isSupabaseConfigured } from '@/data/supabase/supabaseClient.ts';
 import { workTitle } from '@/shared/i18n/i18n.ts';
-import { TURNSTILE_SITE_KEY } from '../turnstile.ts';
-import { useTurnstile } from './useTurnstile.ts';
+import { TURNSTILE_SITE_KEY } from '@/features/orders/turnstile.ts';
+import { useTurnstile } from '@/features/orders/useTurnstile.ts';
 import { navigate } from '@/shared/routing/router.ts';
 import { COPIED_EMAIL_RESET_MS } from '@/shared/core/config.ts';
 import {
@@ -20,7 +20,7 @@ import {
   submitOrderRequest,
   type OrderInvoke,
   type OrderKeyState,
-} from '../orderSubmit.ts';
+} from '@/features/orders/orderSubmit.ts';
 
 // Actual values are 'err' | 'info' (CSS classes .orderStatus.err/.info).
 // 'error'/'success' are never assigned in the code and are intentionally excluded from the union.

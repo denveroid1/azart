@@ -11,7 +11,7 @@ import {
   type DescribeFields,
   type DescribeInput,
   type DescribeInvoke,
-} from '../describeArtwork.ts';
+} from '@/features/admin/works/describeArtwork.ts';
 
 export function useDescribeArtwork(t: Texts) {
   const [describing, setDescribing] = useState(false);
