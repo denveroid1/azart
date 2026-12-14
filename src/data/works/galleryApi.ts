@@ -27,7 +27,7 @@ import {
   isStorageRemoveComplete,
   splitGoneAlive,
   probeFilesExist,
-  } from '@/data/works/storagePaths.ts';
+} from '@/data/works/storagePaths.ts';
 import type { PendingStore } from '@/shared/lib/localStorage.ts';
 import { parseDimension } from '@/data/works/form.ts';
 
