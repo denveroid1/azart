@@ -9,7 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test \"src/**/*.test.ts\"",
+    "test": "node --experimental-loader ./scripts/ts-alias-loader.mjs --experimental-strip-types --test \"src/**/*.test.ts\"",
     "test:deno": "deno test supabase/functions/",
     "test:all": "npm test && npm run test:deno",
     "format": "prettier --write .",
