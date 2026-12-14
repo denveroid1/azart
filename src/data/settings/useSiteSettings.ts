@@ -4,7 +4,7 @@
 // no separate settings request is made; the load result
 // is passed here by useWorks through applyLoaded.
 import { useCallback, useState } from 'react';
-import { supabase, isSupabaseConfigured } from '../supabaseClient.ts';
+import { supabase, isSupabaseConfigured } from '../supabase/supabaseClient.ts';
 import {
   DEFAULT_SETTINGS,
   SETTINGS_FIELDS,
