@@ -11,7 +11,7 @@ import LoginForm from '@/features/admin/auth/LoginForm.tsx';
 import WorksTab from '@/features/admin/works/WorksTab.tsx';
 import OrdersTab from '@/features/admin/orders/OrdersTab.tsx';
 import SettingsTab from '@/features/admin/settings/SettingsTab.tsx';
-import 'AdminPanel.css';
+import './AdminPanel.css';
 
 // AdminPanel: ONLY shell + local tab state.
 // Sections live in WorksTab/OrdersTab/SettingsTab; login lives in LoginForm;
