@@ -1,5 +1,13 @@
 # CHANGELOG — AZart
 
+## 13.0.0 — Security, dependency updates, and codebase maintenance
+
+- **Configurable Turnstile hostnames:** the `send-order-email` Edge Function reads the allowed hostname list from `TURNSTILE_ALLOWED_HOSTNAMES`, with `annazubar.com` and `www.annazubar.com` as secure defaults. The expected `order` action and hostname validation remain enforced.
+- **Dependency security:** updated Vite and esbuild, added ESLint's JavaScript config as a direct development dependency, and synchronized the Deno lockfile. `npm audit` reports no vulnerabilities.
+- **Codebase audit:** reviewed dependencies, unused exports and architecture boundaries; removed unused export modifiers and added the Knip configuration for the JSR dependency. Kept the Cloudflare Worker entry-point export and the distinct pagination constants.
+- **Quality checks:** formatting, type checking, lint, tests, build and GitHub Actions CI passed.
+- No database schema changes or SQL migration required.
+
 ## 12.11.7 — WorkFormModal refactor
 
 - **AI description:** the request logic moved out of `WorkFormModal` into `describeArtwork.ts` (pure, with injected dependencies, 11 node tests) and the `useDescribeArtwork` hook; `blobToBase64Scaled` moved to `image.ts`. The old and the new logic were compared on 768 combinations (7 photo sources × 16 server answers × 2 forms × download/scaling failures) with identical messages, resulting forms, downloaded URLs and request bodies.
