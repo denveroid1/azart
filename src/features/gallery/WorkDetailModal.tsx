@@ -5,7 +5,7 @@ import type { Texts } from '@/shared/i18n/i18n.ts';
 import type { Lang, Work } from '@/shared/core/types.ts';
 import { dimensionParts, formatDimValue, type DimKey } from '@/features/gallery/dims.ts';
 import Modal from '@/shared/ui/Modal.tsx';
-import 'WorkDetailModal.css';
+import './WorkDetailModal.css';
 
 // WorkDetailModal: the opened work card, demo layout.
 // Up to 3 photos per work — a carousel INSIDE the detail card: arrows, dots,
