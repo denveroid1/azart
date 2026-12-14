@@ -24,13 +24,13 @@ export default tseslint.config(
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
-      // UI text lives in src/i18n.ts (RU and EN). Russian text written directly in JSX would
+      // UI text lives in src/shared/i18n/i18n.ts (RU and EN). Russian text written directly in JSX would
       // show up in the English interface too (this is how the unit "см" slipped through).
       'no-restricted-syntax': [
         'error',
         {
           selector: 'JSXText[value=/[А-Яа-яЁё]/]',
-          message: 'Hardcoded Russian text in JSX: add a key to src/i18n.ts and use t.<key>.',
+          message: 'Hardcoded Russian text in JSX: add a key to src/shared/i18n/i18n.ts and use t.<key>.',
         },
       ],
     },
