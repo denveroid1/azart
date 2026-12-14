@@ -27,7 +27,7 @@ import {
   isStorageRemoveComplete,
   splitGoneAlive,
   probeFilesExist,
-  } from '@/data/works/storagePaths.ts';
+} from '@/data/works/storagePaths.ts';
 import type { PendingStore } from '@/shared/lib/localStorage.ts';
 import { parseDimension } from '@/data/works/form.ts';
 
@@ -39,7 +39,7 @@ import { parseDimension } from '@/data/works/form.ts';
 // in supabase-js (FileBody) is incompatible with (file: unknown) and broke
 // the SupabaseClient -> GalleryClient assignment throughout App.
 export type DbResult<T> = { data: T | null; error: { message: string } | null };
-export interface GalleryQuery extends PromiseLike<DbResult<unknown>> {
+interface GalleryQuery extends PromiseLike<DbResult<unknown>> {
   select: (columns: string) => GalleryQuery;
   order: (column: string, opts: { ascending: boolean }) => GalleryQuery;
   range: (from: number, to: number) => GalleryQuery;
@@ -47,13 +47,13 @@ export interface GalleryQuery extends PromiseLike<DbResult<unknown>> {
   in: (column: string, values: unknown[]) => GalleryQuery;
   maybeSingle: () => PromiseLike<DbResult<unknown>>;
 }
-export interface GalleryTableBuilder {
+interface GalleryTableBuilder {
   select: (columns: string) => GalleryQuery;
   update: (values: Record<string, unknown>) => GalleryQuery;
   delete: () => GalleryQuery;
   upsert: (rows: unknown[], opts?: { onConflict: string }) => PromiseLike<DbResult<unknown>>;
 }
-export interface GalleryStorageBucket {
+interface GalleryStorageBucket {
   upload: (path: string, file: unknown) => PromiseLike<{ error: { message: string } | null }>;
   remove: (paths: string[]) => PromiseLike<{ error: { message: string } | null }>;
   getPublicUrl: (path: string) => { data: { publicUrl: string } };

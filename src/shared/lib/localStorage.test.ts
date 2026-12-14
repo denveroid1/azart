@@ -14,8 +14,12 @@ function makeStore(): { store: PendingStore; values: Map<string, string> } {
     values,
     store: {
       getItem: (key) => values.get(key) ?? null,
-      setItem: (key, value) => { values.set(key, value); },
-      removeItem: (key) => { values.delete(key); },
+      setItem: (key, value) => {
+        values.set(key, value);
+      },
+      removeItem: (key) => {
+        values.delete(key);
+      },
     },
   };
 }
@@ -43,9 +47,15 @@ test('safe wrappers: null store is a no-op', () => {
 
 test('safe wrappers: storage exceptions are swallowed', () => {
   const broken: PendingStore = {
-    getItem: () => { throw new Error('blocked'); },
-    setItem: () => { throw new Error('blocked'); },
-    removeItem: () => { throw new Error('blocked'); },
+    getItem: () => {
+      throw new Error('blocked');
+    },
+    setItem: () => {
+      throw new Error('blocked');
+    },
+    removeItem: () => {
+      throw new Error('blocked');
+    },
   };
   assert.equal(safeGetItem('key', broken), null);
   assert.doesNotThrow(() => safeSetItem('key', 'value', broken));

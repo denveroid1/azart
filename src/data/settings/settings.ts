@@ -6,10 +6,10 @@ import type { Texts } from '@/shared/i18n/i18n.ts';
 
 export type SiteSettings = { about_video_url: string };
 export const DEFAULT_SETTINGS: SiteSettings = { about_video_url: '' };
-export type SettingKind = 'url' | 'text';
+type SettingKind = 'url' | 'text';
 // Only string translation keys: Texts also contains functions (selectedCount),
 // and t[functionKey] is neither a string nor a ReactNode. Typecheck fails without this narrowing.
-export type TextKey = { [K in keyof Texts]: Texts[K] extends string ? K : never }[keyof Texts];
+type TextKey = { [K in keyof Texts]: Texts[K] extends string ? K : never }[keyof Texts];
 export interface SettingFieldDef {
   key: keyof SiteSettings;
   kind: SettingKind;

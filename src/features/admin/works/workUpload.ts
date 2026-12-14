@@ -45,7 +45,7 @@ export function newFileStamp(
   return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
 }
 
-export type CompressFn = (f: File, maxSide: number, quality: number) => Promise<File>;
+type CompressFn = (f: File, maxSide: number, quality: number) => Promise<File>;
 
 export interface WorkUploadInput {
   client: GalleryClient;

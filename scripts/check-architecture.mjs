@@ -117,10 +117,15 @@ for (const filePath of collectSourceFiles(srcRoot)) {
 
   scannedFiles++;
   const content = readFileSync(filePath, 'utf8');
-  const scriptKind = file.endsWith('.tsx') || file.endsWith('.jsx')
-    ? ts.ScriptKind.TSX
-    : ts.ScriptKind.TS;
-  const sourceFile = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, scriptKind);
+  const scriptKind =
+    file.endsWith('.tsx') || file.endsWith('.jsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const sourceFile = ts.createSourceFile(
+    filePath,
+    content,
+    ts.ScriptTarget.Latest,
+    true,
+    scriptKind,
+  );
 
   for (const item of collectImports(sourceFile)) {
     const targetPath = resolveImportPath(file, item.specifier);
@@ -129,7 +134,10 @@ for (const filePath of collectSourceFiles(srcRoot)) {
     if (!targetLayer) continue;
 
     let reason = null;
-    if (sourceLayer.name === 'shared' && (targetLayer.name === 'data' || targetLayer.name === 'features')) {
+    if (
+      sourceLayer.name === 'shared' &&
+      (targetLayer.name === 'data' || targetLayer.name === 'features')
+    ) {
       reason = 'shared cannot depend on data or features';
     } else if (sourceLayer.name === 'data' && targetLayer.name === 'features') {
       reason = 'data cannot depend on features';
@@ -150,9 +158,13 @@ for (const filePath of collectSourceFiles(srcRoot)) {
 }
 
 if (violations.length) {
-  console.error(`[check-architecture] FAIL: ${violations.length} forbidden dependency(s) in ${scannedFiles} source files:`);
+  console.error(
+    `[check-architecture] FAIL: ${violations.length} forbidden dependency(s) in ${scannedFiles} source files:`,
+  );
   for (const violation of violations) console.error('  - ' + violation);
   process.exitCode = 1;
 } else {
-  console.log(`[check-architecture] OK: dependency boundaries hold across ${scannedFiles} source files`);
+  console.log(
+    `[check-architecture] OK: dependency boundaries hold across ${scannedFiles} source files`,
+  );
 }

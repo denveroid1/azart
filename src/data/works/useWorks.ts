@@ -8,7 +8,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Lang, Work } from '@/shared/core/types.ts';
 import { supabase, isSupabaseConfigured, gallery } from '@/data/supabase/supabaseClient.ts';
-import { sortedByOrder, swapOrder, moveItem, renumberOrder, restoreOrder } from '@/data/works/sort.ts';
+import {
+  sortedByOrder,
+  swapOrder,
+  moveItem,
+  renumberOrder,
+  restoreOrder,
+} from '@/data/works/sort.ts';
 import { workTitle } from '@/shared/i18n/i18n.ts';
 import {
   loadWorks,

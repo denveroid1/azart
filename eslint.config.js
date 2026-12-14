@@ -30,7 +30,8 @@ export default tseslint.config(
         'error',
         {
           selector: 'JSXText[value=/[А-Яа-яЁё]/]',
-          message: 'Hardcoded Russian text in JSX: add a key to src/shared/i18n/i18n.ts and use t.<key>.',
+          message:
+            'Hardcoded Russian text in JSX: add a key to src/shared/i18n/i18n.ts and use t.<key>.',
         },
       ],
     },

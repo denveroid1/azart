@@ -8,7 +8,7 @@ export interface Route {
   admin: boolean;
   work?: string;
 }
-export const ROUTES: Record<string, Route> = {
+const ROUTES: Record<string, Route> = {
   '/': { page: 'home', admin: false },
   '/paintings': { page: 'paintings', admin: false },
   '/stones': { page: 'stones', admin: false },
@@ -79,7 +79,7 @@ export function slugifyTitle(title: string): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, 80);
 }
-export function workSlug(w: Work): string {
+function workSlug(w: Work): string {
   return slugifyTitle(w.title_en || w.title_ru) || String(w.id);
 }
 // The canonical URL uses the slug from the ENGLISH title:
@@ -90,7 +90,7 @@ export function workSlug(w: Work): string {
 // inaccessible by URL. Hidden works are excluded from collisions: findWork
 // skips them anyway, so the slug remains assigned to the visible work.
 // Empty title -> fall back to the ID as the slug (workSlug).
-export function workKey(w: Work, works?: Work[]): string {
+function workKey(w: Work, works?: Work[]): string {
   const slug = workSlug(w);
   // A collision is checked only within its category: the URL
   // includes the category, so /paintings/sea-breeze and /stones/sea-breeze do not conflict.
