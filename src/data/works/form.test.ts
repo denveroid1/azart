@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EMPTY_FORM, workToForm, parseDimension } from './form.ts';
-import type { Work } from './types.ts';
+import { EMPTY_FORM, workToForm, parseDimension } from '@/data/works/form.ts';
+import type { Work } from '@/shared/core/types.ts';
 
 test('EMPTY_FORM: blank form', () => {
   assert.deepEqual(EMPTY_FORM, {

@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { uploadWorkPhotos, newFileStamp } from './workUpload.ts';
-import type { GalleryClient } from './galleryApi.ts';
-import type { Work, WorkForm } from './types.ts';
-import { MAX_UPLOAD_FILE_SIZE_BYTES } from './config.ts';
+import type { GalleryClient } from '@/data/works/galleryApi.ts';
+import type { Work, WorkForm } from '@/shared/core/types.ts';
+import { MAX_UPLOAD_FILE_SIZE_BYTES } from '@/shared/core/config.ts';
 
 // Fake client, like the one in galleryApi.test.ts, but minimal: uploadWorkPhotos
 // touches only rpc('save_work_with_images'), storage (upload/getPublicUrl/

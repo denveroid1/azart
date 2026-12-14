@@ -3,9 +3,9 @@
 // plugged in: the Supabase client, fetch for stored photos, and canvas scaling.
 // Extracted from WorkFormModal (12.11.3).
 import { useState } from 'react';
-import type { Texts } from '../i18n.ts';
-import { supabase } from '../supabaseClient.ts';
-import { blobToBase64Scaled } from '../image.ts';
+import type { Texts } from '@/shared/i18n/i18n.ts';
+import { supabase } from '@/data/supabase/supabaseClient.ts';
+import { blobToBase64Scaled } from '@/shared/lib/image.ts';
 import {
   requestDescription,
   type DescribeFields,

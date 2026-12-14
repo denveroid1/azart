@@ -1,4 +1,18 @@
-// Pure helpers for Supabase Storage paths. Covered by storage.test.ts
+import {
+  PENDING_CLEANUP_STORAGE_KEY as PENDING_KEY,
+  STORAGE_BUCKET,
+  STORAGE_LIST_LIMIT,
+} from '@/shared/core/config.ts';
+import {
+  getLocalStorage,
+  safeGetItem,
+  safeSetItem,
+  safeRemoveItem,
+  type PendingStore,
+} from '@/shared/lib/localStorage.ts';
+export type { PendingStore } from '@/shared/lib/localStorage.ts';
+
+// Pure helpers for Supabase Storage paths. Covered by storagePaths.test.ts
 // Uploads store files at the BUCKET ROOT (full_<stamp>.jpg / thumb_<stamp>.jpg),
 // so the object key is the part after '/paintings/' in the public URL —
 // NOT 'paintings/' + key (that would point at paintings/paintings/... and remove() would miss).
@@ -45,63 +59,7 @@ export function storagePathsForWork(w: {
 // remains with its photos); files that are not removed on the first attempt are queued here
 // and retried on the next load (flush in App.tsx). The queue is stored in localStorage;
 // tests pass their own fake store as the second argument (localStorage is unavailable in Node).
-import {
-  PENDING_CLEANUP_STORAGE_KEY as PENDING_KEY,
-  STORAGE_BUCKET,
-  STORAGE_LIST_LIMIT,
-} from './config.ts';
 
-export type PendingStore = {
-  getItem(k: string): string | null;
-  setItem(k: string, v: string): void;
-  removeItem(k: string): void;
-};
-
-// This is the only module that accesses localStorage directly.
-// Accessing localStorage in Safari private mode throws an exception,
-// so the localStorage try/catch lives HERE and ONLY HERE; the rest of the code
-// uses only safeGetItem/safeSetItem/safeRemoveItem
-// and never catches localStorage exceptions itself.
-export function getLocalStorage(): PendingStore | null {
-  try {
-    return globalThis.localStorage ?? null;
-  } catch {
-    return null;
-  }
-}
-export function safeGetItem(
-  key: string,
-  store: PendingStore | null = getLocalStorage(),
-): string | null {
-  if (!store) return null;
-  try {
-    return store.getItem(key);
-  } catch {
-    return null;
-  }
-}
-export function safeSetItem(
-  key: string,
-  value: string,
-  store: PendingStore | null = getLocalStorage(),
-): void {
-  if (!store) return;
-  try {
-    store.setItem(key, value);
-  } catch {
-    /* localStorage is unavailable — the write is lost, but the app continues running */
-  }
-}
-export function safeRemoveItem(key: string, store: PendingStore | null = getLocalStorage()): void {
-  if (!store) return;
-  try {
-    store.removeItem(key);
-  } catch {
-    // removeItem failed (Safari private mode, quota): the queue key
-    // remains, and the next flush will retry deleting the same files —
-    // remove() on missing keys is harmless, and the queue itself is best-effort.
-  }
-}
 function readPending(store: PendingStore | null): string[] {
   if (!store) return [];
   const v = safeGetItem(PENDING_KEY, store);
@@ -181,7 +139,7 @@ export function splitStoragePath(p: string): {
 }
 // Check whether files exist using the Storage API list().
 // Extracted from App.tsx for testing: client is a structural type; tests
-// pass a fake client (see storage.test.ts). Returns: true = present,
+// pass a fake client (see storagePaths.test.ts). Returns: true = present,
 // false = gone, null = check failed / unknown (treat as present).
 export type StorageListClient = {
   storage: {

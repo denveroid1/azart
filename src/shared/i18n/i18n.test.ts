@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { T } from './i18n.ts';
+import { T } from '@/shared/i18n/i18n.ts';
 
 // Texts is typeof T.ru, so TypeScript already requires every key of RU to exist in EN where
 // T[lang] is used as Texts. These tests make a missing or mistyped translation a plain

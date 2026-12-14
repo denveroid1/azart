@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { SiteSettingsState } from '../hooks/useSiteSettings.ts';
-import { SETTINGS_FIELDS, youtubeIdFromUrl } from '../settings.ts';
-import type { Texts } from '../i18n.ts';
+import type { SiteSettingsState } from '@/data/settings/useSiteSettings.ts';
+import { SETTINGS_FIELDS, youtubeIdFromUrl } from '@/data/settings/settings.ts';
+import type { Texts } from '@/shared/i18n/i18n.ts';
 
 // Settings tab: draft values, YouTube URL validation, and saving.
 // All local tab state lives here, not in AdminPanel.

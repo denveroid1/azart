@@ -8,14 +8,14 @@
 // All network access goes through galleryApi: saveWork + uploadWorkImagePair
 // (the full+thumb pair upload lives in galleryApi; the bucket is defined there only).
 import { useState } from 'react';
-import type { Work, WorkForm } from '../types.ts';
-import { supabase, isSupabaseConfigured, gallery } from '../supabaseClient.ts';
-import { safeRemoveItem } from '../storage.ts';
-import { compressImage } from '../image.ts';
-import { EMPTY_FORM, workToForm } from '../form.ts';
+import type { Work, WorkForm } from '@/shared/core/types.ts';
+import { supabase, isSupabaseConfigured, gallery } from '@/data/supabase/supabaseClient.ts';
+import { safeRemoveItem } from '@/shared/lib/localStorage.ts';
+import { compressImage } from '@/shared/lib/image.ts';
+import { EMPTY_FORM, workToForm } from '@/data/works/form.ts';
 import { uploadWorkPhotos } from '../workUpload.ts';
-import { FORM_DRAFT_STORAGE_KEY } from '../config.ts';
-import { notifyUser, errorMessage } from '../errors.ts';
+import { FORM_DRAFT_STORAGE_KEY } from '@/shared/core/config.ts';
+import { notifyUser, errorMessage } from '@/shared/core/errors.ts';
 
 type EditorT = {
   noSupabase: string;

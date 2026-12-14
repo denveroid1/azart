@@ -1,4 +1,4 @@
-import type { Work } from './types.ts';
+import type { Work } from '@/shared/core/types.ts';
 
 // Pure sorting helpers - no Supabase, no React. Covered by sort.test.ts
 export function sortedByOrder(works: Work[]): Work[] {

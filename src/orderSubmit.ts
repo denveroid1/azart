@@ -11,8 +11,8 @@
 // over the network, resubmitting the same form sends the same key, and the server returns the
 // already-saved request instead of creating a second one. Editing fields creates a new key. The key is reset
 // only after success.
-import type { Lang, OrderFormState, Work } from './types.ts';
-import { errorMessage, httpStatusOf } from './errors.ts';
+import type { Lang, OrderFormState, Work } from '@/shared/core/types.ts';
+import { errorMessage, httpStatusOf } from '@/shared/core/errors.ts';
 
 export const EMPTY_ORDER: OrderFormState = {
   name: '',

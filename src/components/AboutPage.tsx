@@ -1,8 +1,8 @@
 // About page: portrait, uniqueness, process steps, and video.
 // Extracted from App.tsx (12.8). Video URL comes from settings (about_video_url),
 // and App computes the embed URL using youtubeEmbedUrl.
-import { T } from '../i18n.ts';
-import type { Lang, PageId } from '../types.ts';
+import { T } from '@/shared/i18n/i18n.ts';
+import type { Lang, PageId } from '@/shared/core/types.ts';
 
 type AboutPageProps = {
   t: (typeof T)[Lang];

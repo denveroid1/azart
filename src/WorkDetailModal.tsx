@@ -1,10 +1,10 @@
 import { Fragment, useEffect, useRef, useState, useCallback } from 'react';
-import { workTitle, workDesc } from './i18n.ts';
-import { youtubeIdFromUrl } from './settings.ts';
-import type { Texts } from './i18n.ts';
-import type { Lang, Work } from './types.ts';
+import { workTitle, workDesc } from '@/shared/i18n/i18n.ts';
+import { youtubeIdFromUrl } from '@/data/settings/settings.ts';
+import type { Texts } from '@/shared/i18n/i18n.ts';
+import type { Lang, Work } from '@/shared/core/types.ts';
 import { dimensionParts, formatDimValue, type DimKey } from './dims.ts';
-import Modal from './Modal.tsx';
+import Modal from '@/shared/ui/Modal.tsx';
 import './WorkDetailModal.css';
 
 // WorkDetailModal: the opened work card, demo layout.

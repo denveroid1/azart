@@ -6,13 +6,13 @@
 // in orderSubmit.ts (12.10.3) and is covered by tests; this file handles React state only:
 // the hook applies the submitOrderRequest result to status, CAPTCHA, and form state.
 import { useRef, useState } from 'react';
-import type { Lang, OrderFormState, Work } from '../types.ts';
-import { supabase, isSupabaseConfigured } from '../supabaseClient.ts';
-import { workTitle } from '../i18n.ts';
+import type { Lang, OrderFormState, Work } from '@/shared/core/types.ts';
+import { supabase, isSupabaseConfigured } from '@/data/supabase/supabaseClient.ts';
+import { workTitle } from '@/shared/i18n/i18n.ts';
 import { TURNSTILE_SITE_KEY } from '../turnstile.ts';
 import { useTurnstile } from './useTurnstile.ts';
-import { navigate } from '../router.ts';
-import { COPIED_EMAIL_RESET_MS } from '../config.ts';
+import { navigate } from '@/shared/routing/router.ts';
+import { COPIED_EMAIL_RESET_MS } from '@/shared/core/config.ts';
 import {
   EMPTY_ORDER,
   formatOrderFailure,

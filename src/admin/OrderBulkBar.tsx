@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Texts } from '../i18n.ts';
+import type { Texts } from '@/shared/i18n/i18n.ts';
 
 // Bulk order actions, extracted from OrdersTab (12.10).
 // Owns its state: bulk-delete confirmation, deletion,

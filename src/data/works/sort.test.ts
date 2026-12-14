@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sortedByOrder, swapOrder, moveItem, renumberOrder, restoreOrder } from './sort.ts';
-import type { Work } from './types.ts';
+import { sortedByOrder, swapOrder, moveItem, renumberOrder, restoreOrder } from '@/data/works/sort.ts';
+import type { Work } from '@/shared/core/types.ts';
 
 const mk = (id: string, cat: Work['category'], order: number): Work => ({
   id,

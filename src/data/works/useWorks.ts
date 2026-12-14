@@ -6,19 +6,19 @@
 // All network access goes through galleryApi. notifyUser is also here because these are hook decisions,
 // not App decisions (App only renders).
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Lang, Work } from '../types.ts';
-import { supabase, isSupabaseConfigured, gallery } from '../supabaseClient.ts';
-import { sortedByOrder, swapOrder, moveItem, renumberOrder, restoreOrder } from '../sort.ts';
-import { workTitle } from '../i18n.ts';
+import type { Lang, Work } from '@/shared/core/types.ts';
+import { supabase, isSupabaseConfigured, gallery } from '@/data/supabase/supabaseClient.ts';
+import { sortedByOrder, swapOrder, moveItem, renumberOrder, restoreOrder } from '@/data/works/sort.ts';
+import { workTitle } from '@/shared/i18n/i18n.ts';
 import {
   loadWorks,
   deleteWork,
   deleteWorks,
   reorderWorks,
   flushPendingStorageCleanup,
-} from '../galleryApi.ts';
-import { notifyUser, reportError } from '../errors.ts';
-import type { SiteSettings } from '../settings.ts';
+} from '@/data/works/galleryApi.ts';
+import { notifyUser, reportError } from '@/shared/core/errors.ts';
+import type { SiteSettings } from '@/data/settings/settings.ts';
 
 type WorksT = {
   deleteFailed: string;

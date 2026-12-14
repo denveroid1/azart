@@ -3,7 +3,7 @@
 // so both operations (opening Add and Edit) do not
 // drift in their fields. EMPTY_FORM is a singleton: state always receives
 // a copy ({ ...EMPTY_FORM }); the object itself is never mutated.
-import type { Work, WorkForm } from './types.ts';
+import type { Work, WorkForm } from '@/shared/core/types.ts';
 
 export const EMPTY_FORM: WorkForm = {
   title_ru: '',

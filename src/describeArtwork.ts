@@ -8,8 +8,8 @@
 //
 // Browser-only parts (fetching a photo, scaling it, calling the Edge Function) are passed in
 // as DescribeDeps, so tests run in Node with fakes.
-import type { Texts } from './i18n.ts';
-import type { Work, WorkForm, WorkImage } from './types.ts';
+import type { Texts } from '@/shared/i18n/i18n.ts';
+import type { Work, WorkForm, WorkImage } from '@/shared/core/types.ts';
 
 export type DescribeMessages = Pick<
   Texts,

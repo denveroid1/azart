@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { AuthState } from '../hooks/useAuth.ts';
-import type { Texts } from '../i18n.ts';
-import Logo from '../components/Logo.tsx';
+import type { Texts } from '@/shared/i18n/i18n.ts';
+import Logo from '@/shared/ui/Logo.tsx';
 
 // Login form: presentation only, plus local state for the password visibility toggle.
 // Data and authentication come from the auth group (useAuth); navigation comes from App props.

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRoute, pathFor, slugifyTitle, workPath, findWork } from './router.ts';
-import type { Work } from './types.ts';
+import { parseRoute, pathFor, slugifyTitle, workPath, findWork } from '@/shared/routing/router.ts';
+import type { Work } from '@/shared/core/types.ts';
 test('router: pretty URLs parse', () => {
   assert.deepEqual(parseRoute('/'), { page: 'home', admin: false });
   assert.deepEqual(parseRoute('/stones'), { page: 'stones', admin: false });

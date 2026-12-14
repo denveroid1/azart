@@ -1,4 +1,4 @@
-import type { PageId, Work, CategoryId } from './types.ts';
+import type { PageId, Work, CategoryId } from '@/shared/core/types.ts';
 
 // Tiny router - no dependency. History API, pretty URLs.
 // / -> home, /paintings, /stones, /various, /about, /order, /admin

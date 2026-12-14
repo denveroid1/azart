@@ -1,6 +1,6 @@
-import { CATS, catName, workTitle } from '../../i18n.ts';
-import type { Texts } from '../../i18n.ts';
-import type { Lang, Work } from '../../types.ts';
+import { CATS, catName, workTitle } from '@/shared/i18n/i18n.ts';
+import type { Texts } from '@/shared/i18n/i18n.ts';
+import type { Lang, Work } from '@/shared/core/types.ts';
 
 // Left column of the work form: a sticky preview of the whole image (contain) with a caption in
 // edit mode, or a "No photo selected" placeholder. previewSrc is '' when there is no photo.

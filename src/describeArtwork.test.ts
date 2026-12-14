@@ -10,8 +10,8 @@ import {
   type DescribeInvoke,
   type DescribeMessages,
 } from './describeArtwork.ts';
-import { EMPTY_FORM } from './form.ts';
-import type { Work, WorkImage } from './types.ts';
+import { EMPTY_FORM } from '@/data/works/form.ts';
+import type { Work, WorkImage } from '@/shared/core/types.ts';
 
 const T: DescribeMessages = {
   describeNoPhoto: 'NO_PHOTO',

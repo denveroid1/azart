@@ -1,8 +1,8 @@
 import { useRef } from 'react';
-import Modal from '../Modal.tsx';
-import { CATS, catName, workTitle } from '../i18n.ts';
-import type { Texts } from '../i18n.ts';
-import type { Lang, Work, WorkForm, WorkImage } from '../types.ts';
+import Modal from '@/shared/ui/Modal.tsx';
+import { CATS, catName, workTitle } from '@/shared/i18n/i18n.ts';
+import type { Texts } from '@/shared/i18n/i18n.ts';
+import type { Lang, Work, WorkForm, WorkImage } from '@/shared/core/types.ts';
 import './AdminPanel.css';
 import { useDescribeArtwork } from '../hooks/useDescribeArtwork.ts';
 import { useObjectUrls } from '../hooks/useObjectUrls.ts';

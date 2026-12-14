@@ -13,14 +13,14 @@ import {
   cleanupUnreferencedUploads,
   flushPendingStorageCleanup,
   type GalleryClient,
-} from './galleryApi.ts';
+} from '@/data/works/galleryApi.ts';
 import {
   queuePendingStorageCleanup,
   readPendingStorageCleanup,
   type PendingStore,
 } from './storage.ts';
-import { unsafeCast } from './cast.ts';
-import type { Work, WorkForm } from './types.ts';
+import { unsafeCast } from '@/data/supabase/cast.ts';
+import type { Work, WorkForm } from '@/shared/core/types.ts';
 
 type DbRow = Record<string, unknown>;
 

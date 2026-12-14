@@ -1,10 +1,10 @@
 // Category page: work grid or empty state.
 // Extracted from App.tsx (12.8).
-import { CATS, catName, workTitle, workDesc, T } from '../i18n.ts';
-import { sortedByOrder } from '../sort.ts';
-import type { Lang, PageId, Work } from '../types.ts';
-import LoadImg from '../LoadImg.tsx';
-import { IcoPalette } from '../icons.tsx';
+import { CATS, catName, workTitle, workDesc, T } from '@/shared/i18n/i18n.ts';
+import { sortedByOrder } from '@/data/works/sort.ts';
+import type { Lang, PageId, Work } from '@/shared/core/types.ts';
+import LoadImg from '@/shared/ui/LoadImg.tsx';
+import { IcoPalette } from '@/shared/ui/icons.tsx';
 
 type GalleryPageProps = {
   t: (typeof T)[Lang];

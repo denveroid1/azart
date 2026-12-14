@@ -12,7 +12,7 @@ import {
   type SubmitOrderInput,
 } from './orderSubmit.ts';
 import { parseIdempotencyKey } from '../supabase/functions/send-order-email/idempotency.ts';
-import type { OrderFormState, Work } from './types.ts';
+import type { OrderFormState, Work } from '@/shared/core/types.ts';
 
 const WORK = { id: 'w-1', title_ru: 'Паутина', title_en: 'Web' } as unknown as Work;
 const FORM: OrderFormState = {

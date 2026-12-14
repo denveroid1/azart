@@ -1,4 +1,4 @@
-import { IMAGE_FULL_JPEG_QUALITY, IMAGE_FULL_MAX_SIDE_PX } from './config.ts';
+import { IMAGE_FULL_JPEG_QUALITY, IMAGE_FULL_MAX_SIDE_PX } from '@/shared/core/config.ts';
 
 // Image helpers for the browser: compressImage shrinks supported raster photos to JPEG before
 // uploading to Storage; blobToBase64Scaled prepares a photo for the AI description request.

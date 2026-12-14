@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import type { Texts } from '../../i18n.ts';
-import type { WorkImage } from '../../types.ts';
-import { MAX_PHOTOS_PER_WORK } from '../../config.ts';
+import type { Texts } from '@/shared/i18n/i18n.ts';
+import type { WorkImage } from '@/shared/core/types.ts';
+import { MAX_PHOTOS_PER_WORK } from '@/shared/core/config.ts';
 
 // "Photo" section of the work form: kept and new photos, the drop zone (up to
 // MAX_PHOTOS_PER_WORK photos in total), and the "generate title and description" button.

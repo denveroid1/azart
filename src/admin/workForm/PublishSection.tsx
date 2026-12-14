@@ -1,5 +1,5 @@
-import type { Texts } from '../../i18n.ts';
-import type { WorkForm } from '../../types.ts';
+import type { Texts } from '@/shared/i18n/i18n.ts';
+import type { WorkForm } from '@/shared/core/types.ts';
 
 // "Publishing" section of the work form: price, status, and the two "main" flags.
 interface Props {

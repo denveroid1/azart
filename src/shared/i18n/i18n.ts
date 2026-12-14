@@ -1,4 +1,4 @@
-import type { CategoryId, Lang, Work } from './types.ts';
+import type { CategoryId, Lang, Work } from '@/shared/core/types.ts';
 
 export const CATS: { id: CategoryId; ru: string; en: string; desc_ru: string; desc_en: string }[] =
   [

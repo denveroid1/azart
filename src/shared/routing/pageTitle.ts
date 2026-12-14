@@ -1,7 +1,7 @@
 // Browser tab title: home page uses the full site title, other pages and open works
 // use "<name> — AZart". Pure function, so it is covered by tests (pageTitle.test.ts).
-import type { Lang, PageId, Work } from './types.ts';
-import { CATS, catName, workTitle, type Texts } from './i18n.ts';
+import type { Lang, PageId, Work } from '@/shared/core/types.ts';
+import { CATS, catName, workTitle, type Texts } from '@/shared/i18n/i18n.ts';
 
 const BRAND = 'AZart';
 

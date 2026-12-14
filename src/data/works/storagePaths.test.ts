@@ -10,9 +10,9 @@ import {
   splitGoneAlive,
   splitStoragePath,
   probeFilesExist,
-  type PendingStore,
   type StorageListClient,
-} from './storage.ts';
+} from '@/data/works/storagePaths.ts';
+import type { PendingStore } from '@/shared/lib/localStorage.ts';
 
 const URL =
   'https://giepcxbhvbeeksaclgbd.supabase.co/storage/v1/object/public/paintings/full_123.jpg';

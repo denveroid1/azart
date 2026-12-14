@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { GalleryClient } from './galleryApi.ts';
-import { unsafeCast } from './cast.ts';
+import type { GalleryClient } from '@/data/works/galleryApi.ts';
+import { unsafeCast } from '@/data/supabase/cast.ts';
 
 // import.meta.env exists only under Vite; it is unavailable in Node (npm test), causing the same
 // import-time TypeError as in turnstile.ts. Use a typeof guard (see turnstile.ts):

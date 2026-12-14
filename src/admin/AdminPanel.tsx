@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import type { Lang } from '../types.ts';
+import type { Lang } from '@/shared/core/types.ts';
 import type { AuthState } from '../hooks/useAuth.ts';
-import type { WorksState } from '../hooks/useWorks.ts';
+import type { WorksState } from '@/data/works/useWorks.ts';
 import type { WorkEditorState } from '../hooks/useWorkEditor.ts';
-import type { SiteSettingsState } from '../hooks/useSiteSettings.ts';
-import type { Texts } from '../i18n.ts';
+import type { SiteSettingsState } from '@/data/settings/useSiteSettings.ts';
+import type { Texts } from '@/shared/i18n/i18n.ts';
 import { APP_VERSION } from '../version.ts';
-import Modal from '../Modal.tsx';
+import Modal from '@/shared/ui/Modal.tsx';
 import LoginForm from './LoginForm.tsx';
 import WorksTab from './WorksTab.tsx';
 import OrdersTab from './OrdersTab.tsx';

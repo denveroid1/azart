@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { youtubeIdFromUrl, youtubeEmbedUrl, parseSettings } from './settings.ts';
+import { youtubeIdFromUrl, youtubeEmbedUrl, parseSettings } from '@/data/settings/settings.ts';
 
 test('youtubeIdFromUrl: watch, youtu.be, embed, shorts, bare ID', () => {
   assert.equal(youtubeIdFromUrl('https://www.youtube.com/watch?v=gZAvULA5Ssg'), 'gZAvULA5Ssg');

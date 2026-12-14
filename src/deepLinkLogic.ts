@@ -6,8 +6,8 @@
 // resolveRouteWork: currentPathname is passed as an argument instead of read from window.location:
 // tests pass a string; the hook passes window.location.pathname.
 // selectedId is the ID of the currently open card (null when closed).
-import type { Work } from './types.ts';
-import { findWork, workPath, PAGE_PATHS, type Route } from './router.ts';
+import type { Work } from '@/shared/core/types.ts';
+import { findWork, workPath, PAGE_PATHS, type Route } from '@/shared/routing/router.ts';
 
 export type RouteWorkResolution =
   | { kind: 'waiting' } // works have not loaded yet — wait for the effect

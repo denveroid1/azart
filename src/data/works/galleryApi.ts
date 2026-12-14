@@ -4,7 +4,7 @@
 // The client is passed as an argument and typed structurally as GalleryClient only:
 // the real SupabaseClient satisfies this type, while tests pass
 // a fake client (see galleryApi.test.ts), as already done for
-// probeFilesExist in storage.ts. Do not import supabaseClient here:
+// probeFilesExist in data/works/storagePaths.ts. Do not import supabaseClient here:
 // this module does not know where the client came from or whether the app is in DEMO mode
 // (useWorks decides that: when supabase === null, it displays DEMO).
 //
@@ -14,11 +14,11 @@ import {
   GALLERY_IMAGES_PAGE_SIZE,
   SORT_ORDER_STEP,
   STORAGE_BUCKET,
-} from './config.ts';
-import { reportError, reportWarning } from './errors.ts';
-import { unsafeCast } from './cast.ts';
-import { parseSettings, type SiteSettings } from './settings.ts';
-import type { Work, WorkForm, WorkImage } from './types.ts';
+} from '@/shared/core/config.ts';
+import { reportError, reportWarning } from '@/shared/core/errors.ts';
+import { unsafeCast } from '@/data/supabase/cast.ts';
+import { parseSettings, type SiteSettings } from '@/data/settings/settings.ts';
+import type { Work, WorkForm, WorkImage } from '@/shared/core/types.ts';
 import {
   storagePathsForWork,
   queuePendingStorageCleanup,
@@ -27,9 +27,9 @@ import {
   isStorageRemoveComplete,
   splitGoneAlive,
   probeFilesExist,
-  type PendingStore,
-} from './storage.ts';
-import { parseDimension } from './form.ts';
+  } from '@/data/works/storagePaths.ts';
+import type { PendingStore } from '@/shared/lib/localStorage.ts';
+import { parseDimension } from '@/data/works/form.ts';
 
 // Minimal structural type: only the methods actually called below.
 // supabase-js Postgrest builders are thenable, so queries are typed

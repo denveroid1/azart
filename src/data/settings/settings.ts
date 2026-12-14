@@ -2,7 +2,7 @@
 // A new field requires one entry in SETTINGS_FIELDS and one key in DEFAULT_SETTINGS.
 // No migrations are needed: the key is created on the first save.
 // kind 'url' is a validated YouTube link; kind 'text' is a text block (textarea).
-import type { Texts } from './i18n.ts';
+import type { Texts } from '@/shared/i18n/i18n.ts';
 
 export type SiteSettings = { about_video_url: string };
 export const DEFAULT_SETTINGS: SiteSettings = { about_video_url: '' };

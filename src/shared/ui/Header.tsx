@@ -1,9 +1,9 @@
 // Header: logo, navigation, language switcher, YouTube, and menu toggle.
 // Extracted from App.tsx (12.8). Menu state remains in App (Escape in useDeepLink
 // closes the menu before the detail card, as before); this component receives only flags and callbacks.
-import { CATS, catName, T } from '../i18n.ts';
-import type { Lang, PageId } from '../types.ts';
-import Logo from './Logo.tsx';
+import { CATS, catName, T } from '@/shared/i18n/i18n.ts';
+import type { Lang, PageId } from '@/shared/core/types.ts';
+import Logo from '@/shared/ui/Logo.tsx';
 
 type HeaderProps = {
   t: (typeof T)[Lang];

@@ -2,11 +2,11 @@
 // Form state and submission live in useOrderForm; this component receives
 // only values, setters, and callbacks.
 import type { Dispatch, SetStateAction } from 'react';
-import { T, workTitle } from '../i18n.ts';
-import type { Lang, OrderFormState, Work } from '../types.ts';
+import { T, workTitle } from '@/shared/i18n/i18n.ts';
+import type { Lang, OrderFormState, Work } from '@/shared/core/types.ts';
 import { TURNSTILE_SITE_KEY } from '../turnstile.ts';
 import type { OrderStatus } from '../hooks/useOrderForm.ts';
-import { IcoFB, IcoTG, IcoYT } from '../icons.tsx';
+import { IcoFB, IcoTG, IcoYT } from '@/shared/ui/icons.tsx';
 
 type OrderPageProps = {
   t: (typeof T)[Lang];

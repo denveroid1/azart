@@ -10,8 +10,8 @@ import {
   SETTINGS_FIELDS,
   parseSettings,
   type SiteSettings,
-} from '../settings.ts';
-import { reportError } from '../errors.ts';
+} from '@/data/settings/settings.ts';
+import { reportError } from '@/shared/core/errors.ts';
 
 export function useSiteSettings() {
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SETTINGS);

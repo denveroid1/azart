@@ -6,7 +6,7 @@ import {
   getTurnstileApi,
   type TurnstileApi,
 } from './turnstile.ts';
-import { unsafeCast } from './cast.ts';
+import { unsafeCast } from '@/data/supabase/cast.ts';
 
 type FakeScript = {
   src: string;

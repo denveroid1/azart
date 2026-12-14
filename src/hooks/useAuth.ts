@@ -7,11 +7,11 @@
 // SQL not applied), the user is NOT an admin.
 import { useCallback, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import type { OrderRequest, PageId } from '../types.ts';
-import { supabase, isSupabaseConfigured } from '../supabaseClient.ts';
-import { pathFor, navigate } from '../router.ts';
-import { errorMessage, reportError, reportWarning, notifyUser } from '../errors.ts';
-import { loadAllPages } from '../galleryApi.ts';
+import type { OrderRequest, PageId } from '@/shared/core/types.ts';
+import { supabase, isSupabaseConfigured } from '@/data/supabase/supabaseClient.ts';
+import { pathFor, navigate } from '@/shared/routing/router.ts';
+import { errorMessage, reportError, reportWarning, notifyUser } from '@/shared/core/errors.ts';
+import { loadAllPages } from '@/data/works/galleryApi.ts';
 
 type AuthT = {
   noSupabase: string;

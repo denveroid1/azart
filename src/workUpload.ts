@@ -20,18 +20,18 @@ import {
   IMAGE_FULL_JPEG_QUALITY,
   IMAGE_THUMB_MAX_SIDE_PX,
   IMAGE_THUMB_JPEG_QUALITY,
-} from './config.ts';
+} from '@/shared/core/config.ts';
 import {
   saveWork,
   uploadWorkImagePair,
   removePaintingFiles,
   cleanupUnreferencedUploads,
   type GalleryClient,
-} from './galleryApi.ts';
-import { storagePathsForWork } from './storage.ts';
-import { reportWarning } from './errors.ts';
-import type { Work, WorkForm } from './types.ts';
-import { isSupportedImageFile } from './image.ts';
+} from '@/data/works/galleryApi.ts';
+import { storagePathsForWork } from '@/data/works/storagePaths.ts';
+import { reportWarning } from '@/shared/core/errors.ts';
+import type { Work, WorkForm } from '@/shared/core/types.ts';
+import { isSupportedImageFile } from '@/shared/lib/image.ts';
 
 // Unique file-name stamp (full_<stamp>.jpg). randomUUID is available in all
 // browsers on HTTPS and localhost; without it (older browser, HTTP), the old fallback

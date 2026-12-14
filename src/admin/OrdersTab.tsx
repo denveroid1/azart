@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Lang, OrderRequest } from '../types.ts';
+import type { Lang, OrderRequest } from '@/shared/core/types.ts';
 import type { AuthState } from '../hooks/useAuth.ts';
-import type { Texts } from '../i18n.ts';
+import type { Texts } from '@/shared/i18n/i18n.ts';
 import OrderDetailModal from './OrderDetailModal.tsx';
 import OrderBulkBar from './OrderBulkBar.tsx';
 

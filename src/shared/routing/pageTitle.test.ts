@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { T } from './i18n.ts';
-import { pageTitle } from './pageTitle.ts';
-import type { Work } from './types.ts';
+import { T } from '@/shared/i18n/i18n.ts';
+import { pageTitle } from '@/shared/routing/pageTitle.ts';
+import type { Work } from '@/shared/core/types.ts';
 
 const work = (o: Partial<Work>): Work => ({ id: 1, title_ru: '', title_en: '', ...o }) as Work;
 

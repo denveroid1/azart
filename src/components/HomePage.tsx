@@ -1,9 +1,9 @@
 // Home page: hero, categories, latest works. Extracted from App.tsx (12.8).
 // "Latest works": the 4 newest by created_at; App computes latestWorks.
-import { CATS, catName, catDesc, workTitle, workDesc, T } from '../i18n.ts';
-import { sortedByOrder } from '../sort.ts';
-import type { Lang, PageId, Work } from '../types.ts';
-import LoadImg from '../LoadImg.tsx';
+import { CATS, catName, catDesc, workTitle, workDesc, T } from '@/shared/i18n/i18n.ts';
+import { sortedByOrder } from '@/data/works/sort.ts';
+import type { Lang, PageId, Work } from '@/shared/core/types.ts';
+import LoadImg from '@/shared/ui/LoadImg.tsx';
 
 type HomePageProps = {
   t: (typeof T)[Lang];
