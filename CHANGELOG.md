@@ -2,6 +2,7 @@
 
 ## 13.0.0 — Security, dependency updates, and codebase maintenance
 
+- **Codebase restructuring:** reorganized the application into clear `shared`, `data`, and `features` layers. Shared infrastructure, Supabase/data access, gallery, orders, and admin modules now live in dedicated areas; admin code is further grouped by authentication, works, orders, and settings. Updated imports and TypeScript configuration, and added an automated architecture-boundary check to prevent dependencies from crossing layers in the wrong direction.
 - **Configurable Turnstile hostnames:** the `send-order-email` Edge Function reads the allowed hostname list from `TURNSTILE_ALLOWED_HOSTNAMES`, with `annazubar.com` and `www.annazubar.com` as secure defaults. The expected `order` action and hostname validation remain enforced.
 - **Dependency security:** updated Vite and esbuild, added ESLint's JavaScript config as a direct development dependency, and synchronized the Deno lockfile. `npm audit` reports no vulnerabilities.
 - **Codebase audit:** reviewed dependencies, unused exports and architecture boundaries; removed unused export modifiers and added the Knip configuration for the JSR dependency. Kept the Cloudflare Worker entry-point export and the distinct pagination constants.
