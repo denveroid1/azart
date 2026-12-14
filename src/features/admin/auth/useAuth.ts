@@ -1,0 +1,234 @@
+// Session, admin verification, and orders. Extracted from App.tsx (12.8).
+// Owns everything AdminPanel needs: session, admin flag,
+// login fields, order list, and order actions.
+// Admin = a user in the admins table (see supabase.sql), NOT just any
+// registered user. RLS provides actual security; this is only a UI gate.
+// Fail CLOSED: on any error (no network, missing admins table,
+// SQL not applied), the user is NOT an admin.
+import { useCallback, useEffect, useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import type { OrderRequest, PageId } from '@/shared/core/types.ts';
+import { supabase, isSupabaseConfigured } from '@/data/supabase/supabaseClient.ts';
+import { pathFor, navigate } from '@/shared/routing/router.ts';
+import { errorMessage, reportError, reportWarning, notifyUser } from '@/shared/core/errors.ts';
+import { loadAllPages } from '@/data/works/galleryApi.ts';
+
+type AuthT = {
+  noSupabase: string;
+  loginFailed: string;
+  orderDeleteFailed: string;
+  orderMarkReadFailed: string;
+};
+
+export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminPass, setAdminPass] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [session, setSession] = useState<Session | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [isAdminUser, setIsAdminUser] = useState(false);
+  const [adminCheckDone, setAdminCheckDone] = useState(false);
+  const [orders, setOrders] = useState<OrderRequest[]>([]);
+
+  const loadOrders = useCallback(async () => {
+    if (!isSupabaseConfigured || !supabase) return;
+    const client = supabase;
+    const result = await loadAllPages<OrderRequest>((from, to) =>
+      client
+        .from('order_requests')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(from, to),
+    );
+    if (result.error) {
+      reportError(result.error, 'loadOrders');
+      return;
+    }
+    setOrders(result.rows);
+  }, []);
+  useEffect(() => {
+    if (adminOpen && isAdminUser) loadOrders();
+  }, [adminOpen, isAdminUser, loadOrders]);
+
+  async function handleMarkOrderRead(id: string): Promise<boolean> {
+    // Opening the detail window marks the order read only after the database confirms the update.
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase
+        .from('order_requests')
+        .update({ is_read: true })
+        .eq('id', id);
+      if (error) {
+        notifyUser(t.orderMarkReadFailed + error.message);
+        return false;
+      }
+    }
+    setOrders((prev) =>
+      prev.map((o) => (String(o.id) === String(id) ? { ...o, is_read: true } : o)),
+    );
+    return true;
+  }
+
+  async function handleBulkDeleteOrders(ids: Set<string>) {
+    const list = [...ids].map(String);
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase.from('order_requests').delete().in('id', list);
+      if (error) {
+        notifyUser(t.orderDeleteFailed + error.message);
+        return false;
+      }
+    }
+    setOrders((prev) => prev.filter((o) => !list.includes(String(o.id))));
+    return true;
+  }
+
+  async function handleBulkMarkOrdersRead(ids: Set<string>) {
+    const list = [...ids].map(String);
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase
+        .from('order_requests')
+        .update({ is_read: true })
+        .in('id', list);
+      if (error) {
+        notifyUser(t.orderMarkReadFailed + error.message);
+        return false;
+      }
+    }
+    setOrders((prev) =>
+      prev.map((o) => (list.includes(String(o.id)) ? { ...o, is_read: true } : o)),
+    );
+    return true;
+  }
+
+  async function handleDeleteOrder(id: string) {
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase.from('order_requests').delete().eq('id', id);
+      if (error) {
+        notifyUser(t.orderDeleteFailed + error.message);
+        return false;
+      }
+    }
+    setOrders((prev) => prev.filter((o) => String(o.id) !== String(id)));
+    return true;
+  }
+
+  useEffect(() => {
+    if (!supabase) {
+      setAuthLoading(false);
+      return;
+    }
+    let alive = true;
+    let authEventReceived = false;
+    const { data: listener } = supabase.auth.onAuthStateChange((_e, s) => {
+      authEventReceived = true;
+      if (!alive) return;
+      setSession(s);
+      setAuthLoading(false);
+    });
+    void supabase.auth
+      .getSession()
+      .then(({ data, error }) => {
+        if (!alive || authEventReceived) return;
+        if (error) {
+          reportWarning('session restore failed; treating as signed out', error.message);
+          setSession(null);
+        } else setSession(data.session);
+      })
+      .catch((error: unknown) => {
+        if (!alive || authEventReceived) return;
+        reportError(error, 'getSession');
+        setSession(null);
+      })
+      .finally(() => {
+        if (alive) setAuthLoading(false);
+      });
+    return () => {
+      alive = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!supabase || !session) {
+      setIsAdminUser(false);
+      setAdminCheckDone(true);
+      return;
+    }
+    setIsAdminUser(false);
+    setAdminCheckDone(false);
+    let alive = true;
+    void (async () => {
+      try {
+        const { data, error } = await supabase
+          .from('admins')
+          .select('user_id')
+          .eq('user_id', session.user.id)
+          .maybeSingle();
+        if (!alive) return;
+        if (error) {
+          reportWarning('admins check failed, treating as non-admin', error.message);
+          setIsAdminUser(false);
+        } else setIsAdminUser(!!data);
+      } catch (error) {
+        if (!alive) return;
+        reportWarning('admins check threw, treating as non-admin', error);
+        setIsAdminUser(false);
+      } finally {
+        if (alive) setAdminCheckDone(true);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [session]);
+
+  // Login errors appear inline in the card (loginError), not in an alert.
+  async function adminLogin(e: React.FormEvent) {
+    e.preventDefault();
+    setLoginError('');
+    if (!supabase) {
+      setLoginError(t.noSupabase);
+      return;
+    }
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: adminEmail.trim(),
+        password: adminPass,
+      });
+      if (error) setLoginError(t.loginFailed + error.message);
+    } catch (error) {
+      reportError(error, 'adminLogin');
+      setLoginError(t.loginFailed + errorMessage(error));
+    }
+  }
+
+  // Logging out does not redirect to the home page — it simply closes the admin panel and stays
+  // on the page that was open before it (pageBeforeAdmin).
+  async function adminLogout(pageBeforeAdmin: PageId) {
+    if (supabase) await supabase.auth.signOut();
+    navigate(pathFor(pageBeforeAdmin, false));
+  }
+
+  return {
+    adminEmail,
+    setAdminEmail,
+    adminPass,
+    setAdminPass,
+    loginError,
+    session,
+    authLoading,
+    isAdminUser,
+    adminCheckDone,
+    orders,
+    loadOrders,
+    handleMarkOrderRead,
+    handleBulkDeleteOrders,
+    handleBulkMarkOrdersRead,
+    handleDeleteOrder,
+    adminLogin,
+    adminLogout,
+  };
+}
+
+// auth group type for AdminPanel: hooks return the whole group, and App does not split it into props.
+export type AuthState = ReturnType<typeof useAuth>;

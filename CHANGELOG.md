@@ -1,6 +1,43 @@
 # CHANGELOG — AZart
 
-Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
+## 13.0.0 — Security, dependency updates, and codebase maintenance
+
+- **Codebase restructuring:** reorganized the application into clear `shared`, `data`, and `features` layers. Shared infrastructure, Supabase/data access, gallery, orders, and admin modules now live in dedicated areas; admin code is further grouped by authentication, works, orders, and settings. Updated imports and TypeScript configuration, and added an automated architecture-boundary check to prevent dependencies from crossing layers in the wrong direction.
+- **Configurable Turnstile hostnames:** the `send-order-email` Edge Function reads the allowed hostname list from `TURNSTILE_ALLOWED_HOSTNAMES`, with `annazubar.com` and `www.annazubar.com` as secure defaults. The expected `order` action and hostname validation remain enforced.
+- **Dependency security:** updated Vite and esbuild, added ESLint's JavaScript config as a direct development dependency, and synchronized the Deno lockfile. `npm audit` reports no vulnerabilities.
+- **Codebase audit:** reviewed dependencies, unused exports and architecture boundaries; removed unused export modifiers and added the Knip configuration for the JSR dependency. Kept the Cloudflare Worker entry-point export and the distinct pagination constants.
+- **Quality checks:** formatting, type checking, lint, tests, build and GitHub Actions CI passed.
+- No database schema changes or SQL migration required.
+
+## 12.11.7 — WorkFormModal refactor
+
+- **AI description:** the request logic moved out of `WorkFormModal` into `describeArtwork.ts` (pure, with injected dependencies, 11 node tests) and the `useDescribeArtwork` hook; `blobToBase64Scaled` moved to `image.ts`. The old and the new logic were compared on 768 combinations (7 photo sources × 16 server answers × 2 forms × download/scaling failures) with identical messages, resulting forms, downloaded URLs and request bodies.
+- **Two small fixes in the same code:** the generated text is merged into the form as it is when the answer arrives, not as it was at the click (text typed while the request was running used to be overwritten); non-string values in the answer are treated as empty instead of being put into the form.
+- **Form structure:** the preview column, the "Publishing" section and the "Photo" section moved to `src/admin/workForm/` (`PreviewColumn`, `PublishSection`, `PhotosSection`) and the object-URL lifecycle to `useObjectUrls`; `WorkFormModal` goes from 366 to 226 lines. Rendering the form with `react-dom/server` before and after the move gives identical HTML in 9 scenarios in Russian and English (the comparison is not committed, to avoid adding a DOM test dependency).
+- No behavior changes apart from the merge fix above; no database changes.
+
+## 12.11.6 — Stricter order Turnstile validation
+
+- The order form now requests Turnstile tokens with the `order` action.
+- The `send-order-email` Edge Function now requires Siteverify to confirm success, the expected action, and an allowed AZart hostname (`annazubar.com` or `www.annazubar.com`).
+- Added focused tests for the server-side Turnstile response validation.
+- No database schema changes or SQL migration required.
+
+Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
+
+## 12.11.5 — Dynamic artwork social previews on Cloudflare Workers
+
+- **Per-artwork OG/Twitter metadata:** artwork detail URLs now return server-rendered Open Graph and Twitter Card tags using the work title, description and cover image. ID links and English/Russian slug aliases resolve using the same canonical URL rules as the SPA; hidden works are never exposed.
+- **Cloudflare Worker entry point:** added a Worker in front of Static Assets for artwork detail routes only. All other requests continue through the existing asset handler and SPA fallback. Supabase lookup failures fall back to the regular app HTML.
+- **Caching and domain:** gallery metadata and rendered previews are edge-cached; generic metadata now uses `https://annazubar.com` instead of the old workers.dev hostname. No Supabase schema changes.
+- Added unit tests for slug resolution, hidden works, duplicate slugs, metadata escaping and canonical URLs.
+
+## 12.11.4 — Auth reliability, safe image uploads, and complete pagination
+
+- **Authentication:** session restoration and admin membership checks now handle rejected requests as well as Supabase-returned errors. Loading flags always settle, stale async results are ignored, and any failed admin check remains fail-closed. Login network exceptions are shown in the login form.
+- **Image uploads:** only JPEG, PNG and WebP are accepted. Compression failures no longer silently return the original file, preventing non-JPEG data from being stored with a `.jpg` extension. All selected photos are compressed and validated before the first Storage upload; failures and oversized compressed results stop the save cleanly.
+- **Pagination:** gallery works and admin orders are fetched in 1,000-row pages with deterministic ordering, avoiding the PostgREST default row cap. A failed page discards the partial result rather than presenting an incomplete list.
+- Added regression tests for pagination, unsupported image types, and compression failures. No database schema changes or SQL migration required.
 
 ## 12.11.3 — Page titles, lazy admin, shared Logo, new icons, CSS cleanup
 

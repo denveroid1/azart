@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveRouteWork, closeSelectedTarget } from './deepLinkLogic.ts';
-import { parseRoute } from './router.ts';
-import type { Work } from './types.ts';
+import { parseRoute } from '@/shared/routing/router.ts';
+import type { Work } from '@/shared/core/types.ts';
 
 const WORKS: Work[] = [
   {

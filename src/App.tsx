@@ -6,35 +6,35 @@
 // plus two page-level concerns: <html lang>/document.title (pageTitle.ts) and the lazy
 // admin area (AdminPanel + WorkFormModal are separate chunks, see the lazy() calls below).
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import type { Lang, PageId } from './types.ts';
-import { safeGetItem, safeSetItem } from './storage.ts';
-import { LANG_STORAGE_KEY, LATEST_WORKS_COUNT } from './config.ts';
-import { T, CATS } from './i18n.ts';
-import { isSupabaseConfigured } from './supabaseClient.ts';
-import { youtubeEmbedUrl } from './settings.ts';
-import { sortedByOrder } from './sort.ts';
-import WorkDetailModal from './WorkDetailModal.tsx';
-import { IcoYT, IcoFB, IcoTG, IcoMail } from './icons.tsx';
-import { pathFor, navigate } from './router.ts';
-import { useWorks } from './hooks/useWorks.ts';
-import { useWorkEditor } from './hooks/useWorkEditor.ts';
-import { useSiteSettings } from './hooks/useSiteSettings.ts';
-import { useAuth } from './hooks/useAuth.ts';
-import { useDeepLink } from './hooks/useDeepLink.ts';
-import { useOrderForm } from './hooks/useOrderForm.ts';
-import { pageTitle } from './pageTitle.ts';
-import ChunkErrorBoundary from './components/ChunkErrorBoundary.tsx';
-import Header from './components/Header.tsx';
-import Logo from './components/Logo.tsx';
-import HomePage from './components/HomePage.tsx';
-import GalleryPage from './components/GalleryPage.tsx';
-import AboutPage from './components/AboutPage.tsx';
-import OrderPage from './components/OrderPage.tsx';
+import type { Lang, PageId } from '@/shared/core/types.ts';
+import { safeGetItem, safeSetItem } from '@/shared/lib/localStorage.ts';
+import { LANG_STORAGE_KEY, LATEST_WORKS_COUNT } from '@/shared/core/config.ts';
+import { T, CATS } from '@/shared/i18n/i18n.ts';
+import { isSupabaseConfigured } from '@/data/supabase/supabaseClient.ts';
+import { youtubeEmbedUrl } from '@/data/settings/settings.ts';
+import { sortedByOrder } from '@/data/works/sort.ts';
+import WorkDetailModal from '@/features/gallery/WorkDetailModal.tsx';
+import { IcoYT, IcoFB, IcoTG, IcoMail } from '@/shared/ui/icons.tsx';
+import { pathFor, navigate } from '@/shared/routing/router.ts';
+import { useWorks } from '@/data/works/useWorks.ts';
+import { useWorkEditor } from '@/features/admin/works/useWorkEditor.ts';
+import { useSiteSettings } from '@/data/settings/useSiteSettings.ts';
+import { useAuth } from '@/features/admin/auth/useAuth.ts';
+import { useDeepLink } from '@/useDeepLink.ts';
+import { useOrderForm } from '@/features/orders/useOrderForm.ts';
+import { pageTitle } from '@/shared/routing/pageTitle.ts';
+import ChunkErrorBoundary from '@/shared/ui/ChunkErrorBoundary.tsx';
+import Header from '@/shared/ui/Header.tsx';
+import Logo from '@/shared/ui/Logo.tsx';
+import HomePage from '@/features/gallery/HomePage.tsx';
+import GalleryPage from '@/features/gallery/GalleryPage.tsx';
+import AboutPage from '@/features/gallery/AboutPage.tsx';
+import OrderPage from '@/features/orders/OrderPage.tsx';
 
 // The admin area (panel + work form + their CSS) is loaded only when /admin is first opened,
 // so public visitors do not download it.
-const AdminPanel = lazy(() => import('./admin/AdminPanel.tsx'));
-const WorkFormModal = lazy(() => import('./admin/WorkFormModal.tsx'));
+const AdminPanel = lazy(() => import('@/features/admin/AdminPanel.tsx'));
+const WorkFormModal = lazy(() => import('@/features/admin/works/WorkFormModal.tsx'));
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => {

@@ -19,9 +19,12 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { parseIdempotencyKey, duplicateResponse } from './idempotency.ts';
 import { findExistingOrder, insertOrderOnce } from './insert-order-once.ts';
 import { createCorsHeaders } from '../_shared/cors.ts';
+import { isValidTurnstileResponse } from '../_shared/turnstile.ts';
 import { readJsonBody, RequestBodyTooLargeError } from '../_shared/request-body.ts';
+
 const cors = createCorsHeaders('POST, OPTIONS');
 const MAX_REQUEST_BODY_BYTES = 16 * 1024;
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
@@ -61,6 +64,7 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     );
+
     // Idempotency runs BEFORE Turnstile. Turnstile tokens are single-use: if
     // the response to the first submission is lost, a retry with the same key would get 403
     // before the key could be checked. Therefore, first find and return the request by key,
@@ -77,9 +81,20 @@ serve(async (req) => {
     };
     const existingOrderId = await findExistingOrder(idempotency_key, findOrderByKey);
     if (existingOrderId) return duplicateResponse(existingOrderId, cors);
+
     // Turnstile: verify BEFORE insertion so bots cannot flood the table.
     const turnstileSecret = Deno.env.get('TURNSTILE_SECRET');
     const turnstileRequired = Deno.env.get('TURNSTILE_REQUIRED') === 'true';
+
+    // Allowed hostnames are configurable through Supabase secrets.
+    // Production hostnames are used as a safe default when the variable is absent.
+    const allowedHostnames = (
+      Deno.env.get('TURNSTILE_ALLOWED_HOSTNAMES') || 'annazubar.com,www.annazubar.com'
+    )
+      .split(',')
+      .map((hostname) => hostname.trim().toLowerCase())
+      .filter(Boolean);
+
     if (!turnstileSecret) {
       console.warn(
         'TURNSTILE_SECRET is not set — Turnstile check skipped. Set the secret in Supabase secrets; with TURNSTILE_REQUIRED=true requests are rejected until it is set.',
@@ -91,6 +106,7 @@ serve(async (req) => {
         });
       }
     }
+
     if (turnstileSecret) {
       const token = String(body.turnstile_token ?? '');
       if (!token) {
@@ -104,14 +120,18 @@ serve(async (req) => {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ secret: turnstileSecret, response: token }),
       });
-      const verifyJson = await verifyRes.json().catch(() => ({}));
-      if (!verifyJson.success) {
+      const verifyJson = await verifyRes.json().catch(() => null);
+
+      // Accept tokens only when Cloudflare confirms the expected site and the order-form action.
+      // This prevents a valid token issued for another hostname or widget action from being reused.
+      if (!verifyRes.ok || !isValidTurnstileResponse(verifyJson, 'order', allowedHostnames)) {
         return new Response(JSON.stringify({ error: 'turnstile failed' }), {
           status: 403,
           headers: { ...cors, 'Content-Type': 'application/json' },
         });
       }
     }
+
     // work_id must be a UUID or null: bot garbage (non-UUID) would make insertion into the UUID column fail with 500.
     const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const work_id =
@@ -140,6 +160,7 @@ serve(async (req) => {
     });
     if (persisted.duplicate) return duplicateResponse(persisted.orderId, cors);
     console.log('order saved', persisted.orderId);
+
     // Email is handled in a separate try/catch: its failure must NOT return 500,
     // or the frontend would assume the request was not saved and submit it again.
     let email: 'sent' | 'failed' | 'skipped' = 'skipped';

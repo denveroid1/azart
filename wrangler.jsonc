@@ -3,9 +3,12 @@
   // not_found_handling: without it, reloading /paintings, /order or /admin returns 404:
   // Workers return 404 for paths that do not exist as files by default, but these are SPA routes.
   "name": "azart",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-12-03",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/paintings/*", "/stones/*", "/various/*"],
     "not_found_handling": "single-page-application",
   },
 }
