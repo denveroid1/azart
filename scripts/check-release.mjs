@@ -56,6 +56,7 @@ const REQUIRED = [
   'src/shared/i18n/i18n.ts',
   'src/shared/core/types.ts',
   'scripts/check-csp-host.mjs',
+  'scripts/check-architecture.mjs',
   'scripts/check-release.mjs',
   'scripts/release.sh',
   'src/features/admin/auth/LoginForm.tsx',

@@ -16,6 +16,7 @@
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "check-release": "node scripts/check-release.mjs",
+    "check-architecture": "node scripts/check-architecture.mjs",
     "release": "sh scripts/release.sh"
   },
   "dependencies": {
