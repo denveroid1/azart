@@ -1,4 +1,5 @@
 import type { PageId, Work, CategoryId } from '@/shared/core/types.ts';
+import { slugifyTitle } from '@/shared/lib/slug.ts';
 
 // Tiny router - no dependency. History API, pretty URLs.
 // / -> home, /paintings, /stones, /various, /about, /order, /admin
@@ -32,52 +33,6 @@ function safeDecode(s: string): string {
   } catch {
     return s;
   }
-}
-// Slug from title: transliterate Cyrillic to Latin; replace everything else with hyphens.
-export function slugifyTitle(title: string): string {
-  const map: Record<string, string> = {
-    а: 'a',
-    б: 'b',
-    в: 'v',
-    г: 'g',
-    д: 'd',
-    е: 'e',
-    ё: 'yo',
-    ж: 'zh',
-    з: 'z',
-    и: 'i',
-    й: 'j',
-    к: 'k',
-    л: 'l',
-    м: 'm',
-    н: 'n',
-    о: 'o',
-    п: 'p',
-    р: 'r',
-    с: 's',
-    т: 't',
-    у: 'u',
-    ф: 'f',
-    х: 'h',
-    ц: 'ts',
-    ч: 'ch',
-    ш: 'sh',
-    щ: 'sch',
-    ъ: '',
-    ы: 'y',
-    ь: '',
-    э: 'e',
-    ю: 'yu',
-    я: 'ya',
-  };
-  return title
-    .toLowerCase()
-    .split('')
-    .map((ch) => map[ch] ?? ch)
-    .join('')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 80);
 }
 function workSlug(w: Work): string {
   return slugifyTitle(w.title_en || w.title_ru) || String(w.id);

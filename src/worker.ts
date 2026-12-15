@@ -1,5 +1,8 @@
 // Cloudflare Worker entry point for dynamic Open Graph metadata.
 // Only artwork detail URLs reach this handler first; all other requests stay on Static Assets.
+// The slug rule is shared with the SPA router (shared/lib/slug.ts, dependency-free), so a work's
+// URL resolves to the same work on both sides.
+import { slugifyTitle } from '@/shared/lib/slug.ts';
 
 interface Env {
   ASSETS: { fetch: (input: RequestInfo | URL) => Promise<Response> };
@@ -23,53 +26,6 @@ const SITE_ORIGIN = 'https://annazubar.com';
 const DEFAULT_SUPABASE_URL = 'https://giepcxbhvbeeksaclgbd.supabase.co';
 const PAGE_SIZE = 1000;
 const MAX_WORKS = 10000;
-
-const CYRILLIC: Record<string, string> = {
-  а: 'a',
-  б: 'b',
-  в: 'v',
-  г: 'g',
-  д: 'd',
-  е: 'e',
-  ё: 'yo',
-  ж: 'zh',
-  з: 'z',
-  и: 'i',
-  й: 'j',
-  к: 'k',
-  л: 'l',
-  м: 'm',
-  н: 'n',
-  о: 'o',
-  п: 'p',
-  р: 'r',
-  с: 's',
-  т: 't',
-  у: 'u',
-  ф: 'f',
-  х: 'h',
-  ц: 'ts',
-  ч: 'ch',
-  ш: 'sh',
-  щ: 'sch',
-  ъ: '',
-  ы: 'y',
-  ь: '',
-  э: 'e',
-  ю: 'yu',
-  я: 'ya',
-};
-
-export function slugifyTitle(title: string): string {
-  return title
-    .toLowerCase()
-    .split('')
-    .map((char) => CYRILLIC[char] ?? char)
-    .join('')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 80);
-}
 
 function workSlug(work: OgWork): string {
   return slugifyTitle(work.title_en || work.title_ru) || String(work.id);

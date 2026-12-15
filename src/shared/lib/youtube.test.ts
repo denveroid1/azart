@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { youtubeIdFromUrl, youtubeEmbedUrl, parseSettings } from '@/data/settings/settings.ts';
+import { youtubeIdFromUrl, youtubeEmbedUrl } from './youtube.ts';
 
 test('youtubeIdFromUrl: watch, youtu.be, embed, shorts, bare ID', () => {
   assert.equal(youtubeIdFromUrl('https://www.youtube.com/watch?v=gZAvULA5Ssg'), 'gZAvULA5Ssg');
@@ -49,12 +49,4 @@ test('youtubeIdFromUrl: strict host and exactly 11 characters', () => {
     'gZAvULA5Ssg',
   );
   assert.equal(youtubeIdFromUrl('https://www.youtube.com/live/gZAvULA5Ssg'), 'gZAvULA5Ssg');
-});
-
-test('parseSettings: reads about_video_url and ignores everything else', () => {
-  assert.deepEqual(parseSettings([{ key: 'about_video_url', value: 'https://youtu.be/abc' }]), {
-    about_video_url: 'https://youtu.be/abc',
-  });
-  assert.deepEqual(parseSettings([{ key: 'other', value: 'x' }]), { about_video_url: '' });
-  assert.deepEqual(parseSettings(null), { about_video_url: '' });
 });

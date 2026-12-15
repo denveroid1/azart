@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { uploadWorkPhotos, newFileStamp } from '@/features/admin/works/workUpload.ts';
-import type { GalleryClient } from '@/data/works/galleryApi.ts';
+import type { GalleryClient } from '@/data/works/api/client.ts';
 import type { Work, WorkForm } from '@/shared/core/types.ts';
 import { MAX_UPLOAD_FILE_SIZE_BYTES } from '@/shared/core/config.ts';
 
-// Fake client, like the one in galleryApi.test.ts, but minimal: uploadWorkPhotos
+// Fake client, like the one in data/works/api/fakeClient.ts, but minimal: uploadWorkPhotos
 // touches only rpc('save_work_with_images'), storage (upload/getPublicUrl/
 // remove/list), and from('work_images').select().in() (reference check during rollback).
 // compress is mocked: it returns the file without canvas/createImageBitmap.

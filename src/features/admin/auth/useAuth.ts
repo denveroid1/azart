@@ -11,7 +11,7 @@ import type { OrderRequest, PageId } from '@/shared/core/types.ts';
 import { supabase, isSupabaseConfigured } from '@/data/supabase/supabaseClient.ts';
 import { pathFor, navigate } from '@/shared/routing/router.ts';
 import { errorMessage, reportError, reportWarning, notifyUser } from '@/shared/core/errors.ts';
-import { loadAllPages } from '@/data/works/galleryApi.ts';
+import { loadAllPages } from '@/data/works/api/load.ts';
 
 type AuthT = {
   noSupabase: string;

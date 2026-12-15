@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { GalleryClient } from '@/data/works/galleryApi.ts';
+import type { GalleryClient } from '@/data/works/api/client.ts';
 import { unsafeCast } from '@/data/supabase/cast.ts';
 
 // import.meta.env exists only under Vite; it is unavailable in Node (npm test), causing the same
@@ -20,8 +20,8 @@ export const supabase: SupabaseClient | null = url && key ? createClient(url, ke
 export const isSupabaseConfigured = supabase !== null;
 
 // One cast at the boundary: checking SupabaseClient -> GalleryClient assignment
-// on every galleryApi call makes tsc fail with TS2589 (deep recursion
+// on every call into data/works/api makes tsc fail with TS2589 (deep recursion
 // in Postgrest generic types). Cast once here; hooks then call
-// galleryApi through gallery, with no compatibility checks at each call.
+// the api modules through gallery, with no compatibility checks at each call.
 // gallery === null exactly when supabase === null (DEMO mode).
 export const gallery: GalleryClient | null = unsafeCast<GalleryClient | null>(supabase);

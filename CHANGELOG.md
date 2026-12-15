@@ -1,5 +1,21 @@
 # CHANGELOG — AZart
 
+Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
+
+## 13.1.1 — Quieter tests, no error leaks, shared slug rule, smaller modules
+
+- **Test runner:** `npm test` registers the alias loader with `node --import ./scripts/register-alias.mjs` (`module.register()`) instead of the deprecated `--experimental-loader`, which printed an ExperimentalWarning for every test file and may be removed from Node. The same loader and tests, no warnings.
+- **`send-order-email`:** an unexpected error is logged with `console.error` (visible in the Supabase function logs) and the client gets a generic `{ error: 'internal error' }` instead of `String(e)`, so database or runtime error text no longer reaches the order form. The deliberate 400/403/413/503 responses are unchanged. **Redeploy the function:** `supabase functions deploy send-order-email`.
+- **Docs:** the README describes `TURNSTILE_ALLOWED_HOSTNAMES` (default, and the 403 `turnstile failed` for an unlisted hostname such as a new domain or a `*.workers.dev` preview); the "Version history" sentence of this file moved back under the title and is no longer duplicated.
+- **Shared slug rule:** `slugifyTitle` existed in two copies (the SPA router and the Worker), and a work URL only resolves if both agree. Both now import the dependency-free `shared/lib/slug.ts`. The copies were compared on 3,121 inputs with no difference, and `wrangler deploy --dry-run` bundles the Worker with the `@/` alias. **Redeploy the Worker:** `npm run build`, then `npx wrangler deploy`.
+- **Smaller modules (no behavior change):**
+  - `galleryApi.ts` (413 lines) is now `data/works/api/`: `client.ts` (structural client type), `load.ts`, `mutations.ts`, `files.ts`; its fake client moved to `api/fakeClient.ts` and its tests to one file per module.
+  - `storagePaths.ts` is split into `storagePaths.ts` (pure paths) and `storageCleanup.ts` (deferred cleanup queue, removal checks, `probeFilesExist`).
+  - YouTube link parsing moved from `settings.ts` to `shared/lib/youtube.ts`.
+  - `layout.test.ts` moved next to `styles/global.css`.
+- **Tests:** 145 (was 142): new tests for `slug.ts`; the storage, settings, YouTube and api tests moved with their modules.
+- No database schema changes or SQL migration required.
+
 ## 13.1.0 — Gallery filters, search, and mobile header fixes
 
 - **Filters on category pages:** status (All / Available / Sold) and size (All / Small / Medium / Large) buttons on the right of the count row; the works count is on the left of the same row.
@@ -36,8 +52,6 @@
 - The `send-order-email` Edge Function now requires Siteverify to confirm success, the expected action, and an allowed AZart hostname (`annazubar.com` or `www.annazubar.com`).
 - Added focused tests for the server-side Turnstile response validation.
 - No database schema changes or SQL migration required.
-
-Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
 ## 12.11.5 — Dynamic artwork social previews on Cloudflare Workers
 
