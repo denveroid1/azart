@@ -11,7 +11,7 @@ import { safeGetItem, safeSetItem } from '@/shared/lib/localStorage.ts';
 import { LANG_STORAGE_KEY, LATEST_WORKS_COUNT } from '@/shared/core/config.ts';
 import { T, CATS } from '@/shared/i18n/i18n.ts';
 import { isSupabaseConfigured } from '@/data/supabase/supabaseClient.ts';
-import { youtubeEmbedUrl } from '@/data/settings/settings.ts';
+import { youtubeEmbedUrl } from '@/shared/lib/youtube.ts';
 import { sortedByOrder } from '@/data/works/sort.ts';
 import WorkDetailModal from '@/features/gallery/WorkDetailModal.tsx';
 import { IcoYT, IcoFB, IcoTG, IcoMail } from '@/shared/ui/icons.tsx';

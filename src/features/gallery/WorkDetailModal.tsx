@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, useCallback } from 'react';
 import { workTitle, workDesc } from '@/shared/i18n/i18n.ts';
-import { youtubeIdFromUrl } from '@/data/settings/settings.ts';
+import { youtubeIdFromUrl } from '@/shared/lib/youtube.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import type { Lang, Work } from '@/shared/core/types.ts';
 import { dimensionParts, formatDimValue, type DimKey } from '@/features/gallery/dims.ts';
@@ -186,7 +186,9 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
             {sold && <div className="statusSold">{t.sold}</div>}
           </div>
         </div>
-        {dims.length > 0 && (
+        {dims.length === 0 ? (
+          <div className="workDetailDims workDetailDimsEmpty">{t.sizeNotSpecified}</div>
+        ) : (
           <div className="workDetailDims">
             {dims.map((p, i) => (
               <Fragment key={p.key}>

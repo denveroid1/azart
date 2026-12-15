@@ -19,15 +19,15 @@ import { reportError, reportWarning } from '@/shared/core/errors.ts';
 import { unsafeCast } from '@/data/supabase/cast.ts';
 import { parseSettings, type SiteSettings } from '@/data/settings/settings.ts';
 import type { Work, WorkForm, WorkImage } from '@/shared/core/types.ts';
+import { storagePathsForWork } from '@/data/works/storagePaths.ts';
 import {
-  storagePathsForWork,
   queuePendingStorageCleanup,
   readPendingStorageCleanup,
   clearPendingStorageCleanup,
   isStorageRemoveComplete,
   splitGoneAlive,
   probeFilesExist,
-} from '@/data/works/storagePaths.ts';
+} from '@/data/works/storageCleanup.ts';
 import type { PendingStore } from '@/shared/lib/localStorage.ts';
 import { parseDimension } from '@/data/works/form.ts';
 

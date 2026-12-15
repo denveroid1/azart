@@ -3,7 +3,7 @@
 // Owns only the work list, loading errors, and admin category.
 // Settings do not belong here: loadWorks returns them together with the gallery
 // in one request, and useWorks passes them out through onSettingsLoaded.
-// All network access goes through galleryApi. notifyUser is also here because these are hook decisions,
+// All network access goes through data/works/api. notifyUser is also here because these are hook decisions,
 // not App decisions (App only renders).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Lang, Work } from '@/shared/core/types.ts';
@@ -16,13 +16,9 @@ import {
   restoreOrder,
 } from '@/data/works/sort.ts';
 import { workTitle } from '@/shared/i18n/i18n.ts';
-import {
-  loadWorks,
-  deleteWork,
-  deleteWorks,
-  reorderWorks,
-  flushPendingStorageCleanup,
-} from '@/data/works/galleryApi.ts';
+import { loadWorks } from '@/data/works/api/load.ts';
+import { deleteWork, deleteWorks, reorderWorks } from '@/data/works/api/mutations.ts';
+import { flushPendingStorageCleanup } from '@/data/works/api/files.ts';
 import { notifyUser, reportError } from '@/shared/core/errors.ts';
 import type { SiteSettings } from '@/data/settings/settings.ts';
 
@@ -76,7 +72,7 @@ export function useWorks({
   const persistQueue = useRef<Promise<void>>(Promise.resolve());
   const persistedOrder = useRef<string[] | null>(null);
 
-  // Works/photos/settings are loaded through galleryApi.loadWorks using the adapter
+  // Works/photos/settings are loaded through loadWorks (api/load.ts) using the adapter
   // gallery (see supabaseClient.ts); deferred-cleanup files
   // are retried after the gallery loads successfully.
   // Settings are not stored here; pass them to useSiteSettings through onSettingsLoaded.
@@ -121,7 +117,7 @@ export function useWorks({
     // Confirmation is shown by AdminPanel (visible bar). No confirm() here - no double prompt.
     const toDelete = works.filter((w) => selectedIds.has(String(w.id)));
     if (isSupabaseConfigured && supabase && gallery) {
-      // One .in() query instead of N sequential deletes — see galleryApi.deleteWorks.
+      // One .in() query instead of N sequential deletes — see api/mutations.ts deleteWorks.
       // On a database error, nothing was deleted, so Storage is left untouched.
       const { error } = await deleteWorks(gallery, toDelete);
       if (error) {

@@ -1,4 +1,5 @@
 // Single source of truth for application magic numbers and string keys.
+import type { CategoryId } from '@/shared/core/types.ts';
 // Rule: any value that affects behavior in two or more places
 // (or must change when a limit changes) belongs here only —
 // code must use these constants rather than hardcoded literals.
@@ -10,6 +11,16 @@ export const IMAGE_FULL_MAX_SIDE_PX = 1600;
 export const IMAGE_FULL_JPEG_QUALITY = 0.85;
 export const IMAGE_THUMB_MAX_SIDE_PX = 800;
 export const IMAGE_THUMB_JPEG_QUALITY = 0.8;
+
+// Gallery size buckets (13.1): thresholds in cm for the largest side of a
+// work. Each category has its own scale — stones are the smallest, various in
+// the middle, paintings the largest. Every category has an explicit entry:
+// adding a new category fails typecheck until its thresholds are chosen.
+export const SIZE_THRESHOLDS: Record<CategoryId, { small: number; medium: number }> = {
+  paintings: { small: 20, medium: 30 },
+  stones: { small: 5, medium: 10 },
+  various: { small: 15, medium: 20 },
+};
 
 // Gallery / ordering
 export const DB_PAGE_SIZE = 1000;

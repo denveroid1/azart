@@ -6,7 +6,7 @@
 //
 // compress is passed as a parameter: in the browser it is the real compressImage from image.ts;
 // in tests it is a mock that returns the file without canvas/createImageBitmap
-// (DOM APIs are unavailable in Node). The client is GalleryClient, as in galleryApi:
+// (DOM APIs are unavailable in Node). The client is GalleryClient, as in data/works/api:
 // either the real SupabaseClient or a fake test client.
 //
 // Rollback: on any error after uploads begin, already-uploaded files
@@ -21,13 +21,13 @@ import {
   IMAGE_THUMB_MAX_SIDE_PX,
   IMAGE_THUMB_JPEG_QUALITY,
 } from '@/shared/core/config.ts';
+import { type GalleryClient } from '@/data/works/api/client.ts';
+import { saveWork } from '@/data/works/api/mutations.ts';
 import {
-  saveWork,
   uploadWorkImagePair,
   removePaintingFiles,
   cleanupUnreferencedUploads,
-  type GalleryClient,
-} from '@/data/works/galleryApi.ts';
+} from '@/data/works/api/files.ts';
 import { storagePathsForWork } from '@/data/works/storagePaths.ts';
 import { reportWarning } from '@/shared/core/errors.ts';
 import type { Work, WorkForm } from '@/shared/core/types.ts';
@@ -93,7 +93,7 @@ export async function uploadWorkPhotos(input: WorkUploadInput): Promise<WorkUplo
     const newImages: Array<{ image_url: string; thumb_url: string }> = [];
     for (const { full, thumb } of compressedPairs) {
       const stamp = newFileStamp();
-      // The full+thumb pair is uploaded by galleryApi.uploadWorkImagePair; the bucket is defined there only,
+      // The full+thumb pair is uploaded by api/files.ts uploadWorkImagePair; the bucket is defined there only,
       // and there are no 'paintings' Storage literals here.
       const up = await uploadWorkImagePair(client, full, thumb, stamp);
       // Record paths BEFORE checking the error: if the thumbnail upload fails, the pair returns
@@ -110,7 +110,7 @@ export async function uploadWorkPhotos(input: WorkUploadInput): Promise<WorkUplo
       ...kept.map((im) => ({ image_url: im.image_url, thumb_url: im.thumb_url || '' })),
       ...newImages,
     ];
-    // ONE save_work_with_images transaction — see galleryApi.saveWork:
+    // ONE save_work_with_images transaction — see api/mutations.ts saveWork:
     // gallery + flags + photos; if the RPC fails, nothing changes in the database.
     const { error } = await saveWork(client, { form, editing, works, images: finalImages });
     if (error) throw error;

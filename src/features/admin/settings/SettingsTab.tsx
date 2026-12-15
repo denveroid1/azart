@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { SiteSettingsState } from '@/data/settings/useSiteSettings.ts';
-import { SETTINGS_FIELDS, youtubeIdFromUrl } from '@/data/settings/settings.ts';
+import { SETTINGS_FIELDS } from '@/data/settings/settings.ts';
+import { youtubeIdFromUrl } from '@/shared/lib/youtube.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 
 // Settings tab: draft values, YouTube URL validation, and saving.

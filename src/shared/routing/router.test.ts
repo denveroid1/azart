@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRoute, pathFor, slugifyTitle, workPath, findWork } from '@/shared/routing/router.ts';
+import { parseRoute, pathFor, workPath, findWork } from '@/shared/routing/router.ts';
 import type { Work } from '@/shared/core/types.ts';
 test('router: pretty URLs parse', () => {
   assert.deepEqual(parseRoute('/'), { page: 'home', admin: false });
@@ -37,11 +37,6 @@ test('router: deep link to a work /paintings/<id>', () => {
     work: 'море',
   });
   assert.deepEqual(parseRoute('/paintings/a/b'), { page: 'home', admin: false });
-});
-test('router: slugifyTitle', () => {
-  assert.equal(slugifyTitle('Морской бриз'), 'morskoj-briz');
-  assert.equal(slugifyTitle('Sea Breeze!'), 'sea-breeze');
-  assert.equal(slugifyTitle(''), '');
 });
 test('router: workPath is canonical — slug from English title; findWork supports ID and slug', () => {
   const w: Work = {

@@ -1,5 +1,44 @@
 # CHANGELOG — AZart
 
+Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
+
+## 13.1.2 — Works without dimensions stay visible
+
+- **Size filter:** `filterWorks` no longer drops works with no dimensions — a `null` size bucket passes any size filter, so a work with unfilled dimensions no longer silently disappears when a visitor filters by size. Works with dimensions are filtered as before.
+- **Visitor cards:** the home and category cards show "Size not specified" / "Размер не указан" next to the price when a work has no dimensions, so it is clear why the work appears under a size filter.
+- **Work detail modal:** the dimensions line is no longer hidden when there are no dimensions — it shows "Size not specified" / "Размер не указан" in place of the "↔ … × ↕ … cm" line.
+- **Admin:** a work without dimensions gets a "No dimensions" / "Без размеров" flag in the same `.adminFlags` row as the other flags (category-main, main-page), so it sits next to them instead of stretching across the row.
+- **Tests:** 146 (was 145): a work without dimensions stays in the small, medium and large buckets.
+- No database schema changes or SQL migration required.
+
+## 13.1.1 — Quieter tests, no error leaks, shared slug rule, smaller modules
+
+- **Test runner:** `npm test` registers the alias loader with `node --import ./scripts/register-alias.mjs` (`module.register()`) instead of the deprecated `--experimental-loader`, which printed an ExperimentalWarning for every test file and may be removed from Node. The same loader and tests, no warnings.
+- **`send-order-email`:** an unexpected error is logged with `console.error` (visible in the Supabase function logs) and the client gets a generic `{ error: 'internal error' }` instead of `String(e)`, so database or runtime error text no longer reaches the order form. The deliberate 400/403/413/503 responses are unchanged. **Redeploy the function:** `supabase functions deploy send-order-email`.
+- **Docs:** the README describes `TURNSTILE_ALLOWED_HOSTNAMES` (default, and the 403 `turnstile failed` for an unlisted hostname such as a new domain or a `*.workers.dev` preview); the "Version history" sentence of this file moved back under the title and is no longer duplicated.
+- **Shared slug rule:** `slugifyTitle` existed in two copies (the SPA router and the Worker), and a work URL only resolves if both agree. Both now import the dependency-free `shared/lib/slug.ts`. The copies were compared on 3,121 inputs with no difference, and `wrangler deploy --dry-run` bundles the Worker with the `@/` alias. **Redeploy the Worker:** `npm run build`, then `npx wrangler deploy`.
+- **Smaller modules (no behavior change):**
+  - `galleryApi.ts` (413 lines) is now `data/works/api/`: `client.ts` (structural client type), `load.ts`, `mutations.ts`, `files.ts`; its fake client moved to `api/fakeClient.ts` and its tests to one file per module.
+  - `storagePaths.ts` is split into `storagePaths.ts` (pure paths) and `storageCleanup.ts` (deferred cleanup queue, removal checks, `probeFilesExist`).
+  - YouTube link parsing moved from `settings.ts` to `shared/lib/youtube.ts`.
+  - `layout.test.ts` moved next to `styles/global.css`.
+- **Tests:** 145 (was 142): new tests for `slug.ts`; the storage, settings, YouTube and api tests moved with their modules.
+- No database schema changes or SQL migration required.
+
+## 13.1.0 — Gallery filters, search, and mobile header fixes
+
+- **Filters on category pages:** status (All / Available / Sold) and size (All / Small / Medium / Large) buttons on the right of the count row; the works count is on the left of the same row.
+- **Search:** a wider search field in the title row, on the right of the title. It searches by name in BOTH languages (title_ru and title_en) regardless of the site language, and combines with the status/size filters. It resets together with the filters on category switch.
+- **Count follows the filters:** the count shows the filtered count when any filter is active ("3 of 15 works" / "3 из 15 работ") and the category total otherwise.
+- **No reset link in the header:** each filter group has its own "All" button and the search has its own clear button, so the header reset was redundant. Reset stays only in the "nothing found" empty state, where it is the way back.
+- **Empty category:** when a category has no works at all, the search and the filters row are hidden entirely.
+- **Size thresholds depend on the category:** paintings use small < 20 cm, medium 20–30 cm, large > 30 cm; stones use small < 5 cm, medium 5–10 cm, large > 10 cm; various use small < 15 cm, medium 15–20 cm, large > 20 cm. Size is the work's largest side (max of width_cm, height_cm, depth_cm).
+- **Size thresholds live in config.ts:** every category has an explicit entry — no implicit `default` fallback. Adding a new category fails typecheck until its thresholds are chosen.
+- **Mobile:** the order is title → rule → count → search → filters, so the count stays attached to the title under the orange rule; the filter groups align left (wrapped lines no longer drift right), the divider between the groups is hidden, and the gap between the header rows is even (16px).
+- **Typography:** the header control zone uses one size (14px) for the count, filter labels, buttons and search; hierarchy comes from weight and color, not size — labels are semibold muted, buttons are regular ink, the count is regular muted.
+- **Tests:** added unit tests for the filter logic. The size-bucket tests read the thresholds from config.ts and check only the boundaries (below small, at small, at medium, above medium), so changing the thresholds in config no longer breaks the tests.
+- No database schema changes or SQL migration required.
+
 ## 13.0.0 — Security, dependency updates, and codebase maintenance
 
 - **Codebase restructuring:** reorganized the application into clear `shared`, `data`, and `features` layers. Shared infrastructure, Supabase/data access, gallery, orders, and admin modules now live in dedicated areas; admin code is further grouped by authentication, works, orders, and settings. Updated imports and TypeScript configuration, and added an automated architecture-boundary check to prevent dependencies from crossing layers in the wrong direction.
@@ -22,8 +61,6 @@
 - The `send-order-email` Edge Function now requires Siteverify to confirm success, the expected action, and an allowed AZart hostname (`annazubar.com` or `www.annazubar.com`).
 - Added focused tests for the server-side Turnstile response validation.
 - No database schema changes or SQL migration required.
-
-Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
 ## 12.11.5 — Dynamic artwork social previews on Cloudflare Workers
 

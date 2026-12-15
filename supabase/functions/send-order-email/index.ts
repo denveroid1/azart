@@ -199,7 +199,10 @@ serve(async (req) => {
       headers: { ...cors, 'Content-Type': 'application/json' },
     });
   } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), {
+    // Internal details (database errors, stack text) stay in the function logs;
+    // the client, and through it the visitor, only gets a generic message.
+    console.error('send-order-email failed', e);
+    return new Response(JSON.stringify({ error: 'internal error' }), {
       status: 500,
       headers: { ...cors, 'Content-Type': 'application/json' },
     });

@@ -7,7 +7,7 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 // Layout is tested against styles/global.css only. Do NOT read App.tsx as a string:
 // that test broke whenever JSX was reformatted. The placement of emptyState
 // inside the catPage section is verified by visual QA and typecheck, not by a string-based test.
-const css = readFileSync(path.join(dir, 'styles', 'global.css'), 'utf-8');
+const css = readFileSync(path.join(dir, 'global.css'), 'utf-8');
 function rule(selector: string): string {
   const m = css.match(new RegExp(`\\.${selector}\\s*\\{[^}]*\\}`, 's'));
   assert.ok(m, `${selector} rule exists`);

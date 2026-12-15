@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { renderArtworkHtml, resolveArtwork, slugifyTitle, type OgWork } from './worker.ts';
+import { renderArtworkHtml, resolveArtwork, type OgWork } from './worker.ts';
 
 const painting: OgWork = {
   id: 'abc-123',
@@ -11,12 +11,6 @@ const painting: OgWork = {
   status: 'available',
   image_url: 'https://images.example.test/sea.jpg',
 };
-
-test('OG slug generation matches the application transliteration', () => {
-  assert.equal(slugifyTitle('Морской бриз'), 'morskoj-briz');
-  assert.equal(slugifyTitle('Sea Breeze!'), 'sea-breeze');
-  assert.equal(slugifyTitle(''), '');
-});
 
 test('artwork lookup supports ID, English slug, Russian slug and canonical category', () => {
   const works = [painting];

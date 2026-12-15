@@ -4,6 +4,7 @@ import { CATS, catName, catDesc, workTitle, workDesc, T } from '@/shared/i18n/i1
 import { sortedByOrder } from '@/data/works/sort.ts';
 import type { Lang, PageId, Work } from '@/shared/core/types.ts';
 import LoadImg from '@/shared/ui/LoadImg.tsx';
+import { largestSide } from '@/features/gallery/galleryFilters.ts';
 
 type HomePageProps = {
   t: (typeof T)[Lang];
@@ -182,6 +183,9 @@ export default function HomePage({
               <h3>{workTitle(w, lang)}</h3>
               {workDesc(w, lang) && <p>{workDesc(w, lang)}</p>}
               <div className="cardPrice">
+                {largestSide(w) === null && (
+                  <span className="cardDimsNote">{t.sizeNotSpecified}</span>
+                )}
                 {w.price ? (
                   <span>{w.price}</span>
                 ) : w.status === 'sold' ? (

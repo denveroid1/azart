@@ -17,7 +17,7 @@ import {
 import {
   queuePendingStorageCleanup,
   readPendingStorageCleanup,
-} from '@/data/works/storagePaths.ts';
+} from '@/data/works/storageCleanup.ts';
 import type { PendingStore } from '@/shared/lib/localStorage.ts';
 import { unsafeCast } from '@/data/supabase/cast.ts';
 import type { Work, WorkForm } from '@/shared/core/types.ts';

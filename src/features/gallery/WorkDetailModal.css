@@ -296,3 +296,8 @@
     padding-top: 0;
   }
 }
+
+.workDetailDimsEmpty {
+  color: var(--muted);
+  font-size: 13px;
+}

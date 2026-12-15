@@ -440,6 +440,7 @@
   display: inline-flex;
   gap: 6px;
   flex-wrap: wrap;
+  align-self: flex-start;
 }
 .adminFlag {
   display: inline-block;
@@ -1141,4 +1142,10 @@
   .orderDetailActions .btnLight {
     margin-left: 0;
   }
+}
+
+.adminFlag.noDims {
+  background: #fdf0e6;
+  color: #b85c3a;
+  border: 1px solid #f0c9b0;
 }

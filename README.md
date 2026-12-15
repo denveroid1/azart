@@ -1,4 +1,4 @@
-# AZart (v13.0.0)
+# AZart (v13.1.2)
 
 Anna Zubar's gallery: fluid art and acrylic — paintings, painted stones, and commissioned works. RU/EN.
 
@@ -8,12 +8,12 @@ Anna Zubar's gallery: fluid art and acrylic — paintings, painted stones, and c
 - `src/shared/` — code reusable across the application:
   - `core/` — shared types, configuration, and error handling.
   - `i18n/` — all RU/EN UI strings. Edit translations here only.
-  - `lib/` — general utilities, including image helpers and safe localStorage access.
+  - `lib/` — general utilities: image helpers, YouTube link parsing, the title slug rule shared with the Worker, and safe localStorage access.
   - `routing/` — route parsing, navigation, and page-title logic.
   - `ui/` — shared React UI components and SVG icons.
 - `src/data/` — data access and domain logic:
   - `supabase/` — Supabase client and boundary casts.
-  - `works/` — gallery API, work form and sorting logic, Storage paths, and related hooks.
+  - `works/` — Supabase access in `api/` (`client.ts` structural client type, `load.ts` reading, `mutations.ts` save/reorder/delete, `files.ts` Storage uploads and cleanup), work form and sorting logic, Storage paths (`storagePaths.ts`) and the deferred cleanup queue (`storageCleanup.ts`), and related hooks.
   - `settings/` — site settings access and hook.
 - `src/features/` — application features:
   - `gallery/` — public gallery, home and about pages, and artwork detail modal.
@@ -21,7 +21,7 @@ Anna Zubar's gallery: fluid art and acrylic — paintings, painted stones, and c
   - `admin/` — admin panel, authentication, works, orders, and settings.
 - `src/useDeepLink.ts` and `src/deepLinkLogic.ts` — URL/detail-card synchronization; the latter contains pure decisions covered by unit tests.
 - `src/styles/global.css` — global styles; feature-specific styles stay with their feature.
-- `src/worker.ts` — Cloudflare Worker entry point for per-artwork Open Graph metadata.
+- `src/worker.ts` — Cloudflare Worker entry point for per-artwork Open Graph metadata (it imports only `shared/lib/slug.ts`, so slugs match the router).
 - `src/version.ts` — application version displayed in the admin panel and used by release checks.
 - `scripts/` — release validation, CSP-host validation, architecture-boundary checks, and the Node test alias loader.
 - `.github/workflows/ci.yml` — GitHub Actions checks.
@@ -64,6 +64,7 @@ Dashboard → Authentication → Sessions / Sign-in → **Session timeout** (ina
 - Spam protection: Cloudflare Turnstile. Site key → `.env` (`VITE_TURNSTILE_SITE_KEY`); secret → `supabase secrets set TURNSTILE_SECRET=...`.
   - `TURNSTILE_REQUIRED=true` — fail-closed: without the secret, the function rejects every request (503), so a forgotten secret cannot leave the form open to bots.
   - Without `TURNSTILE_REQUIRED` (or with `=false`) and without a secret, verification is skipped — setup mode, for debugging only.
+  - `TURNSTILE_ALLOWED_HOSTNAMES` — comma-separated hostnames that Cloudflare may report for a token (default: `annazubar.com,www.annazubar.com`). A token issued on any other hostname (a new domain, a `*.workers.dev` preview, `localhost`) is rejected with 403 `turnstile failed`, so set it with `supabase secrets set TURNSTILE_ALLOWED_HOSTNAMES=...` before moving the site to another domain or testing the order form on a preview URL.
   - Production: always run `supabase secrets set TURNSTILE_SECRET=... TURNSTILE_REQUIRED=true`. No separate rate-limiting layer is used: the Edge Function has no shared counter storage; Turnstile is the anti-spam layer.
   - Resubmitting the same request does not create a duplicate: the client sends an `idempotency_key` (one key per unchanged form), and the function returns the already-saved request. If the network response is lost, it is safe to click "Send" again.
 - Diagnostics: `describe-artwork` returns Google's actual error reason in the `detail` field; `WorkFormModal` displays it below the button instead of a generic "Generation failed" message.

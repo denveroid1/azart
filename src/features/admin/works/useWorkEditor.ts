@@ -5,8 +5,8 @@
 // while limits, uploads, transaction, and rollback live in a tested pure function.
 // The work list is passed in as the works parameter; this hook does not own it,
 // and requests a reload through onSaved after a successful save (load from useWorks).
-// All network access goes through galleryApi: saveWork + uploadWorkImagePair
-// (the full+thumb pair upload lives in galleryApi; the bucket is defined there only).
+// All network access goes through data/works/api: saveWork + uploadWorkImagePair
+// (the full+thumb pair upload lives in api/files.ts; the bucket is defined there only).
 import { useState } from 'react';
 import type { Work, WorkForm } from '@/shared/core/types.ts';
 import { supabase, isSupabaseConfigured, gallery } from '@/data/supabase/supabaseClient.ts';

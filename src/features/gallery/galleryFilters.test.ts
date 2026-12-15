@@ -1,0 +1,101 @@
+// Tests for the gallery filters (13.1): size buckets, bilingual name search,
+// and the combined filter.
+// The size tests read the thresholds from config.ts and check only the
+// boundaries — below small, at small, at medium, above medium. That way the
+// tests keep passing when the thresholds in config change: the numbers live
+// in exactly one place.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  filterWorks,
+  largestSide,
+  matchesName,
+  sizeBucket,
+} from '@/features/gallery/galleryFilters.ts';
+import { SIZE_THRESHOLDS } from '@/shared/core/config.ts';
+import type { CategoryId, Work } from '@/shared/core/types.ts';
+
+const mk = (overrides: Partial<Work> = {}): Work =>
+  ({
+    id: 'w1',
+    category: 'paintings',
+    sort_order: 0,
+    title_ru: 'Ночь',
+    title_en: 'Night',
+    status: 'available',
+    width_cm: 60,
+    height_cm: 40,
+    ...overrides,
+  }) as Work;
+
+test('largestSide: max of width/height/depth, null without dimensions', () => {
+  assert.equal(largestSide(mk({ width_cm: 60, height_cm: 40 })), 60);
+  assert.equal(largestSide(mk({ width_cm: 10, height_cm: 10, depth_cm: 90 })), 90);
+  assert.equal(
+    largestSide(mk({ width_cm: undefined, height_cm: undefined, depth_cm: undefined })),
+    null,
+  );
+});
+
+test('sizeBucket: no dimensions means no bucket', () => {
+  assert.equal(
+    sizeBucket(mk({ width_cm: undefined, height_cm: undefined, depth_cm: undefined })),
+    null,
+  );
+});
+
+test('sizeBucket: boundaries follow SIZE_THRESHOLDS for every category', () => {
+  for (const [category, t] of Object.entries(SIZE_THRESHOLDS)) {
+    // height_cm: 1 keeps the width the largest side in every case.
+    const at = (width: number) =>
+      sizeBucket(mk({ category: category as CategoryId, width_cm: width, height_cm: 1 }));
+    assert.equal(at(t.small - 1), 'small');
+    assert.equal(at(t.small), 'medium');
+    assert.equal(at(t.medium), 'medium');
+    assert.equal(at(t.medium + 1), 'large');
+  }
+});
+
+test('filterWorks: work without dimensions stays in every size bucket', () => {
+  const noDims = mk({
+    id: 'nodims',
+    width_cm: undefined,
+    height_cm: undefined,
+    depth_cm: undefined,
+  });
+  for (const size of ['small', 'medium', 'large'] as const) {
+    assert.deepEqual(
+      filterWorks([noDims], { status: 'all', size, query: '' }).map((w) => w.id),
+      ['nodims'],
+    );
+  }
+});
+
+test('matchesName: searches both languages', () => {
+  assert.equal(matchesName(mk(), 'ночь'), true);
+  assert.equal(matchesName(mk(), 'night'), true);
+  assert.equal(matchesName(mk(), 'день'), false);
+  assert.equal(matchesName(mk(), '  '), true);
+});
+
+test('filterWorks: combines status, size and search', () => {
+  // Widths are derived from the paintings thresholds, not hardcoded.
+  const p = SIZE_THRESHOLDS.paintings;
+  const works = [
+    mk({ id: 'a', status: 'available', width_cm: p.small - 1, height_cm: 1 }),
+    mk({ id: 'b', status: 'sold', width_cm: p.small - 1, height_cm: 1 }),
+    mk({ id: 'c', status: 'available', width_cm: p.medium + 1, height_cm: 1, title_en: 'Sea' }),
+  ];
+  assert.deepEqual(
+    filterWorks(works, { status: 'available', size: 'all', query: '' }).map((w) => w.id),
+    ['a', 'c'],
+  );
+  assert.deepEqual(
+    filterWorks(works, { status: 'all', size: 'small', query: '' }).map((w) => w.id),
+    ['a', 'b'],
+  );
+  assert.deepEqual(
+    filterWorks(works, { status: 'all', size: 'all', query: 'sea' }).map((w) => w.id),
+    ['c'],
+  );
+});
