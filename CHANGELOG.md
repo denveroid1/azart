@@ -1,5 +1,19 @@
 # CHANGELOG — AZart
 
+## 13.1.0 — Gallery filters, search, and mobile header fixes
+
+- **Filters on category pages:** status (All / Available / Sold) and size (All / Small / Medium / Large) buttons on the right of the count row; the works count is on the left of the same row.
+- **Search:** a wider search field in the title row, on the right of the title. It searches by name in BOTH languages (title_ru and title_en) regardless of the site language, and combines with the status/size filters. It resets together with the filters on category switch.
+- **Count follows the filters:** the count shows the filtered count when any filter is active ("3 of 15 works" / "3 из 15 работ") and the category total otherwise.
+- **No reset link in the header:** each filter group has its own "All" button and the search has its own clear button, so the header reset was redundant. Reset stays only in the "nothing found" empty state, where it is the way back.
+- **Empty category:** when a category has no works at all, the search and the filters row are hidden entirely.
+- **Size thresholds depend on the category:** paintings use small < 20 cm, medium 20–30 cm, large > 30 cm; stones use small < 5 cm, medium 5–10 cm, large > 10 cm; various use small < 15 cm, medium 15–20 cm, large > 20 cm. Size is the work's largest side (max of width_cm, height_cm, depth_cm).
+- **Size thresholds live in config.ts:** every category has an explicit entry — no implicit `default` fallback. Adding a new category fails typecheck until its thresholds are chosen.
+- **Mobile:** the order is title → rule → count → search → filters, so the count stays attached to the title under the orange rule; the filter groups align left (wrapped lines no longer drift right), the divider between the groups is hidden, and the gap between the header rows is even (16px).
+- **Typography:** the header control zone uses one size (14px) for the count, filter labels, buttons and search; hierarchy comes from weight and color, not size — labels are semibold muted, buttons are regular ink, the count is regular muted.
+- **Tests:** added unit tests for the filter logic. The size-bucket tests read the thresholds from config.ts and check only the boundaries (below small, at small, at medium, above medium), so changing the thresholds in config no longer breaks the tests.
+- No database schema changes or SQL migration required.
+
 ## 13.0.0 — Security, dependency updates, and codebase maintenance
 
 - **Codebase restructuring:** reorganized the application into clear `shared`, `data`, and `features` layers. Shared infrastructure, Supabase/data access, gallery, orders, and admin modules now live in dedicated areas; admin code is further grouped by authentication, works, orders, and settings. Updated imports and TypeScript configuration, and added an automated architecture-boundary check to prevent dependencies from crossing layers in the wrong direction.

@@ -1178,6 +1178,99 @@ nav button.active {
   margin: 0;
   text-align: left;
 }
+/* Title row: title on the left, search on the right, vertically centered. */
+.catHeadTitleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+/* Count (left) and filter buttons (right) share one row, vertically
+   centered, so the filter buttons sit on the count's line, not the title's. */
+.catHeadRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+/* Gallery filters: button groups on the right of the count row,
+   groups separated by a divider — not a separate block, so the header stays compact. */
+.catFilters {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+/* One size for the whole header control zone: count, filter labels, buttons
+   and search are all 14px. Hierarchy comes from weight and color, not size:
+   labels are semibold muted, buttons are regular ink, the count is regular muted. */
+.catHead .catSub {
+  font-size: 14px;
+}
+.catSearch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--white);
+}
+.catSearch input {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  width: 260px;
+}
+.catSearchClear {
+  background: none;
+  border: none;
+  padding: 0 2px;
+  color: var(--muted-2);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.catFilterGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.catFilterLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted-2);
+}
+.catFilterDivider {
+  width: 1px;
+  height: 28px;
+  background: var(--line);
+  flex-shrink: 0;
+}
+.catFilterBtn {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.catFilterBtn.active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--white);
+}
+
 .gridCats {
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
@@ -1761,5 +1854,51 @@ nav button.active {
 @media (min-width: 1024px) {
   .headerInner {
     flex-wrap: nowrap;
+  }
+}
+
+/* Gallery filters on mobile (13.1). The header becomes one column with an
+   even 16px rhythm, and both inner rows dissolve (display: contents) so the
+   order is title -> rule -> count -> search -> filters: the count stays
+   attached to the title under the orange rule. The filter groups align left:
+   with flex-end, every wrapped line drifted right, which is what looked
+   crooked. The divider is hidden — the groups already stack. */
+@media (max-width: 760px) {
+  .catHead {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .catHeadTitleRow {
+    display: contents;
+  }
+  .catHeadTitleRow .catTitle {
+    order: 1;
+  }
+  .catRule {
+    order: 2;
+    margin: 0;
+  }
+  .catHeadRow {
+    display: contents;
+  }
+  .catSub {
+    order: 3;
+  }
+  .catHeadTitleRow .catSearch {
+    order: 4;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .catHeadTitleRow .catSearch input {
+    width: 100%;
+  }
+  .catFilters {
+    order: 5;
+    gap: 12px;
+    justify-content: flex-start;
+  }
+  .catFilterDivider {
+    display: none;
   }
 }
