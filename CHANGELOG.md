@@ -2,6 +2,15 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.1.2 — Works without dimensions stay visible
+
+- **Size filter:** `filterWorks` no longer drops works with no dimensions — a `null` size bucket passes any size filter, so a work with unfilled dimensions no longer silently disappears when a visitor filters by size. Works with dimensions are filtered as before.
+- **Visitor cards:** the home and category cards show "Size not specified" / "Размер не указан" next to the price when a work has no dimensions, so it is clear why the work appears under a size filter.
+- **Work detail modal:** the dimensions line is no longer hidden when there are no dimensions — it shows "Size not specified" / "Размер не указан" in place of the "↔ … × ↕ … cm" line.
+- **Admin:** a work without dimensions gets a "No dimensions" / "Без размеров" flag in the same `.adminFlags` row as the other flags (category-main, main-page), so it sits next to them instead of stretching across the row.
+- **Tests:** 146 (was 145): a work without dimensions stays in the small, medium and large buckets.
+- No database schema changes or SQL migration required.
+
 ## 13.1.1 — Quieter tests, no error leaks, shared slug rule, smaller modules
 
 - **Test runner:** `npm test` registers the alias loader with `node --import ./scripts/register-alias.mjs` (`module.register()`) instead of the deprecated `--experimental-loader`, which printed an ExperimentalWarning for every test file and may be removed from Node. The same loader and tests, no warnings.

@@ -56,6 +56,21 @@ test('sizeBucket: boundaries follow SIZE_THRESHOLDS for every category', () => {
   }
 });
 
+test('filterWorks: work without dimensions stays in every size bucket', () => {
+  const noDims = mk({
+    id: 'nodims',
+    width_cm: undefined,
+    height_cm: undefined,
+    depth_cm: undefined,
+  });
+  for (const size of ['small', 'medium', 'large'] as const) {
+    assert.deepEqual(
+      filterWorks([noDims], { status: 'all', size, query: '' }).map((w) => w.id),
+      ['nodims'],
+    );
+  }
+});
+
 test('matchesName: searches both languages', () => {
   assert.equal(matchesName(mk(), 'ночь'), true);
   assert.equal(matchesName(mk(), 'night'), true);

@@ -48,7 +48,9 @@ export function filterWorks(works: Work[], filters: GalleryFilters): Work[] {
     if (filters.status !== 'all' && w.status !== filters.status) return false;
     if (filters.size !== 'all') {
       const bucket = sizeBucket(w);
-      if (bucket !== filters.size) return false;
+      // No dimensions -> unknown size: show in every size bucket,
+      // the card marks it as "size not specified".
+      if (bucket !== null && bucket !== filters.size) return false;
     }
     return matchesName(w, filters.query);
   });

@@ -1902,3 +1902,10 @@ nav button.active {
     display: none;
   }
 }
+
+.cardDimsNote {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}

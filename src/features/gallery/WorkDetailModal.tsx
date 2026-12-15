@@ -186,7 +186,9 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
             {sold && <div className="statusSold">{t.sold}</div>}
           </div>
         </div>
-        {dims.length > 0 && (
+        {dims.length === 0 ? (
+          <div className="workDetailDims workDetailDimsEmpty">{t.sizeNotSpecified}</div>
+        ) : (
           <div className="workDetailDims">
             {dims.map((p, i) => (
               <Fragment key={p.key}>

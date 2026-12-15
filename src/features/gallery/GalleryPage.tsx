@@ -18,6 +18,7 @@ import LoadImg from '@/shared/ui/LoadImg.tsx';
 import { IcoPalette } from '@/shared/ui/icons.tsx';
 import {
   filterWorks,
+  largestSide,
   type GalleryFilters,
   type SizeFilter,
   type StatusFilter,
@@ -171,6 +172,9 @@ export default function GalleryPage({
                   <h3>{workTitle(w, lang)}</h3>
                   {workDesc(w, lang) && <p>{workDesc(w, lang)}</p>}
                   <div className="cardPrice">
+                    {largestSide(w) === null && (
+                      <span className="cardDimsNote">{t.sizeNotSpecified}</span>
+                    )}
                     {w.price ? (
                       <span>{w.price}</span>
                     ) : w.status === 'sold' ? (

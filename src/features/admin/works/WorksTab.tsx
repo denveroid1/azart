@@ -227,13 +227,18 @@ export default function WorksTab({ t, lang, worksApi, editor }: WorksTabProps) {
               <b>
                 {workTitle(w, lang)} · #{adminList.findIndex((x) => x.id === w.id) + 1}
               </b>
-              {w.is_category_main || w.is_on_main_page ? (
+              {w.is_category_main ||
+              w.is_on_main_page ||
+              (w.width_cm == null && w.height_cm == null && w.depth_cm == null) ? (
                 <span className="adminFlags">
                   {w.is_category_main ? (
                     <span className="adminFlag catMain">{t.badgeCategoryMain}</span>
                   ) : null}
                   {w.is_on_main_page ? (
                     <span className="adminFlag mainPage">{t.badgeMainPage}</span>
+                  ) : null}
+                  {w.width_cm == null && w.height_cm == null && w.depth_cm == null ? (
+                    <span className="adminFlag noDims">{t.noDimensions}</span>
                   ) : null}
                 </span>
               ) : null}
