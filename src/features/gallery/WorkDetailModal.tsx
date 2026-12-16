@@ -3,7 +3,11 @@ import { workTitle, workDesc } from '@/shared/i18n/i18n.ts';
 import { youtubeIdFromUrl } from '@/shared/lib/youtube.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import type { Lang, Work } from '@/shared/core/types.ts';
+import { SHARE_COPIED_RESET_MS } from '@/shared/core/config.ts';
+import { IcoCheck, IcoShare, IcoZoomIn } from '@/shared/ui/icons.tsx';
 import { dimensionParts, formatDimValue, type DimKey } from '@/features/gallery/dims.ts';
+import { buildWorkShareUrl, shareWorkLink } from '@/features/gallery/shareWork.ts';
+import WorkLightbox from '@/features/gallery/WorkLightbox.tsx';
 import Modal from '@/shared/ui/Modal.tsx';
 import './WorkDetailModal.css';
 
@@ -25,6 +29,25 @@ export interface WorkDetailModalProps {
   onWant: (w: Work) => void;
 }
 type Photo = { image_url?: string; thumb_url?: string };
+type ShareFeedback = 'idle' | 'copied' | 'failed';
+
+function legacyCopy(text: string): boolean {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 export default function WorkDetailModal(props: WorkDetailModalProps) {
   const { work, t, lang, index, total, onPrev, onNext, onClose, onWant } = props;
   // NEVER put the raw youtube_url from the database into href — a value
@@ -39,10 +62,27 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
       ? [{ image_url: work.image_url, thumb_url: work.thumb_url }]
       : [];
   const [photoIdx, setPhotoIdx] = useState(0);
-  // A new work starts with its first photo.
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState<ShareFeedback>('idle');
+  const shareTimerRef = useRef<number | null>(null);
+
+  // A new work starts with its first photo, closed lightbox, and clean share state.
   useEffect(() => {
     setPhotoIdx(0);
+    setZoomOpen(false);
+    setShareFeedback('idle');
+    if (shareTimerRef.current !== null) {
+      window.clearTimeout(shareTimerRef.current);
+      shareTimerRef.current = null;
+    }
   }, [work?.id]);
+
+  useEffect(() => {
+    return () => {
+      if (shareTimerRef.current !== null) window.clearTimeout(shareTimerRef.current);
+    };
+  }, []);
+
   const goPhoto = useCallback(
     (d: number) => {
       if (photos.length < 2) return;
@@ -51,7 +91,7 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
     [photos.length],
   );
   useEffect(() => {
-    if (!work) return;
+    if (!work || zoomOpen) return;
     const onKey = (e: KeyboardEvent) => {
       // Plain arrows mirror swipe: with multiple photos they change photos; with one photo they change works.
       // Shift+←/→ forces photo navigation and does nothing when the work has only one photo.
@@ -66,16 +106,18 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [work, photos.length, onClose, onPrev, onNext, goPhoto]);
+  }, [work, zoomOpen, photos.length, onClose, onPrev, onNext, goPhoto]);
   // Swipe / mouse drag threshold: 40px. Ignore arrow buttons —
   // clicking them must not start a drag (closest('button') in onMouseDown).
   // With multiple photos, swipe changes photos; with one photo, it changes works,
   // just like keyboard arrows without Shift (left = next, right = previous).
   const dragX = useRef<number | null>(null);
+  const suppressClickRef = useRef(false);
   const swipeEnd = (x: number) => {
     if (dragX.current === null) return;
     const dx = x - dragX.current;
     dragX.current = null;
+    if (Math.abs(dx) >= 10) suppressClickRef.current = true;
     if (photos.length > 1) {
       if (dx <= -40) goPhoto(1);
       else if (dx >= 40) goPhoto(-1);
@@ -85,19 +127,49 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
     }
   };
   if (!work) return null;
+  const title = workTitle(work, lang);
   const sold = work.status === 'sold';
   const dims = dimensionParts(work);
   const dimTitle = (key: DimKey) =>
     key === 'width' ? t.width : key === 'height' ? t.height : t.depth;
   const cur = photos[photoIdx];
+
+  const handleShare = async () => {
+    const url = buildWorkShareUrl(work, window.location.origin, window.location.pathname);
+    const outcome = await shareWorkLink({
+      url,
+      title,
+      navigatorObj: window.navigator,
+      fallbackCopy: legacyCopy,
+    });
+    if (outcome === 'copied' || outcome === 'failed') {
+      setShareFeedback(outcome);
+      if (shareTimerRef.current !== null) window.clearTimeout(shareTimerRef.current);
+      shareTimerRef.current = window.setTimeout(() => {
+        setShareFeedback('idle');
+        shareTimerRef.current = null;
+      }, SHARE_COPIED_RESET_MS);
+    }
+  };
+
+  const shareLabel =
+    shareFeedback === 'copied'
+      ? t.linkCopied
+      : shareFeedback === 'failed'
+        ? t.shareFailed
+        : t.shareWork;
+
   return (
     <Modal
       open={!!work}
-      label={workTitle(work, lang)}
+      label={title}
       className="workDetailOverlay"
       boxClassName="workDetailBox"
       onOverlayClick={onClose}
-      onEscape={onClose}
+      onEscape={() => {
+        if (zoomOpen) setZoomOpen(false);
+        else onClose();
+      }}
     >
       <button className="closeBtn workDetailClose" aria-label={t.closeWindow} onClick={onClose}>
         ✕
@@ -109,6 +181,7 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
         }}
         onTouchEnd={(e) => swipeEnd(e.changedTouches[0].clientX)}
         onMouseDown={(e) => {
+          suppressClickRef.current = false;
           if ((e.target as HTMLElement).closest('button')) return;
           dragX.current = e.clientX;
         }}
@@ -118,9 +191,35 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
         }}
       >
         {cur?.image_url ? (
-          <img alt={workTitle(work, lang)} src={cur.image_url} draggable={false} />
+          <>
+            <img
+              className="workDetailMediaImg"
+              alt={title}
+              src={cur.image_url}
+              draggable={false}
+              onClick={() => {
+                if (suppressClickRef.current) {
+                  suppressClickRef.current = false;
+                  return;
+                }
+                setZoomOpen(true);
+              }}
+            />
+            <button
+              type="button"
+              className="workDetailZoomBtn"
+              aria-label={t.zoomPhoto}
+              title={t.zoomPhoto}
+              onClick={(e) => {
+                e.stopPropagation();
+                setZoomOpen(true);
+              }}
+            >
+              <IcoZoomIn />
+            </button>
+          </>
         ) : (
-          <div className="workDetailNoImg">{workTitle(work, lang)}</div>
+          <div className="workDetailNoImg">{title}</div>
         )}
         {photos.length > 1 && (
           <>
@@ -178,7 +277,7 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
       )}
       <div className="workDetailInfo">
         <div className="workDetailHead">
-          <h2 className="workDetailTitle">{workTitle(work, lang)}</h2>
+          <h2 className="workDetailTitle">{title}</h2>
           <div className="workDetailPriceBox">
             {(!sold || work.price) && (
               <div className="workDetailPrice">{work.price || t.priceRequest}</div>
@@ -202,17 +301,27 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
           </div>
         )}
         {workDesc(work, lang) && <p className="workDetailDesc">{workDesc(work, lang)}</p>}
-        {ytId && (
-          <a
-            className="workDetailWatch"
-            href={`https://www.youtube.com/watch?v=${ytId}`}
-            target="_blank"
-            rel="noreferrer"
+        <div className="workDetailActionChips">
+          {ytId && (
+            <a
+              className="workDetailWatch"
+              href={`https://www.youtube.com/watch?v=${ytId}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span className="ytIco">▶</span>
+              {t.watch}
+            </a>
+          )}
+          <button
+            type="button"
+            className={`workDetailShare${shareFeedback === 'copied' ? ' copied' : shareFeedback === 'failed' ? ' failed' : ''}`}
+            onClick={handleShare}
           >
-            <span className="ytIco">▶</span>
-            {t.watch}
-          </a>
-        )}
+            {shareFeedback === 'copied' ? <IcoCheck /> : <IcoShare />}
+            <span>{shareLabel}</span>
+          </button>
+        </div>
         {!sold && (
           <button className="btnDark workDetailWant" onClick={() => onWant(work)}>
             {t.wantThis}
@@ -232,6 +341,15 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
           </div>
         )}
       </div>
+      <WorkLightbox
+        open={zoomOpen}
+        photos={photos}
+        photoIdx={photoIdx}
+        title={title}
+        t={t}
+        onPhotoChange={goPhoto}
+        onClose={() => setZoomOpen(false)}
+      />
     </Modal>
   );
 }

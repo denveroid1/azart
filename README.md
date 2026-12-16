@@ -1,4 +1,4 @@
-# AZart (v13.1.3)
+# AZart (v13.2.0)
 
 Anna Zubar's gallery: fluid art and acrylic — paintings, painted stones, and commissioned works. RU/EN.
 

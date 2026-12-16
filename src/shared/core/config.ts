@@ -33,6 +33,13 @@ export const STORAGE_BUCKET = 'paintings';
 export const STORAGE_LIST_LIMIT = 100;
 // Timers
 export const COPIED_EMAIL_RESET_MS = 2500;
+export const SHARE_COPIED_RESET_MS = 2500;
+
+// Photo zoom (WorkLightbox)
+export const ZOOM_MIN_SCALE = 1;
+export const ZOOM_MAX_SCALE = 3;
+export const ZOOM_STEP = 0.5;
+export const ZOOM_TOGGLE_SCALE = 2.2;
 
 // localStorage keys (access only through safe* helpers from storage.ts)
 export const LANG_STORAGE_KEY = 'azart-lang';

@@ -301,3 +301,258 @@
   color: var(--muted);
   font-size: 13px;
 }
+
+.workDetailMediaImg {
+  cursor: zoom-in;
+}
+
+.workDetailZoomBtn {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  background: var(--white-alpha-092);
+  color: var(--navy);
+  box-shadow: 0 4px 16px var(--black-alpha-018);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 2;
+  padding: 0;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+
+.workDetailZoomBtn:hover {
+  background: var(--white);
+  transform: scale(1.06);
+}
+
+.workDetailActionChips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.workDetailActionChips:not(:has(.workDetailWatch)) {
+  display: none;
+}
+
+.workDetailShare {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--navy);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  padding: 9px 16px;
+  background: var(--white);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
+}
+
+.workDetailShare:hover {
+  border-color: var(--navy-alpha-025);
+  background: var(--sand-5);
+}
+
+.workDetailShare.copied {
+  border-color: var(--green);
+  background: var(--green-pale);
+  color: var(--green-dark);
+}
+
+.workDetailShare.failed {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.workLightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  background: var(--black-soft);
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.workLightboxBar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  color: var(--white);
+  background: linear-gradient(to bottom, var(--black-alpha-06), transparent);
+  z-index: 3;
+}
+
+.workLightboxMeta {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.workLightboxTitle {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.workLightboxCount {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--white-alpha-082);
+  flex: none;
+}
+
+.workLightboxTools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.workLightboxBtn {
+  height: 36px;
+  min-width: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--white-alpha-035);
+  background: var(--white-alpha-012);
+  color: var(--white);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.workLightboxBtn:hover:not(:disabled) {
+  background: var(--white-alpha-018);
+}
+
+.workLightboxBtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.workLightboxScaleBtn {
+  min-width: 60px;
+  font-size: 13px;
+}
+
+.workLightboxClose {
+  margin-left: 4px;
+}
+
+.workLightboxStage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 12px 24px 24px;
+  touch-action: none;
+}
+
+.modalBox .workLightboxImg {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 0;
+  cursor: zoom-in;
+  transform-origin: center center;
+  transition: transform 0.16s ease-out;
+  will-change: transform;
+}
+
+.modalBox .workLightboxImg.zoomed {
+  cursor: grab;
+}
+
+.modalBox .workLightboxImg.dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+.workLightboxArrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--white-alpha-035);
+  background: var(--black-alpha-055);
+  color: var(--white);
+  font-size: 30px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  padding-bottom: 4px;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.workLightboxArrow:hover {
+  background: var(--black-alpha-06);
+}
+
+.workLightboxPrev {
+  left: 18px;
+}
+
+.workLightboxNext {
+  right: 18px;
+}
+
+@media (max-width: 900px) {
+  .workLightboxBar {
+    padding: 12px 14px;
+  }
+
+  .workLightboxStage {
+    padding: 8px 10px 16px;
+  }
+
+  .workLightboxArrow {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+  .workDetailActionChips:not(:has(.workDetailWatch)) {
+    display: flex;
+  }
+
+  .workDetailShare {
+    display: inline-flex;
+  }
+}
