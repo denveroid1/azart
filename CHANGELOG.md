@@ -5,8 +5,8 @@ Version history. Newest entries are first; older entries follow. Each entry summ
 ## 13.6.2 — Gallery filters by style and tags
 
 - Category pages: new style filter (one style) and tag filter (several tags,
-  a work must have all of them); works without a style appear only with
-  the "All" style filter.
+  a work matches if it has any of them); works without a style appear only
+  with the "All" style filter.
 - The name search also matches style and tag labels in both languages, so a
   visitor can find works by tag ("sea", "море") as well as by title.
 - Filter groups show only active vocabulary entries; the vocabulary is
