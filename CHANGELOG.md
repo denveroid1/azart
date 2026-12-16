@@ -2,6 +2,16 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.1.3 — Admin tabs as a stable segmented control on mobile; home cards one per row; home header rule fixed
+
+- **Mobile admin tabs:** on narrow screens the Works / Orders / Settings tabs no longer stack into a tall column — they become a one-row segmented control with three equal columns (`minmax(0, 1fr)`, buttons with `min-width: 0`, so no tab can push "Settings" off the edge), the active tab is a small white pill, the tab icons are hidden, the "Add work" button moves to its own full-width row, and the works-count badge is hidden on mobile (it duplicates the "All (21)" filter; the unread-orders badge stays).
+- **No more jumping:** tab buttons get a fixed 40px height, the action button a fixed 48px height, and the tab bar reserves 112px — switching to Settings, where there is no action button, no longer shifts the content below.
+- **Version label:** on mobile the version label moves to its own line under the title instead of overlapping the long word "Управление"; the title is 26px.
+- **Home on mobile:** one card per row, like the category pages — the two-column home grid squeezed cards so much that the price row broke; with a full-width card the "Size not specified" note sits inline with the price again. On 641–760px (category two-column cards) the note takes its own row so the price is never clipped ("100...", "Solc").
+- **Home header rule:** the 13.1 mobile block reset a bare `.catRule { margin: 0 }`, which also hit the home "Галерея" header (no flex gap there) and glued the orange rule to the title. The reset is now scoped to `.catHead .catRule`; the home header keeps its base 18px/14px margins.
+- **Desktop unchanged:** the folder-style tabs and the card grids stay exactly as they are above 900 px.
+- No database schema changes or SQL migration required.
+
 ## 13.1.2 — Works without dimensions stay visible
 
 - **Size filter:** `filterWorks` no longer drops works with no dimensions — a `null` size bucket passes any size filter, so a work with unfilled dimensions no longer silently disappears when a visitor filters by size. Works with dimensions are filtered as before.

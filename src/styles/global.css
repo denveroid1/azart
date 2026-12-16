@@ -1875,7 +1875,11 @@ nav button.active {
   .catHeadTitleRow .catTitle {
     order: 1;
   }
-  .catRule {
+  /* Scoped to .catHead: the bare .catRule reset also hit the home
+     .catsHead rule (no flex gap there), so it lost its top margin
+     and glued itself to the "Галерея" title. .catsHead keeps its
+     base 18px/14px margins. */
+  .catHead .catRule {
     order: 2;
     margin: 0;
   }
@@ -1908,4 +1912,29 @@ nav button.active {
   font-weight: 500;
   color: var(--muted);
   white-space: nowrap;
+}
+
+/* Cards on narrow screens (category pages stay 2-column down to 640px):
+   "Size not specified" + the price don't fit on one row of a narrow card,
+   and with no wrapping the price got clipped ("100...", "Solc"). Let the
+   note take its own row so the price drops to the next line whole. */
+@media (max-width: 760px) {
+  .cardPrice {
+    flex-wrap: wrap;
+  }
+  .cardPrice .cardDimsNote {
+    flex: 1 1 100%;
+  }
+}
+
+/* Home on mobile: one card per row, like the category pages at <=640px.
+   The card is wide again, so the note goes back inline with the price.
+   The .grid prefix outranks the 760px wrap rule above. */
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .grid .cardPrice .cardDimsNote {
+    flex: none;
+  }
 }
