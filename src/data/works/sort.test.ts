@@ -60,6 +60,12 @@ test('moveItem down swaps with next in the global list', () => {
   const out = moveItem(works, 'b', 1);
   assert.deepEqual(sortedByOrder(out).map((w) => w.id), ['a', 'x', 'c', 'b']);
 });
+test('moveItem can stay within a category when used from a category tab', () => {
+  const out = moveItem(works, 'c', -1, true);
+  assert.deepEqual(sortedByOrder(out.filter((w) => w.category === 'paintings')).map((w) => w.id), ['a', 'c', 'b']);
+  assert.equal(sortedByOrder(out).find((w) => w.id === 'x')?.sort_order, 100);
+});
+
 test('moveItem at global list edges is a no-op', () => {
   assert.deepEqual(moveItem(works, 'a', -1), works);
   assert.deepEqual(moveItem(works, 'x', 1), works);
