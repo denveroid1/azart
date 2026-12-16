@@ -80,7 +80,12 @@ class FakeQuery {
 }
 
 export function makeFake() {
-  const db = { gallery: [] as DbRow[], work_images: [] as DbRow[], site_settings: [] as DbRow[] };
+  const db = {
+    gallery: [] as DbRow[],
+    work_images: [] as DbRow[],
+    site_settings: [] as DbRow[],
+    work_attributes: [] as DbRow[],
+  };
   const bucket = new Map<string, string>();
   const flags = {
     rpcError: false,
@@ -115,10 +120,26 @@ export function makeFake() {
             null,
             table === 'gallery' && flags.deleteError ? { message: 'delete boom' } : null,
           ),
-        upsert: async (_rows: unknown[], _opts?: { onConflict: string }) => ({
-          data: null,
-          error: null,
-        }),
+        upsert: async (_rows: unknown[], _opts?: { onConflict: string }) => {
+          // Merge by the conflict target (e.g. work_attributes key): an existing
+          // row is replaced, a new one is appended. No error is ever forced here.
+          const incoming = _rows as Array<Record<string, unknown>>;
+          // onConflict may list several columns ('kind,key'): the row matches
+          // only when ALL of them are equal.
+          const conflictKeys = (_opts?.onConflict ?? '')
+            .split(',')
+            .map((k) => k.trim())
+            .filter(Boolean);
+          for (const row of incoming) {
+            const existing =
+              conflictKeys.length > 0
+                ? rows.find((r) => conflictKeys.every((k) => String(r[k]) === String(row[k])))
+                : undefined;
+            if (existing) Object.assign(existing, row);
+            else rows.push({ ...row });
+          }
+          return { data: null, error: null };
+        },
       };
     },
     rpc: async (fn: string, args: Record<string, unknown>) => {

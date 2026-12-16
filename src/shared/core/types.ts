@@ -77,3 +77,18 @@ export interface OrderRequest {
   is_read?: boolean; // true = admin opened the order detail window
   created_at?: string;
 }
+
+export type WorkAttributeKind = 'style' | 'tag';
+
+// One row of work_attributes: one entry of the tag/style vocabulary.
+// The key is immutable (filters and works reference it); labels are editable.
+export interface WorkAttribute {
+  id: string;
+  kind: WorkAttributeKind;
+  key: string;
+  label_ru: string;
+  label_en: string;
+  sort_order?: number;
+  is_active?: boolean;
+  created_at?: string;
+}

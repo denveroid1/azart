@@ -305,6 +305,53 @@ create policy "order_requests_update_admin" on order_requests for update
 create policy "order_requests_delete_admin" on order_requests for delete
   using (exists (select 1 from admins where user_id = auth.uid()));
 
+-- ============ 2b. TAGS AND STYLES VOCABULARY ============
+-- work_attributes: the tag/style vocabulary for gallery filters.
+-- Works and filters reference the immutable key; labels are editable from
+-- the admin Settings tab (renaming changes labels only, never the key).
+-- is_active = false hides the entry from filters without deleting it.
+create table if not exists work_attributes (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('style','tag')),
+  key text not null,
+  label_ru text not null,
+  label_en text not null,
+  sort_order int not null default 0, -- order within the kind; lower values come first
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+-- One key per kind: the same slug may exist once as a style and once as a tag.
+create unique index if not exists work_attributes_kind_key on work_attributes (kind, key);
+create index if not exists work_attributes_kind_sort_idx on work_attributes (kind, sort_order);
+alter table work_attributes enable row level security;
+drop policy if exists "work_attributes_select_public" on work_attributes;
+drop policy if exists "work_attributes_insert_admin" on work_attributes;
+drop policy if exists "work_attributes_update_admin" on work_attributes;
+drop policy if exists "work_attributes_delete_admin" on work_attributes;
+-- Read access: everyone (visitors need labels for filters).
+create policy "work_attributes_select_public" on work_attributes for select using (true);
+-- Write access: ONLY admins listed in the admins table.
+create policy "work_attributes_insert_admin" on work_attributes for insert
+  with check (exists (select 1 from admins where user_id = auth.uid()));
+create policy "work_attributes_update_admin" on work_attributes for update
+  using (exists (select 1 from admins where user_id = auth.uid()))
+  with check (exists (select 1 from admins where user_id = auth.uid()));
+create policy "work_attributes_delete_admin" on work_attributes for delete
+  using (exists (select 1 from admins where user_id = auth.uid()));
+-- Starter vocabulary: inserted once (on conflict do nothing).
+insert into work_attributes (kind, key, label_ru, label_en, sort_order, is_active) values
+  ('style', 'abstract', 'Абстракция', 'Abstract', 10, true),
+  ('style', 'fluid-art', 'Флюид-арт', 'Fluid art', 20, true),
+  ('style', 'landscape', 'Пейзаж', 'Landscape', 30, true),
+  ('style', 'still-life', 'Натюрморт', 'Still life', 40, true),
+  ('style', 'portrait', 'Портрет', 'Portrait', 50, true),
+  ('tag', 'flowers', 'Цветы', 'Flowers', 10, true),
+  ('tag', 'tree', 'Дерево', 'Tree', 20, true),
+  ('tag', 'cat', 'Кот', 'Cat', 30, true),
+  ('tag', 'sea', 'Море', 'Sea', 40, true),
+  ('tag', 'mountains', 'Горы', 'Mountains', 50, true)
+on conflict (kind, key) do nothing;
+
 -- ============ 3. STORAGE ============
 -- Bucket: Dashboard -> Storage -> New bucket, Name: paintings, Public = ON.
 -- This statement also creates it through SQL (safe to run repeatedly).

@@ -2,6 +2,18 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.6.0 — Tags and styles vocabulary (admin dictionary)
+
+- New `work_attributes` table: the editable dictionary of styles and tags
+  (kind, immutable key, Russian/English labels, sort order, is_active).
+- Admin → Settings → Vocabulary: add, edit, deactivate, and delete styles
+  and tags; labels are editable, keys are immutable.
+- RLS: vocabulary readable by everyone, writable only by admins.
+- Seed vocabulary: 5 styles (Abstract, Fluid art, Landscape, Still life,
+  Portrait) and 5 tags (Flowers, Tree, Cat, Sea, Mountains).
+- Fix: vocabulary upsert uses the composite conflict target `(kind, key)` —
+  the same slug may exist once as a style and once as a tag.
+
 ## 13.5.0 — Visual artwork picker and clearer order form
 
 - **Visual artwork selection:** replaces the plain work dropdown in the order form with an image-based picker, including search and category filters. The selected artwork is shown with its image, title, availability status, and price.

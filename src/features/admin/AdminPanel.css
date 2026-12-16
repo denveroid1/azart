@@ -1228,3 +1228,62 @@
   color: #b85c3a;
   border: 1px solid #f0c9b0;
 }
+
+/* Vocabulary (tags and styles) in the Settings tab. */
+.vocabularyList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vocabularyKindTitle {
+  margin: 18px 0 8px;
+  font-size: 15px;
+}
+.vocabularyRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.vocabularyRowInactive {
+  opacity: 0.55;
+}
+.vocabularyRowLabels {
+  min-width: 0;
+  flex: 1 1 200px;
+}
+.vocabularyRowStatus {
+  font-size: 13px;
+  color: var(--text-soft);
+}
+.vocabularyRowActions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.vocabularyBtn {
+  padding: 6px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.vocabularyRowEdit {
+  gap: 8px;
+}
+.vocabularyRowEdit input {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+.vocabularyActiveLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.vocabularyDeleteConfirm {
+  font-size: 13px;
+  color: var(--text-soft);
+}
+.vocabularyAddBtn {
+  margin-top: 10px;
+}

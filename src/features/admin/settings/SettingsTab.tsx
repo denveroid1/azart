@@ -3,6 +3,8 @@ import type { SiteSettingsState } from '@/data/settings/useSiteSettings.ts';
 import { SETTINGS_FIELDS } from '@/data/settings/settings.ts';
 import { youtubeIdFromUrl } from '@/shared/lib/youtube.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
+import { useVocabulary } from '@/data/vocabulary/useVocabulary.ts';
+import VocabularySection from './VocabularySection.tsx';
 
 // Settings tab: draft values, YouTube URL validation, and saving.
 // All local tab state lives here, not in AdminPanel.
@@ -16,6 +18,7 @@ export default function SettingsTab({ t, settingsApi }: SettingsTabProps) {
   });
   const [settingsSaving, setSettingsSaving] = useState(false);
   const [settingsMsg, setSettingsMsg] = useState('');
+  const vocabularyApi = useVocabulary();
   useEffect(() => {
     setSettingsDraft({ ...settingsApi.settings });
   }, [settingsApi.settings]);
@@ -76,6 +79,7 @@ export default function SettingsTab({ t, settingsApi }: SettingsTabProps) {
         </button>
         {settingsMsg && <span className="settingsMsg">{settingsMsg}</span>}
       </div>
+      <VocabularySection t={t} vocabularyApi={vocabularyApi} />
     </div>
   );
 }
