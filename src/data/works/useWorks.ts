@@ -164,7 +164,7 @@ export function useWorks({
   }
 
   function move(w: Work, dir: number) {
-    const next = moveItem(works, w.id, dir);
+    const next = moveItem(works, w.id, dir, adminCat !== 'all');
     if (next === works) return;
     persistOrder(next);
   }
