@@ -147,6 +147,10 @@ export function useDeepLink({
     goSelected,
     selectedIdx,
     selectedCatWorks,
+    // The page the open card came from: a card opened from /catalog
+    // navigates to /<category>/<slug>, so page alone no longer tells
+    // where the visitor came from.
+    openedFromCatalog: openedFromCatalogRef.current,
     publicWorks,
   };
 }

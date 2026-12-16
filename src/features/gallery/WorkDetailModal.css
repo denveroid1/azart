@@ -111,6 +111,33 @@
 .workDetailDimUnit {
   white-space: nowrap;
 }
+.workDetailMetaRow {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.workDetailAttrsLine {
+  margin: 0 0 0 auto;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted-2);
+  text-align: right;
+}
+.workDetailAttrLink {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--navy);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.workDetailAttrLink:hover {
+  color: var(--brand);
+  text-decoration: underline;
+}
 .workDetailWatch {
   display: inline-flex;
   align-items: center;

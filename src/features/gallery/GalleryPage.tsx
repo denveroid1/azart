@@ -23,6 +23,9 @@ import type { Lang, PageId, Work, WorkAttribute } from '@/shared/core/types.ts';
 import LoadImg from '@/shared/ui/LoadImg.tsx';
 import { IcoPalette } from '@/shared/ui/icons.tsx';
 import {
+  applyAttrFilter,
+  filtersToQuery,
+  readFiltersFromSearch,
   filterWorks,
   largestSide,
   type GalleryFilters,
@@ -38,6 +41,10 @@ type GalleryPageProps = {
   filtered: Work[];
   onGoTo: (p: PageId) => void;
   onOpenWork: (w: Work) => void;
+  // A style/tag chip clicked in the work detail card (with a nonce, so
+  // clicking the same chip twice re-applies it and resets the rest).
+  filterRequest: { kind: 'style' | 'tag'; key: string; nonce: number } | null;
+  onFilterRequestApplied: () => void;
 };
 
 export default function GalleryPage({
@@ -47,6 +54,8 @@ export default function GalleryPage({
   filtered,
   onGoTo,
   onOpenWork,
+  filterRequest,
+  onFilterRequestApplied,
 }: GalleryPageProps) {
   const [status, setStatus] = useState<StatusFilter>('all');
   const [size, setSize] = useState<SizeFilter>('all');
@@ -77,6 +86,54 @@ export default function GalleryPage({
     setStyle('all');
     setSelectedTags([]);
   }, [page]);
+  // A style/tag link clicked in the detail card: apply only that filter.
+  // Declared after the reset effect above, so when both run in one commit
+  // (category change + request) this one wins.
+  useEffect(() => {
+    if (!filterRequest) return;
+    const next = applyAttrFilter(filterRequest);
+    setStatus(next.status);
+    setSize(next.size);
+    setQuery(next.query);
+    setStyle(next.style);
+    setSelectedTags(next.tags);
+    onFilterRequestApplied();
+  }, [filterRequest, onFilterRequestApplied]);
+  // Full filter state from the URL (?status=...&size=...&style=...&tag=...):
+  // a shared or reloaded link opens already filtered. Declared after the
+  // reset effect, so it wins over the reset on a category change; menu
+  // navigation clears the query, so it then reads an empty search.
+  useEffect(() => {
+    const q = readFiltersFromSearch(window.location.search);
+    setStatus(q.status);
+    setSize(q.size);
+    setStyle(q.style);
+    setSelectedTags(q.tags);
+  }, [page]);
+  // Browser Back/Forward inside one category: only the search changes,
+  // so no effect above re-runs — re-read the query explicitly.
+  useEffect(() => {
+    const onPop = () => {
+      const q = readFiltersFromSearch(window.location.search);
+      setStatus(q.status);
+      setSize(q.size);
+      setStyle(q.style);
+      setSelectedTags(q.tags);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  // Keep the URL in sync with the filters: a filter change writes the
+  // full state with replaceState, so Back still skips the work card and
+  // a copied URL reopens the same filter. Only the name search stays
+  // local to the page.
+  useEffect(() => {
+    window.history.replaceState(
+      null,
+      '',
+      window.location.pathname + filtersToQuery({ status, size, style, tags: selectedTags }),
+    );
+  }, [status, size, style, selectedTags]);
   const filters: GalleryFilters = useMemo(
     () => ({ status, size, query, style, tags: selectedTags }),
     [status, size, query, style, selectedTags],

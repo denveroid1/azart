@@ -5,7 +5,7 @@
 // This file handles only language, menu, derived lists, goTo, and rendering,
 // plus two page-level concerns: <html lang>/document.title (pageTitle.ts) and the lazy
 // admin area (AdminPanel + WorkFormModal are separate chunks, see the lazy() calls below).
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import type { Lang, PageId } from '@/shared/core/types.ts';
 import { safeGetItem, safeSetItem } from '@/shared/lib/localStorage.ts';
 import { LANG_STORAGE_KEY, LATEST_WORKS_COUNT } from '@/shared/core/config.ts';
@@ -29,6 +29,7 @@ import Header from '@/shared/ui/Header.tsx';
 import Logo from '@/shared/ui/Logo.tsx';
 import HomePage from '@/features/gallery/HomePage.tsx';
 import GalleryPage from '@/features/gallery/GalleryPage.tsx';
+import { attrFilterToQuery } from '@/features/gallery/galleryFilters.ts';
 import AboutPage from '@/features/gallery/AboutPage.tsx';
 import OrderPage from '@/features/orders/OrderPage.tsx';
 
@@ -44,6 +45,15 @@ export default function App() {
   });
   const t = T[lang];
   const [menuOpen, setMenuOpen] = useState(false);
+  // A style/tag chip clicked in the work detail card: the GalleryPage
+  // applies it (see its filterRequest effect). The nonce re-applies the
+  // same chip twice, so clicking it also resets the other filters.
+  const [galleryFilterRequest, setGalleryFilterRequest] = useState<{
+    kind: 'style' | 'tag';
+    key: string;
+    nonce: number;
+  } | null>(null);
+  const clearGalleryFilterRequest = useCallback(() => setGalleryFilterRequest(null), []);
   const settingsApi = useSiteSettings();
   const worksApi = useWorks({ t, lang, onSettingsLoaded: settingsApi.applyLoaded });
   const editor = useWorkEditor({
@@ -93,6 +103,28 @@ export default function App() {
     }
     setMenuOpen(false);
     orderForm.clearStatus();
+  };
+
+  // Style/tag link in the work detail card: close the card and go to the
+  // gallery with only that filter, as ?style=... / ?tag=... in the URL.
+  // Always replace: the work URL is swapped for the filtered gallery
+  // URL, so Back returns to the page the card was opened from, not to
+  // the card. On the home page the visitor goes to the work's category;
+  // on a category page the filter applies where they already are; a card
+  // opened from the catalog goes back to the catalog — the work URL
+  // carries only the work's category, so the origin flag decides.
+  const applyGalleryFilter = (req: { kind: 'style' | 'tag'; key: string }) => {
+    const w = deep.selected;
+    if (!w) return;
+    deep.setSelected(null);
+    setGalleryFilterRequest({ ...req, nonce: Date.now() });
+    const target = deep.openedFromCatalog
+      ? 'catalog'
+      : deep.page === 'home'
+        ? w.category
+        : deep.page;
+    navigate(pathFor(target, false) + attrFilterToQuery(req), { replace: true });
+    window.scrollTo(0, 0);
   };
 
   // "Latest works": the LATEST_WORKS_COUNT newest items by created_at, regardless of category.
@@ -172,6 +204,8 @@ export default function App() {
             filtered={filtered}
             onGoTo={goTo}
             onOpenWork={deep.openWork}
+            filterRequest={galleryFilterRequest}
+            onFilterRequestApplied={clearGalleryFilterRequest}
           />
         )}
         {deep.page === 'about' && (
@@ -215,6 +249,7 @@ export default function App() {
             orderForm.openOrder(w, { similar: true });
           }}
           onSelectWork={(w) => deep.openWork(w, { replace: true })}
+          onApplyFilter={applyGalleryFilter}
         />
         {adminLoaded && (
           <ChunkErrorBoundary message={t.adminLoadFailed}>

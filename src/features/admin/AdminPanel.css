@@ -1027,12 +1027,19 @@
 .settingsBlock {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  max-width: 720px;
+  gap: 12px;
+  max-width: none;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px 22px;
 }
 .settingsBlock h3 {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
+  color: var(--navy);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
 }
 .settingsHint {
   margin: 0;
@@ -1062,9 +1069,21 @@
   font-size: 14px;
 }
 .settingsActions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
   display: flex;
   gap: 12px;
   align-items: center;
+  margin-top: 4px;
+  padding: 14px 0 6px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+.settingsActions .btnDark {
+  width: 100%;
+  padding: 14px;
+  font-size: 16px;
 }
 .settingsMsg {
   font-size: 14px;
@@ -1229,7 +1248,7 @@
   border: 1px solid #f0c9b0;
 }
 /* Style + tags picker in the work form (AttributesSection). */
-.attrTagsLabel {
+.workFormSection .attrTagsLabel {
   display: block;
   margin-top: 12px;
 }
@@ -1263,8 +1282,12 @@
   gap: 8px;
 }
 .vocabularyKindTitle {
-  margin: 18px 0 8px;
-  font-size: 15px;
+  margin: 22px 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+  font-weight: 700;
 }
 .vocabularyRow {
   display: flex;
@@ -1272,16 +1295,25 @@
   gap: 10px;
   flex-wrap: wrap;
 }
-.vocabularyRowInactive {
-  opacity: 0.55;
+.vocabularyRowInactive .vocabularyRowLabels {
+  color: var(--text-soft);
+}
+.vocabularyRowInactive .vocabularyRowStatus {
+  background: var(--sand);
+  color: var(--text-soft);
 }
 .vocabularyRowLabels {
   min-width: 0;
   flex: 1 1 200px;
 }
 .vocabularyRowStatus {
-  font-size: 13px;
-  color: var(--text-soft);
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: var(--green-pale);
+  color: var(--green-dark);
 }
 .vocabularyRowActions {
   display: flex;
@@ -1294,11 +1326,16 @@
   cursor: pointer;
 }
 .vocabularyRowEdit {
-  gap: 8px;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
 }
 .vocabularyRowEdit input {
-  flex: 1 1 140px;
+  flex: 1 1 240px;
   min-width: 0;
+}
+.vocabularyRowEdit button {
+  flex: none;
 }
 .vocabularyActiveLabel {
   display: flex;
@@ -1312,5 +1349,6 @@
   color: var(--text-soft);
 }
 .vocabularyAddBtn {
-  margin-top: 10px;
+  margin-top: 12px;
+  align-self: flex-start;
 }

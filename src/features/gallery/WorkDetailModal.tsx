@@ -2,8 +2,10 @@ import { Fragment, useEffect, useRef, useState, useCallback } from 'react';
 import { workTitle, workDesc } from '@/shared/i18n/i18n.ts';
 import { youtubeIdFromUrl } from '@/shared/lib/youtube.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
-import type { Lang, Work } from '@/shared/core/types.ts';
+import type { Lang, Work, WorkAttribute } from '@/shared/core/types.ts';
 import { SHARE_COPIED_RESET_MS } from '@/shared/core/config.ts';
+import { gallery } from '@/data/supabase/supabaseClient.ts';
+import { loadVocabulary } from '@/data/vocabulary/vocabulary.ts';
 import { IcoCheck, IcoRoom, IcoShare, IcoZoomIn } from '@/shared/ui/icons.tsx';
 import { dimensionParts, formatDimValue, type DimKey } from '@/features/gallery/dims.ts';
 import { buildWorkShareUrl, shareWorkLink } from '@/features/gallery/shareWork.ts';
@@ -33,6 +35,8 @@ export interface WorkDetailModalProps {
   onWant: (w: Work) => void;
   onOrderSimilar: (w: Work) => void;
   onSelectWork: (w: Work) => void;
+  // A style/tag link clicked in the card: the gallery applies that filter.
+  onApplyFilter: (req: { kind: 'style' | 'tag'; key: string }) => void;
 }
 type Photo = { image_url?: string; thumb_url?: string };
 type ShareFeedback = 'idle' | 'copied' | 'failed';
@@ -68,6 +72,7 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
     onWant,
     onOrderSimilar,
     onSelectWork,
+    onApplyFilter,
   } = props;
   // NEVER put the raw youtube_url from the database into href — a value
   // such as javascript:alert(1) would execute on click (React does not sanitize href).
@@ -86,6 +91,20 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
   const [shareFeedback, setShareFeedback] = useState<ShareFeedback>('idle');
   const shareTimerRef = useRef<number | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  // Vocabulary labels for the style/tag links: loaded like GalleryPage does
+  // (public read). In DEMO mode there is no vocabulary and the chips fall
+  // back to the raw keys.
+  const [entries, setEntries] = useState<WorkAttribute[]>([]);
+  useEffect(() => {
+    if (!gallery) return;
+    let alive = true;
+    void loadVocabulary(gallery).then((res) => {
+      if (alive && !res.error) setEntries(res.entries);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // A new work starts with its first photo, closed lightbox, photo view, and clean share state.
   useEffect(() => {
@@ -155,6 +174,12 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
   const dims = dimensionParts(work);
   const dimTitle = (key: DimKey) =>
     key === 'width' ? t.width : key === 'height' ? t.height : t.depth;
+  const styleKey = work.style_key || null;
+  const tagKeys = work.tag_keys ?? [];
+  const attrLabel = (kind: 'style' | 'tag', key: string) => {
+    const e = entries.find((x) => x.kind === kind && x.key === key);
+    return e ? (lang === 'ru' ? e.label_ru : e.label_en) : key;
+  };
   const cur = photos[photoIdx];
   const roomPlacement = computeRoomPlacement(work);
   const showingRoom = roomView && Boolean(roomPlacement) && Boolean(cur?.image_url);
@@ -346,21 +371,57 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
             {sold && <div className="statusSold">{t.sold}</div>}
           </div>
         </div>
-        {dims.length === 0 ? (
-          <div className="workDetailDims workDetailDimsEmpty">{t.sizeNotSpecified}</div>
-        ) : (
-          <div className="workDetailDims">
-            {dims.map((p, i) => (
-              <Fragment key={p.key}>
-                {i > 0 && <span className="workDetailDimSep"> × </span>}
-                <span className="workDetailDim" title={dimTitle(p.key)}>
-                  {p.glyph} {formatDimValue(p.value)}
-                </span>
-              </Fragment>
-            ))}
-            <span className="workDetailDimUnit"> {t.unitCm}</span>
-          </div>
-        )}
+        <div className="workDetailMetaRow">
+          {dims.length === 0 ? (
+            <div className="workDetailDims workDetailDimsEmpty">{t.sizeNotSpecified}</div>
+          ) : (
+            <div className="workDetailDims">
+              {dims.map((p, i) => (
+                <Fragment key={p.key}>
+                  {i > 0 && <span className="workDetailDimSep"> × </span>}
+                  <span className="workDetailDim" title={dimTitle(p.key)}>
+                    {p.glyph} {formatDimValue(p.value)}
+                  </span>
+                </Fragment>
+              ))}
+              <span className="workDetailDimUnit"> {t.unitCm}</span>
+            </div>
+          )}
+          {(styleKey || tagKeys.length > 0) && (
+            <p className="workDetailAttrsLine">
+              {styleKey && (
+                <>
+                  {t.styleLabel}:{' '}
+                  <button
+                    type="button"
+                    className="workDetailAttrLink"
+                    onClick={() => onApplyFilter({ kind: 'style', key: styleKey })}
+                  >
+                    {attrLabel('style', styleKey)}
+                  </button>
+                </>
+              )}
+              {styleKey && tagKeys.length > 0 && ' · '}
+              {tagKeys.length > 0 && (
+                <>
+                  {t.tagsLabel}:{' '}
+                  {tagKeys.map((key, i) => (
+                    <span key={key}>
+                      {i > 0 && ', '}
+                      <button
+                        type="button"
+                        className="workDetailAttrLink"
+                        onClick={() => onApplyFilter({ kind: 'tag', key })}
+                      >
+                        {attrLabel('tag', key)}
+                      </button>
+                    </span>
+                  ))}
+                </>
+              )}
+            </p>
+          )}
+        </div>
         {workDesc(work, lang) && <p className="workDetailDesc">{workDesc(work, lang)}</p>}
         <div className="workDetailActionChips">
           {ytId && (

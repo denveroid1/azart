@@ -19,6 +19,71 @@ export type GalleryFilters = {
   tags: string[];
 };
 
+// A style/tag link clicked in the work detail card ("show me works like
+// this"): only that filter stays, the rest reset. Pure, so it is
+// unit-tested without rendering.
+export type AttrFilterRequest = { kind: 'style' | 'tag'; key: string };
+
+export function applyAttrFilter(req: AttrFilterRequest): GalleryFilters {
+  return req.kind === 'style'
+    ? { status: 'all', size: 'all', query: '', style: req.key, tags: [] }
+    : { status: 'all', size: 'all', query: '', style: 'all', tags: [req.key] };
+}
+
+// Query string for a style/tag filter, e.g. "?style=fluid-art" or
+// "?tag=sea". Only the attr filter goes into the URL: status, size and
+// the name search stay local to the page.
+export function attrFilterToQuery(req: AttrFilterRequest): string {
+  const p = new URLSearchParams();
+  if (req.kind === 'style') p.set('style', req.key);
+  else p.set('tag', req.key);
+  const s = p.toString();
+  return s ? `?${s}` : '';
+}
+
+// The full gallery filter state as a query string, e.g.
+// "?status=sold&size=large&style=fluid-art&tag=sea&tag=tree".
+// Only non-default values are written; the name search stays local to
+// the page (a text input, not a shareable filter).
+export type GalleryQueryFilters = {
+  status: StatusFilter;
+  size: SizeFilter;
+  style: string;
+  tags: string[];
+};
+
+export function filtersToQuery(f: GalleryQueryFilters): string {
+  const p = new URLSearchParams();
+  if (f.status !== 'all') p.set('status', f.status);
+  if (f.size !== 'all') p.set('size', f.size);
+  if (f.style !== 'all') p.set('style', f.style);
+  for (const tag of f.tags) p.append('tag', tag);
+  const s = p.toString();
+  return s ? `?${s}` : '';
+}
+
+// The reverse: read the filter state back from window.location.search.
+// Unknown status/size values fall back to 'all' — a hand-edited or
+// stale link must never leave the gallery in a state no button can produce.
+export function readFiltersFromSearch(search: string): GalleryQueryFilters {
+  const p = new URLSearchParams(search);
+  const status = p.get('status');
+  const size = p.get('size');
+  return {
+    status: status === 'available' || status === 'sold' ? status : 'all',
+    size: size === 'small' || size === 'medium' || size === 'large' ? size : 'all',
+    style: p.get('style') || 'all',
+    tags: p.getAll('tag'),
+  };
+}
+
+// The reverse: read the style/tag filters back from window.location.search.
+// "?style=..." sets the style (default 'all'); every "?tag=..." adds a tag.
+export function readAttrFiltersFromSearch(search: string): { style: string; tags: string[] } {
+  const p = new URLSearchParams(search);
+  return { style: p.get('style') || 'all', tags: p.getAll('tag') };
+}
+
 // Vocabulary labels for the name search, keyed by `style:<key>` / `tag:<key>`
 // (a style and a tag may share the same key with different labels).
 // Values are [label_ru, label_en]. Built by GalleryPage from the entries.

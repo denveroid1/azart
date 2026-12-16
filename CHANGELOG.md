@@ -2,6 +2,21 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.6.3 — Clickable style and tags in the work detail card
+
+- Work detail card: the work's style and tags now show as one compact
+  line of links to the right of the dimensions, right-aligned;
+  clicking a link closes the card
+  and applies only that filter in the gallery (status, size and search
+  reset).
+- From the home page, clicking a link goes to the work's category with
+  the filter applied; on a category page the filter applies in place.
+- The filter also lands in the URL as `?style=...` / `?tag=...`, so a
+  copied or reloaded link reopens the same filter, and Back returns to
+  the page the card was opened from instead of to the card.
+- The request and the query-string mapping are pure helpers in
+  `galleryFilters.ts`, covered by unit tests.
+
 ## 13.6.2 — Gallery filters by style and tags
 
 - Category pages: new style filter (one style) and tag filter (several tags,

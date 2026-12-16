@@ -44,11 +44,11 @@ export default function AttributesSection({
     });
   return (
     <section className="workFormSection">
-      <h3 className="workFormSectionTitle">{t.sectionAttributes}</h3>
+      <h3 className="workFormSectionTitle">{t.workStyle}</h3>
       {vocabularyError ? <p className="settingsError">{t.vocabularyLoadFailed}</p> : null}
       <label>
-        {t.workStyle}
         <select
+          aria-label={t.workStyle}
           value={form.style_key}
           onChange={(e) => setForm({ ...form, style_key: e.target.value })}
         >
@@ -69,7 +69,7 @@ export default function AttributesSection({
             )}
         </select>
       </label>
-      <span className="attrTagsLabel">{t.workTags}</span>
+      <span className="attrTagsLabel workFormSectionTitle">{t.workTags}</span>
       <div className="attrTags">
         {tags.map((e) => {
           const selected = form.tag_keys.includes(e.key);

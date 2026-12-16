@@ -1,4 +1,5 @@
-// Tests for the gallery filters (13.1, extended in 13.6.2 with style/tags):
+// Tests for the gallery filters (13.1, extended in 13.6.2 with style/tags,
+// 13.6.3 with applyAttrFilter and the ?style=... / ?tag=... mapping):
 // size buckets, bilingual name search, style/tag filters, and the combined
 // filter.
 // The size tests read the thresholds from config.ts and check only the
@@ -8,7 +9,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  applyAttrFilter,
+  attrFilterToQuery,
+  readAttrFiltersFromSearch,
+  readFiltersFromSearch,
   filterWorks,
+  filtersToQuery,
   largestSide,
   matchesName,
   sizeBucket,
@@ -164,4 +170,68 @@ test('matchesName: searches style and tag labels in both languages', () => {
   // Without labels the keys themselves are not searchable.
   assert.equal(matchesName(w, 'abstract'), false);
   assert.equal(matchesName(w, 'sea'), false);
+});
+
+test('applyAttrFilter: a style chip keeps only that style, resets the rest', () => {
+  assert.deepEqual(applyAttrFilter({ kind: 'style', key: 'landscape' }), {
+    status: 'all',
+    size: 'all',
+    query: '',
+    style: 'landscape',
+    tags: [],
+  });
+});
+
+test('applyAttrFilter: a tag chip keeps only that tag, resets the rest', () => {
+  assert.deepEqual(applyAttrFilter({ kind: 'tag', key: 'sea' }), {
+    status: 'all',
+    size: 'all',
+    query: '',
+    style: 'all',
+    tags: ['sea'],
+  });
+});
+
+test('attrFilterToQuery: a style request becomes ?style=...', () => {
+  assert.equal(attrFilterToQuery({ kind: 'style', key: 'fluid-art' }), '?style=fluid-art');
+});
+
+test('attrFilterToQuery: a tag request becomes ?tag=...', () => {
+  assert.equal(attrFilterToQuery({ kind: 'tag', key: 'sea' }), '?tag=sea');
+});
+
+test('readAttrFiltersFromSearch: style and repeated tags round-trip', () => {
+  assert.deepEqual(readAttrFiltersFromSearch('?style=fluid-art&tag=sea&tag=tree'), {
+    style: 'fluid-art',
+    tags: ['sea', 'tree'],
+  });
+  assert.deepEqual(readAttrFiltersFromSearch(''), { style: 'all', tags: [] });
+});
+
+test('filtersToQuery: only non-default filters go into the query', () => {
+  assert.equal(filtersToQuery({ status: 'all', size: 'all', style: 'all', tags: [] }), '');
+  assert.equal(
+    filtersToQuery({
+      status: 'sold',
+      size: 'large',
+      style: 'fluid-art',
+      tags: ['sea', 'tree'],
+    }),
+    '?status=sold&size=large&style=fluid-art&tag=sea&tag=tree',
+  );
+});
+
+test('readFiltersFromSearch: full filter state round-trips, unknown values fall back to all', () => {
+  assert.deepEqual(readFiltersFromSearch('?status=sold&size=large&style=fluid-art&tag=sea'), {
+    status: 'sold',
+    size: 'large',
+    style: 'fluid-art',
+    tags: ['sea'],
+  });
+  assert.deepEqual(readFiltersFromSearch('?status=soon&size=huge'), {
+    status: 'all',
+    size: 'all',
+    style: 'all',
+    tags: [],
+  });
 });
