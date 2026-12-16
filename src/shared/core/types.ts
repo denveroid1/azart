@@ -1,6 +1,6 @@
 export type Lang = 'ru' | 'en';
 export type CategoryId = 'paintings' | 'stones' | 'various';
-export type PageId = 'home' | CategoryId | 'about' | 'order';
+export type PageId = 'home' | 'catalog' | CategoryId | 'about' | 'order';
 export type WorkStatus = 'available' | 'sold' | 'hidden';
 
 // One work photo = one work_images row (up to 3 photos per work).
