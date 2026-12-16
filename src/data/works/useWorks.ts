@@ -172,7 +172,7 @@ export function useWorks({
   function onDrop(target: Work, draggedId: string) {
     if (!draggedId || draggedId === target.id) return;
     const dragged = works.find((x) => x.id === draggedId);
-    if (!dragged || dragged.category !== target.category) return;
+    if (!dragged) return;
     persistOrder(swapOrder(works, draggedId, target.id));
   }
 
