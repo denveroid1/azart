@@ -2,6 +2,14 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.5.0 — Visual artwork picker and clearer order form
+
+- **Visual artwork selection:** replaces the plain work dropdown in the order form with an image-based picker, including search and category filters. The selected artwork is shown with its image, title, availability status, and price.
+- **Ready work vs. custom commission:** the form keeps the custom-order option separate. The budget field is shown only for custom commissions; it is hidden for selected existing artworks, whose listed price (or price-on-request status) is displayed instead.
+- **Order submission:** the budget value is sent only for custom orders, so a previously entered budget cannot accidentally accompany a request for an existing artwork.
+- **Translations and tests:** adds matching Russian and English picker text and coverage for budget handling in ready-work and custom-order requests.
+- No database schema changes or SQL migration required.
+
 ## 13.4.0 — Sold-work order flow and available category suggestions
 
 - **Sold-work order CTA (`WorkDetailModal`):** when a work has status `sold`, the action button now reads "Order similar" / "Заказать похожую" instead of hiding. Clicking it opens `/order` with the custom-work option selected and prefills the wishes textarea ("Понравилась работа «…», хочу похожую" / "I liked "…", I would like a similar artwork") while preserving any user-edited text and clearing the auto-note if the visitor switches to an available work.
