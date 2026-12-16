@@ -41,7 +41,6 @@ export function swapOrder(works: Work[], idA: string | number, idB: string | num
 }
 export function moveItem(works: Work[], id: string | number, dir: number): Work[] {
   // dir: -1 = up (earlier in sorted list), +1 = down
-  const target = works.find((x) => String(x.id) === String(id));
   const list = sortedByOrder(works);
   const idx = list.findIndex((w) => String(w.id) === String(id));
   if (idx < 0) return works;
