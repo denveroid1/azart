@@ -1968,6 +1968,9 @@ nav button.active {
 .orderPickerCard img, .orderPickerCard > .orderWorkPlaceholder { display: block; width: 100%; height: 150px; object-fit: cover; border-radius: 9px; }
 .orderPickerCardTitle { font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
 .orderPickerSold { color: var(--text-soft); font-size: 11px; }
+.orderPickerCardMeta { display: flex; justify-content: space-between; gap: 6px; color: var(--text-soft); font-size: 11px; }
+.orderPickerCardMeta span { color: var(--text); font-weight: 600; text-align: right; }
+.orderSelectedWorkPrice { color: var(--text); font-weight: 600; }
 .orderPickerEmpty { grid-column: 1 / -1; color: var(--text-soft); text-align: center; padding: 28px; }
 @media (max-width: 640px) {
   .orderPicker { padding: 18px; }
