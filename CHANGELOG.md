@@ -2,6 +2,24 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.6.4 — AI description picks the style and tags
+
+- **`describe-artwork`:** the prompt now asks Gemini for `style_key` and
+  `tag_keys` from the vocabulary, in addition to the title and descriptions;
+  the model must pick them from the vocabulary the function sends, never
+  invent keys. **Redeploy the function:**
+  `supabase functions deploy describe-artwork`.
+- **Prompt hardening:** the model must describe only what is actually visible —
+  no invented objects, no generic gardens, no abstract endings ("atmosphere",
+  "solitude", "fairytale coziness"); ambiguous small details are described by
+  shape and color ("yellow dots") instead of being named petals, stars or snow.
+- **Work form:** the generated style and tags are now inserted into the form
+  (style dropdown, tag chips) together with the title and descriptions; an
+  empty answer keeps the form's existing style and tags.
+- **Tests:** `describeArtwork.test.ts` covers the new fields, including an
+  answer without style/tags keeping the form's values.
+- No database schema changes or SQL migration required.
+
 ## 13.6.3 — Clickable style and tags in the work detail card
 
 - Work detail card: the work's style and tags now show as one compact

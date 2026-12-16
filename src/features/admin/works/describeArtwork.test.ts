@@ -65,6 +65,8 @@ const OK_ANSWER = {
     title_en: 'Web',
     description_ru: 'Описание',
     description_en: 'Description',
+    style_key: 'landscape',
+    tag_keys: ['sea'],
   },
   error: null,
 };
@@ -122,14 +124,51 @@ test('applyDescription: generated text fills the fields, empty answers keep the 
       title_en: 'B',
       description_ru: 'C',
       description_en: 'E',
+      style_key: '',
+      tag_keys: [],
     }),
     { ...form, title_ru: 'A', title_en: 'B', description_ru: 'C', description_en: 'E' },
   );
   assert.deepEqual(
-    applyDescription(form, { title_ru: '', title_en: 'B', description_ru: '', description_en: '' }),
+    applyDescription(form, {
+      title_ru: '',
+      title_en: 'B',
+      description_ru: '',
+      description_en: '',
+      style_key: '',
+      tag_keys: [],
+    }),
     { ...form, title_en: 'B' },
   );
   assert.deepEqual(form.title_ru, 'Моё', 'the input form is not mutated');
+});
+
+test('applyDescription: a returned style replaces the form style, returned tags replace the form tags', () => {
+  const form = { ...EMPTY_FORM, style_key: 'abstract', tag_keys: ['flowers'] };
+  assert.deepEqual(
+    applyDescription(form, {
+      title_ru: '',
+      title_en: '',
+      description_ru: '',
+      description_en: '',
+      style_key: 'landscape',
+      tag_keys: ['sea', 'cat'],
+    }),
+    { ...form, style_key: 'landscape', tag_keys: ['sea', 'cat'] },
+  );
+  // no style / no tags returned — the form keeps its own picks
+  assert.deepEqual(
+    applyDescription(form, {
+      title_ru: '',
+      title_en: '',
+      description_ru: '',
+      description_en: '',
+      style_key: '',
+      tag_keys: [],
+    }),
+    { ...form },
+  );
+  assert.deepEqual(form.tag_keys, ['flowers'], 'the input form is not mutated');
 });
 
 test('requestDescription: no photo at all — error, nothing is downloaded or sent', async () => {
@@ -190,7 +229,7 @@ test('requestDescription: a stored photo is downloaded (thumb first); a new work
   assert.equal(z.calls[0].body.excludeId, null);
 });
 
-test('requestDescription: success returns the four fields; missing or non-string values become empty', async () => {
+test('requestDescription: success returns the fields; missing or non-string values become empty', async () => {
   const x = deps(OK_ANSWER);
   assert.deepEqual(await requestDescription(input({ files: [file()] }), x.d, T), {
     kind: 'ok',
@@ -199,6 +238,8 @@ test('requestDescription: success returns the four fields; missing or non-string
       title_en: 'Web',
       description_ru: 'Описание',
       description_en: 'Description',
+      style_key: 'landscape',
+      tag_keys: ['sea'],
     },
   });
   const y = deps({
@@ -207,8 +248,22 @@ test('requestDescription: success returns the four fields; missing or non-string
   });
   assert.deepEqual(await requestDescription(input({ files: [file()] }), y.d, T), {
     kind: 'ok',
-    fields: { title_ru: 'Только имя', title_en: '', description_ru: '', description_en: '' },
+    fields: {
+      title_ru: 'Только имя',
+      title_en: '',
+      description_ru: '',
+      description_en: '',
+      style_key: '',
+      tag_keys: [],
+    },
   });
+  const z = deps({
+    data: { ok: true, title_ru: 'T', tag_keys: ['sea', 5, null, 'cat'] },
+    error: null,
+  });
+  const zRes = await requestDescription(input({ files: [file()] }), z.d, T);
+  assert.equal(zRes.kind, 'ok');
+  if (zRes.kind === 'ok') assert.deepEqual(zRes.fields.tag_keys, ['sea', 'cat']);
 });
 
 test('requestDescription: the Edge Function error is shown, with a generic text when it has none', async () => {
