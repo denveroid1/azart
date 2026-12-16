@@ -58,7 +58,7 @@ export default function WorksTab({ t, lang, worksApi, editor }: WorksTabProps) {
       );
     return sortedByOrder(list);
   }, [works, worksApi.adminCat, adminStatus, adminSearch, lang]);
-  const mixedCats = new Set(adminList.map((w) => w.category)).size > 1;
+
   function toggleSelect(id: string) {
     setSelectedIds((prev) => {
       const next = new Set(prev);
@@ -170,10 +170,10 @@ export default function WorksTab({ t, lang, worksApi, editor }: WorksTabProps) {
           <div
             key={w.id}
             className="adminRow"
-            draggable={!mixedCats}
+            draggable
             onDragStart={() => setDragId(w.id)}
             onDragOver={(e) => {
-              if (!mixedCats) e.preventDefault();
+              e.preventDefault();
             }}
             onDrop={() => {
               if (dragId) worksApi.onDrop(w, dragId);
@@ -187,7 +187,7 @@ export default function WorksTab({ t, lang, worksApi, editor }: WorksTabProps) {
               onChange={() => toggleSelect(w.id)}
               onClick={(e) => e.stopPropagation()}
             />
-            {!mixedCats && (
+            {(
               <span className="dragHandle" title={t.dragHint} aria-label={t.dragHint}>
                 ⋮⋮
               </span>
@@ -255,7 +255,7 @@ export default function WorksTab({ t, lang, worksApi, editor }: WorksTabProps) {
               <small style={{ color: '#b85c3a' }}>{w.price || t.priceRequest}</small>
             </span>
             <span className="adminRowBtns">
-              {!mixedCats && (
+              {(
                 <>
                   <button onClick={() => worksApi.move(w, -1)} aria-label={t.up}>
                     ↑
