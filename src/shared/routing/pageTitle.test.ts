@@ -22,6 +22,11 @@ test('pageTitle: category, about and order pages are localised', () => {
   assert.equal(pageTitle({ t: T.ru, lang: 'ru', page: 'order' }), `${T.ru.order} — AZart`);
 });
 
+test('pageTitle: catalog is localized', () => {
+  assert.equal(pageTitle({ t: T.en, lang: 'en', page: 'catalog' }), 'Catalog — AZart');
+  assert.equal(pageTitle({ t: T.ru, lang: 'ru', page: 'catalog' }), 'Каталог — AZart');
+});
+
 test('pageTitle: an open work is shown in its own language', () => {
   const w = work({ title_ru: 'Весенний букет', title_en: 'Spring Bouquet' });
   assert.equal(
