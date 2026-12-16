@@ -57,11 +57,17 @@ test('swapOrder same id is no-op', () => {
 });
 test('moveItem up swaps with previous in the global list', () => {
   const out = moveItem(works, 'b', -1);
-  assert.deepEqual(sortedByOrder(out).map((w) => w.id), ['a', 'b', 'x', 'c']);
+  assert.deepEqual(
+    sortedByOrder(out).map((w) => w.id),
+    ['a', 'b', 'x', 'c'],
+  );
 });
 test('moveItem down swaps with next in the global list', () => {
   const out = moveItem(works, 'b', 1);
-  assert.deepEqual(sortedByOrder(out).map((w) => w.id), ['a', 'x', 'c', 'b']);
+  assert.deepEqual(
+    sortedByOrder(out).map((w) => w.id),
+    ['a', 'x', 'c', 'b'],
+  );
 });
 test('moveItem can stay within a category when used from a category tab', () => {
   const out = moveItem(works, 'c', -1, true);
@@ -93,7 +99,11 @@ test('swapOrder with equal sort_order still moves (manual SQL rows with 0)', () 
   assert.deepEqual(visual, ['b', 'a', 'c']);
 });
 test('moveItem with equal sort_order still moves', () => {
-  const eq = [mk('a', 'paintings', 0), mk('b', 'paintings', 0), mk('c', 'paintings', 0)];
+  const eq = [
+    mk('a', 'paintings', 0),
+    mk('b', 'paintings', 0),
+    mk('c', 'paintings', 0),
+  ];
   const out = moveItem(eq, 'b', -1);
   assert.deepEqual(
     sortedByOrder(out).map((w) => w.id),
@@ -173,7 +183,10 @@ test('restoreOrder: unknown and duplicate ids are ignored, an empty list keeps t
     mk('b', 'paintings', 20),
     mk('c', 'paintings', 30),
   ];
-  assert.deepEqual(idsOf(restoreOrder(current, ['ghost', 'a', 'a', 'b', 'c'])), ['a', 'b', 'c']);
+  assert.deepEqual(
+    idsOf(restoreOrder(current, ['ghost', 'a', 'a', 'b', 'c'])),
+    ['a', 'b', 'c'],
+  );
   assert.deepEqual(idsOf(restoreOrder(current, [])), ['c', 'b', 'a']);
   assert.deepEqual(restoreOrder([], ['a']), []);
 });
