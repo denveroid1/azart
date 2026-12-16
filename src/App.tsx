@@ -154,7 +154,10 @@ export default function App() {
             onOpenWork={deep.openWork}
           />
         )}
-        {(deep.page === 'catalog' || deep.page === 'paintings' || deep.page === 'stones' || deep.page === 'various') && (
+        {(deep.page === 'catalog' ||
+          deep.page === 'paintings' ||
+          deep.page === 'stones' ||
+          deep.page === 'various') && (
           <GalleryPage
             t={t}
             lang={lang}
