@@ -19,6 +19,7 @@ export function pageTitle(args: {
   let label = '';
   if (page === 'about') label = t.about;
   else if (page === 'order') label = t.order;
+  else if (page === 'catalog') label = 'Catalog';
   else {
     const c = CATS.find((x) => x.id === page);
     if (c) label = catName(c, lang);
