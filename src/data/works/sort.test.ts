@@ -68,7 +68,7 @@ test('moveItem can stay within a category when used from a category tab', () => 
 
 test('moveItem at global list edges is a no-op', () => {
   assert.deepEqual(moveItem(works, 'a', -1), works);
-  assert.deepEqual(moveItem(works, 'x', 1), works);
+  assert.deepEqual(moveItem(works, 'c', 1), works);
 });
 test('onDrop bug regression: one swap, not double', () => {
   const once = swapOrder(works, 'a', 'b');
