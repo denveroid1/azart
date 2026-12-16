@@ -72,7 +72,9 @@ test('moveItem down swaps with next in the global list', () => {
 test('moveItem can stay within a category when used from a category tab', () => {
   const out = moveItem(works, 'c', -1, true);
   assert.deepEqual(
-    sortedByOrder(out.filter((w) => w.category === 'paintings')).map((w) => w.id),
+    sortedByOrder(
+      out.filter((w) => w.category === 'paintings'),
+    ).map((w) => w.id),
     ['a', 'c', 'b'],
   );
   assert.equal(sortedByOrder(out).find((w) => w.id === 'x')?.sort_order, 100);
@@ -111,7 +113,11 @@ test('moveItem with equal sort_order still moves', () => {
   );
 });
 test('renumberOrder assigns distinct values in visual order', () => {
-  const eq = [mk('a', 'paintings', 0), mk('b', 'paintings', 0), mk('c', 'paintings', 0)];
+  const eq = [
+    mk('a', 'paintings', 0),
+    mk('b', 'paintings', 0),
+    mk('c', 'paintings', 0),
+  ];
   const out = renumberOrder(eq);
   assert.deepEqual(
     sortedByOrder(out).map((w) => w.id),
@@ -187,6 +193,9 @@ test('restoreOrder: unknown and duplicate ids are ignored, an empty list keeps t
     idsOf(restoreOrder(current, ['ghost', 'a', 'a', 'b', 'c'])),
     ['a', 'b', 'c'],
   );
-  assert.deepEqual(idsOf(restoreOrder(current, [])), ['c', 'b', 'a']);
+  assert.deepEqual(
+    idsOf(restoreOrder(current, [])),
+    ['c', 'b', 'a'],
+  );
   assert.deepEqual(restoreOrder([], ['a']), []);
 });
