@@ -108,6 +108,11 @@ grant execute on function reorder_works(uuid[]) to authenticated;
 alter table gallery add column if not exists width_cm numeric;
 alter table gallery add column if not exists height_cm numeric;
 alter table gallery add column if not exists depth_cm numeric;
+-- Style and tags: one style key + tag keys from the work_attributes vocabulary.
+-- Works store only keys; labels live in work_attributes and are edited there.
+alter table gallery add column if not exists style_key text;
+alter table gallery add column if not exists tag_keys text[] not null default '{}';
+create index if not exists gallery_style_idx on gallery (style_key);
 create table if not exists work_images (
   id uuid primary key default gen_random_uuid(),
   work_id uuid not null references gallery(id) on delete cascade,
@@ -154,6 +159,10 @@ where image_url is not null
 -- The cover (gallery.image_url/thumb_url) is taken from the first photo in p_images —
 -- the frontend no longer calculates it, so the cover and photo list cannot diverge.
 
+-- The signature changed (p_style_key / p_tag_keys added): in Postgres,
+-- create or replace with different arguments creates a SECOND function,
+-- so drop the old signature first.
+drop function if exists save_work_with_images(uuid, text, text, text, text, text, text, text, text, int, numeric, numeric, numeric, boolean, boolean, jsonb);
 create or replace function save_work_with_images(
   p_id uuid,
   p_title_ru text, p_title_en text, p_category text,
@@ -162,6 +171,7 @@ create or replace function save_work_with_images(
   p_sort_order int,
   p_width_cm numeric, p_height_cm numeric, p_depth_cm numeric,
   p_is_category_main boolean, p_is_on_main_page boolean,
+  p_style_key text, p_tag_keys text[],
   p_images jsonb
 ) returns uuid language plpgsql as $$ declare v_id uuid; v_cover_url text; v_cover_thumb text;
 begin
@@ -188,8 +198,8 @@ begin
     where is_on_main_page and (p_id is null or id <> p_id);
   end if;
   if p_id is null then
-    insert into gallery (title_ru, title_en, category, description_ru, description_en, price, status, youtube_url, image_url, thumb_url, sort_order, width_cm, height_cm, depth_cm, is_category_main, is_on_main_page)
-    values (p_title_ru, p_title_en, p_category, p_description_ru, p_description_en, p_price, p_status, p_youtube_url, v_cover_url, v_cover_thumb, p_sort_order, p_width_cm, p_height_cm, p_depth_cm, p_is_category_main, p_is_on_main_page)
+    insert into gallery (title_ru, title_en, category, description_ru, description_en, price, status, youtube_url, image_url, thumb_url, sort_order, width_cm, height_cm, depth_cm, is_category_main, is_on_main_page, style_key, tag_keys)
+    values (p_title_ru, p_title_en, p_category, p_description_ru, p_description_en, p_price, p_status, p_youtube_url, v_cover_url, v_cover_thumb, p_sort_order, p_width_cm, p_height_cm, p_depth_cm, p_is_category_main, p_is_on_main_page, p_style_key, coalesce(p_tag_keys, '{}'))
     returning id into v_id;
   else
     update gallery set
@@ -198,7 +208,8 @@ begin
       price = p_price, status = p_status, youtube_url = p_youtube_url,
       image_url = v_cover_url, thumb_url = v_cover_thumb, sort_order = p_sort_order,
       width_cm = p_width_cm, height_cm = p_height_cm, depth_cm = p_depth_cm,
-      is_category_main = p_is_category_main, is_on_main_page = p_is_on_main_page
+      is_category_main = p_is_category_main, is_on_main_page = p_is_on_main_page,
+      style_key = p_style_key, tag_keys = coalesce(p_tag_keys, '{}')
     where id = p_id returning id into v_id;
     if v_id is null then raise exception 'work not found'; end if;
   end if;
@@ -208,8 +219,8 @@ begin
   from jsonb_array_elements(p_images) with ordinality as t(x, ord);
   return v_id;
 end; $$;
-revoke execute on function save_work_with_images(uuid, text, text, text, text, text, text, text, text, int, numeric, numeric, numeric, boolean, boolean, jsonb) from public;
-grant execute on function save_work_with_images(uuid, text, text, text, text, text, text, text, text, int, numeric, numeric, numeric, boolean, boolean, jsonb) to authenticated;
+revoke execute on function save_work_with_images(uuid, text, text, text, text, text, text, text, text, int, numeric, numeric, numeric, boolean, boolean, text, text[], jsonb) from public;
+grant execute on function save_work_with_images(uuid, text, text, text, text, text, text, text, text, int, numeric, numeric, numeric, boolean, boolean, text, text[], jsonb) to authenticated;
 
 -- ============ 1c. SITE SETTINGS ============
 -- Key-value storage: one row = one setting. New settings (About text, etc.)
@@ -351,6 +362,28 @@ insert into work_attributes (kind, key, label_ru, label_en, sort_order, is_activ
   ('tag', 'sea', 'Море', 'Sea', 40, true),
   ('tag', 'mountains', 'Горы', 'Mountains', 50, true)
 on conflict (kind, key) do nothing;
+
+-- strip_work_attribute: deleting a vocabulary entry removes its key from
+-- every work first (called by the app before deleting the entry row):
+-- a style key is cleared, a tag key is removed from the array.
+-- Without it, works would keep references to deleted keys.
+create or replace function strip_work_attribute(p_kind text, p_key text)
+returns void
+language plpgsql
+as $$
+begin
+  if not exists (select 1 from admins where user_id = auth.uid()) then
+    raise exception 'not admin';
+  end if;
+  if p_kind = 'style' then
+    update gallery set style_key = null where style_key = p_key;
+  elsif p_kind = 'tag' then
+    update gallery set tag_keys = array_remove(tag_keys, p_key) where p_key = any(tag_keys);
+  end if;
+end;
+$$;
+revoke execute on function strip_work_attribute(text, text) from public;
+grant execute on function strip_work_attribute(text, text) to authenticated;
 
 -- ============ 3. STORAGE ============
 -- Bucket: Dashboard -> Storage -> New bucket, Name: paintings, Public = ON.

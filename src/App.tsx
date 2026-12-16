@@ -22,6 +22,7 @@ import { useSiteSettings } from '@/data/settings/useSiteSettings.ts';
 import { useAuth } from '@/features/admin/auth/useAuth.ts';
 import { useDeepLink } from '@/useDeepLink.ts';
 import { useOrderForm } from '@/features/orders/useOrderForm.ts';
+import { useVocabulary } from '@/data/vocabulary/useVocabulary.ts';
 import { pageTitle } from '@/shared/routing/pageTitle.ts';
 import ChunkErrorBoundary from '@/shared/ui/ChunkErrorBoundary.tsx';
 import Header from '@/shared/ui/Header.tsx';
@@ -55,6 +56,12 @@ export default function App() {
   const { works } = worksApi;
   const deep = useDeepLink({ works, menuOpen, setMenuOpen });
   const auth = useAuth({ t, adminOpen: deep.adminOpen });
+  // The vocabulary is loaded once, when the admin area opens, and shared by
+  // the Settings tab and the work form — so the picker never shows a stale list.
+  const vocabularyApi = useVocabulary({
+    enabled: deep.adminOpen && auth.isAdminUser,
+    onChanged: worksApi.load,
+  });
   const orderForm = useOrderForm({ t, lang, works, active: deep.page === 'order' });
   const { publicWorks } = deep;
   // Mount the lazy admin once it has been opened and keep it mounted afterwards, so the panel
@@ -220,6 +227,7 @@ export default function App() {
                 worksApi={worksApi}
                 editor={editor}
                 settingsApi={settingsApi}
+                vocabularyApi={vocabularyApi}
                 onLogout={() => auth.adminLogout(deep.pageBeforeAdmin)}
                 onClose={() => navigate(pathFor(deep.pageBeforeAdmin, false))}
                 onGoHome={() => goTo('home')}
@@ -243,6 +251,7 @@ export default function App() {
                 onRemoveKept={(id) => editor.setKeptIds((prev) => prev.filter((x) => x !== id))}
                 uploading={editor.uploading}
                 msg={editor.msg}
+                vocabulary={vocabularyApi}
                 onSubmit={editor.handleUpload}
                 onClose={editor.closeForm}
               />

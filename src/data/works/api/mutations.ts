@@ -49,6 +49,8 @@ export async function saveWork(
     p_depth_cm: parseDimension(form.depth_cm),
     p_is_category_main: form.is_category_main,
     p_is_on_main_page: form.is_on_main_page,
+    p_style_key: form.style_key || null,
+    p_tag_keys: form.tag_keys,
     p_images: images,
   });
   return { error: error ? new Error(error.message) : null };

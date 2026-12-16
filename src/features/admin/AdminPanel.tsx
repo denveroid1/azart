@@ -4,6 +4,7 @@ import type { AuthState } from '@/features/admin/auth/useAuth.ts';
 import type { WorksState } from '@/data/works/useWorks.ts';
 import type { WorkEditorState } from '@/features/admin/works/useWorkEditor.ts';
 import type { SiteSettingsState } from '@/data/settings/useSiteSettings.ts';
+import type { VocabularyState } from '@/data/vocabulary/useVocabulary.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import { APP_VERSION } from '@/version.ts';
 import Modal from '@/shared/ui/Modal.tsx';
@@ -26,6 +27,7 @@ export interface AdminPanelProps {
   worksApi: WorksState;
   editor: WorkEditorState;
   settingsApi: SiteSettingsState;
+  vocabularyApi: VocabularyState;
   onLogout: () => void;
   onClose: () => void;
   onGoHome: () => void;
@@ -38,6 +40,7 @@ export default function AdminPanel({
   worksApi,
   editor,
   settingsApi,
+  vocabularyApi,
   onLogout,
   onClose,
   onGoHome,
@@ -152,7 +155,9 @@ export default function AdminPanel({
               </button>
             )}
           </div>
-          {adminSection === 'settings' && <SettingsTab t={t} settingsApi={settingsApi} />}
+          {adminSection === 'settings' && (
+            <SettingsTab t={t} settingsApi={settingsApi} vocabularyApi={vocabularyApi} />
+          )}
           {adminSection === 'works' && (
             <WorksTab t={t} lang={lang} worksApi={worksApi} editor={editor} />
           )}

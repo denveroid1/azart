@@ -1,5 +1,6 @@
-// Tests for the gallery filters (13.1): size buckets, bilingual name search,
-// and the combined filter.
+// Tests for the gallery filters (13.1, extended in 13.6.2 with style/tags):
+// size buckets, bilingual name search, style/tag filters, and the combined
+// filter.
 // The size tests read the thresholds from config.ts and check only the
 // boundaries — below small, at small, at medium, above medium. That way the
 // tests keep passing when the thresholds in config change: the numbers live
@@ -11,6 +12,7 @@ import {
   largestSide,
   matchesName,
   sizeBucket,
+  type VocabularyLabels,
 } from '@/features/gallery/galleryFilters.ts';
 import { SIZE_THRESHOLDS } from '@/shared/core/config.ts';
 import type { CategoryId, Work } from '@/shared/core/types.ts';
@@ -65,7 +67,9 @@ test('filterWorks: work without dimensions stays in every size bucket', () => {
   });
   for (const size of ['small', 'medium', 'large'] as const) {
     assert.deepEqual(
-      filterWorks([noDims], { status: 'all', size, query: '' }).map((w) => w.id),
+      filterWorks([noDims], { status: 'all', size, query: '', style: 'all', tags: [] }).map(
+        (w) => w.id,
+      ),
       ['nodims'],
     );
   }
@@ -87,15 +91,77 @@ test('filterWorks: combines status, size and search', () => {
     mk({ id: 'c', status: 'available', width_cm: p.medium + 1, height_cm: 1, title_en: 'Sea' }),
   ];
   assert.deepEqual(
-    filterWorks(works, { status: 'available', size: 'all', query: '' }).map((w) => w.id),
+    filterWorks(works, { status: 'available', size: 'all', query: '', style: 'all', tags: [] }).map(
+      (w) => w.id,
+    ),
     ['a', 'c'],
   );
   assert.deepEqual(
-    filterWorks(works, { status: 'all', size: 'small', query: '' }).map((w) => w.id),
+    filterWorks(works, { status: 'all', size: 'small', query: '', style: 'all', tags: [] }).map(
+      (w) => w.id,
+    ),
     ['a', 'b'],
   );
   assert.deepEqual(
-    filterWorks(works, { status: 'all', size: 'all', query: 'sea' }).map((w) => w.id),
+    filterWorks(works, { status: 'all', size: 'all', query: 'sea', style: 'all', tags: [] }).map(
+      (w) => w.id,
+    ),
     ['c'],
   );
+});
+
+test('filterWorks: style filter matches exact style; no style only in all', () => {
+  const works = [
+    mk({ id: 'a', style_key: 'abstract' }),
+    mk({ id: 'b', style_key: 'fluid-art' }),
+    mk({ id: 'c', style_key: null }),
+  ];
+  const base = { status: 'all' as const, size: 'all' as const, query: '', tags: [] as string[] };
+  assert.deepEqual(
+    filterWorks(works, { ...base, style: 'abstract' }).map((w) => w.id),
+    ['a'],
+  );
+  assert.deepEqual(
+    filterWorks(works, { ...base, style: 'all' }).map((w) => w.id),
+    ['a', 'b', 'c'],
+  );
+});
+
+test('filterWorks: tags filter requires ANY selected tag (OR)', () => {
+  const works = [
+    mk({ id: 'a', tag_keys: ['sea', 'flowers'] }),
+    mk({ id: 'b', tag_keys: ['sea'] }),
+    mk({ id: 'c', tag_keys: ['flowers'] }),
+    mk({ id: 'd', tag_keys: [] }),
+  ];
+  const base = { status: 'all' as const, size: 'all' as const, query: '', style: 'all' };
+  assert.deepEqual(
+    filterWorks(works, { ...base, tags: ['sea'] }).map((w) => w.id),
+    ['a', 'b'],
+  );
+  // OR: 'sea' + 'flowers' shows works with either, not only works with both.
+  assert.deepEqual(
+    filterWorks(works, { ...base, tags: ['sea', 'flowers'] }).map((w) => w.id),
+    ['a', 'b', 'c'],
+  );
+  assert.deepEqual(
+    filterWorks(works, { ...base, tags: [] }).map((w) => w.id),
+    ['a', 'b', 'c', 'd'],
+  );
+});
+
+test('matchesName: searches style and tag labels in both languages', () => {
+  const labels: VocabularyLabels = new Map([
+    ['style:abstract', ['Абстракция', 'Abstract']],
+    ['tag:sea', ['Море', 'Sea']],
+  ]);
+  const w = mk({ style_key: 'abstract', tag_keys: ['sea'] });
+  assert.equal(matchesName(w, 'абстракция', labels), true);
+  assert.equal(matchesName(w, 'abstract', labels), true);
+  assert.equal(matchesName(w, 'море', labels), true);
+  assert.equal(matchesName(w, 'sea', labels), true);
+  assert.equal(matchesName(w, 'горы', labels), false);
+  // Without labels the keys themselves are not searchable.
+  assert.equal(matchesName(w, 'abstract'), false);
+  assert.equal(matchesName(w, 'sea'), false);
 });

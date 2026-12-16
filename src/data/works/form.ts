@@ -3,6 +3,8 @@
 // so both operations (opening Add and Edit) do not
 // drift in their fields. EMPTY_FORM is a singleton: state always receives
 // a copy ({ ...EMPTY_FORM }); the object itself is never mutated.
+// Tag keys are replaced as a whole array, never pushed in place:
+// the copy shares EMPTY_FORM.tag_keys until the first pick.
 import type { Work, WorkForm } from '@/shared/core/types.ts';
 
 export const EMPTY_FORM: WorkForm = {
@@ -19,6 +21,8 @@ export const EMPTY_FORM: WorkForm = {
   depth_cm: '',
   is_category_main: false,
   is_on_main_page: false,
+  style_key: '',
+  tag_keys: [],
 };
 
 // Work -> WorkForm: dimensions are numbers in the database and strings in input fields
@@ -38,6 +42,9 @@ export function workToForm(w: Work): WorkForm {
     depth_cm: w.depth_cm != null ? String(w.depth_cm) : '',
     is_category_main: !!w.is_category_main,
     is_on_main_page: !!w.is_on_main_page,
+    style_key: w.style_key || '',
+    // A fresh array per form: EMPTY_FORM.tag_keys is shared, never mutate it in place.
+    tag_keys: [...(w.tag_keys || [])],
   };
 }
 

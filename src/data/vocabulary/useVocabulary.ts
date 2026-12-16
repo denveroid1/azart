@@ -15,7 +15,13 @@ import {
   vocabularyKeyFor,
 } from '@/data/vocabulary/vocabulary.ts';
 
-export function useVocabulary() {
+export function useVocabulary({
+  enabled = true,
+  onChanged,
+}: {
+  enabled?: boolean;
+  onChanged?: () => void;
+} = {}) {
   const [entries, setEntries] = useState<WorkAttribute[]>([]);
   const [vocabularyLoading, setVocabularyLoading] = useState(false);
   const [vocabularyError, setVocabularyError] = useState<string | null>(null);
@@ -36,8 +42,8 @@ export function useVocabulary() {
   }, [demo]);
 
   useEffect(() => {
-    void reload();
-  }, [reload]);
+    if (enabled) void reload();
+  }, [enabled, reload]);
 
   async function addEntry(
     kind: WorkAttributeKind,
@@ -91,6 +97,9 @@ export function useVocabulary() {
       return false;
     }
     await reload();
+    // Deletion stripped the key from works: reload them so the admin list
+    // and the work form do not keep the deleted key.
+    onChanged?.();
     return true;
   }
 

@@ -229,7 +229,7 @@ nav button.active {
 .langSwitch button {
   border: none;
   background: none;
-  padding: 7px 14px;
+  padding: 7px 12px;
   border-radius: 999px;
   font-size: 14px;
   color: var(--muted-2);
@@ -958,6 +958,7 @@ nav button.active {
   color: var(--white);
   text-decoration: none;
   flex: none;
+  white-space: nowrap;
 }
 .orderIconBtn:hover {
   background: var(--white-alpha-012);
@@ -1045,7 +1046,7 @@ nav button.active {
 .footerLinks .writeAnnaBtn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   color: var(--ink);
   text-decoration: none;
   font-weight: 500;
@@ -1178,31 +1179,54 @@ nav button.active {
   margin: 0;
   text-align: left;
 }
-/* Title row: title on the left, search on the right, vertically centered. */
+/* Title row: title on the left, search on the right. The search aligns to
+   the title's bottom edge (flex-end), not its middle — with a tall title,
+   a centered search floated mid-title. */
 .catHeadTitleRow {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-end;
   gap: 24px;
   flex-wrap: wrap;
 }
-/* Count (left) and filter buttons (right) share one row, vertically
-   centered, so the filter buttons sit on the count's line, not the title's. */
+/* Count (left) and filter buttons (right) share one row. The row never
+   wraps: the filters block takes the remaining width and wraps internally,
+   so the first filter row stays on the count's line instead of dropping
+   below it with a gap. Baseline alignment puts the count text on the same
+   text line as the first row of pills: with flex-start the box tops lined
+   up, but the pill text (7px padding + border) sat ~8px below the count. */
 .catHeadRow {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: nowrap;
+}
+/* The count keeps its size: with nowrap it must not shrink and wrap. */
+.catHeadRow .catSub {
+  flex: none;
 }
 /* Gallery filters: button groups on the right of the count row,
-   groups separated by a divider — not a separate block, so the header stays compact. */
+   groups separated by a divider — not a separate block, so the header stays compact.
+   Two rows: Availability + Size, then Style + Tags. .catFiltersBreak is a
+   full-width flex item that forces the second row, so no divider ever
+   dangles at the end of a row. Row gap is tighter than the column gap to
+   keep the block compact. The block takes the remaining width of the count
+   row (flex: 1) and wraps internally — it never drops below the count. */
 .catFilters {
   display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
   align-items: center;
-  gap: 20px;
+  gap: 10px 16px;
   flex-wrap: wrap;
   justify-content: flex-end;
+}
+/* Flex break: zero-height, full-width, forces the next filter group
+   onto a new row. */
+.catFiltersBreak {
+  flex-basis: 100%;
+  height: 0;
 }
 /* One size for the whole header control zone: count, filter labels, buttons
    and search are all 14px. Hierarchy comes from weight and color, not size:

@@ -18,6 +18,8 @@ test('EMPTY_FORM: blank form', () => {
     depth_cm: '',
     is_category_main: false,
     is_on_main_page: false,
+    style_key: '',
+    tag_keys: [],
   });
 });
 
@@ -36,6 +38,8 @@ const WORK: Work = {
   depth_cm: undefined,
   is_category_main: true,
   is_on_main_page: false,
+  style_key: 'fluid-art',
+  tag_keys: ['flowers', 'sea'],
 };
 
 test('workToForm: numbers become strings; null/undefined become empty strings', () => {
@@ -53,6 +57,8 @@ test('workToForm: numbers become strings; null/undefined become empty strings', 
     depth_cm: '',
     is_category_main: true,
     is_on_main_page: false,
+    style_key: 'fluid-art',
+    tag_keys: ['flowers', 'sea'],
   });
 });
 

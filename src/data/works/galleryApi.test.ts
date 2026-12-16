@@ -245,6 +245,8 @@ const FORM: WorkForm = {
   depth_cm: '',
   is_category_main: false,
   is_on_main_page: false,
+  style_key: '',
+  tag_keys: [],
 };
 const URL = 'https://fake/paintings/full_1.jpg';
 

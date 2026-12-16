@@ -167,6 +167,8 @@ export function makeFake() {
           depth_cm: args.p_depth_cm,
           is_category_main: args.p_is_category_main,
           is_on_main_page: args.p_is_on_main_page,
+          style_key: args.p_style_key,
+          tag_keys: args.p_tag_keys,
         });
         db.work_images = db.work_images.filter((r) => String(r.work_id) !== id);
         (args.p_images as Array<{ image_url: string; thumb_url: string }>).forEach((im, i) =>
@@ -178,6 +180,16 @@ export function makeFake() {
             sort_order: i,
           }),
         );
+        return { error: null };
+      }
+      if (fn === 'strip_work_attribute') {
+        const kind = String(args.p_kind);
+        const key = String(args.p_key);
+        for (const row of db.gallery) {
+          if (kind === 'style' && row.style_key === key) row.style_key = null;
+          if (kind === 'tag' && Array.isArray(row.tag_keys))
+            row.tag_keys = (row.tag_keys as unknown[]).filter((k) => String(k) !== key);
+        }
         return { error: null };
       }
       if (fn === 'reorder_works') {
@@ -248,5 +260,7 @@ export const FORM: WorkForm = {
   depth_cm: '',
   is_category_main: false,
   is_on_main_page: false,
+  style_key: 'abstract',
+  tag_keys: ['flowers'],
 };
 export const URL = 'https://fake/paintings/full_1.jpg';

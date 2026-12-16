@@ -33,6 +33,8 @@ export interface Work {
   sort_order?: number;
   is_category_main?: boolean; // represents its category on the homepage category list
   is_on_main_page?: boolean; // the main work on the homepage
+  style_key?: string | null; // one style from the vocabulary (work_attributes, kind 'style')
+  tag_keys?: string[]; // tags from the vocabulary (work_attributes, kind 'tag')
   created_at?: string;
 }
 
@@ -52,6 +54,8 @@ export interface WorkForm {
   depth_cm: string;
   is_category_main: boolean;
   is_on_main_page: boolean;
+  style_key: string; // '' = no style
+  tag_keys: string[]; // selected tag keys, in pick order
 }
 
 export interface OrderFormState {

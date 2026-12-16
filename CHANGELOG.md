@@ -2,6 +2,25 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.6.2 — Gallery filters by style and tags
+
+- Category pages: new style filter (one style) and tag filter (several tags,
+  a work must have all of them); works without a style appear only with
+  the "All" style filter.
+- The name search also matches style and tag labels in both languages, so a
+  visitor can find works by tag ("sea", "море") as well as by title.
+- Filter groups show only active vocabulary entries; the vocabulary is
+  loaded on public gallery pages (read-only).
+
+## 13.6.1 — Style and tags picker in the work form
+
+- Work form: a style dropdown (one style) and tag chips (several tags) from the
+  vocabulary; saving stores style_key / tag_keys on the work.
+- Deleting a vocabulary entry first strips its key from every work
+  (strip_work_attribute), so no work keeps a reference to a deleted entry.
+- The vocabulary is loaded once in App when the admin area opens and shared by
+  the Settings tab and the work form.
+
 ## 13.6.0 — Tags and styles vocabulary (admin dictionary)
 
 - New `work_attributes` table: the editable dictionary of styles and tags

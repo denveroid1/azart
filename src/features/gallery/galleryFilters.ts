@@ -1,7 +1,8 @@
-// Gallery filters for category pages (13.1).
+// Gallery filters for category pages (13.1, extended in 13.6.2 with style/tags).
 // Pure functions, so they are unit-tested without rendering.
-// A work matches when it passes the status filter, the size filter and the
-// name search at the same time. Empty/whitespace search matches everything.
+// A work matches when it passes the status filter, the size filter, the
+// style filter, the tags filter and the name search at the same time.
+// Empty/whitespace search matches everything.
 import type { Work } from '@/shared/core/types.ts';
 import { SIZE_THRESHOLDS } from '@/shared/core/config.ts';
 
@@ -12,7 +13,16 @@ export type GalleryFilters = {
   status: StatusFilter;
   size: SizeFilter;
   query: string;
+  /** 'all' or one style key. A work without a style matches only 'all'. */
+  style: string;
+  /** Selected tag keys: a work must have ANY of them (OR). Empty = no tag filter. */
+  tags: string[];
 };
+
+// Vocabulary labels for the name search, keyed by `style:<key>` / `tag:<key>`
+// (a style and a tag may share the same key with different labels).
+// Values are [label_ru, label_en]. Built by GalleryPage from the entries.
+export type VocabularyLabels = Map<string, string[]>;
 
 // Size is the work's largest side in cm: the max of width_cm, height_cm and
 // depth_cm. A work with no dimensions at all has no size bucket.
@@ -36,14 +46,36 @@ export function sizeBucket(work: Work): SizeFilter | null {
 
 // The search covers both names (title_ru and title_en) regardless of the
 // site language: a visitor on the English site can still find a work by its
-// Russian name, and vice versa.
-export function matchesName(work: Work, query: string): boolean {
+// Russian name, and vice versa. It also covers the labels of the work's
+// style and tags, so a visitor can find works by tag ("sea", "море").
+// The vocabulary keys themselves are NOT searchable: labels are what
+// visitors see, keys are internal.
+export function matchesName(
+  work: Work,
+  query: string,
+  labels: VocabularyLabels = new Map(),
+): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
-  return [work.title_ru, work.title_en].some((name) => (name ?? '').toLowerCase().includes(q));
+  // title_en is optional, so terms may hold undefined; the check below
+  // treats it as an empty string.
+  const terms: Array<string | undefined> = [work.title_ru, work.title_en];
+  if (work.style_key) {
+    const styleLabels = labels.get(`style:${work.style_key}`);
+    if (styleLabels) terms.push(...styleLabels);
+  }
+  for (const key of work.tag_keys ?? []) {
+    const tagLabels = labels.get(`tag:${key}`);
+    if (tagLabels) terms.push(...tagLabels);
+  }
+  return terms.some((term) => (term ?? '').toLowerCase().includes(q));
 }
 
-export function filterWorks(works: Work[], filters: GalleryFilters): Work[] {
+export function filterWorks(
+  works: Work[],
+  filters: GalleryFilters,
+  labels: VocabularyLabels = new Map(),
+): Work[] {
   return works.filter((w) => {
     if (filters.status !== 'all' && w.status !== filters.status) return false;
     if (filters.size !== 'all') {
@@ -52,6 +84,17 @@ export function filterWorks(works: Work[], filters: GalleryFilters): Work[] {
       // the card marks it as "size not specified".
       if (bucket !== null && bucket !== filters.size) return false;
     }
-    return matchesName(w, filters.query);
+    // Style: exact key. A work without a style is not "any style":
+    // it appears only with the 'all' style filter.
+    if (filters.style !== 'all' && w.style_key !== filters.style) return false;
+    // Tags: the work must have ANY selected tag (OR, not AND): picking
+    // "sea" and "flowers" shows works with sea, works with flowers, and
+    // works with both. A visitor narrows by adding style/size/status,
+    // not by stacking tags.
+    if (filters.tags.length > 0) {
+      const keys = w.tag_keys ?? [];
+      if (!filters.tags.some((t) => keys.includes(t))) return false;
+    }
+    return matchesName(w, filters.query, labels);
   });
 }

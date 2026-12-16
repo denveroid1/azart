@@ -1,9 +1,13 @@
 // Category page: work grid or empty state.
 // Extracted from App.tsx (12.8).
-// Filters (13.1): status + size + name search live here, not in App.
+// Filters (13.1, extended 13.6.2): status + size + style + tags + name
+// search live here, not in App.
 // The header has two rows: the title row (title on the left, search on the
 // right) and the count row (works count on the left, filter buttons on the
-// right). The count shows the filtered count when any filter is active
+// right). The filters sit in two rows inside the count row: Availability +
+// Size, then Style + Tags; a flex break forces the second row so no divider
+// dangles at a row end. The count shows the filtered count when any filter
+// is active
 // ("3 of 15 works") and the category total otherwise. On mobile the order is
 // title -> rule -> count -> search -> filters (see global.css).
 // There is no reset link in the header: each filter group has its own "All"
@@ -12,8 +16,10 @@
 // search and the filters row are hidden entirely.
 import { useEffect, useMemo, useState } from 'react';
 import { CATS, catName, workTitle, workDesc, T } from '@/shared/i18n/i18n.ts';
+import { gallery } from '@/data/supabase/supabaseClient.ts';
+import { loadVocabulary } from '@/data/vocabulary/vocabulary.ts';
 import { sortedByOrder } from '@/data/works/sort.ts';
-import type { Lang, PageId, Work } from '@/shared/core/types.ts';
+import type { Lang, PageId, Work, WorkAttribute } from '@/shared/core/types.ts';
 import LoadImg from '@/shared/ui/LoadImg.tsx';
 import { IcoPalette } from '@/shared/ui/icons.tsx';
 import {
@@ -22,6 +28,7 @@ import {
   type GalleryFilters,
   type SizeFilter,
   type StatusFilter,
+  type VocabularyLabels,
 } from '@/features/gallery/galleryFilters.ts';
 
 type GalleryPageProps = {
@@ -44,20 +51,75 @@ export default function GalleryPage({
   const [status, setStatus] = useState<StatusFilter>('all');
   const [size, setSize] = useState<SizeFilter>('all');
   const [query, setQuery] = useState('');
+  const [style, setStyle] = useState('all');
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [entries, setEntries] = useState<WorkAttribute[]>([]);
+  // Vocabulary for the filter groups and the label search: public read,
+  // loaded once per page mount (the admin Settings tab has its own copy).
+  // In DEMO mode (Supabase not configured) there is no vocabulary and the
+  // style/tags groups stay hidden.
+  useEffect(() => {
+    if (!gallery) return;
+    let alive = true;
+    void loadVocabulary(gallery).then((res) => {
+      if (alive && !res.error) setEntries(res.entries);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
   // Switching category resets the filters and the search — a stale "sold"
   // from paintings must not greet the visitor on the stones page.
   useEffect(() => {
     setStatus('all');
     setSize('all');
     setQuery('');
+    setStyle('all');
+    setSelectedTags([]);
   }, [page]);
-  const filters: GalleryFilters = useMemo(() => ({ status, size, query }), [status, size, query]);
-  const visible = useMemo(() => filterWorks(filtered, filters), [filtered, filters]);
-  const hasActiveFilters = status !== 'all' || size !== 'all' || query.trim() !== '';
+  const filters: GalleryFilters = useMemo(
+    () => ({ status, size, query, style, tags: selectedTags }),
+    [status, size, query, style, selectedTags],
+  );
+  // Labels for the search, keyed `style:<key>` / `tag:<key>`: all entries,
+  // not just active ones, because a work may keep an inactive tag
+  // (the picker preserves it on save) and it must stay searchable.
+  const vocabularyLabels: VocabularyLabels = useMemo(() => {
+    const map: VocabularyLabels = new Map();
+    for (const e of entries) map.set(`${e.kind}:${e.key}`, [e.label_ru, e.label_en]);
+    return map;
+  }, [entries]);
+  const visible = useMemo(
+    () => filterWorks(filtered, filters, vocabularyLabels),
+    [filtered, filters, vocabularyLabels],
+  );
+  // Filter groups show only active entries; inactive ones stay assigned
+  // to works but cannot be picked as a filter.
+  const activeStyles = useMemo(
+    () => entries.filter((e) => e.kind === 'style' && e.is_active !== false),
+    [entries],
+  );
+  const activeTags = useMemo(
+    () => entries.filter((e) => e.kind === 'tag' && e.is_active !== false),
+    [entries],
+  );
+  const entryLabel = (e: WorkAttribute) => (lang === 'ru' ? e.label_ru : e.label_en);
+  const toggleTag = (key: string) =>
+    setSelectedTags((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
+    );
+  const hasActiveFilters =
+    status !== 'all' ||
+    size !== 'all' ||
+    query.trim() !== '' ||
+    style !== 'all' ||
+    selectedTags.length > 0;
   const resetFilters = () => {
     setStatus('all');
     setSize('all');
     setQuery('');
+    setStyle('all');
+    setSelectedTags([]);
   };
   const statusButtons: Array<{ value: StatusFilter; label: string }> = [
     { value: 'all', label: t.all },
@@ -140,6 +202,54 @@ export default function GalleryPage({
                     </button>
                   ))}
                 </div>
+                {(activeStyles.length > 0 || activeTags.length > 0) && (
+                  <div className="catFiltersBreak" aria-hidden="true"></div>
+                )}
+                {activeStyles.length > 0 && (
+                  <>
+                    <div className="catFilterGroup" role="group" aria-label={t.styleLabel}>
+                      <span className="catFilterLabel">{t.styleLabel}</span>
+                      <button
+                        type="button"
+                        className={`catFilterBtn${style === 'all' ? ' active' : ''}`}
+                        aria-pressed={style === 'all'}
+                        onClick={() => setStyle('all')}
+                      >
+                        {t.all}
+                      </button>
+                      {activeStyles.map((e) => (
+                        <button
+                          key={e.key}
+                          type="button"
+                          className={`catFilterBtn${style === e.key ? ' active' : ''}`}
+                          aria-pressed={style === e.key}
+                          onClick={() => setStyle(e.key)}
+                        >
+                          {entryLabel(e)}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {activeTags.length > 0 && (
+                  <>
+                    <span className="catFilterDivider" aria-hidden="true"></span>
+                    <div className="catFilterGroup" role="group" aria-label={t.tagsLabel}>
+                      <span className="catFilterLabel">{t.tagsLabel}</span>
+                      {activeTags.map((e) => (
+                        <button
+                          key={e.key}
+                          type="button"
+                          className={`catFilterBtn${selectedTags.includes(e.key) ? ' active' : ''}`}
+                          aria-pressed={selectedTags.includes(e.key)}
+                          onClick={() => toggleTag(e.key)}
+                        >
+                          {entryLabel(e)}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           )}

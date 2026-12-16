@@ -3,12 +3,14 @@ import Modal from '@/shared/ui/Modal.tsx';
 import { CATS, catName, workTitle } from '@/shared/i18n/i18n.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import type { Lang, Work, WorkForm, WorkImage } from '@/shared/core/types.ts';
+import type { VocabularyState } from '@/data/vocabulary/useVocabulary.ts';
 import '../AdminPanel.css';
 import { useDescribeArtwork } from '@/features/admin/works/useDescribeArtwork.ts';
 import { useObjectUrls } from '@/features/admin/works/useObjectUrls.ts';
 import PreviewColumn from '@/features/admin/works/workForm/PreviewColumn.tsx';
 import PublishSection from '@/features/admin/works/workForm/PublishSection.tsx';
 import PhotosSection from '@/features/admin/works/workForm/PhotosSection.tsx';
+import AttributesSection from '@/features/admin/works/workForm/AttributesSection.tsx';
 import { applyDescription, workPhotoSourceUrl } from '@/features/admin/works/describeArtwork.ts';
 
 // WorkFormModal: ONLY the add/edit form. No backend calls (the AI description request is in
@@ -32,6 +34,7 @@ export interface WorkFormModalProps {
   onRemoveKept: (id: string) => void;
   uploading: boolean;
   msg: string;
+  vocabulary: Pick<VocabularyState, 'entries' | 'vocabularyLoading' | 'vocabularyError'>;
   onSubmit: (e: React.FormEvent) => void;
   onClose: () => void;
 }
@@ -50,6 +53,7 @@ export default function WorkFormModal(props: WorkFormModalProps) {
     onRemoveKept,
     uploading,
     msg,
+    vocabulary,
     onSubmit,
     onClose,
   } = props;
@@ -134,6 +138,15 @@ export default function WorkFormModal(props: WorkFormModalProps) {
               </label>
             </div>
           </section>
+          <AttributesSection
+            t={t}
+            lang={lang}
+            form={form}
+            setForm={setForm}
+            entries={vocabulary.entries}
+            vocabularyLoading={vocabulary.vocabularyLoading}
+            vocabularyError={vocabulary.vocabularyError}
+          />
           <section className="workFormSection">
             <h3 className="workFormSectionTitle">{t.sectionDesc}</h3>
             <div className="formRow2">
