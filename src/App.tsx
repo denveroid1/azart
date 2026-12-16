@@ -6,11 +6,12 @@
 // plus two page-level concerns: <html lang>/document.title (pageTitle.ts) and the lazy
 // admin area (AdminPanel + WorkFormModal are separate chunks, see the lazy() calls below).
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import type { Lang, PageId } from '@/shared/core/types.ts';
+import type { Lang, PageId, WorkAttribute } from '@/shared/core/types.ts';
 import { safeGetItem, safeSetItem } from '@/shared/lib/localStorage.ts';
 import { LANG_STORAGE_KEY, LATEST_WORKS_COUNT } from '@/shared/core/config.ts';
 import { T, CATS } from '@/shared/i18n/i18n.ts';
-import { isSupabaseConfigured } from '@/data/supabase/supabaseClient.ts';
+import { gallery, isSupabaseConfigured } from '@/data/supabase/supabaseClient.ts';
+import { loadVocabulary } from '@/data/vocabulary/vocabulary.ts';
 import { youtubeEmbedUrl } from '@/shared/lib/youtube.ts';
 import { sortedByOrder } from '@/data/works/sort.ts';
 import WorkDetailModal from '@/features/gallery/WorkDetailModal.tsx';
@@ -45,6 +46,18 @@ export default function App() {
   });
   const t = T[lang];
   const [menuOpen, setMenuOpen] = useState(false);
+  const [publicVocabulary, setPublicVocabulary] = useState<WorkAttribute[]>([]);
+  // One public vocabulary read is shared by the gallery filters and work detail card.
+  useEffect(() => {
+    if (!gallery) return;
+    let alive = true;
+    void loadVocabulary(gallery).then((res) => {
+      if (alive && !res.error) setPublicVocabulary(res.entries);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
   // A style/tag chip clicked in the work detail card: the GalleryPage
   // applies it (see its filterRequest effect). The nonce re-applies the
   // same chip twice, so clicking it also resets the other filters.
@@ -206,6 +219,7 @@ export default function App() {
             onOpenWork={deep.openWork}
             filterRequest={galleryFilterRequest}
             onFilterRequestApplied={clearGalleryFilterRequest}
+            entries={publicVocabulary}
           />
         )}
         {deep.page === 'about' && (
@@ -250,6 +264,7 @@ export default function App() {
           }}
           onSelectWork={(w) => deep.openWork(w, { replace: true })}
           onApplyFilter={applyGalleryFilter}
+          entries={publicVocabulary}
         />
         {adminLoaded && (
           <ChunkErrorBoundary message={t.adminLoadFailed}>
