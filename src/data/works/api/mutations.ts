@@ -6,16 +6,11 @@ import { parseDimension } from '@/data/works/form.ts';
 import type { GalleryClient } from '@/data/works/api/client.ts';
 import { removePaintingFiles } from '@/data/works/api/files.ts';
 
-// Ordering within a category: a new work gets max + SORT_ORDER_STEP.
-// Editing within the same category preserves sort_order;
-// changing category assigns max + 10 in the new category (the old category is not reordered).
-export function computeSortOrder(works: Work[], form: WorkForm, editing: Work | null): number {
-  const maxIn = (cat: string) =>
-    works.filter((w) => w.category === cat).reduce((m, w) => Math.max(m, w.sort_order || 0), 0) ||
-    0;
-  const categoryChanged = editing && editing.category !== form.category;
-  if (categoryChanged) return maxIn(form.category) + SORT_ORDER_STEP;
-  return editing?.sort_order ?? maxIn(form.category) + SORT_ORDER_STEP;
+// One global order is shared by the catalog and category pages. New works are appended.
+// Editing a work or changing its category preserves its position in that global order.
+export function computeSortOrder(works: Work[], _form: WorkForm, editing: Work | null): number {
+  const maxOrder = works.reduce((m, w) => Math.max(m, w.sort_order || 0), 0);
+  return editing?.sort_order ?? maxOrder + SORT_ORDER_STEP;
 }
 
 export type SaveWorkInput = {
