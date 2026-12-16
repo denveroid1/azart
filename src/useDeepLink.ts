@@ -36,7 +36,9 @@ export function useDeepLink({
   const publicWorks = useMemo(() => works.filter((w) => w.status !== 'hidden'), [works]);
 
   const openedFromAppRef = useRef(false);
+  const openedFromCatalogRef = useRef(false);
   function openWork(w: Work, opts?: { replace?: boolean }) {
+    if (!opts?.replace) openedFromCatalogRef.current = route.page === 'catalog';
     setSelected(w);
     if (opts?.replace) navigate(workPath(w, works), { replace: true });
     else {
@@ -101,6 +103,7 @@ export function useDeepLink({
       // the close button does not call history.back() a second time.
       setSelected(null);
       openedFromAppRef.current = false;
+      openedFromCatalogRef.current = false;
     }
   }, [works, route.work, route.page]);
   /* eslint-enable react-hooks/exhaustive-deps */
@@ -115,7 +118,11 @@ export function useDeepLink({
   // Always use sortedByOrder: publicWorks comes from the database unsorted,
   // so aboutWork could pick an arbitrary publicWorks[0] (while heroWork was sorted).
   const selectedCatWorks = selected
-    ? sortedByOrder(publicWorks.filter((w) => w.category === selected.category))
+    ? sortedByOrder(
+        openedFromCatalogRef.current
+          ? publicWorks
+          : publicWorks.filter((w) => w.category === selected.category),
+      )
     : [];
   const selectedIdx = selected
     ? selectedCatWorks.findIndex((w) => String(w.id) === String(selected.id))
