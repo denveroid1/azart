@@ -185,21 +185,34 @@ export default function OrderPage({
                   {selectedWork ? (
                     <div className="orderSelectedWork">
                       {selectedWork.thumb_url || selectedWork.image_url ? (
-                        <img src={selectedWork.thumb_url || selectedWork.image_url} alt={workTitle(selectedWork, lang)} />
+                        <img
+                          src={selectedWork.thumb_url || selectedWork.image_url}
+                          alt={workTitle(selectedWork, lang)}
+                        />
                       ) : (
                         <div className="orderWorkPlaceholder">✦</div>
                       )}
                       <div className="orderSelectedWorkInfo">
                         <strong>{workTitle(selectedWork, lang)}</strong>
                         <span>{selectedWork.status === 'sold' ? t.sold : t.available}</span>
-                        <span className="orderSelectedWorkPrice">{selectedWork.price?.trim() || t.priceRequest}</span>
+                        <span className="orderSelectedWorkPrice">
+                          {selectedWork.price?.trim() || t.priceRequest}
+                        </span>
                       </div>
-                      <button type="button" className="orderChangeWork" onClick={() => setPickerOpen(true)}>
+                      <button
+                        type="button"
+                        className="orderChangeWork"
+                        onClick={() => setPickerOpen(true)}
+                      >
                         {t.changeWork}
                       </button>
                     </div>
                   ) : (
-                    <button type="button" className="orderChooseWork" onClick={() => setPickerOpen(true)}>
+                    <button
+                      type="button"
+                      className="orderChooseWork"
+                      onClick={() => setPickerOpen(true)}
+                    >
                       {t.chooseWork}
                     </button>
                   )}
@@ -209,16 +222,32 @@ export default function OrderPage({
                 <div className="orderCustomHint">{t.customOrderHint}</div>
               )}
               {pickerOpen && (
-                <div className="orderPickerBackdrop" role="presentation" onMouseDown={(e) => {
-                  if (e.target === e.currentTarget) setPickerOpen(false);
-                }}>
-                  <section className="orderPicker" role="dialog" aria-modal="true" aria-label={t.chooseWork}>
+                <div
+                  className="orderPickerBackdrop"
+                  role="presentation"
+                  onMouseDown={(e) => {
+                    if (e.target === e.currentTarget) setPickerOpen(false);
+                  }}
+                >
+                  <section
+                    className="orderPicker"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={t.chooseWork}
+                  >
                     <div className="orderPickerHead">
                       <div>
                         <span>{t.workInterest}</span>
                         <h3>{t.chooseWork}</h3>
                       </div>
-                      <button type="button" className="orderPickerClose" aria-label={t.closeWindow} onClick={() => setPickerOpen(false)}>×</button>
+                      <button
+                        type="button"
+                        className="orderPickerClose"
+                        aria-label={t.closeWindow}
+                        onClick={() => setPickerOpen(false)}
+                      >
+                        ×
+                      </button>
                     </div>
                     <input
                       className="orderPickerSearch"
@@ -228,9 +257,20 @@ export default function OrderPage({
                       placeholder={t.searchPlaceholder}
                     />
                     <div className="orderPickerCategories">
-                      <button type="button" className={workCategory === 'all' ? 'active' : ''} onClick={() => setWorkCategory('all')}>{t.all}</button>
+                      <button
+                        type="button"
+                        className={workCategory === 'all' ? 'active' : ''}
+                        onClick={() => setWorkCategory('all')}
+                      >
+                        {t.all}
+                      </button>
                       {CATS.map((category) => (
-                        <button key={category.id} type="button" className={workCategory === category.id ? 'active' : ''} onClick={() => setWorkCategory(category.id)}>
+                        <button
+                          key={category.id}
+                          type="button"
+                          className={workCategory === category.id ? 'active' : ''}
+                          onClick={() => setWorkCategory(category.id)}
+                        >
                           {lang === 'ru' ? category.ru : category.en}
                         </button>
                       ))}
@@ -242,7 +282,11 @@ export default function OrderPage({
                           type="button"
                           className={`orderPickerCard ${String(work.id) === String(order.workId) ? 'selected' : ''}`}
                           onClick={() => {
-                            setOrder({ ...order, workId: String(work.id), work: workTitle(work, lang) });
+                            setOrder({
+                              ...order,
+                              workId: String(work.id),
+                              work: workTitle(work, lang),
+                            });
                             setPickerOpen(false);
                           }}
                         >
@@ -258,7 +302,9 @@ export default function OrderPage({
                           </span>
                         </button>
                       ))}
-                      {visibleWorks.length === 0 && <p className="orderPickerEmpty">{t.noWorksForFilters}</p>}
+                      {visibleWorks.length === 0 && (
+                        <p className="orderPickerEmpty">{t.noWorksForFilters}</p>
+                      )}
                     </div>
                   </section>
                 </div>
