@@ -2,9 +2,9 @@
 // The "Generate title and description" button in the work form (WorkFormModal):
 // the frontend sends a resized photo here (base64 JPEG), the function asks Gemini
 // and returns a draft title and description in RU/EN, plus the style and tags
-// the model picked from the vocabulary (work_attributes). The prompt forces the model
-// to describe only what is actually visible in the image - no invented objects.
-// the model picked from the vocabulary (work_attributes). Nothing is saved —
+// the model picks style and tags from the work_attributes vocabulary. The prompt
+// forces the model to describe only what is actually visible — no invented objects.
+// Nothing is saved —
 // the frontend only inserts the values into the fields.
 // SECURITY: the function accepts admins only (admins table).
 // Without this check, any visitor with the public anon key from the bundle could send
