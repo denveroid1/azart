@@ -1104,8 +1104,87 @@
   .adminSectionTabs {
     margin-left: -16px;
     margin-right: -16px;
-    padding-left: 16px;
-    padding-right: 16px;
+    padding: 14px 16px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  /* Mobile: folder tabs -> one-row segmented control, so the tabs
+     never stack into a column and the active tab is a small pill. */
+  .adminSectionTabsGroup {
+    display: grid;
+    /* minmax(0, ...) is the fix: without it a grid item's default
+       min-width: auto lets the "Works 21" button (label + badge)
+       grow past its column and shove "Settings" off the right edge. */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    flex-wrap: nowrap;
+    padding: 6px;
+    border-radius: 999px;
+    background: var(--white-alpha-012);
+  }
+  .adminSectionTabsGroup button {
+    /* Fixed height: the pill never changes height when the badge
+       appears/disappears, so the tab row stops jumping vertically. */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    min-width: 0;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .adminSectionTabsGroup button.active {
+    background: var(--white);
+    color: var(--navy);
+  }
+  .adminSectionTabsGroup .adminTabIcon {
+    display: none;
+  }
+  /* On mobile the total count duplicates the "All (21)" filter below,
+     and its badge is what made the Works button overflow its column.
+     The unread-orders badge stays: it carries information. */
+  .adminSectionTabsGroup .adminTabBadge:not(.adminTabBadgeUnread) {
+    display: none;
+  }
+  .adminSectionTabsGroup .adminTabBadgeUnread {
+    min-width: 20px;
+    padding: 1px 6px;
+    font-size: 11px;
+  }
+  .adminSectionTabs .adminAddBtn {
+    margin-bottom: 0;
+    width: 100%;
+    justify-content: center;
+    flex: none;
+    height: 48px;
+  }
+  /* The action button exists on Works/Orders but not on Settings, so
+     without a reserved height the whole tab bar — and everything
+     below it — jumps on every tab switch. Reserve the row. */
+  .adminSectionTabs {
+    min-height: 112px;
+  }
+  /* Header: "Управление" is one long unbreakable word in a 1fr column,
+     so it overflowed its cell onto the version label. On mobile the
+     version gets its own line under the title instead of a middle
+     column it has to fight for. */
+  .adminHeadRow {
+    grid-template-columns: 1fr auto;
+    row-gap: 2px;
+  }
+  .adminHeadRow h2 {
+    min-width: 0;
+    font-size: 26px;
+    line-height: 1.1;
+  }
+  .adminVersion {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
   }
   .workForm .formRow2 {
     grid-template-columns: 1fr;
