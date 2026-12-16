@@ -1,10 +1,10 @@
 # AZart CI: the same checks developers run locally.
-# Runs on every push to main and ai-dev and on every pull request.
+# Runs on pushes to main and on every pull request (including ai-dev).
 name: CI
 
 on:
   push:
-    branches: [main, ai-dev]
+    branches: [main]
   pull_request:
 
 # Read-only: CI does not push or publish anything.
