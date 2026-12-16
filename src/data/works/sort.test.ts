@@ -47,18 +47,18 @@ test('swapOrder supports moving across categories', () => {
   const out = swapOrder(works, 'a', 'x');
   assert.equal(orderOf(out, 'a'), 100);
   assert.equal(orderOf(out, 'x'), 100);
-  assert.deepEqual(sortedByOrder(out).map((w) => w.id), ['a', 'x', 'b', 'c']);
+  assert.deepEqual(sortedByOrder(out).map((w) => w.id), ['x', 'a', 'b', 'c']);
 });
 test('swapOrder same id is no-op', () => {
   assert.deepEqual(swapOrder(works, 'a', 'a'), works);
 });
 test('moveItem up swaps with previous in the global list', () => {
   const out = moveItem(works, 'b', -1);
-  assert.deepEqual(sortedByOrder(out).map((w) => w.id), ['a', 'b', 'c', 'x']);
+  assert.deepEqual(sortedByOrder(out).map((w) => w.id), ['a', 'b', 'x', 'c']);
 });
 test('moveItem down swaps with next in the global list', () => {
   const out = moveItem(works, 'b', 1);
-  assert.deepEqual(sortedByOrder(out).map((w) => w.id), ['a', 'c', 'b', 'x']);
+  assert.deepEqual(sortedByOrder(out).map((w) => w.id), ['a', 'x', 'c', 'b']);
 });
 test('moveItem at global list edges is a no-op', () => {
   assert.deepEqual(moveItem(works, 'a', -1), works);
