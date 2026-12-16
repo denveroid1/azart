@@ -1,8 +1,8 @@
 // Order page: form + direct contact. Extracted from App.tsx (12.8).
 // Form state and submission live in useOrderForm; this component receives
 // only values, setters, and callbacks.
-import type { Dispatch, SetStateAction } from 'react';
-import { T, workTitle } from '@/shared/i18n/i18n.ts';
+import { useMemo, useState, type Dispatch, type SetStateAction } from 'react';
+import { CATS, T, workTitle } from '@/shared/i18n/i18n.ts';
 import type { Lang, OrderFormState, Work } from '@/shared/core/types.ts';
 import { TURNSTILE_SITE_KEY } from '@/features/orders/turnstile.ts';
 import type { OrderStatus } from '@/features/orders/useOrderForm.ts';
@@ -47,6 +47,22 @@ export default function OrderPage({
   copyEmail,
   copiedEmail,
 }: OrderPageProps) {
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [workSearch, setWorkSearch] = useState('');
+  const [workCategory, setWorkCategory] = useState('all');
+  const selectedWork = publicWorks.find((w) => String(w.id) === String(order.workId));
+  const visibleWorks = useMemo(() => {
+    const query = workSearch.trim().toLocaleLowerCase();
+    return publicWorks.filter((work) => {
+      const matchesCategory = workCategory === 'all' || work.category === workCategory;
+      const matchesSearch =
+        !query ||
+        workTitle(work, lang).toLocaleLowerCase().includes(query) ||
+        (workTitle(work, lang === 'ru' ? 'en' : 'ru') || '').toLocaleLowerCase().includes(query);
+      return matchesCategory && matchesSearch;
+    });
+  }, [publicWorks, workCategory, workSearch, lang]);
+
   return (
     <>
       {orderSent && (
@@ -163,20 +179,86 @@ export default function OrderPage({
                   />
                 </label>
               </div>
-              <label>
-                {t.workInterest}
-                <select
-                  value={order.workId}
-                  onChange={(e) => setOrder({ ...order, workId: e.target.value })}
-                >
-                  <option value="custom">{t.custom}</option>
-                  {publicWorks.map((w) => (
-                    <option key={w.id} value={w.id}>
-                      {workTitle(w, lang)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {order.workId !== 'custom' && (
+                <div className="orderWorkChoice">
+                  <div className="orderWorkChoiceLabel">{t.workInterest}</div>
+                  {selectedWork ? (
+                    <div className="orderSelectedWork">
+                      {selectedWork.thumb_url || selectedWork.image_url ? (
+                        <img src={selectedWork.thumb_url || selectedWork.image_url} alt={workTitle(selectedWork, lang)} />
+                      ) : (
+                        <div className="orderWorkPlaceholder">✦</div>
+                      )}
+                      <div className="orderSelectedWorkInfo">
+                        <strong>{workTitle(selectedWork, lang)}</strong>
+                        <span>{selectedWork.status === 'sold' ? t.sold : t.available}</span>
+                      </div>
+                      <button type="button" className="orderChangeWork" onClick={() => setPickerOpen(true)}>
+                        {t.changeWork}
+                      </button>
+                    </div>
+                  ) : (
+                    <button type="button" className="orderChooseWork" onClick={() => setPickerOpen(true)}>
+                      {t.chooseWork}
+                    </button>
+                  )}
+                </div>
+              )}
+              {order.workId === 'custom' && (
+                <div className="orderCustomHint">{t.customOrderHint}</div>
+              )}
+              {pickerOpen && (
+                <div className="orderPickerBackdrop" role="presentation" onMouseDown={(e) => {
+                  if (e.target === e.currentTarget) setPickerOpen(false);
+                }}>
+                  <section className="orderPicker" role="dialog" aria-modal="true" aria-label={t.chooseWork}>
+                    <div className="orderPickerHead">
+                      <div>
+                        <span>{t.workInterest}</span>
+                        <h3>{t.chooseWork}</h3>
+                      </div>
+                      <button type="button" className="orderPickerClose" aria-label={t.closeWindow} onClick={() => setPickerOpen(false)}>×</button>
+                    </div>
+                    <input
+                      className="orderPickerSearch"
+                      type="search"
+                      value={workSearch}
+                      onChange={(e) => setWorkSearch(e.target.value)}
+                      placeholder={t.searchPlaceholder}
+                    />
+                    <div className="orderPickerCategories">
+                      <button type="button" className={workCategory === 'all' ? 'active' : ''} onClick={() => setWorkCategory('all')}>{t.all}</button>
+                      {CATS.map((category) => (
+                        <button key={category.id} type="button" className={workCategory === category.id ? 'active' : ''} onClick={() => setWorkCategory(category.id)}>
+                          {lang === 'ru' ? category.ru : category.en}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="orderPickerGrid">
+                      {visibleWorks.map((work) => (
+                        <button
+                          key={work.id}
+                          type="button"
+                          className={`orderPickerCard ${String(work.id) === String(order.workId) ? 'selected' : ''}`}
+                          onClick={() => {
+                            setOrder({ ...order, workId: String(work.id), work: workTitle(work, lang) });
+                            setPickerOpen(false);
+                          }}
+                        >
+                          {work.thumb_url || work.image_url ? (
+                            <img src={work.thumb_url || work.image_url} alt="" loading="lazy" />
+                          ) : (
+                            <span className="orderWorkPlaceholder">✦</span>
+                          )}
+                          <span className="orderPickerCardTitle">{workTitle(work, lang)}</span>
+                          {work.status === 'sold' && <span className="orderPickerSold">{t.sold}</span>}
+                        </button>
+                      ))}
+                      {visibleWorks.length === 0 && <p className="orderPickerEmpty">{t.noWorksForFilters}</p>}
+                    </div>
+                  </section>
+                </div>
+              )}
 
               <label>
                 {t.wishes}
