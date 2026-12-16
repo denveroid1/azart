@@ -22,7 +22,7 @@ const FORM: OrderFormState = {
   workId: 'w-1',
   work: '',
   message: 'Привет',
-  budget: '',
+  budget: '100',
 };
 
 // Key counter: makeKey is called exactly when a NEW key is needed.
@@ -114,7 +114,7 @@ test('success: request body contains trimmed fields, work ID, key, token; key re
     work_id: 'w-1',
     work_title: 'Паутина',
     message: 'Привет',
-    budget: '100',
+    budget: '',
     lang: 'ru',
     status: 'new',
     idempotency_key: 'key-1',
@@ -129,14 +129,16 @@ test('custom work and unknown work: label and work_id', async () => {
   );
   assert.equal(r.calls[0].body.work_title, 'Своя работа');
   assert.equal(r.calls[0].body.work_id, null);
-  assert.equal(r.calls[0].body.turnstile_token, undefined); // without a captcha there is no token in the body\n  assert.equal(r.calls[0].body.budget, '100');
+  assert.equal(r.calls[0].body.turnstile_token, undefined); // without a captcha there is no token in the body
+  assert.equal(r.calls[0].body.budget, '100');
 
   // The work disappeared from the list (hidden while the form was open): use the title saved in the form.
   await submitOrderRequest(
     input({ invoke: r.invoke, order: { ...FORM, workId: 'gone', work: 'Старое имя' } }),
   );
   assert.equal(r.calls[1].body.work_title, 'Старое имя');
-  assert.equal(r.calls[1].body.work_id, null);\n  assert.equal(r.calls[1].body.budget, '100');
+  assert.equal(r.calls[1].body.work_id, null);
+  assert.equal(r.calls[1].body.budget, '');
 });
 
 test('network response lost: retrying the same form sends THE SAME key; after success, a new one', async () => {
