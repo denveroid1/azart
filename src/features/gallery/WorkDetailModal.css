@@ -285,6 +285,13 @@
     flex: 0 0 auto;
   }
 }
+@media (max-width: 900px) {
+  .workDetailMedia.workDetailMediaRoom {
+    height: clamp(230px, 60vw, 360px);
+    min-height: 230px;
+  }
+}
+
 @media (max-width: 600px) {
   .workDetailHead {
     flex-direction: column;
@@ -554,5 +561,119 @@
 
   .workDetailShare {
     display: inline-flex;
+  }
+}
+
+.workDetailRoomBtn {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--white-alpha-092);
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 4px 16px var(--black-alpha-018);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.workDetailRoomBtn:hover {
+  background: var(--white);
+  transform: translateY(-1px);
+}
+
+.workDetailRoomBtn.active {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--white);
+}
+
+.roomPreview {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--sand);
+}
+
+.roomStage {
+  position: relative;
+  flex: none;
+  width: max(100cqw, calc(100cqh * 1376 / 768));
+  aspect-ratio: 1376 / 768;
+  overflow: hidden;
+}
+
+.modalBox .roomBgImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  user-select: none;
+}
+
+.roomArtwork {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.modalBox .roomArtwork img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2px;
+  user-select: none;
+}
+
+.roomScaleBadge {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 2;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--white-alpha-092);
+  border: 1px solid var(--line-2);
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 4px 16px var(--black-alpha-018);
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .workDetailRoomBtn {
+    top: 10px;
+    left: 10px;
+    height: 32px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+
+  .roomScaleBadge {
+    left: 10px;
+    bottom: 10px;
+    padding: 4px 10px;
+    font-size: 11px;
   }
 }

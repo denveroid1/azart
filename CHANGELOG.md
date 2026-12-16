@@ -2,6 +2,15 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.3.0 — In-room scale preview for paintings
+
+- **In-room painting preview (`WorkRoomPreview`):** adds an "In room" / "В интерьере" toggle button in `WorkDetailModal` for paintings (`category === 'paintings'`) with valid dimensions, rendering the artwork proportionally over `public/room-wall.jpg` with depth-based shadow and a scale badge referencing the 230 cm sofa. Switching works resets to the photo view; carousel controls and zoom are hidden while the room preview is active.
+- **Scale math (`roomScale.ts`):** computes percentage width, height, and vertical offset relative to the room wall (`272 × 152 cm`, `230 cm` sofa), lowering tall paintings slightly above the sofa and scaling oversized paintings uniformly so aspect ratio is always preserved. Works in `stones` and `various`, as well as works without dimensions, are unchanged.
+- **Full-bleed room layout:** uses container-query `cover` sizing in `WorkDetailModal.css` with top-aligned room framing and mobile-tuned height so `public/room-wall.jpg` fills the media area without top or bottom bars.
+- **i18n & icons:** adds RU/EN strings (`viewInRoom`, `viewPhoto`, `roomSofaRef`) in `i18n.ts` and `IcoRoom` in `icons.tsx`.
+- **Tests:** 171 (was 168): added unit tests in `roomScale.test.ts` covering category filtering, aspect ratio preservation, tall/oversized clamping, and depth shadow mapping.
+- No database schema changes or SQL migration required.
+
 ## 13.2.0 — Fullscreen photo zoom lightbox and mobile share button
 
 - **Photo zoom lightbox (`WorkLightbox`):** clicking a photo or the zoom button in `WorkDetailModal` opens a fullscreen viewer with zoom controls (`−`, percentage reset, `+`, `✕`), scroll-wheel zoom, click-to-toggle `1x ↔ 2.2x`, mouse/touch pan clamped to image bounds, two-finger pinch-to-zoom, swipe between photos at `1x`, and keyboard shortcuts (`+` / `=`, `-`, `0`, `←` / `→`). Pressing `Escape` closes the zoom viewer first without dismissing the work card.

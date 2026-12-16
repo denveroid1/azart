@@ -4,10 +4,12 @@ import { youtubeIdFromUrl } from '@/shared/lib/youtube.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import type { Lang, Work } from '@/shared/core/types.ts';
 import { SHARE_COPIED_RESET_MS } from '@/shared/core/config.ts';
-import { IcoCheck, IcoShare, IcoZoomIn } from '@/shared/ui/icons.tsx';
+import { IcoCheck, IcoRoom, IcoShare, IcoZoomIn } from '@/shared/ui/icons.tsx';
 import { dimensionParts, formatDimValue, type DimKey } from '@/features/gallery/dims.ts';
 import { buildWorkShareUrl, shareWorkLink } from '@/features/gallery/shareWork.ts';
+import { computeRoomPlacement } from '@/features/gallery/roomScale.ts';
 import WorkLightbox from '@/features/gallery/WorkLightbox.tsx';
+import WorkRoomPreview from '@/features/gallery/WorkRoomPreview.tsx';
 import Modal from '@/shared/ui/Modal.tsx';
 import './WorkDetailModal.css';
 
@@ -63,13 +65,15 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
       : [];
   const [photoIdx, setPhotoIdx] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
+  const [roomView, setRoomView] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<ShareFeedback>('idle');
   const shareTimerRef = useRef<number | null>(null);
 
-  // A new work starts with its first photo, closed lightbox, and clean share state.
+  // A new work starts with its first photo, closed lightbox, photo view, and clean share state.
   useEffect(() => {
     setPhotoIdx(0);
     setZoomOpen(false);
+    setRoomView(false);
     setShareFeedback('idle');
     if (shareTimerRef.current !== null) {
       window.clearTimeout(shareTimerRef.current);
@@ -133,6 +137,8 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
   const dimTitle = (key: DimKey) =>
     key === 'width' ? t.width : key === 'height' ? t.height : t.depth;
   const cur = photos[photoIdx];
+  const roomPlacement = computeRoomPlacement(work);
+  const showingRoom = roomView && Boolean(roomPlacement) && Boolean(cur?.image_url);
 
   const handleShare = async () => {
     const url = buildWorkShareUrl(work, window.location.origin, window.location.pathname);
@@ -175,53 +181,83 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
         ✕
       </button>
       <div
-        className="workDetailMedia"
+        className={`workDetailMedia${showingRoom ? ' workDetailMediaRoom' : ''}`}
         onTouchStart={(e) => {
+          if (showingRoom) return;
           dragX.current = e.touches[0].clientX;
         }}
-        onTouchEnd={(e) => swipeEnd(e.changedTouches[0].clientX)}
+        onTouchEnd={(e) => {
+          if (showingRoom) return;
+          swipeEnd(e.changedTouches[0].clientX);
+        }}
         onMouseDown={(e) => {
           suppressClickRef.current = false;
-          if ((e.target as HTMLElement).closest('button')) return;
+          if (showingRoom || (e.target as HTMLElement).closest('button')) return;
           dragX.current = e.clientX;
         }}
-        onMouseUp={(e) => swipeEnd(e.clientX)}
+        onMouseUp={(e) => {
+          if (showingRoom) return;
+          swipeEnd(e.clientX);
+        }}
         onMouseLeave={() => {
           dragX.current = null;
         }}
       >
         {cur?.image_url ? (
-          <>
-            <img
-              className="workDetailMediaImg"
-              alt={title}
-              src={cur.image_url}
-              draggable={false}
-              onClick={() => {
-                if (suppressClickRef.current) {
-                  suppressClickRef.current = false;
-                  return;
-                }
-                setZoomOpen(true);
-              }}
+          showingRoom && roomPlacement ? (
+            <WorkRoomPreview
+              imageUrl={cur.image_url}
+              title={title}
+              placement={roomPlacement}
+              t={t}
             />
-            <button
-              type="button"
-              className="workDetailZoomBtn"
-              aria-label={t.zoomPhoto}
-              title={t.zoomPhoto}
-              onClick={(e) => {
-                e.stopPropagation();
-                setZoomOpen(true);
-              }}
-            >
-              <IcoZoomIn />
-            </button>
-          </>
+          ) : (
+            <>
+              <img
+                className="workDetailMediaImg"
+                alt={title}
+                src={cur.image_url}
+                draggable={false}
+                onClick={() => {
+                  if (suppressClickRef.current) {
+                    suppressClickRef.current = false;
+                    return;
+                  }
+                  setZoomOpen(true);
+                }}
+              />
+              <button
+                type="button"
+                className="workDetailZoomBtn"
+                aria-label={t.zoomPhoto}
+                title={t.zoomPhoto}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setZoomOpen(true);
+                }}
+              >
+                <IcoZoomIn />
+              </button>
+            </>
+          )
         ) : (
           <div className="workDetailNoImg">{title}</div>
         )}
-        {photos.length > 1 && (
+        {cur?.image_url && roomPlacement && (
+          <button
+            type="button"
+            className={`workDetailRoomBtn${showingRoom ? ' active' : ''}`}
+            aria-pressed={showingRoom}
+            onClick={(e) => {
+              e.stopPropagation();
+              setRoomView((v) => !v);
+            }}
+          >
+            <IcoRoom />
+            <span>{showingRoom ? t.viewPhoto : t.viewInRoom}</span>
+          </button>
+        )}
+        {photos.length > 1 && !showingRoom && (
           <>
             <button
               className="carouselArrow carouselPrev"

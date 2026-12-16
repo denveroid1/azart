@@ -156,3 +156,25 @@ export function IcoZoomIn() {
     </svg>
   );
 }
+
+export function IcoRoom() {
+  return (
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="6" y="3.5" width="12" height="8" rx="1.2" />
+      <path d="M4 16.5v-1.2a2.3 2.3 0 0 1 2.3-2.3h11.4a2.3 2.3 0 0 1 2.3 2.3v1.2" />
+      <path d="M2.5 16.5h19v3a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-3z" />
+      <path d="M5 20.5v1" />
+      <path d="M19 20.5v1" />
+    </svg>
+  );
+}

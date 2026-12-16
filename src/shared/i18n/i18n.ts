@@ -321,6 +321,9 @@ export const T = {
     zoomIn: 'Приблизить',
     zoomOut: 'Отдалить',
     resetZoom: 'Сбросить масштаб',
+    viewInRoom: 'В интерьере',
+    viewPhoto: 'Фото работы',
+    roomSofaRef: 'диван {sofa} см',
   },
   en: {
     home: 'Home',
@@ -613,6 +616,9 @@ export const T = {
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
     resetZoom: 'Reset zoom',
+    viewInRoom: 'In room',
+    viewPhoto: 'Artwork photo',
+    roomSofaRef: '{sofa} cm sofa',
   },
 };
 export type Texts = typeof T.ru;
