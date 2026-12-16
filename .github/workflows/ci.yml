@@ -4,7 +4,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, ai-dev]
   pull_request:
 
 # Read-only: CI does not push or publish anything.
