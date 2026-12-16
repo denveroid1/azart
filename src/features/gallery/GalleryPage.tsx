@@ -14,10 +14,8 @@
 // button and the search has its own clear button; reset lives only in the
 // "nothing found" empty state. When the category has no works at all, the
 // search and the filters row are hidden entirely.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATS, catName, workTitle, workDesc, T } from '@/shared/i18n/i18n.ts';
-import { gallery } from '@/data/supabase/supabaseClient.ts';
-import { loadVocabulary } from '@/data/vocabulary/vocabulary.ts';
 import { sortedByOrder } from '@/data/works/sort.ts';
 import type { Lang, PageId, Work, WorkAttribute } from '@/shared/core/types.ts';
 import LoadImg from '@/shared/ui/LoadImg.tsx';
@@ -45,6 +43,7 @@ type GalleryPageProps = {
   // clicking the same chip twice re-applies it and resets the rest).
   filterRequest: { kind: 'style' | 'tag'; key: string; nonce: number } | null;
   onFilterRequestApplied: () => void;
+  entries: WorkAttribute[];
 };
 
 export default function GalleryPage({
@@ -56,35 +55,25 @@ export default function GalleryPage({
   onOpenWork,
   filterRequest,
   onFilterRequestApplied,
+  entries,
 }: GalleryPageProps) {
-  const [status, setStatus] = useState<StatusFilter>('all');
-  const [size, setSize] = useState<SizeFilter>('all');
+  const initialFilters = readFiltersFromSearch(window.location.search);
+  const [status, setStatus] = useState<StatusFilter>(initialFilters.status);
+  const [size, setSize] = useState<SizeFilter>(initialFilters.size);
   const [query, setQuery] = useState('');
-  const [style, setStyle] = useState('all');
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [entries, setEntries] = useState<WorkAttribute[]>([]);
-  // Vocabulary for the filter groups and the label search: public read,
-  // loaded once per page mount (the admin Settings tab has its own copy).
-  // In DEMO mode (Supabase not configured) there is no vocabulary and the
-  // style/tags groups stay hidden.
-  useEffect(() => {
-    if (!gallery) return;
-    let alive = true;
-    void loadVocabulary(gallery).then((res) => {
-      if (alive && !res.error) setEntries(res.entries);
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
+  const [style, setStyle] = useState(initialFilters.style);
+  const [selectedTags, setSelectedTags] = useState<string[]>(initialFilters.tags);
+  // Prevent the URL-sync effect from overwriting a new page's query before
+  // the page-change effect has restored its filters.
   // Switching category resets the filters and the search — a stale "sold"
   // from paintings must not greet the visitor on the stones page.
   useEffect(() => {
-    setStatus('all');
-    setSize('all');
+    const next = readFiltersFromSearch(window.location.search);
+    setStatus(next.status);
+    setSize(next.size);
     setQuery('');
-    setStyle('all');
-    setSelectedTags([]);
+    setStyle(next.style);
+    setSelectedTags(next.tags);
   }, [page]);
   // A style/tag link clicked in the detail card: apply only that filter.
   // Declared after the reset effect above, so when both run in one commit
@@ -103,13 +92,6 @@ export default function GalleryPage({
   // a shared or reloaded link opens already filtered. Declared after the
   // reset effect, so it wins over the reset on a category change; menu
   // navigation clears the query, so it then reads an empty search.
-  useEffect(() => {
-    const q = readFiltersFromSearch(window.location.search);
-    setStatus(q.status);
-    setSize(q.size);
-    setStyle(q.style);
-    setSelectedTags(q.tags);
-  }, [page]);
   // Browser Back/Forward inside one category: only the search changes,
   // so no effect above re-runs — re-read the query explicitly.
   useEffect(() => {
@@ -127,13 +109,18 @@ export default function GalleryPage({
   // full state with replaceState, so Back still skips the work card and
   // a copied URL reopens the same filter. Only the name search stays
   // local to the page.
+  const lastPageRef = useRef(page);
   useEffect(() => {
+    if (lastPageRef.current !== page) {
+      lastPageRef.current = page;
+      return;
+    }
     window.history.replaceState(
       null,
       '',
       window.location.pathname + filtersToQuery({ status, size, style, tags: selectedTags }),
     );
-  }, [status, size, style, selectedTags]);
+  }, [page, status, size, style, selectedTags]);
   const filters: GalleryFilters = useMemo(
     () => ({ status, size, query, style, tags: selectedTags }),
     [status, size, query, style, selectedTags],
