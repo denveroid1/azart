@@ -4,8 +4,6 @@ import { youtubeIdFromUrl } from '@/shared/lib/youtube.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import type { Lang, Work, WorkAttribute } from '@/shared/core/types.ts';
 import { SHARE_COPIED_RESET_MS } from '@/shared/core/config.ts';
-import { gallery } from '@/data/supabase/supabaseClient.ts';
-import { loadVocabulary } from '@/data/vocabulary/vocabulary.ts';
 import { IcoCheck, IcoRoom, IcoShare, IcoZoomIn } from '@/shared/ui/icons.tsx';
 import { dimensionParts, formatDimValue, type DimKey } from '@/features/gallery/dims.ts';
 import { buildWorkShareUrl, shareWorkLink } from '@/features/gallery/shareWork.ts';
@@ -37,6 +35,7 @@ export interface WorkDetailModalProps {
   onSelectWork: (w: Work) => void;
   // A style/tag link clicked in the card: the gallery applies that filter.
   onApplyFilter: (req: { kind: 'style' | 'tag'; key: string }) => void;
+  entries: WorkAttribute[];
 }
 type Photo = { image_url?: string; thumb_url?: string };
 type ShareFeedback = 'idle' | 'copied' | 'failed';
@@ -73,6 +72,7 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
     onOrderSimilar,
     onSelectWork,
     onApplyFilter,
+    entries,
   } = props;
   // NEVER put the raw youtube_url from the database into href — a value
   // such as javascript:alert(1) would execute on click (React does not sanitize href).
@@ -91,20 +91,6 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
   const [shareFeedback, setShareFeedback] = useState<ShareFeedback>('idle');
   const shareTimerRef = useRef<number | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
-  // Vocabulary labels for the style/tag links: loaded like GalleryPage does
-  // (public read). In DEMO mode there is no vocabulary and the chips fall
-  // back to the raw keys.
-  const [entries, setEntries] = useState<WorkAttribute[]>([]);
-  useEffect(() => {
-    if (!gallery) return;
-    let alive = true;
-    void loadVocabulary(gallery).then((res) => {
-      if (alive && !res.error) setEntries(res.entries);
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   // A new work starts with its first photo, closed lightbox, photo view, and clean share state.
   useEffect(() => {
