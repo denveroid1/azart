@@ -6,7 +6,7 @@ import { CATS, catName, workTitle, type Texts } from '@/shared/i18n/i18n.ts';
 const BRAND = 'AZart';
 
 export function pageTitle(args: {
-  t: Pick<Texts, 'siteTitle' | 'about' | 'order'>;
+  t: Pick<Texts, 'siteTitle' | 'about' | 'order' | 'catalogNav'>;
   lang: Lang;
   page: PageId;
   work?: Work | null;
@@ -19,6 +19,7 @@ export function pageTitle(args: {
   let label = '';
   if (page === 'about') label = t.about;
   else if (page === 'order') label = t.order;
+  else if (page === 'catalog') label = t.catalogNav;
   else {
     const c = CATS.find((x) => x.id === page);
     if (c) label = catName(c, lang);

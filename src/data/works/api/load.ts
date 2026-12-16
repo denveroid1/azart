@@ -71,7 +71,7 @@ export async function loadWorks(client: GalleryClient): Promise<LoadWorksResult>
       client
         .from('gallery')
         .select(
-          'id,title_ru,title_en,category,description_ru,description_en,price,status,youtube_url,image_url,thumb_url,sort_order,is_category_main,is_on_main_page,created_at,width_cm,height_cm,depth_cm',
+          'id,title_ru,title_en,category,description_ru,description_en,price,status,youtube_url,image_url,thumb_url,sort_order,is_category_main,is_on_main_page,created_at,width_cm,height_cm,depth_cm,style_key,tag_keys',
         )
         .order('sort_order', { ascending: false })
         .order('created_at', { ascending: false })

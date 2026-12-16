@@ -80,7 +80,12 @@ class FakeQuery {
 }
 
 export function makeFake() {
-  const db = { gallery: [] as DbRow[], work_images: [] as DbRow[], site_settings: [] as DbRow[] };
+  const db = {
+    gallery: [] as DbRow[],
+    work_images: [] as DbRow[],
+    site_settings: [] as DbRow[],
+    work_attributes: [] as DbRow[],
+  };
   const bucket = new Map<string, string>();
   const flags = {
     rpcError: false,
@@ -115,10 +120,26 @@ export function makeFake() {
             null,
             table === 'gallery' && flags.deleteError ? { message: 'delete boom' } : null,
           ),
-        upsert: async (_rows: unknown[], _opts?: { onConflict: string }) => ({
-          data: null,
-          error: null,
-        }),
+        upsert: async (_rows: unknown[], _opts?: { onConflict: string }) => {
+          // Merge by the conflict target (e.g. work_attributes key): an existing
+          // row is replaced, a new one is appended. No error is ever forced here.
+          const incoming = _rows as Array<Record<string, unknown>>;
+          // onConflict may list several columns ('kind,key'): the row matches
+          // only when ALL of them are equal.
+          const conflictKeys = (_opts?.onConflict ?? '')
+            .split(',')
+            .map((k) => k.trim())
+            .filter(Boolean);
+          for (const row of incoming) {
+            const existing =
+              conflictKeys.length > 0
+                ? rows.find((r) => conflictKeys.every((k) => String(r[k]) === String(row[k])))
+                : undefined;
+            if (existing) Object.assign(existing, row);
+            else rows.push({ ...row });
+          }
+          return { data: null, error: null };
+        },
       };
     },
     rpc: async (fn: string, args: Record<string, unknown>) => {
@@ -146,6 +167,8 @@ export function makeFake() {
           depth_cm: args.p_depth_cm,
           is_category_main: args.p_is_category_main,
           is_on_main_page: args.p_is_on_main_page,
+          style_key: args.p_style_key,
+          tag_keys: args.p_tag_keys,
         });
         db.work_images = db.work_images.filter((r) => String(r.work_id) !== id);
         (args.p_images as Array<{ image_url: string; thumb_url: string }>).forEach((im, i) =>
@@ -157,6 +180,16 @@ export function makeFake() {
             sort_order: i,
           }),
         );
+        return { error: null };
+      }
+      if (fn === 'strip_work_attribute') {
+        const kind = String(args.p_kind);
+        const key = String(args.p_key);
+        for (const row of db.gallery) {
+          if (kind === 'style' && row.style_key === key) row.style_key = null;
+          if (kind === 'tag' && Array.isArray(row.tag_keys))
+            row.tag_keys = (row.tag_keys as unknown[]).filter((k) => String(k) !== key);
+        }
         return { error: null };
       }
       if (fn === 'reorder_works') {
@@ -227,5 +260,7 @@ export const FORM: WorkForm = {
   depth_cm: '',
   is_category_main: false,
   is_on_main_page: false,
+  style_key: 'abstract',
+  tag_keys: ['flowers'],
 };
 export const URL = 'https://fake/paintings/full_1.jpg';

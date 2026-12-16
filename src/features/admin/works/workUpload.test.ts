@@ -128,6 +128,8 @@ const FORM: WorkForm = {
   depth_cm: '',
   is_category_main: false,
   is_on_main_page: false,
+  style_key: '',
+  tag_keys: [],
 };
 const fakeCompress = async (f: File) =>
   new File(['c'], 'compressed-' + f.name, { type: 'image/jpeg' });

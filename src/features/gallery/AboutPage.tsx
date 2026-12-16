@@ -82,7 +82,7 @@ export default function AboutPage({ t, aboutVideoEmbed, onGoTo }: AboutPageProps
         </div>
       )}
       <div className="aboutCtas">
-        <button className="btnDark" onClick={() => onGoTo('paintings')}>
+        <button className="btnDark" onClick={() => onGoTo('catalog')}>
           {t.viewGallery} →
         </button>
         <button className="btnLight" onClick={() => onGoTo('order')}>

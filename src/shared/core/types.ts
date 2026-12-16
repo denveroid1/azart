@@ -1,6 +1,6 @@
 export type Lang = 'ru' | 'en';
 export type CategoryId = 'paintings' | 'stones' | 'various';
-export type PageId = 'home' | CategoryId | 'about' | 'order';
+export type PageId = 'home' | 'catalog' | CategoryId | 'about' | 'order';
 export type WorkStatus = 'available' | 'sold' | 'hidden';
 
 // One work photo = one work_images row (up to 3 photos per work).
@@ -33,6 +33,8 @@ export interface Work {
   sort_order?: number;
   is_category_main?: boolean; // represents its category on the homepage category list
   is_on_main_page?: boolean; // the main work on the homepage
+  style_key?: string | null; // one style from the vocabulary (work_attributes, kind 'style')
+  tag_keys?: string[]; // tags from the vocabulary (work_attributes, kind 'tag')
   created_at?: string;
 }
 
@@ -52,6 +54,8 @@ export interface WorkForm {
   depth_cm: string;
   is_category_main: boolean;
   is_on_main_page: boolean;
+  style_key: string; // '' = no style
+  tag_keys: string[]; // selected tag keys, in pick order
 }
 
 export interface OrderFormState {
@@ -75,5 +79,20 @@ export interface OrderRequest {
   lang?: string;
   status?: string;
   is_read?: boolean; // true = admin opened the order detail window
+  created_at?: string;
+}
+
+export type WorkAttributeKind = 'style' | 'tag';
+
+// One row of work_attributes: one entry of the tag/style vocabulary.
+// The key is immutable (filters and works reference it); labels are editable.
+export interface WorkAttribute {
+  id: string;
+  kind: WorkAttributeKind;
+  key: string;
+  label_ru: string;
+  label_en: string;
+  sort_order?: number;
+  is_active?: boolean;
   created_at?: string;
 }

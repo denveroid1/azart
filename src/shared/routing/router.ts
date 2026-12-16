@@ -2,7 +2,7 @@ import type { PageId, Work, CategoryId } from '@/shared/core/types.ts';
 import { slugifyTitle } from '@/shared/lib/slug.ts';
 
 // Tiny router - no dependency. History API, pretty URLs.
-// / -> home, /paintings, /stones, /various, /about, /order, /admin
+// / -> home, /catalog, /paintings, /stones, /various, /about, /order, /admin
 // /paintings/<id-or-slug> -> open work detail card (deep link).
 export interface Route {
   page: PageId;
@@ -11,6 +11,7 @@ export interface Route {
 }
 const ROUTES: Record<string, Route> = {
   '/': { page: 'home', admin: false },
+  '/catalog': { page: 'catalog', admin: false },
   '/paintings': { page: 'paintings', admin: false },
   '/stones': { page: 'stones', admin: false },
   '/various': { page: 'various', admin: false },
@@ -20,6 +21,7 @@ const ROUTES: Record<string, Route> = {
 };
 export const PAGE_PATHS: Record<PageId, string> = {
   home: '/',
+  catalog: '/catalog',
   paintings: '/paintings',
   stones: '/stones',
   various: '/various',
@@ -91,7 +93,7 @@ export function pathFor(page: PageId, admin: boolean): string {
 // For modals: deep-link canonicalization and closing a detail card must not create
 // extra history entries; otherwise, Back after closing would reopen the card.
 export function navigate(path: string, opts?: { replace?: boolean }): void {
-  if (window.location.pathname !== path) {
+  if (window.location.pathname + window.location.search !== path) {
     if (opts?.replace) window.history.replaceState({}, '', path);
     else window.history.pushState({}, '', path);
   }

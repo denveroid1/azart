@@ -145,7 +145,7 @@ export async function submitOrderRequest(input: SubmitOrderInput): Promise<Submi
     work_id: selectedWork ? String(selectedWork.id) : null,
     work_title: workLabel,
     message: order.message || '',
-    budget: order.budget || '',
+    budget: order.workId === 'custom' ? order.budget || '' : '',
     lang,
     status: 'new',
     idempotency_key: keyState.key,

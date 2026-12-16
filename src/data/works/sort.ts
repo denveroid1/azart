@@ -19,7 +19,7 @@ export function swapOrder(works: Work[], idA: string | number, idB: string | num
   const a = works.find((w) => String(w.id) === String(idA));
   const b = works.find((w) => String(w.id) === String(idB));
   if (!a || !b || a.id === b.id) return works;
-  if (a.category !== b.category) return works;
+
   if ((a.sort_order ?? 0) === (b.sort_order ?? 0)) {
     // Equal values (e.g. manual SQL rows with sort_order = 0): a plain value swap
     // is a no-op, so renumber first, then swap the fresh distinct values.
@@ -39,10 +39,16 @@ export function swapOrder(works: Work[], idA: string | number, idB: string | num
     return w;
   });
 }
-export function moveItem(works: Work[], id: string | number, dir: number): Work[] {
+export function moveItem(
+  works: Work[],
+  id: string | number,
+  dir: number,
+  withinCategory = false,
+): Work[] {
   // dir: -1 = up (earlier in sorted list), +1 = down
-  const target = works.find((x) => String(x.id) === String(id));
-  const list = sortedByOrder(works.filter((w) => w.category === target?.category));
+  const target = works.find((w) => String(w.id) === String(id));
+  const scope = withinCategory ? works.filter((w) => w.category === target?.category) : works;
+  const list = sortedByOrder(scope);
   const idx = list.findIndex((w) => String(w.id) === String(id));
   if (idx < 0) return works;
   const swap = list[idx + dir];

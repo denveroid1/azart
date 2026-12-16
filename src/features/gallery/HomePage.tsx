@@ -38,7 +38,7 @@ export default function HomePage({
           <p className="heroSub">{t.heroSub}</p>
           <p className="heroSub heroSub2">{t.heroSub2}</p>
           <div className="heroBtns">
-            <button className="btnDark" onClick={() => onGoTo('paintings')}>
+            <button className="btnDark" onClick={() => onGoTo('catalog')}>
               {t.viewGallery} →
             </button>
             <button className="btnLight" onClick={() => onGoTo('order')}>

@@ -74,15 +74,14 @@ create policy "gallery_update_admin" on gallery for update
   with check (exists (select 1 from admins where user_id = auth.uid()));
 create policy "gallery_delete_admin" on gallery for delete
   using (exists (select 1 from admins where user_id = auth.uid()));
--- Indexes: category filtering + sorting within each category
-create index if not exists gallery_category_sort_idx
-  on gallery (category, sort_order desc, created_at desc);
+-- Indexes: one global order shared by the catalog and category views.
+create index if not exists gallery_sort_idx
+  on gallery (sort_order desc, created_at desc, id);
 create index if not exists gallery_status_idx on gallery (status);
 
 -- ============ 1b. ORDERING (ATOMIC) ============
--- persistOrder (App.tsx) saves the order with one RPC call: either the entire order
--- is saved or nothing is. Previously, N separate UPDATE calls ran through Promise.all —
--- a mid-way failure left the order inconsistent.
+-- sort_order is the single global order shared by the catalog and category pages.
+-- persistOrder saves the full order with one RPC call: either all rows are updated or none.
 create or replace function reorder_works(ordered_ids uuid[])
 returns void
 language plpgsql
@@ -109,6 +108,11 @@ grant execute on function reorder_works(uuid[]) to authenticated;
 alter table gallery add column if not exists width_cm numeric;
 alter table gallery add column if not exists height_cm numeric;
 alter table gallery add column if not exists depth_cm numeric;
+-- Style and tags: one style key + tag keys from the work_attributes vocabulary.
+-- Works store only keys; labels live in work_attributes and are edited there.
+alter table gallery add column if not exists style_key text;
+alter table gallery add column if not exists tag_keys text[] not null default '{}';
+create index if not exists gallery_style_idx on gallery (style_key);
 create table if not exists work_images (
   id uuid primary key default gen_random_uuid(),
   work_id uuid not null references gallery(id) on delete cascade,
@@ -155,6 +159,10 @@ where image_url is not null
 -- The cover (gallery.image_url/thumb_url) is taken from the first photo in p_images —
 -- the frontend no longer calculates it, so the cover and photo list cannot diverge.
 
+-- The signature changed (p_style_key / p_tag_keys added): in Postgres,
+-- create or replace with different arguments creates a SECOND function,
+-- so drop the old signature first.
+drop function if exists save_work_with_images(uuid, text, text, text, text, text, text, text, text, int, numeric, numeric, numeric, boolean, boolean, jsonb);
 create or replace function save_work_with_images(
   p_id uuid,
   p_title_ru text, p_title_en text, p_category text,
@@ -163,6 +171,7 @@ create or replace function save_work_with_images(
   p_sort_order int,
   p_width_cm numeric, p_height_cm numeric, p_depth_cm numeric,
   p_is_category_main boolean, p_is_on_main_page boolean,
+  p_style_key text, p_tag_keys text[],
   p_images jsonb
 ) returns uuid language plpgsql as $$ declare v_id uuid; v_cover_url text; v_cover_thumb text;
 begin
@@ -189,8 +198,8 @@ begin
     where is_on_main_page and (p_id is null or id <> p_id);
   end if;
   if p_id is null then
-    insert into gallery (title_ru, title_en, category, description_ru, description_en, price, status, youtube_url, image_url, thumb_url, sort_order, width_cm, height_cm, depth_cm, is_category_main, is_on_main_page)
-    values (p_title_ru, p_title_en, p_category, p_description_ru, p_description_en, p_price, p_status, p_youtube_url, v_cover_url, v_cover_thumb, p_sort_order, p_width_cm, p_height_cm, p_depth_cm, p_is_category_main, p_is_on_main_page)
+    insert into gallery (title_ru, title_en, category, description_ru, description_en, price, status, youtube_url, image_url, thumb_url, sort_order, width_cm, height_cm, depth_cm, is_category_main, is_on_main_page, style_key, tag_keys)
+    values (p_title_ru, p_title_en, p_category, p_description_ru, p_description_en, p_price, p_status, p_youtube_url, v_cover_url, v_cover_thumb, p_sort_order, p_width_cm, p_height_cm, p_depth_cm, p_is_category_main, p_is_on_main_page, p_style_key, coalesce(p_tag_keys, '{}'))
     returning id into v_id;
   else
     update gallery set
@@ -199,7 +208,8 @@ begin
       price = p_price, status = p_status, youtube_url = p_youtube_url,
       image_url = v_cover_url, thumb_url = v_cover_thumb, sort_order = p_sort_order,
       width_cm = p_width_cm, height_cm = p_height_cm, depth_cm = p_depth_cm,
-      is_category_main = p_is_category_main, is_on_main_page = p_is_on_main_page
+      is_category_main = p_is_category_main, is_on_main_page = p_is_on_main_page,
+      style_key = p_style_key, tag_keys = coalesce(p_tag_keys, '{}')
     where id = p_id returning id into v_id;
     if v_id is null then raise exception 'work not found'; end if;
   end if;
@@ -209,8 +219,8 @@ begin
   from jsonb_array_elements(p_images) with ordinality as t(x, ord);
   return v_id;
 end; $$;
-revoke execute on function save_work_with_images(uuid, text, text, text, text, text, text, text, text, int, numeric, numeric, numeric, boolean, boolean, jsonb) from public;
-grant execute on function save_work_with_images(uuid, text, text, text, text, text, text, text, text, int, numeric, numeric, numeric, boolean, boolean, jsonb) to authenticated;
+revoke execute on function save_work_with_images(uuid, text, text, text, text, text, text, text, text, int, numeric, numeric, numeric, boolean, boolean, text, text[], jsonb) from public;
+grant execute on function save_work_with_images(uuid, text, text, text, text, text, text, text, text, int, numeric, numeric, numeric, boolean, boolean, text, text[], jsonb) to authenticated;
 
 -- ============ 1c. SITE SETTINGS ============
 -- Key-value storage: one row = one setting. New settings (About text, etc.)
@@ -306,6 +316,75 @@ create policy "order_requests_update_admin" on order_requests for update
 create policy "order_requests_delete_admin" on order_requests for delete
   using (exists (select 1 from admins where user_id = auth.uid()));
 
+-- ============ 2b. TAGS AND STYLES VOCABULARY ============
+-- work_attributes: the tag/style vocabulary for gallery filters.
+-- Works and filters reference the immutable key; labels are editable from
+-- the admin Settings tab (renaming changes labels only, never the key).
+-- is_active = false hides the entry from filters without deleting it.
+create table if not exists work_attributes (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('style','tag')),
+  key text not null,
+  label_ru text not null,
+  label_en text not null,
+  sort_order int not null default 0, -- order within the kind; lower values come first
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+-- One key per kind: the same slug may exist once as a style and once as a tag.
+create unique index if not exists work_attributes_kind_key on work_attributes (kind, key);
+create index if not exists work_attributes_kind_sort_idx on work_attributes (kind, sort_order);
+alter table work_attributes enable row level security;
+drop policy if exists "work_attributes_select_public" on work_attributes;
+drop policy if exists "work_attributes_insert_admin" on work_attributes;
+drop policy if exists "work_attributes_update_admin" on work_attributes;
+drop policy if exists "work_attributes_delete_admin" on work_attributes;
+-- Read access: everyone (visitors need labels for filters).
+create policy "work_attributes_select_public" on work_attributes for select using (true);
+-- Write access: ONLY admins listed in the admins table.
+create policy "work_attributes_insert_admin" on work_attributes for insert
+  with check (exists (select 1 from admins where user_id = auth.uid()));
+create policy "work_attributes_update_admin" on work_attributes for update
+  using (exists (select 1 from admins where user_id = auth.uid()))
+  with check (exists (select 1 from admins where user_id = auth.uid()));
+create policy "work_attributes_delete_admin" on work_attributes for delete
+  using (exists (select 1 from admins where user_id = auth.uid()));
+-- Starter vocabulary: inserted once (on conflict do nothing).
+insert into work_attributes (kind, key, label_ru, label_en, sort_order, is_active) values
+  ('style', 'abstract', 'Абстракция', 'Abstract', 10, true),
+  ('style', 'fluid-art', 'Флюид-арт', 'Fluid art', 20, true),
+  ('style', 'landscape', 'Пейзаж', 'Landscape', 30, true),
+  ('style', 'still-life', 'Натюрморт', 'Still life', 40, true),
+  ('style', 'portrait', 'Портрет', 'Portrait', 50, true),
+  ('tag', 'flowers', 'Цветы', 'Flowers', 10, true),
+  ('tag', 'tree', 'Дерево', 'Tree', 20, true),
+  ('tag', 'cat', 'Кот', 'Cat', 30, true),
+  ('tag', 'sea', 'Море', 'Sea', 40, true),
+  ('tag', 'mountains', 'Горы', 'Mountains', 50, true)
+on conflict (kind, key) do nothing;
+
+-- strip_work_attribute: deleting a vocabulary entry removes its key from
+-- every work first (called by the app before deleting the entry row):
+-- a style key is cleared, a tag key is removed from the array.
+-- Without it, works would keep references to deleted keys.
+create or replace function strip_work_attribute(p_kind text, p_key text)
+returns void
+language plpgsql
+as $$
+begin
+  if not exists (select 1 from admins where user_id = auth.uid()) then
+    raise exception 'not admin';
+  end if;
+  if p_kind = 'style' then
+    update gallery set style_key = null where style_key = p_key;
+  elsif p_kind = 'tag' then
+    update gallery set tag_keys = array_remove(tag_keys, p_key) where p_key = any(tag_keys);
+  end if;
+end;
+$$;
+revoke execute on function strip_work_attribute(text, text) from public;
+grant execute on function strip_work_attribute(text, text) to authenticated;
+
 -- ============ 3. STORAGE ============
 -- Bucket: Dashboard -> Storage -> New bucket, Name: paintings, Public = ON.
 -- This statement also creates it through SQL (safe to run repeatedly).
@@ -349,8 +428,8 @@ create policy "paintings_delete_admin" on storage.objects for delete
 -- 'https://giepcxbhvbeeksaclgbd.supabase.co/storage/v1/object/public/paintings/thumb_xxx.jpg',
 -- 100
 -- );
--- How to change the order within one category (example: move a painting up):
+-- How to change the global catalog order (example: move a work up):
 -- update gallery set sort_order = 200 where id = '...';
--- Site sorting: ORDER BY category, sort_order DESC, created_at DESC
+-- Site sorting: ORDER BY sort_order DESC, created_at DESC, id
 -- How to hide a work without deleting it:
 -- update gallery set status = 'hidden' where id = '...';

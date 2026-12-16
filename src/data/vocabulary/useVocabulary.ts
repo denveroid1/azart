@@ -1,0 +1,148 @@
+// Tag/style vocabulary state for the admin Settings tab.
+// The vocabulary is admin-only: it is NOT loaded with the gallery (useWorks)
+// and is NOT available on public pages. The Settings tab mounts the hook, so the
+// vocabulary loads only when an admin opens the Settings tab.
+// In DEMO mode (Supabase not configured) the vocabulary is unavailable:
+// demo is true and the section shows vocabularyDemo instead of the lists.
+import { useCallback, useEffect, useState } from 'react';
+import { supabase, isSupabaseConfigured, gallery } from '@/data/supabase/supabaseClient.ts';
+import type { WorkAttribute, WorkAttributeKind } from '@/shared/core/types.ts';
+import {
+  loadVocabulary,
+  upsertVocabularyEntry,
+  updateVocabularyEntry,
+  deleteVocabularyEntry,
+  vocabularyKeyFor,
+} from '@/data/vocabulary/vocabulary.ts';
+
+export function useVocabulary({
+  enabled = true,
+  onChanged,
+}: {
+  enabled?: boolean;
+  onChanged?: () => void;
+} = {}) {
+  const [entries, setEntries] = useState<WorkAttribute[]>([]);
+  const [vocabularyLoading, setVocabularyLoading] = useState(false);
+  const [vocabularyError, setVocabularyError] = useState<string | null>(null);
+  const [vocabularyBusy, setVocabularyBusy] = useState(false);
+  const demo = !isSupabaseConfigured || !supabase || !gallery;
+
+  const reload = useCallback(async () => {
+    if (demo || !gallery) return;
+    setVocabularyLoading(true);
+    const res = await loadVocabulary(gallery);
+    setVocabularyLoading(false);
+    if (res.error) {
+      setVocabularyError(res.error);
+      return;
+    }
+    setVocabularyError(null);
+    setEntries(res.entries);
+  }, [demo]);
+
+  useEffect(() => {
+    if (enabled) void reload();
+  }, [enabled, reload]);
+
+  async function addEntry(
+    kind: WorkAttributeKind,
+    labelRu: string,
+    labelEn: string,
+  ): Promise<boolean> {
+    if (demo || !gallery) return false;
+    const key = vocabularyKeyFor(labelRu, labelEn, new Set(entries.map((e) => e.key)));
+    const maxOrder = entries.reduce((order, e) => Math.max(order, e.sort_order ?? 0), 0);
+    setVocabularyBusy(true);
+    const { error } = await upsertVocabularyEntry(gallery, {
+      kind,
+      key,
+      label_ru: labelRu.trim(),
+      label_en: labelEn.trim() || labelRu.trim(),
+      sort_order: maxOrder + 10,
+      is_active: true,
+    });
+    setVocabularyBusy(false);
+    if (error) {
+      setVocabularyError(error);
+      return false;
+    }
+    await reload();
+    return true;
+  }
+
+  async function updateEntry(
+    id: string,
+    patch: { label_ru: string; label_en: string; is_active: boolean },
+  ): Promise<boolean> {
+    if (demo || !gallery) return false;
+    setVocabularyBusy(true);
+    const { error } = await updateVocabularyEntry(gallery, id, patch);
+    setVocabularyBusy(false);
+    if (error) {
+      setVocabularyError(error);
+      return false;
+    }
+    await reload();
+    return true;
+  }
+
+  async function deleteEntry(id: string): Promise<boolean> {
+    if (demo || !gallery) return false;
+    setVocabularyBusy(true);
+    const { error } = await deleteVocabularyEntry(gallery, id);
+    setVocabularyBusy(false);
+    if (error) {
+      setVocabularyError(error);
+      return false;
+    }
+    await reload();
+    // Deletion stripped the key from works: reload them so the admin list
+    // and the work form do not keep the deleted key.
+    onChanged?.();
+    return true;
+  }
+
+  async function moveEntry(id: string, dir: -1 | 1): Promise<boolean> {
+    if (demo || !gallery) return false;
+    const entry = entries.find((e) => String(e.id) === String(id));
+    if (!entry) return false;
+    const siblings = entries
+      .filter((e) => e.kind === entry.kind)
+      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+    const index = siblings.findIndex((e) => String(e.id) === String(id));
+    const neighbor = siblings[index + dir];
+    if (index < 0 || !neighbor) return false;
+    setVocabularyBusy(true);
+    const first = await updateVocabularyEntry(gallery, String(entry.id), {
+      sort_order: neighbor.sort_order ?? 0,
+    });
+    const second = first.error
+      ? first
+      : await updateVocabularyEntry(gallery, String(neighbor.id), {
+          sort_order: entry.sort_order ?? 0,
+        });
+    setVocabularyBusy(false);
+    if (first.error || second.error) {
+      setVocabularyError(first.error || second.error);
+      await reload();
+      return false;
+    }
+    await reload();
+    return true;
+  }
+
+  return {
+    entries,
+    vocabularyLoading,
+    vocabularyError,
+    vocabularyBusy,
+    demo,
+    addEntry,
+    updateEntry,
+    deleteEntry,
+    moveEntry,
+  };
+}
+
+export type VocabularyState = ReturnType<typeof useVocabulary>;

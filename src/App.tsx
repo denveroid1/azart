@@ -5,12 +5,13 @@
 // This file handles only language, menu, derived lists, goTo, and rendering,
 // plus two page-level concerns: <html lang>/document.title (pageTitle.ts) and the lazy
 // admin area (AdminPanel + WorkFormModal are separate chunks, see the lazy() calls below).
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import type { Lang, PageId } from '@/shared/core/types.ts';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import type { Lang, PageId, WorkAttribute } from '@/shared/core/types.ts';
 import { safeGetItem, safeSetItem } from '@/shared/lib/localStorage.ts';
 import { LANG_STORAGE_KEY, LATEST_WORKS_COUNT } from '@/shared/core/config.ts';
 import { T, CATS } from '@/shared/i18n/i18n.ts';
-import { isSupabaseConfigured } from '@/data/supabase/supabaseClient.ts';
+import { gallery, isSupabaseConfigured } from '@/data/supabase/supabaseClient.ts';
+import { loadVocabulary } from '@/data/vocabulary/vocabulary.ts';
 import { youtubeEmbedUrl } from '@/shared/lib/youtube.ts';
 import { sortedByOrder } from '@/data/works/sort.ts';
 import WorkDetailModal from '@/features/gallery/WorkDetailModal.tsx';
@@ -22,12 +23,14 @@ import { useSiteSettings } from '@/data/settings/useSiteSettings.ts';
 import { useAuth } from '@/features/admin/auth/useAuth.ts';
 import { useDeepLink } from '@/useDeepLink.ts';
 import { useOrderForm } from '@/features/orders/useOrderForm.ts';
+import { useVocabulary } from '@/data/vocabulary/useVocabulary.ts';
 import { pageTitle } from '@/shared/routing/pageTitle.ts';
 import ChunkErrorBoundary from '@/shared/ui/ChunkErrorBoundary.tsx';
 import Header from '@/shared/ui/Header.tsx';
 import Logo from '@/shared/ui/Logo.tsx';
 import HomePage from '@/features/gallery/HomePage.tsx';
 import GalleryPage from '@/features/gallery/GalleryPage.tsx';
+import { attrFilterToQuery } from '@/features/gallery/galleryFilters.ts';
 import AboutPage from '@/features/gallery/AboutPage.tsx';
 import OrderPage from '@/features/orders/OrderPage.tsx';
 
@@ -43,6 +46,27 @@ export default function App() {
   });
   const t = T[lang];
   const [menuOpen, setMenuOpen] = useState(false);
+  const [publicVocabulary, setPublicVocabulary] = useState<WorkAttribute[]>([]);
+  // One public vocabulary read is shared by the gallery filters and work detail card.
+  useEffect(() => {
+    if (!gallery) return;
+    let alive = true;
+    void loadVocabulary(gallery).then((res) => {
+      if (alive && !res.error) setPublicVocabulary(res.entries);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  // A style/tag chip clicked in the work detail card: the GalleryPage
+  // applies it (see its filterRequest effect). The nonce re-applies the
+  // same chip twice, so clicking it also resets the other filters.
+  const [galleryFilterRequest, setGalleryFilterRequest] = useState<{
+    kind: 'style' | 'tag';
+    key: string;
+    nonce: number;
+  } | null>(null);
+  const clearGalleryFilterRequest = useCallback(() => setGalleryFilterRequest(null), []);
   const settingsApi = useSiteSettings();
   const worksApi = useWorks({ t, lang, onSettingsLoaded: settingsApi.applyLoaded });
   const editor = useWorkEditor({
@@ -55,6 +79,12 @@ export default function App() {
   const { works } = worksApi;
   const deep = useDeepLink({ works, menuOpen, setMenuOpen });
   const auth = useAuth({ t, adminOpen: deep.adminOpen });
+  // The vocabulary is loaded once, when the admin area opens, and shared by
+  // the Settings tab and the work form — so the picker never shows a stale list.
+  const vocabularyApi = useVocabulary({
+    enabled: deep.adminOpen && auth.isAdminUser,
+    onChanged: worksApi.load,
+  });
   const orderForm = useOrderForm({ t, lang, works, active: deep.page === 'order' });
   const { publicWorks } = deep;
   // Mount the lazy admin once it has been opened and keep it mounted afterwards, so the panel
@@ -88,6 +118,28 @@ export default function App() {
     orderForm.clearStatus();
   };
 
+  // Style/tag link in the work detail card: close the card and go to the
+  // gallery with only that filter, as ?style=... / ?tag=... in the URL.
+  // Always replace: the work URL is swapped for the filtered gallery
+  // URL, so Back returns to the page the card was opened from, not to
+  // the card. On the home page the visitor goes to the work's category;
+  // on a category page the filter applies where they already are; a card
+  // opened from the catalog goes back to the catalog — the work URL
+  // carries only the work's category, so the origin flag decides.
+  const applyGalleryFilter = (req: { kind: 'style' | 'tag'; key: string }) => {
+    const w = deep.selected;
+    if (!w) return;
+    deep.setSelected(null);
+    setGalleryFilterRequest({ ...req, nonce: Date.now() });
+    const target = deep.openedFromCatalog
+      ? 'catalog'
+      : deep.page === 'home'
+        ? w.category
+        : deep.page;
+    navigate(pathFor(target, false) + attrFilterToQuery(req), { replace: true });
+    window.scrollTo(0, 0);
+  };
+
   // "Latest works": the LATEST_WORKS_COUNT newest items by created_at, regardless of category.
   // sort_order is calculated within each category (max+10), so a global ranking by it
   // pushed categories with lower values out; only paintings appeared on the home page.
@@ -104,7 +156,9 @@ export default function App() {
     [publicWorks],
   );
   const filtered =
-    deep.page === 'home' ? publicWorks : publicWorks.filter((w) => w.category === deep.page);
+    deep.page === 'home' || deep.page === 'catalog'
+      ? publicWorks
+      : publicWorks.filter((w) => w.category === deep.page);
   // Always use sortedByOrder: publicWorks comes from the database unsorted,
   // so aboutWork could pick an arbitrary publicWorks[0] (while heroWork was sorted).
   const sortedPublic = sortedByOrder(publicWorks);
@@ -152,7 +206,10 @@ export default function App() {
             onOpenWork={deep.openWork}
           />
         )}
-        {(deep.page === 'paintings' || deep.page === 'stones' || deep.page === 'various') && (
+        {(deep.page === 'catalog' ||
+          deep.page === 'paintings' ||
+          deep.page === 'stones' ||
+          deep.page === 'various') && (
           <GalleryPage
             t={t}
             lang={lang}
@@ -160,6 +217,9 @@ export default function App() {
             filtered={filtered}
             onGoTo={goTo}
             onOpenWork={deep.openWork}
+            filterRequest={galleryFilterRequest}
+            onFilterRequestApplied={clearGalleryFilterRequest}
+            entries={publicVocabulary}
           />
         )}
         {deep.page === 'about' && (
@@ -203,6 +263,8 @@ export default function App() {
             orderForm.openOrder(w, { similar: true });
           }}
           onSelectWork={(w) => deep.openWork(w, { replace: true })}
+          onApplyFilter={applyGalleryFilter}
+          entries={publicVocabulary}
         />
         {adminLoaded && (
           <ChunkErrorBoundary message={t.adminLoadFailed}>
@@ -215,6 +277,7 @@ export default function App() {
                 worksApi={worksApi}
                 editor={editor}
                 settingsApi={settingsApi}
+                vocabularyApi={vocabularyApi}
                 onLogout={() => auth.adminLogout(deep.pageBeforeAdmin)}
                 onClose={() => navigate(pathFor(deep.pageBeforeAdmin, false))}
                 onGoHome={() => goTo('home')}
@@ -238,6 +301,7 @@ export default function App() {
                 onRemoveKept={(id) => editor.setKeptIds((prev) => prev.filter((x) => x !== id))}
                 uploading={editor.uploading}
                 msg={editor.msg}
+                vocabulary={vocabularyApi}
                 onSubmit={editor.handleUpload}
                 onClose={editor.closeForm}
               />

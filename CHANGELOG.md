@@ -2,6 +2,60 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.6.3 — Clickable style and tags in the work detail card
+
+- Work detail card: the work's style and tags now show as one compact
+  line of links to the right of the dimensions, right-aligned;
+  clicking a link closes the card
+  and applies only that filter in the gallery (status, size and search
+  reset).
+- From the home page, clicking a link goes to the work's category with
+  the filter applied; on a category page the filter applies in place.
+- The filter also lands in the URL as `?style=...` / `?tag=...`, so a
+  copied or reloaded link reopens the same filter, and Back returns to
+  the page the card was opened from instead of to the card.
+- The request and the query-string mapping are pure helpers in
+  `galleryFilters.ts`, covered by unit tests.
+
+## 13.6.2 — Gallery filters by style and tags
+
+- Category pages: new style filter (one style) and tag filter (several tags,
+  a work matches if it has any of them); works without a style appear only
+  with the "All" style filter.
+- The name search also matches style and tag labels in both languages, so a
+  visitor can find works by tag ("sea", "море") as well as by title.
+- Filter groups show only active vocabulary entries; the vocabulary is
+  loaded on public gallery pages (read-only).
+
+## 13.6.1 — Style and tags picker in the work form
+
+- Work form: a style dropdown (one style) and tag chips (several tags) from the
+  vocabulary; saving stores style_key / tag_keys on the work.
+- Deleting a vocabulary entry first strips its key from every work
+  (strip_work_attribute), so no work keeps a reference to a deleted entry.
+- The vocabulary is loaded once in App when the admin area opens and shared by
+  the Settings tab and the work form.
+
+## 13.6.0 — Tags and styles vocabulary (admin dictionary)
+
+- New `work_attributes` table: the editable dictionary of styles and tags
+  (kind, immutable key, Russian/English labels, sort order, is_active).
+- Admin → Settings → Vocabulary: add, edit, deactivate, and delete styles
+  and tags; labels are editable, keys are immutable.
+- RLS: vocabulary readable by everyone, writable only by admins.
+- Seed vocabulary: 5 styles (Abstract, Fluid art, Landscape, Still life,
+  Portrait) and 5 tags (Flowers, Tree, Cat, Sea, Mountains).
+- Fix: vocabulary upsert uses the composite conflict target `(kind, key)` —
+  the same slug may exist once as a style and once as a tag.
+
+## 13.5.0 — Visual artwork picker and clearer order form
+
+- **Visual artwork selection:** replaces the plain work dropdown in the order form with an image-based picker, including search and category filters. The selected artwork is shown with its image, title, availability status, and price.
+- **Ready work vs. custom commission:** the form keeps the custom-order option separate. The budget field is shown only for custom commissions; it is hidden for selected existing artworks, whose listed price (or price-on-request status) is displayed instead.
+- **Order submission:** the budget value is sent only for custom orders, so a previously entered budget cannot accidentally accompany a request for an existing artwork.
+- **Translations and tests:** adds matching Russian and English picker text and coverage for budget handling in ready-work and custom-order requests.
+- No database schema changes or SQL migration required.
+
 ## 13.4.0 — Sold-work order flow and available category suggestions
 
 - **Sold-work order CTA (`WorkDetailModal`):** when a work has status `sold`, the action button now reads "Order similar" / "Заказать похожую" instead of hiding. Clicking it opens `/order` with the custom-work option selected and prefills the wishes textarea ("Понравилась работа «…», хочу похожую" / "I liked "…", I would like a similar artwork") while preserving any user-edited text and clearing the auto-note if the visitor switches to an available work.

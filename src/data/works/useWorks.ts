@@ -164,7 +164,7 @@ export function useWorks({
   }
 
   function move(w: Work, dir: number) {
-    const next = moveItem(works, w.id, dir);
+    const next = moveItem(works, w.id, dir, adminCat !== 'all');
     if (next === works) return;
     persistOrder(next);
   }
@@ -172,7 +172,7 @@ export function useWorks({
   function onDrop(target: Work, draggedId: string) {
     if (!draggedId || draggedId === target.id) return;
     const dragged = works.find((x) => x.id === draggedId);
-    if (!dragged || dragged.category !== target.category) return;
+    if (!dragged) return;
     persistOrder(swapOrder(works, draggedId, target.id));
   }
 
