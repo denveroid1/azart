@@ -104,7 +104,9 @@ export default function App() {
     [publicWorks],
   );
   const filtered =
-    deep.page === 'home' ? publicWorks : publicWorks.filter((w) => w.category === deep.page);
+    deep.page === 'home' || deep.page === 'catalog'
+      ? publicWorks
+      : publicWorks.filter((w) => w.category === deep.page);
   // Always use sortedByOrder: publicWorks comes from the database unsorted,
   // so aboutWork could pick an arbitrary publicWorks[0] (while heroWork was sorted).
   const sortedPublic = sortedByOrder(publicWorks);
@@ -152,7 +154,7 @@ export default function App() {
             onOpenWork={deep.openWork}
           />
         )}
-        {(deep.page === 'paintings' || deep.page === 'stones' || deep.page === 'various') && (
+        {(deep.page === 'catalog' || deep.page === 'paintings' || deep.page === 'stones' || deep.page === 'various') && (
           <GalleryPage
             t={t}
             lang={lang}
