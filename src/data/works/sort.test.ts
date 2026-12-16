@@ -45,8 +45,8 @@ test('swapOrder swaps only two items, once', () => {
 });
 test('swapOrder supports moving across categories', () => {
   const out = swapOrder(works, 'a', 'x');
-  assert.equal(orderOf(out, 'a'), 100);
-  assert.equal(orderOf(out, 'x'), 100);
+  assert.equal(orderOf(out, 'a'), 30);
+  assert.equal(orderOf(out, 'x'), 40);
   assert.deepEqual(
     sortedByOrder(out).map((w) => w.id),
     ['x', 'a', 'b', 'c'],
