@@ -4,7 +4,9 @@
 // choosing the photo, the request, turning the server answer into a user-facing message.
 //
 // Nothing is saved automatically: the caller inserts the returned fields into the form
-// (applyDescription), and editing and saving remain manual.
+// (applyDescription), and editing and saving remain manual. That includes the style
+// and tags the model picked from the vocabulary: they fill the form's style dropdown
+// and tag chips, and the user can change them before saving.
 //
 // Browser-only parts (fetching a photo, scaling it, calling the Edge Function) are passed in
 // as DescribeDeps, so tests run in Node with fakes.
@@ -27,6 +29,8 @@ export interface DescribeFields {
   title_en: string;
   description_ru: string;
   description_en: string;
+  style_key: string; // '' = the model picked no style (or the vocabulary was empty)
+  tag_keys: string[]; // [] = the model picked no tags
 }
 
 export type DescribeResult =
@@ -59,6 +63,11 @@ function text(v: unknown): string {
   return typeof v === 'string' ? v : '';
 }
 
+function keys(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  return v.filter((k): k is string => typeof k === 'string');
+}
+
 // The stored photo that stands in when no new file was chosen: the first kept photo, otherwise
 // the cover of the work being edited. Empty string when there is none.
 // The form uses it for the preview, the request uses it to know what to download.
@@ -87,7 +96,8 @@ export function describeFailureMessage(data: unknown, t: DescribeMessages): stri
   }
 }
 
-// The generated text fills only what it returned: an empty answer keeps what is in the form.
+// The generated values fill only what was returned: an empty answer keeps what is in the form.
+// A returned style replaces the form's style, returned tags replace the form's tags.
 export function applyDescription(form: WorkForm, f: DescribeFields): WorkForm {
   return {
     ...form,
@@ -95,6 +105,8 @@ export function applyDescription(form: WorkForm, f: DescribeFields): WorkForm {
     title_en: f.title_en || form.title_en,
     description_ru: f.description_ru || form.description_ru,
     description_en: f.description_en || form.description_en,
+    style_key: f.style_key || form.style_key,
+    tag_keys: f.tag_keys.length > 0 ? [...f.tag_keys] : form.tag_keys,
   };
 }
 
@@ -128,6 +140,8 @@ export async function requestDescription(
         title_en: text(data.title_en),
         description_ru: text(data.description_ru),
         description_en: text(data.description_en),
+        style_key: text(data.style_key),
+        tag_keys: keys(data.tag_keys),
       },
     };
   } catch {

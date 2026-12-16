@@ -1,7 +1,10 @@
 // AZart — Edge Function describe-artwork.
 // The "Generate title and description" button in the work form (WorkFormModal):
 // the frontend sends a resized photo here (base64 JPEG), the function asks Gemini
-// and returns a draft title and description in RU/EN. Nothing is saved —
+// and returns a draft title and description in RU/EN, plus the style and tags
+// the model picks style and tags from the work_attributes vocabulary. The prompt
+// forces the model to describe only what is actually visible — no invented objects.
+// Nothing is saved —
 // the frontend only inserts the values into the fields.
 // SECURITY: the function accepts admins only (admins table).
 // Without this check, any visitor with the public anon key from the bundle could send
@@ -17,12 +20,15 @@ import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 // extractJson pulls a JSON object out of the model response, even if it is wrapped in text.
 import { extractJson } from './extract-json.ts';
+// buildVocabularyBlock lists the vocabulary for the prompt, sanitizeAttributes
+// drops any key the model invented instead of picking from that list.
+import { buildVocabularyBlock, sanitizeAttributes, type VocabularyEntry } from './vocabulary.ts';
 import { createCorsHeaders } from '../_shared/cors.ts';
 import { readJsonBody, RequestBodyTooLargeError } from '../_shared/request-body.ts';
 const cors = createCorsHeaders('POST, OPTIONS');
 const MAX_BODY_BYTES = 9000000; // base64 photo after resizing is up to ~8 MB, with some headroom
 const PROMPT =
-  "You are a curator writing for an art gallery website. Look at this artwork and invent a poetic, gallery-worthy title and description - the kind of text that makes a visitor stop and feel something, not a museum inventory entry. Title: 2 to 5 words, evocative and artistic, like 'Танец под луной' - never a literal list of objects, never starting with 'Картина с' or 'Натюрморт с'. Description: 2 to 3 sentences in a warm, sensory tone: the mood, the light, the feeling, what moment or interior this work belongs to. Do NOT write 'на картине изображено', 'мы видим', 'на фото'. Never start with 'На этой картине', 'На картине', 'изображена', 'изображено', 'изображён', 'depicts' or 'the painting shows'. Start directly with the mood or feeling. Do not invent an artist name, price or dimensions. Return ONLY a JSON object, no markdown, no code fences, with exactly these keys: title_ru, title_en, description_ru, description_en. The English title and description should be equally poetic, not a word-for-word translation.";
+  "You are a curator writing for an art gallery website. Look at this artwork and write a title and description that are true ONLY of this work. First, look carefully: name only objects, colors, shapes and composition that are actually visible in the image. Do NOT invent anything that is not there: no figures, animals, petals, silhouettes, seasons or stories unless they are clearly visible. Every sentence must say something that would be false about a different painting - no generic filler like 'shimmering', 'enveloping the space', 'an atmosphere of tranquility', 'fairytale coziness'. Title: 2 to 5 words, taken from what is actually in the work, evocative and artistic, like 'Танец под луной' - never a literal list of objects, never starting with 'Картина с' or 'Натюрморт с'. Description: 2 to 3 sentences. First sentence: what is actually depicted - the objects, the colors, the composition. Then: one sentence about the mood, but only through visible things - the colors, the light, the contrast. Never end with abstract words like 'atmosphere', 'solitude', 'fairytale coziness', 'tranquility'. If small details are ambiguous (dots could be leaves, sparks or stars), describe their shape and color - 'yellow dots' - instead of naming them petals, stars or snow. Do NOT write 'на картине изображено', 'мы видим', 'на фото'. Never start with 'На этой картине', 'На картине', 'изображена', 'изображено', 'изображён', 'depicts' or 'the painting shows'. Start directly with what is there. Do not invent an artist name, price or dimensions. Return ONLY a JSON object, no markdown, no code fences, with exactly these keys: title_ru, title_en, description_ru, description_en, style_key, tag_keys. The English title and description should be equally grounded and poetic, not a word-for-word translation.";
 function json(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {
     status,
@@ -100,6 +106,25 @@ serve(async (req) => {
   } catch {
     examplesBlock = '';
   }
+  // The vocabulary the model may choose from: active entries of work_attributes.
+  // Only the key and the labels are sent — the model returns keys, never labels.
+  // If the database is unavailable, proceed without it: sanitizeAttributes then
+  // drops any key the model invented, so the form keeps its own values.
+  let vocabulary: VocabularyEntry[] = [];
+  try {
+    const { data: rows } = await db
+      .from('work_attributes')
+      .select('kind,key,label_ru,label_en')
+      .eq('is_active', true)
+      .order('kind', { ascending: true })
+      .order('sort_order', { ascending: true });
+    vocabulary = (rows || []).filter(
+      (r): r is VocabularyEntry => !!r && typeof r.key === 'string' && typeof r.kind === 'string',
+    );
+  } catch {
+    vocabulary = [];
+  }
+  const vocabularyBlock = buildVocabularyBlock(vocabulary);
   const mimeType = body.mimeType || 'image/jpeg';
   if (!image || image.length > 8000000) return json(200, { ok: false, error: 'bad_image' });
   // 3. The model comes from the GEMINI_MODEL secret (with the current model as fallback); the key is sent in the
@@ -116,12 +141,12 @@ serve(async (req) => {
           contents: [
             {
               parts: [
-                { text: PROMPT + ' ' + mediumLine + ' ' + examplesBlock },
+                { text: PROMPT + ' ' + mediumLine + ' ' + examplesBlock + ' ' + vocabularyBlock },
                 { inline_data: { mime_type: mimeType, data: image } },
               ],
             },
           ],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.9 },
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.7 },
         }),
       },
     );
@@ -179,5 +204,8 @@ serve(async (req) => {
       error: 'bad_json',
       detail: 'Gemini returned empty fields: ' + rawText.slice(0, 200),
     });
-  return json(200, { ok: true, ...out });
+  // Style and tags are validated against the vocabulary loaded above: an invented
+  // key never reaches the form, which keeps its own values instead.
+  const attributes = sanitizeAttributes(parsed, vocabulary);
+  return json(200, { ok: true, ...out, ...attributes });
 });
