@@ -39,9 +39,16 @@ export function swapOrder(works: Work[], idA: string | number, idB: string | num
     return w;
   });
 }
-export function moveItem(works: Work[], id: string | number, dir: number): Work[] {
+export function moveItem(
+  works: Work[],
+  id: string | number,
+  dir: number,
+  withinCategory = false,
+): Work[] {
   // dir: -1 = up (earlier in sorted list), +1 = down
-  const list = sortedByOrder(works);
+  const target = works.find((w) => String(w.id) === String(id));
+  const scope = withinCategory ? works.filter((w) => w.category === target?.category) : works;
+  const list = sortedByOrder(scope);
   const idx = list.findIndex((w) => String(w.id) === String(id));
   if (idx < 0) return works;
   const swap = list[idx + dir];
