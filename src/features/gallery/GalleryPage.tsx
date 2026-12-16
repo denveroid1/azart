@@ -76,7 +76,7 @@ export default function GalleryPage({
         <div className="catHead">
           <div className="catHeadTitleRow">
             <h1 className="catTitle">
-              {catName(CATS.find((c) => c.id === page) ?? CATS[0], lang)}
+              {page === 'catalog' ? t.allWorks : catName(CATS.find((c) => c.id === page) ?? CATS[0], lang)}
             </h1>
             {filtered.length > 0 && (
               <label className="catSearch">
