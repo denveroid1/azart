@@ -15,6 +15,7 @@ import { navigate } from '@/shared/routing/router.ts';
 import { COPIED_EMAIL_RESET_MS } from '@/shared/core/config.ts';
 import {
   EMPTY_ORDER,
+  buildSimilarOrderMessage,
   formatOrderFailure,
   makeOrderKey,
   submitOrderRequest,
@@ -32,6 +33,8 @@ type OrderT = {
   fillNameContact: string;
   captchaRequired: string;
   custom: string;
+  orderSimilarMsg: string;
+  orderSimilarMsgUntitled: string;
   orderFunctionDown: string;
   mailDraft: string;
   orderFailed: string;
@@ -54,13 +57,39 @@ export function useOrderForm({
   const [orderSent, setOrderSent] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const orderKeyRef = useRef<OrderKeyState>(null);
+  const autoMessageRef = useRef('');
   const turnstile = useTurnstile(active);
 
-  function openOrder(w?: Work) {
-    if (w) {
-      setOrder((o) => ({ ...o, workId: String(w.id), work: workTitle(w, lang) }));
+  function openOrder(w?: Work, opts?: { similar?: boolean }) {
+    if (w && opts?.similar) {
+      const nextMsg = buildSimilarOrderMessage(
+        workTitle(w, lang),
+        t.orderSimilarMsg,
+        t.orderSimilarMsgUntitled,
+      );
+      setOrder((o) => ({
+        ...o,
+        workId: 'custom',
+        work: '',
+        message: !o.message.trim() || o.message === autoMessageRef.current ? nextMsg : o.message,
+      }));
+      autoMessageRef.current = nextMsg;
+    } else if (w) {
+      setOrder((o) => ({
+        ...o,
+        workId: String(w.id),
+        work: workTitle(w, lang),
+        message: o.message === autoMessageRef.current ? '' : o.message,
+      }));
+      autoMessageRef.current = '';
     } else {
-      setOrder((o) => ({ ...o, workId: 'custom', work: '' }));
+      setOrder((o) => ({
+        ...o,
+        workId: 'custom',
+        work: '',
+        message: o.message === autoMessageRef.current ? '' : o.message,
+      }));
+      autoMessageRef.current = '';
     }
     setOrderStatus(null);
     setOrderSent(false);
@@ -103,6 +132,7 @@ export function useOrderForm({
         case 'sent':
           setOrderStatus(null);
           setOrderSent(true);
+          autoMessageRef.current = '';
           setOrder(EMPTY_ORDER);
           break;
         case 'mailto':

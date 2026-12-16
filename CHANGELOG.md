@@ -2,6 +2,30 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.4.0 — Sold-work order flow and available category suggestions
+
+- **Sold-work order CTA (`WorkDetailModal`):** when a work has status `sold`, the action button now reads "Order similar" / "Заказать похожую" instead of hiding. Clicking it opens `/order` with the custom-work option selected and prefills the wishes textarea ("Понравилась работа «…», хочу похожую" / "I liked "…", I would like a similar artwork") while preserving any user-edited text and clearing the auto-note if the visitor switches to an available work.
+- **Available alternatives (`similarWorks.ts`):** sold works display up to 3 available works from the same category below the CTA so visitors can jump directly into an available piece without losing context; switching cards scrolls the modal back to the top.
+- **Tests:** 175 (was 171): added unit tests in `similarWorks.test.ts` and `orderSubmit.test.ts` (`buildSimilarOrderMessage`).
+- No database schema changes or SQL migration required.
+
+## 13.3.0 — In-room scale preview for paintings
+
+- **In-room painting preview (`WorkRoomPreview`):** adds an "In room" / "В интерьере" toggle button in `WorkDetailModal` for paintings (`category === 'paintings'`) with valid dimensions, rendering the artwork proportionally over `public/room-wall.jpg` with depth-based shadow and a scale badge referencing the 230 cm sofa. Switching works resets to the photo view; carousel controls and zoom are hidden while the room preview is active.
+- **Scale math (`roomScale.ts`):** computes percentage width, height, and vertical offset relative to the room wall (`272 × 152 cm`, `230 cm` sofa), lowering tall paintings slightly above the sofa and scaling oversized paintings uniformly so aspect ratio is always preserved. Works in `stones` and `various`, as well as works without dimensions, are unchanged.
+- **Full-bleed room layout:** uses container-query `cover` sizing in `WorkDetailModal.css` with top-aligned room framing and mobile-tuned height so `public/room-wall.jpg` fills the media area without top or bottom bars.
+- **i18n & icons:** adds RU/EN strings (`viewInRoom`, `viewPhoto`, `roomSofaRef`) in `i18n.ts` and `IcoRoom` in `icons.tsx`.
+- **Tests:** 171 (was 168): added unit tests in `roomScale.test.ts` covering category filtering, aspect ratio preservation, tall/oversized clamping, and depth shadow mapping.
+- No database schema changes or SQL migration required.
+
+## 13.2.0 — Fullscreen photo zoom lightbox and mobile share button
+
+- **Photo zoom lightbox (`WorkLightbox`):** clicking a photo or the zoom button in `WorkDetailModal` opens a fullscreen viewer with zoom controls (`−`, percentage reset, `+`, `✕`), scroll-wheel zoom, click-to-toggle `1x ↔ 2.2x`, mouse/touch pan clamped to image bounds, two-finger pinch-to-zoom, swipe between photos at `1x`, and keyboard shortcuts (`+` / `=`, `-`, `0`, `←` / `→`). Pressing `Escape` closes the zoom viewer first without dismissing the work card.
+- **Mobile share button:** adds a Share chip in `WorkDetailModal` on mobile and touch viewports (`max-width: 900px` or `hover: none` / `pointer: coarse`) using the canonical artwork URL (`buildWorkShareUrl`) so shared links use the Cloudflare Worker's per-work Open Graph previews. Uses `navigator.share` with fallback to clipboard / legacy copy and localized RU/EN feedback ("Ссылка скопирована" / "Link copied"). Hidden on desktop (`display: none`, collapsing its empty container when no video link is present).
+- **Constants & i18n:** zoom bounds and reset delay live in `config.ts`; RU/EN strings live in `i18n.ts`; share, check, and zoom icons live in `icons.tsx`.
+- **Tests:** 168 (was 159): added unit tests for `photoZoom.ts` (`clampScale`, `clampOffset`, `touchDistance`) and `shareWork.ts` (`buildWorkShareUrl`, `shareWorkLink`).
+- No database schema changes or SQL migration required.
+
 ## 13.1.3 — Admin tabs as a stable segmented control on mobile; home cards one per row; home header rule fixed
 
 - **Mobile admin tabs:** on narrow screens the Works / Orders / Settings tabs no longer stack into a tall column — they become a one-row segmented control with three equal columns (`minmax(0, 1fr)`, buttons with `min-width: 0`, so no tab can push "Settings" off the edge), the active tab is a small white pill, the tab icons are hidden, the "Add work" button moves to its own full-width row, and the works-count badge is hidden on mobile (it duplicates the "All (21)" filter; the unread-orders badge stays).

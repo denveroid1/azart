@@ -186,6 +186,7 @@ export default function App() {
         )}
         <WorkDetailModal
           work={deep.selected}
+          publicWorks={publicWorks}
           t={t}
           lang={lang}
           index={deep.selectedIdx}
@@ -197,6 +198,11 @@ export default function App() {
             deep.setSelected(null);
             orderForm.openOrder(w);
           }}
+          onOrderSimilar={(w) => {
+            deep.setSelected(null);
+            orderForm.openOrder(w, { similar: true });
+          }}
+          onSelectWork={(w) => deep.openWork(w, { replace: true })}
         />
         {adminLoaded && (
           <ChunkErrorBoundary message={t.adminLoadFailed}>
