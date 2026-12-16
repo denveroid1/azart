@@ -192,6 +192,7 @@ export default function OrderPage({
                       <div className="orderSelectedWorkInfo">
                         <strong>{workTitle(selectedWork, lang)}</strong>
                         <span>{selectedWork.status === 'sold' ? t.sold : t.available}</span>
+                        <span className="orderSelectedWorkPrice">{selectedWork.price?.trim() || t.priceRequest}</span>
                       </div>
                       <button type="button" className="orderChangeWork" onClick={() => setPickerOpen(true)}>
                         {t.changeWork}
@@ -251,7 +252,10 @@ export default function OrderPage({
                             <span className="orderWorkPlaceholder">✦</span>
                           )}
                           <span className="orderPickerCardTitle">{workTitle(work, lang)}</span>
-                          {work.status === 'sold' && <span className="orderPickerSold">{t.sold}</span>}
+                          <span className="orderPickerCardMeta">
+                            {work.status === 'sold' ? t.sold : t.available}
+                            <span>{work.price?.trim() || t.priceRequest}</span>
+                          </span>
                         </button>
                       ))}
                       {visibleWorks.length === 0 && <p className="orderPickerEmpty">{t.noWorksForFilters}</p>}
