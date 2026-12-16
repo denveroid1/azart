@@ -40,7 +40,10 @@ export default function Header({
             <button onClick={() => onGoTo('home')} className={page === 'home' ? 'active' : ''}>
               {t.home}
             </button>
-            <button onClick={() => onGoTo('catalog')} className={page === 'catalog' ? 'active' : ''}>
+            <button
+              onClick={() => onGoTo('catalog')}
+              className={page === 'catalog' ? 'active' : ''}
+            >
               {t.catalogNav}
             </button>
             {CATS.map((c) => (
