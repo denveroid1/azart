@@ -72,9 +72,7 @@ test('moveItem down swaps with next in the global list', () => {
 test('moveItem can stay within a category when used from a category tab', () => {
   const out = moveItem(works, 'c', -1, true);
   assert.deepEqual(
-    sortedByOrder(
-      out.filter((w) => w.category === 'paintings'),
-    ).map((w) => w.id),
+    sortedByOrder(out.filter((w) => w.category === 'paintings')).map((w) => w.id),
     ['a', 'c', 'b'],
   );
   assert.equal(sortedByOrder(out).find((w) => w.id === 'x')?.sort_order, 100);
@@ -91,21 +89,13 @@ test('onDrop bug regression: one swap, not double', () => {
 });
 
 test('swapOrder with equal sort_order still moves (manual SQL rows with 0)', () => {
-  const eq = [
-    mk('a', 'paintings', 0),
-    mk('b', 'paintings', 0),
-    mk('c', 'paintings', 0),
-  ];
+  const eq = [mk('a', 'paintings', 0), mk('b', 'paintings', 0), mk('c', 'paintings', 0)];
   const out = swapOrder(eq, 'a', 'b');
   const visual = sortedByOrder(out).map((w) => w.id);
   assert.deepEqual(visual, ['b', 'a', 'c']);
 });
 test('moveItem with equal sort_order still moves', () => {
-  const eq = [
-    mk('a', 'paintings', 0),
-    mk('b', 'paintings', 0),
-    mk('c', 'paintings', 0),
-  ];
+  const eq = [mk('a', 'paintings', 0), mk('b', 'paintings', 0), mk('c', 'paintings', 0)];
   const out = moveItem(eq, 'b', -1);
   assert.deepEqual(
     sortedByOrder(out).map((w) => w.id),
@@ -113,11 +103,7 @@ test('moveItem with equal sort_order still moves', () => {
   );
 });
 test('renumberOrder assigns distinct values in visual order', () => {
-  const eq = [
-    mk('a', 'paintings', 0),
-    mk('b', 'paintings', 0),
-    mk('c', 'paintings', 0),
-  ];
+  const eq = [mk('a', 'paintings', 0), mk('b', 'paintings', 0), mk('c', 'paintings', 0)];
   const out = renumberOrder(eq);
   assert.deepEqual(
     sortedByOrder(out).map((w) => w.id),
@@ -126,24 +112,17 @@ test('renumberOrder assigns distinct values in visual order', () => {
   assert.equal(new Set(out.map((w) => w.sort_order)).size, 3);
 });
 
-const idsOf = (arr: Work[]): string[] =>
-  sortedByOrder(arr).map((w) => String(w.id));
+const idsOf = (arr: Work[]): string[] => sortedByOrder(arr).map((w) => String(w.id));
 
 test('restoreOrder: rolls back a failed reorder to the confirmed order (regression)', () => {
   // The database confirmed a, b, c. The user swapped a and b, the save failed.
-  const confirmed = [
-    mk('a', 'paintings', 30),
-    mk('b', 'paintings', 20),
-    mk('c', 'paintings', 10),
-  ];
+  const confirmed = [mk('a', 'paintings', 30), mk('b', 'paintings', 20), mk('c', 'paintings', 10)];
   const confirmedIds = idsOf(confirmed);
   const current = renumberOrder(swapOrder(confirmed, 'a', 'b'));
   assert.deepEqual(idsOf(current), ['b', 'a', 'c']);
 
   // renumberOrder alone does NOT roll back: it re-sorts by the unconfirmed sort_order values.
-  const byRenumber = renumberOrder(
-    confirmedIds.map((id) => current.find((w) => w.id === id)!),
-  );
+  const byRenumber = renumberOrder(confirmedIds.map((id) => current.find((w) => w.id === id)!));
   assert.deepEqual(idsOf(byRenumber), ['b', 'a', 'c']);
 
   const restored = restoreOrder(current, confirmedIds);
@@ -184,18 +163,8 @@ test('restoreOrder: works missing from the list go after the listed ones', () =>
 });
 
 test('restoreOrder: unknown and duplicate ids are ignored, an empty list keeps the current order', () => {
-  const current = [
-    mk('a', 'paintings', 10),
-    mk('b', 'paintings', 20),
-    mk('c', 'paintings', 30),
-  ];
-  assert.deepEqual(
-    idsOf(restoreOrder(current, ['ghost', 'a', 'a', 'b', 'c'])),
-    ['a', 'b', 'c'],
-  );
-  assert.deepEqual(
-    idsOf(restoreOrder(current, [])),
-    ['c', 'b', 'a'],
-  );
+  const current = [mk('a', 'paintings', 10), mk('b', 'paintings', 20), mk('c', 'paintings', 30)];
+  assert.deepEqual(idsOf(restoreOrder(current, ['ghost', 'a', 'a', 'b', 'c'])), ['a', 'b', 'c']);
+  assert.deepEqual(idsOf(restoreOrder(current, [])), ['c', 'b', 'a']);
   assert.deepEqual(restoreOrder([], ['a']), []);
 });
