@@ -5,14 +5,14 @@ import type { Work } from '@/shared/core/types.ts';
 import { computeSortOrder, saveWork, reorderWorks, deleteWork, deleteWorks } from './mutations.ts';
 import { FORM, URL, makeFake } from './fakeClient.ts';
 
-test('computeSortOrder: new work gets max+10; edit keeps its value; category change gets new category max+10', () => {
+test('computeSortOrder: new work gets global max+10; edit and category change preserve position', () => {
   const works: Work[] = [
     { id: '1', title_ru: 'А', category: 'paintings', status: 'available', sort_order: 100 },
     { id: '2', title_ru: 'Б', category: 'stones', status: 'available', sort_order: 50 },
   ];
   assert.equal(computeSortOrder(works, FORM, null), 110);
   assert.equal(computeSortOrder(works, FORM, works[0]), 100);
-  assert.equal(computeSortOrder(works, { ...FORM, category: 'stones' }, works[0]), 60);
+  assert.equal(computeSortOrder(works, { ...FORM, category: 'stones' }, works[0]), 100);
 });
 test('saveWork: RPC includes sort_order and photos, dimensions use parseDimension; RPC error is returned', async () => {
   const f = makeFake();
