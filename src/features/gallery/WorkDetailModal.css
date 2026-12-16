@@ -13,7 +13,8 @@
   max-width: 1240px;
   width: min(1240px, calc(100vw - 32px));
   padding: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   border-radius: 28px;
   height: min(94vh, calc(100vh - 32px));
   max-height: 94vh;
@@ -25,7 +26,7 @@
   position: relative;
   background: var(--sand);
   flex: 1 1 auto;
-  min-height: 0;
+  min-height: 240px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -675,5 +676,100 @@
     bottom: 10px;
     padding: 4px 10px;
     font-size: 11px;
+  }
+}
+
+.workDetailSimilar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.workDetailSimilarTitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.workDetailSimilarGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.workDetailSimilarCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    transform 0.15s;
+}
+
+.workDetailSimilarCard:hover {
+  border-color: var(--sand-border);
+  background: var(--white);
+  transform: translateY(-1px);
+}
+
+.workDetailSimilarThumb {
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--sand);
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--navy);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 18px;
+}
+
+.modalBox .workDetailSimilarThumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.workDetailSimilarMeta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.workDetailSimilarName {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.workDetailSimilarPrice {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 720px) {
+  .workDetailSimilarGrid {
+    grid-template-columns: 1fr;
   }
 }

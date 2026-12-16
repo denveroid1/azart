@@ -324,6 +324,10 @@ export const T = {
     viewInRoom: 'В интерьере',
     viewPhoto: 'Фото работы',
     roomSofaRef: 'диван {sofa} см',
+    orderSimilar: 'Заказать похожую',
+    orderSimilarMsg: 'Понравилась работа «{title}», хочу похожую',
+    orderSimilarMsgUntitled: 'Понравилась проданная работа, хочу похожую',
+    availableInCategory: 'В наличии в этой категории',
   },
   en: {
     home: 'Home',
@@ -619,6 +623,10 @@ export const T = {
     viewInRoom: 'In room',
     viewPhoto: 'Artwork photo',
     roomSofaRef: '{sofa} cm sofa',
+    orderSimilar: 'Order similar',
+    orderSimilarMsg: 'I liked "{title}", I would like a similar artwork',
+    orderSimilarMsgUntitled: 'I liked a sold artwork, I would like a similar one',
+    availableInCategory: 'Available in this category',
   },
 };
 export type Texts = typeof T.ru;

@@ -8,6 +8,7 @@ import { IcoCheck, IcoRoom, IcoShare, IcoZoomIn } from '@/shared/ui/icons.tsx';
 import { dimensionParts, formatDimValue, type DimKey } from '@/features/gallery/dims.ts';
 import { buildWorkShareUrl, shareWorkLink } from '@/features/gallery/shareWork.ts';
 import { computeRoomPlacement } from '@/features/gallery/roomScale.ts';
+import { pickAvailableFromSameCategory } from '@/features/gallery/similarWorks.ts';
 import WorkLightbox from '@/features/gallery/WorkLightbox.tsx';
 import WorkRoomPreview from '@/features/gallery/WorkRoomPreview.tsx';
 import Modal from '@/shared/ui/Modal.tsx';
@@ -21,6 +22,7 @@ import './WorkDetailModal.css';
 // Props: work, t, lang, index, total (in its category), onPrev, onNext, onClose, onWant.
 export interface WorkDetailModalProps {
   work: Work | null;
+  publicWorks: Work[];
   t: Texts;
   lang: Lang;
   index: number;
@@ -29,6 +31,8 @@ export interface WorkDetailModalProps {
   onNext: () => void;
   onClose: () => void;
   onWant: (w: Work) => void;
+  onOrderSimilar: (w: Work) => void;
+  onSelectWork: (w: Work) => void;
 }
 type Photo = { image_url?: string; thumb_url?: string };
 type ShareFeedback = 'idle' | 'copied' | 'failed';
@@ -51,7 +55,20 @@ function legacyCopy(text: string): boolean {
 }
 
 export default function WorkDetailModal(props: WorkDetailModalProps) {
-  const { work, t, lang, index, total, onPrev, onNext, onClose, onWant } = props;
+  const {
+    work,
+    publicWorks,
+    t,
+    lang,
+    index,
+    total,
+    onPrev,
+    onNext,
+    onClose,
+    onWant,
+    onOrderSimilar,
+    onSelectWork,
+  } = props;
   // NEVER put the raw youtube_url from the database into href — a value
   // such as javascript:alert(1) would execute on click (React does not sanitize href).
   // Build the link only from a validated ID (11 characters, host from the allowlist);
@@ -68,6 +85,7 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
   const [roomView, setRoomView] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<ShareFeedback>('idle');
   const shareTimerRef = useRef<number | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
   // A new work starts with its first photo, closed lightbox, photo view, and clean share state.
   useEffect(() => {
@@ -75,6 +93,7 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
     setZoomOpen(false);
     setRoomView(false);
     setShareFeedback('idle');
+    closeBtnRef.current?.closest('.workDetailBox')?.scrollTo({ top: 0 });
     if (shareTimerRef.current !== null) {
       window.clearTimeout(shareTimerRef.current);
       shareTimerRef.current = null;
@@ -139,6 +158,7 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
   const cur = photos[photoIdx];
   const roomPlacement = computeRoomPlacement(work);
   const showingRoom = roomView && Boolean(roomPlacement) && Boolean(cur?.image_url);
+  const similarWorks = pickAvailableFromSameCategory(work, publicWorks);
 
   const handleShare = async () => {
     const url = buildWorkShareUrl(work, window.location.origin, window.location.pathname);
@@ -177,7 +197,12 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
         else onClose();
       }}
     >
-      <button className="closeBtn workDetailClose" aria-label={t.closeWindow} onClick={onClose}>
+      <button
+        ref={closeBtnRef}
+        className="closeBtn workDetailClose"
+        aria-label={t.closeWindow}
+        onClick={onClose}
+      >
         ✕
       </button>
       <div
@@ -358,10 +383,42 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
             <span>{shareLabel}</span>
           </button>
         </div>
-        {!sold && (
-          <button className="btnDark workDetailWant" onClick={() => onWant(work)}>
-            {t.wantThis}
-          </button>
+        <button
+          className="btnDark workDetailWant"
+          onClick={() => (sold ? onOrderSimilar(work) : onWant(work))}
+        >
+          {sold ? t.orderSimilar : t.wantThis}
+        </button>
+        {sold && similarWorks.length > 0 && (
+          <div className="workDetailSimilar">
+            <div className="workDetailSimilarTitle">{t.availableInCategory}</div>
+            <div className="workDetailSimilarGrid">
+              {similarWorks.map((alt) => {
+                const altTitle = workTitle(alt, lang);
+                const altThumb = alt.thumb_url || alt.image_url;
+                return (
+                  <button
+                    key={alt.id}
+                    type="button"
+                    className="workDetailSimilarCard"
+                    onClick={() => onSelectWork(alt)}
+                  >
+                    <div className="workDetailSimilarThumb">
+                      {altThumb ? (
+                        <img src={altThumb} alt={altTitle} draggable={false} />
+                      ) : (
+                        <span>{altTitle.slice(0, 1)}</span>
+                      )}
+                    </div>
+                    <div className="workDetailSimilarMeta">
+                      <div className="workDetailSimilarName">{altTitle}</div>
+                      <div className="workDetailSimilarPrice">{alt.price || t.priceRequest}</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         )}
         {total > 1 && (
           <div className="workNavRow">

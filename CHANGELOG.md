@@ -2,6 +2,13 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.4.0 — Sold-work order flow and available category suggestions
+
+- **Sold-work order CTA (`WorkDetailModal`):** when a work has status `sold`, the action button now reads "Order similar" / "Заказать похожую" instead of hiding. Clicking it opens `/order` with the custom-work option selected and prefills the wishes textarea ("Понравилась работа «…», хочу похожую" / "I liked "…", I would like a similar artwork") while preserving any user-edited text and clearing the auto-note if the visitor switches to an available work.
+- **Available alternatives (`similarWorks.ts`):** sold works display up to 3 available works from the same category below the CTA so visitors can jump directly into an available piece without losing context; switching cards scrolls the modal back to the top.
+- **Tests:** 175 (was 171): added unit tests in `similarWorks.test.ts` and `orderSubmit.test.ts` (`buildSimilarOrderMessage`).
+- No database schema changes or SQL migration required.
+
 ## 13.3.0 — In-room scale preview for paintings
 
 - **In-room painting preview (`WorkRoomPreview`):** adds an "In room" / "В интерьере" toggle button in `WorkDetailModal` for paintings (`category === 'paintings'`) with valid dimensions, rendering the artwork proportionally over `public/room-wall.jpg` with depth-based shadow and a scale badge referencing the 230 cm sofa. Switching works resets to the photo view; carousel controls and zoom are hidden while the room preview is active.

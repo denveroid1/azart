@@ -90,6 +90,15 @@ export function orderMailtoHref(email: string, workLabel: string): string {
 }
 
 // User-facing error text: prefix + "HTTP <code>: " (if a response was received) + reason.
+export function buildSimilarOrderMessage(
+  title: string,
+  template: string,
+  untitledFallback: string,
+): string {
+  const cleanTitle = title.trim();
+  return cleanTitle ? template.replace('{title}', cleanTitle) : untitledFallback;
+}
+
 export function formatOrderFailure(
   prefix: string,
   f: { httpStatus: number | undefined; detail: string },

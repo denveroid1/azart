@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   EMPTY_ORDER,
+  buildSimilarOrderMessage,
   formatOrderFailure,
   makeOrderKey,
   nextOrderKey,
@@ -267,4 +268,23 @@ test('EMPTY_ORDER is a blank custom work; fields satisfy OrderFormState', () => 
     message: '',
     budget: '',
   });
+});
+
+test('buildSimilarOrderMessage: substitutes title and falls back when untitled', () => {
+  assert.equal(
+    buildSimilarOrderMessage(
+      '  Осенний закат  ',
+      'Понравилась работа «{title}», хочу похожую',
+      'Понравилась проданная работа, хочу похожую',
+    ),
+    'Понравилась работа «Осенний закат», хочу похожую',
+  );
+  assert.equal(
+    buildSimilarOrderMessage(
+      '   ',
+      'I liked "{title}", I would like a similar artwork',
+      'I liked a sold artwork, I would like a similar one',
+    ),
+    'I liked a sold artwork, I would like a similar one',
+  );
 });
