@@ -74,15 +74,14 @@ create policy "gallery_update_admin" on gallery for update
   with check (exists (select 1 from admins where user_id = auth.uid()));
 create policy "gallery_delete_admin" on gallery for delete
   using (exists (select 1 from admins where user_id = auth.uid()));
--- Indexes: category filtering + sorting within each category
-create index if not exists gallery_category_sort_idx
-  on gallery (category, sort_order desc, created_at desc);
+-- Indexes: one global order shared by the catalog and category views.
+create index if not exists gallery_sort_idx
+  on gallery (sort_order desc, created_at desc, id);
 create index if not exists gallery_status_idx on gallery (status);
 
 -- ============ 1b. ORDERING (ATOMIC) ============
--- persistOrder (App.tsx) saves the order with one RPC call: either the entire order
--- is saved or nothing is. Previously, N separate UPDATE calls ran through Promise.all —
--- a mid-way failure left the order inconsistent.
+-- sort_order is the single global order shared by the catalog and category pages.
+-- persistOrder saves the full order with one RPC call: either all rows are updated or none.
 create or replace function reorder_works(ordered_ids uuid[])
 returns void
 language plpgsql
@@ -349,8 +348,8 @@ create policy "paintings_delete_admin" on storage.objects for delete
 -- 'https://giepcxbhvbeeksaclgbd.supabase.co/storage/v1/object/public/paintings/thumb_xxx.jpg',
 -- 100
 -- );
--- How to change the order within one category (example: move a painting up):
+-- How to change the global catalog order (example: move a work up):
 -- update gallery set sort_order = 200 where id = '...';
--- Site sorting: ORDER BY category, sort_order DESC, created_at DESC
+-- Site sorting: ORDER BY sort_order DESC, created_at DESC, id
 -- How to hide a work without deleting it:
 -- update gallery set status = 'hidden' where id = '...';
