@@ -93,7 +93,7 @@ export function pathFor(page: PageId, admin: boolean): string {
 // For modals: deep-link canonicalization and closing a detail card must not create
 // extra history entries; otherwise, Back after closing would reopen the card.
 export function navigate(path: string, opts?: { replace?: boolean }): void {
-  if (window.location.pathname !== path) {
+  if (window.location.pathname + window.location.search !== path) {
     if (opts?.replace) window.history.replaceState({}, '', path);
     else window.history.pushState({}, '', path);
   }
