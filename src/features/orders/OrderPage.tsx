@@ -272,14 +272,16 @@ export default function OrderPage({
                   onChange={(e) => setOrder({ ...order, message: e.target.value })}
                 />
               </label>
-              <label>
-                {t.budget}
-                <input
-                  placeholder={t.budgetPh}
-                  value={order.budget}
-                  onChange={(e) => setOrder({ ...order, budget: e.target.value })}
-                />
-              </label>
+              {order.workId === 'custom' && (
+                <label>
+                  {t.budget}
+                  <input
+                    placeholder={t.budgetPh}
+                    value={order.budget}
+                    onChange={(e) => setOrder({ ...order, budget: e.target.value })}
+                  />
+                </label>
+              )}
               {TURNSTILE_SITE_KEY ? (
                 <div className="turnstileWrap">
                   <div
