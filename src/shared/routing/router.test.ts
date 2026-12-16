@@ -4,6 +4,7 @@ import { parseRoute, pathFor, workPath, findWork } from '@/shared/routing/router
 import type { Work } from '@/shared/core/types.ts';
 test('router: pretty URLs parse', () => {
   assert.deepEqual(parseRoute('/'), { page: 'home', admin: false });
+  assert.deepEqual(parseRoute('/catalog'), { page: 'catalog', admin: false });
   assert.deepEqual(parseRoute('/stones'), { page: 'stones', admin: false });
   assert.deepEqual(parseRoute('/order'), { page: 'order', admin: false });
   assert.deepEqual(parseRoute('/admin'), { page: 'home', admin: true });
@@ -13,6 +14,7 @@ test('router: unknown path falls back to home', () => {
   assert.deepEqual(parseRoute('/nope'), { page: 'home', admin: false });
 });
 test('router: pathFor', () => {
+  assert.equal(pathFor('catalog', false), '/catalog');
   assert.equal(pathFor('stones', false), '/stones');
   assert.equal(pathFor('order', false), '/order');
   assert.equal(pathFor('home', true), '/admin');
