@@ -2,6 +2,12 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.10.0 — Order page step refinement and shipping/care FAQ
+
+- **Order steps (`i18n.ts`, `OrderPage.tsx`):** replaced step 3 ("fluid art cannot be repeated exactly") with the natural final step covering creation, finished artwork photos, and protective delivery.
+- **Shipping, packaging & care FAQ (`OrderPage.tsx`, `global.css`, `i18n.ts`):** added a localized RU/EN 5-item FAQ accordion below the order section covering custom lead/drying times, international shipping, packaging for canvases and stones, artwork care, and repeating sold fluid-art pieces.
+- No database schema changes or SQL migration required.
+
 ## 13.9.0 — Buyer favorites (♡), shareable selections, and order integration
 
 - **Favorites storage & sharing (`favorites.ts`, `useFavorites.ts`):** visitors can save up to 24 works locally in `localStorage` (`azart_favorites_v1`), automatically pruning deleted or hidden items once the catalog loads.

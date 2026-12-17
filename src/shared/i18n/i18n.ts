@@ -161,8 +161,9 @@ export const T = {
     orderStep1D: 'Пара строк о размере, цветах и сроках — этого достаточно.',
     orderStep2: 'Анна связывается с вами и уточняет детали',
     orderStep2D: 'Палитра, формат и настроение будущей работы.',
-    orderStep3: 'Повторить флюид-арт в точности невозможно — похожая работа будет единственной',
-    orderStep3D: 'В этом и есть её ценность.',
+    orderStep3: 'Создание, фото результата и бережная доставка',
+    orderStep3D:
+      'Для заказной работы Анна согласует с вами фото готового результата, затем надёжно упакует и отправит работу.',
     orderSentNote: 'Заявка уйдёт Анне на email. Цена — по запросу.',
     orderDirectTitle: 'Написать Анне напрямую',
     orderDirectKicker: 'Предпочитаете написать сами?',
@@ -376,6 +377,23 @@ export const T = {
     favoritesPickerTitle: 'Из вашего избранного',
     favoritesAriaNav: 'Открыть избранное',
     favoritesCount: 'Выбрано: {n}',
+    orderFaqTitle: 'Частые вопросы',
+    orderFaqSub: 'Сроки создания, международная доставка, упаковка и уход за работами.',
+    orderFaq1Q: 'Сколько сохнет и изготавливается работа на заказ?',
+    orderFaq1A:
+      'Создание, просушка акриловых слоёв и финишного защитного покрытия обычно занимают около 1–3 недель в зависимости от формата и техники. Готовые работы из наличия отправляются быстрее — сразу после упаковки.',
+    orderFaq2Q: 'Возможна ли доставка в другую страну?',
+    orderFaq2A:
+      'Да, работы отправляются в разные страны. Стоимость и ориентировочные сроки доставки рассчитываются индивидуально под ваш город и формат посылки до подтверждения заказа.',
+    orderFaq3Q: 'Как упакованы картины и расписные камни?',
+    orderFaq3A:
+      'Холсты защищаются несколькими слоями плёнки, плотными уголками и жёстким коробом, а расписные камни и вазы — мягкой амортизирующей упаковкой, чтобы работа доехала без повреждений.',
+    orderFaq4Q: 'Как ухаживать за картиной или расписным камнем?',
+    orderFaq4A:
+      'Достаточно сухой или чуть влажной мягкой ткани без спирта и абразивных средств. Работы лучше размещать вдали от постоянного прямого солнца и высокой влажности.',
+    orderFaq5Q: 'Можно ли точно повторить проданную работу?',
+    orderFaq5A:
+      'Флюид-арт каждый раз ложится по-своему, поэтому точная копия невозможна — и в этом его ценность. Анна сделает для вас похожую единственную в своём роде работу в выбранной палитре и размере.',
   },
   en: {
     home: 'Home',
@@ -512,8 +530,9 @@ export const T = {
     orderStep1D: 'A couple of lines about size, colours and deadlines is enough.',
     orderStep2: 'Anna contacts you and clarifies the details',
     orderStep2D: 'Palette, format and the mood of the future work.',
-    orderStep3: 'Fluid art cannot be repeated exactly — a similar work will be one of a kind',
-    orderStep3D: 'That is its value.',
+    orderStep3: 'Creation, final photos, and careful delivery',
+    orderStep3D:
+      'For custom pieces Anna shares photos of the finished work before carefully packing and shipping it to you.',
     orderSentNote: 'The request will go to Anna by email. Price on request.',
     orderDirectTitle: 'Write to Anna directly',
     orderDirectKicker: 'Prefer to write yourself?',
@@ -723,6 +742,23 @@ export const T = {
     favoritesPickerTitle: 'From your favorites',
     favoritesAriaNav: 'Open favorites',
     favoritesCount: 'Saved: {n}',
+    orderFaqTitle: 'Frequently asked questions',
+    orderFaqSub: 'Lead times, international shipping, protective packaging, and artwork care.',
+    orderFaq1Q: 'How long does a custom artwork take to dry and ship?',
+    orderFaq1A:
+      'Painting, full acrylic curing, and protective varnish typically take about 1–3 weeks depending on size and medium. In-stock works ship sooner once packed.',
+    orderFaq2Q: 'Do you ship internationally?',
+    orderFaq2A:
+      'Yes, artworks can be shipped worldwide. Shipping options, timing, and cost are calculated for your destination and discussed before you confirm the order.',
+    orderFaq3Q: 'How are paintings and painted stones packaged?',
+    orderFaq3A:
+      'Canvases are wrapped in protective layers with reinforced corners and sturdy boxing, while painted stones and vases are cushioned in shock-absorbing packaging for safe transit.',
+    orderFaq4Q: 'How should I care for acrylic artworks?',
+    orderFaq4A:
+      'Wipe gently with a dry or slightly damp soft cloth without alcohol or harsh cleaners, and keep the piece out of prolonged direct sunlight and excessive humidity.',
+    orderFaq5Q: 'Can a sold painting be repeated identically?',
+    orderFaq5A:
+      'Fluid art flows naturally and can never be duplicated pixel-for-pixel — that uniqueness is part of its charm. Anna can create a similar one-of-a-kind work in the same palette and mood.',
   },
 };
 export type Texts = typeof T.ru;

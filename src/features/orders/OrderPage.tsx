@@ -50,9 +50,17 @@ export default function OrderPage({
   copiedEmail,
 }: OrderPageProps) {
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [workSearch, setWorkSearch] = useState('');
   const [workCategory, setWorkCategory] = useState('all');
   const selectedWork = publicWorks.find((w) => String(w.id) === String(order.workId));
+  const faqItems = [
+    { q: t.orderFaq1Q, a: t.orderFaq1A },
+    { q: t.orderFaq2Q, a: t.orderFaq2A },
+    { q: t.orderFaq3Q, a: t.orderFaq3A },
+    { q: t.orderFaq4Q, a: t.orderFaq4A },
+    { q: t.orderFaq5Q, a: t.orderFaq5A },
+  ];
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
   const favoriteWorksInPicker = useMemo(
     () =>
@@ -406,6 +414,34 @@ export default function OrderPage({
             </form>
           </div>
         </>
+      </section>
+      <section className="orderFaq" aria-labelledby="order-faq-title">
+        <div className="orderFaqHead">
+          <div className="orderEyebrow">FAQ</div>
+          <h3 id="order-faq-title">{t.orderFaqTitle}</h3>
+          <p>{t.orderFaqSub}</p>
+        </div>
+        <div className="orderFaqList">
+          {faqItems.map((item, idx) => {
+            const expanded = openFaq === idx;
+            return (
+              <div key={item.q} className={`orderFaqItem${expanded ? ' open' : ''}`}>
+                <button
+                  type="button"
+                  className="orderFaqTrigger"
+                  aria-expanded={expanded}
+                  onClick={() => setOpenFaq((cur) => (cur === idx ? null : idx))}
+                >
+                  <span>{item.q}</span>
+                  <span className="orderFaqToggle" aria-hidden="true">
+                    {expanded ? '−' : '+'}
+                  </span>
+                </button>
+                {expanded && <div className="orderFaqAnswer">{item.a}</div>}
+              </div>
+            );
+          })}
+        </div>
       </section>
       <div className="orderDirect">
         <div>
