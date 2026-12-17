@@ -1738,6 +1738,36 @@ nav button.active {
     padding-top: calc(18px + env(safe-area-inset-top));
     padding-bottom: 12px;
   }
+  /* Keep logo, favorites and burger on one row: with wrapping allowed,
+     the favorites button pushed the burger onto a second line. */
+  .headerInner {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+  .logoBlock {
+    gap: 10px;
+    min-width: 0;
+  }
+  .logoBlock .logo {
+    font-size: 34px;
+  }
+  .logoName {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .logoTag {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .headerRight {
+    gap: 8px;
+    margin-left: auto;
+    flex: none;
+  }
+  .favNavBtn {
+    padding: 6px 10px;
+  }
   .burger {
     display: flex;
     flex-direction: column;
@@ -2390,6 +2420,7 @@ nav button.active {
   color: var(--text-soft);
   font-size: 15px;
   line-height: 1.6;
+  font-weight: 400;
 }
 
 @media (max-width: 720px) {
@@ -2403,5 +2434,28 @@ nav button.active {
 
   .orderFaqAnswer {
     padding-right: 0;
+  }
+}
+
+/* Header controls one height: 37px, matching the favorites button. */
+.favNavBtn,
+.ytBtn {
+  box-sizing: border-box;
+  height: 37px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.langSwitch {
+  box-sizing: border-box;
+  height: 37px;
+  align-items: center;
+}
+.langSwitch button {
+  padding: 4px 12px;
+}
+
+@media (max-width: 900px) {
+  .favNavBtn {
+    height: 42px;
   }
 }

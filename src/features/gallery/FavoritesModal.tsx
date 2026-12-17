@@ -4,7 +4,7 @@ import { T, workTitle } from '@/shared/i18n/i18n.ts';
 import Modal from '@/shared/ui/Modal.tsx';
 import { IcoCheck, IcoHeart, IcoShare } from '@/shared/ui/icons.tsx';
 import { buildFavoritesShareUrl } from '@/data/favorites/favorites.ts';
-import { shareWorkLink, type ShareNavigator } from '@/features/gallery/shareWork.ts';
+import { browserShareNavigator, shareWorkLink } from '@/features/gallery/shareWork.ts';
 import './FavoritesModal.css';
 
 interface FavoritesModalProps {
@@ -47,7 +47,7 @@ export default function FavoritesModal({
       works.map((w) => String(w.id)),
     );
     const title = isViewingShared ? t.favoritesSharedTitle : t.favoritesTitle;
-    const nav = navigator as ShareNavigator;
+    const nav = browserShareNavigator();
     const outcome = await shareWorkLink({ url, title, navigatorObj: nav });
     if (outcome === 'copied') {
       setShareFeedback('copied');
