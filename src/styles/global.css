@@ -2420,6 +2420,7 @@ nav button.active {
   color: var(--text-soft);
   font-size: 15px;
   line-height: 1.6;
+  font-weight: 400;
 }
 
 @media (max-width: 720px) {
