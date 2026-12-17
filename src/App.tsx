@@ -48,16 +48,15 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [publicVocabulary, setPublicVocabulary] = useState<WorkAttribute[]>([]);
   // One public vocabulary read is shared by the gallery filters and work detail card.
-  useEffect(() => {
+  // Reloaded after every vocabulary change in the admin (see onChanged below),
+  // so deactivating a tag hides it from the filters without a page reload.
+  const reloadPublicVocabulary = useCallback(() => {
     if (!gallery) return;
-    let alive = true;
     void loadVocabulary(gallery).then((res) => {
-      if (alive && !res.error) setPublicVocabulary(res.entries);
+      if (!res.error) setPublicVocabulary(res.entries);
     });
-    return () => {
-      alive = false;
-    };
   }, []);
+  useEffect(reloadPublicVocabulary, [reloadPublicVocabulary]);
   // A style/tag chip clicked in the work detail card: the GalleryPage
   // applies it (see its filterRequest effect). The nonce re-applies the
   // same chip twice, so clicking it also resets the other filters.
@@ -83,7 +82,10 @@ export default function App() {
   // the Settings tab and the work form — so the picker never shows a stale list.
   const vocabularyApi = useVocabulary({
     enabled: deep.adminOpen && auth.isAdminUser,
-    onChanged: worksApi.load,
+    onChanged: () => {
+      worksApi.load();
+      reloadPublicVocabulary();
+    },
   });
   const orderForm = useOrderForm({ t, lang, works, active: deep.page === 'order' });
   const { publicWorks } = deep;

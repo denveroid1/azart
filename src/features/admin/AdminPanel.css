@@ -845,6 +845,10 @@
   background: var(--red-pale-2);
   color: var(--red-brown);
 }
+.adminOrderStatus.active {
+  background: var(--green-pale);
+  color: var(--green-dark);
+}
 .adminOrderStatus.read {
   background: var(--blue-pale);
   color: var(--muted);
@@ -1078,7 +1082,6 @@
   margin-top: 4px;
   padding: 14px 0 6px;
   background: var(--bg);
-  border-top: 1px solid var(--line);
 }
 .settingsActions .btnDark {
   width: 100%;
@@ -1298,32 +1301,9 @@
 .vocabularyRowInactive .vocabularyRowLabels {
   color: var(--text-soft);
 }
-.vocabularyRowInactive .vocabularyRowStatus {
-  background: var(--sand);
-  color: var(--text-soft);
-}
 .vocabularyRowLabels {
   min-width: 0;
   flex: 1 1 200px;
-}
-.vocabularyRowStatus {
-  font-size: 12px;
-  text-align: center;
-  white-space: nowrap;
-  padding: 4px 6px;
-  border-radius: 999px;
-  background: var(--green-pale);
-  color: var(--green-dark);
-}
-.vocabularyRowActions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.vocabularyBtn {
-  padding: 6px 10px;
-  font-size: 13px;
-  cursor: pointer;
 }
 .vocabularyRowEdit {
   gap: 12px;
@@ -1349,6 +1329,18 @@
   color: var(--text-soft);
 }
 .vocabularyAddBtn {
-  margin-top: 12px;
+  margin-top: 22px;
   align-self: flex-start;
+}
+
+/* Same height as the general settings Save button (.settingsActions .btnDark:
+   padding 14px, font-size 16px). Explicit height, so the btnLight border
+   does not make Cancel/Add taller than Save. */
+.vocabularyAddBtn,
+.vocabularyRowEdit .btnDark,
+.vocabularyRowEdit .btnLight {
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 26px;
+  font-size: 16px;
 }

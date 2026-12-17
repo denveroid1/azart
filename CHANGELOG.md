@@ -2,6 +2,24 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.6.5 — Vocabulary rows match the Works list
+
+- **Settings → Styles and tags:** style and tag rows now use the same controls
+  as the Works list — pill buttons for move up/down, edit (✏️) and delete
+  (🗑️, danger), instead of the small plain buttons. The section title order
+  is now "Styles and tags", matching the lists below it.
+- **Drag-and-drop reorder:** vocabulary rows can be dragged by the ⋮⋮ handle
+  onto another row of the same list, swapping their order, exactly like
+  works. The arrows keep working.
+- **Active badge:** the "Active" label now uses the same badge shape as
+  "New" in Orders, in green; "Inactive" uses the muted "Read" style.
+- **Bug fix:** deactivating (or renaming/reordering) a style/tag in Settings
+  now updates the gallery filters immediately; the public vocabulary was
+  loaded only once at startup and stayed stale until a page reload.
+- **Settings:** the divider line above the general settings Save button is
+  removed. Add/Save/Cancel vocabulary buttons match the general Save height.
+- No database schema changes or SQL migration required.
+
 ## 13.6.4 — AI description picks the style and tags
 
 - **`describe-artwork`:** the prompt now asks Gemini for `style_key` and
