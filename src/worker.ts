@@ -1,8 +1,17 @@
-// Cloudflare Worker entry point for dynamic Open Graph metadata.
-// Only artwork detail URLs reach this handler first; all other requests stay on Static Assets.
-// The slug rule is shared with the SPA router (shared/lib/slug.ts, dependency-free), so a work's
-// URL resolves to the same work on both sides.
-import { slugifyTitle } from '@/shared/lib/slug.ts';
+// Cloudflare Worker entry point for SEO, dynamic Open Graph, Schema.org JSON-LD, and sitemap.xml.
+// Public page, artwork, and sitemap URLs reach this handler first (see wrangler.jsonc);
+// static files (/assets/*, /robots.txt, /og.jpg) and /admin stay directly on Static Assets.
+import {
+  buildSitemapXml,
+  renderArtworkHtml,
+  renderStaticPageHtml,
+  resolveArtwork,
+  SITE_ORIGIN,
+  type OgWork,
+} from './workerSeo.ts';
+
+export { buildSitemapXml, renderArtworkHtml, renderStaticPageHtml, resolveArtwork };
+export type { OgWork };
 
 interface Env {
   ASSETS: { fetch: (input: RequestInfo | URL) => Promise<Response> };
@@ -10,124 +19,9 @@ interface Env {
   SUPABASE_ANON_KEY?: string;
 }
 
-export interface OgWork {
-  id: string;
-  title_ru: string;
-  title_en?: string | null;
-  category: 'paintings' | 'stones' | 'various';
-  description_ru?: string | null;
-  description_en?: string | null;
-  status: string;
-  image_url?: string | null;
-  thumb_url?: string | null;
-}
-
-const SITE_ORIGIN = 'https://annazubar.com';
 const DEFAULT_SUPABASE_URL = 'https://giepcxbhvbeeksaclgbd.supabase.co';
 const PAGE_SIZE = 1000;
 const MAX_WORKS = 10000;
-
-function workSlug(work: OgWork): string {
-  return slugifyTitle(work.title_en || work.title_ru) || String(work.id);
-}
-
-export function resolveArtwork(
-  works: OgWork[],
-  key: string,
-  category: string,
-): { work: OgWork; canonicalPath: string } | null {
-  const find = (wantedCategory?: string) =>
-    works.find(
-      (work) =>
-        work.status !== 'hidden' &&
-        (!wantedCategory || work.category === wantedCategory) &&
-        (String(work.id) === key || workSlug(work) === key || slugifyTitle(work.title_ru) === key),
-    );
-
-  const work = find(category) ?? find();
-  if (!work) return null;
-
-  const slug = workSlug(work);
-  const collision = works.some(
-    (other) =>
-      other.id !== work.id &&
-      other.status !== 'hidden' &&
-      other.category === work.category &&
-      workSlug(other) === slug,
-  );
-  const canonicalKey = collision ? String(work.id) : slug;
-  return { work, canonicalPath: '/' + work.category + '/' + canonicalKey };
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function safeImageUrl(value?: string | null): string {
-  if (!value) return SITE_ORIGIN + '/og.jpg';
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' || url.protocol === 'http:'
-      ? url.toString()
-      : SITE_ORIGIN + '/og.jpg';
-  } catch {
-    return SITE_ORIGIN + '/og.jpg';
-  }
-}
-
-function setMeta(html: string, attribute: 'property' | 'name', key: string, value: string): string {
-  const pattern = new RegExp('<meta\\s+' + attribute + '="' + key + '"[^>]*>', 'i');
-  const tag = '<meta ' + attribute + '="' + key + '" content="' + escapeHtml(value) + '" />';
-  if (pattern.test(html)) return html.replace(pattern, tag);
-  return html.replace(/<\/head>/i, '  ' + tag + '\n</head>');
-}
-
-function removeMeta(html: string, key: string): string {
-  return html.replace(new RegExp('<meta\\s+property="' + key + '"[^>]*>\\s*', 'gi'), '');
-}
-
-export function renderArtworkHtml(html: string, work: OgWork, canonicalPath: string): string {
-  const title = (work.title_en || work.title_ru || 'Original artwork').trim();
-  const description = (
-    work.description_en ||
-    work.description_ru ||
-    'Original artwork by Anna Zubar.'
-  )
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 300);
-  const canonicalUrl = SITE_ORIGIN + canonicalPath;
-  const imageUrl = safeImageUrl(work.image_url || work.thumb_url);
-
-  let result = html.replace(
-    new RegExp('<title>[\\s\\S]*?</title>', 'i'),
-    '<title>' + escapeHtml(title) + ' — AZart</title>',
-  );
-  result = setMeta(result, 'name', 'description', description);
-  result = setMeta(result, 'property', 'og:type', 'article');
-  result = setMeta(result, 'property', 'og:url', canonicalUrl);
-  result = setMeta(result, 'property', 'og:title', title + ' — AZart');
-  result = setMeta(result, 'property', 'og:description', description);
-  result = setMeta(result, 'property', 'og:image', imageUrl);
-  result = setMeta(result, 'property', 'og:image:alt', title);
-  result = removeMeta(result, 'og:image:width');
-  result = removeMeta(result, 'og:image:height');
-  result = setMeta(result, 'name', 'twitter:card', 'summary_large_image');
-  result = setMeta(result, 'name', 'twitter:title', title + ' — AZart');
-  result = setMeta(result, 'name', 'twitter:description', description);
-  result = setMeta(result, 'name', 'twitter:image', imageUrl);
-  result = setMeta(result, 'name', 'twitter:image:alt', title);
-  result = result.replace(new RegExp('<link\\s+rel="canonical"[^>]*>\\s*', 'i'), '');
-  return result.replace(
-    /<\/head>/i,
-    '  <link rel="canonical" href="' + escapeHtml(canonicalUrl) + '" />\n</head>',
-  );
-}
 
 function edgeCache(): Cache {
   return (
@@ -139,7 +33,7 @@ function edgeCache(): Cache {
 
 async function loadPublicWorks(env: Env): Promise<OgWork[]> {
   const cache = edgeCache();
-  const cacheKey = new Request('https://annazubar.com/__azart-og-data-v1');
+  const cacheKey = new Request(`${SITE_ORIGIN}/__azart-og-data-v2`);
   const cached = await cache.match(cacheKey);
   if (cached) return (await cached.json()) as OgWork[];
 
@@ -152,7 +46,7 @@ async function loadPublicWorks(env: Env): Promise<OgWork[]> {
     const url = new URL(apiUrl + '/rest/v1/gallery');
     url.searchParams.set(
       'select',
-      'id,title_ru,title_en,category,description_ru,description_en,status,image_url,thumb_url',
+      'id,title_ru,title_en,category,description_ru,description_en,price,status,image_url,thumb_url,width_cm,height_cm,depth_cm,created_at',
     );
     url.searchParams.set('status', 'neq.hidden');
     url.searchParams.set('order', 'sort_order.desc,created_at.desc,id.asc');
@@ -167,6 +61,7 @@ async function loadPublicWorks(env: Env): Promise<OgWork[]> {
       },
     });
     if (!response.ok) throw new Error('Supabase returned HTTP ' + response.status);
+
     const page = (await response.json()) as OgWork[];
     works.push(...page);
     if (page.length < PAGE_SIZE) {
@@ -192,42 +87,97 @@ function artworkRoute(pathname: string): { category: string; key: string } | nul
   }
 }
 
+async function handleSitemap(env: Env): Promise<Response> {
+  const cache = edgeCache();
+  const cacheKey = new Request(`${SITE_ORIGIN}/__azart-sitemap-v1.xml`);
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+
+  try {
+    const works = await loadPublicWorks(env);
+    const xml = buildSitemapXml(works);
+    const response = new Response(xml, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/xml; charset=utf-8',
+        'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=3600',
+      },
+    });
+    await cache.put(cacheKey, response.clone());
+    return response;
+  } catch {
+    // Fallback sitemap with static routes only (never cached so recovery is immediate).
+    return new Response(buildSitemapXml([]), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/xml; charset=utf-8',
+        'Cache-Control': 'no-store',
+      },
+    });
+  }
+}
+
+function htmlResponse(asset: Response, html: string, cacheControl: string): Response {
+  const headers = new Headers(asset.headers);
+  headers.set('Content-Type', 'text/html; charset=utf-8');
+  headers.set('Cache-Control', cacheControl);
+  headers.delete('Content-Length');
+  headers.delete('Content-Encoding');
+  headers.delete('ETag');
+  return new Response(html, {
+    status: asset.status,
+    statusText: asset.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const route = artworkRoute(new URL(request.url).pathname);
-    if (!route || request.method !== 'GET') return env.ASSETS.fetch(request);
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      return env.ASSETS.fetch(request);
+    }
 
-    const cache = edgeCache();
-    const pageCacheKey = new Request(
-      'https://annazubar.com/__azart-og-page' + new URL(request.url).pathname,
-    );
-    const cached = await cache.match(pageCacheKey);
-    if (cached) return cached;
+    const url = new URL(request.url);
+    if (url.pathname === '/sitemap.xml') {
+      return handleSitemap(env);
+    }
+
+    const route = artworkRoute(url.pathname);
+    if (route) {
+      const cache = edgeCache();
+      const pageCacheKey = new Request(`${SITE_ORIGIN}/__azart-og-page-v2` + url.pathname);
+      const cached = await cache.match(pageCacheKey);
+      if (cached) return cached;
+
+      try {
+        const works = await loadPublicWorks(env);
+        const resolved = resolveArtwork(works, route.key, route.category);
+        if (!resolved) return env.ASSETS.fetch(request);
+
+        const asset = await env.ASSETS.fetch(new URL('/', request.url));
+        if (!asset.ok) return env.ASSETS.fetch(request);
+
+        const html = renderArtworkHtml(await asset.text(), resolved.work, resolved.canonicalPath);
+        const response = htmlResponse(
+          asset,
+          html,
+          'public, max-age=60, s-maxage=300, stale-while-revalidate=3600',
+        );
+        await cache.put(pageCacheKey, response.clone());
+        return response;
+      } catch {
+        // OG generation must never take the gallery offline.
+        return env.ASSETS.fetch(request);
+      }
+    }
 
     try {
-      const works = await loadPublicWorks(env);
-      const resolved = resolveArtwork(works, route.key, route.category);
-      if (!resolved) return env.ASSETS.fetch(request);
-
       const asset = await env.ASSETS.fetch(new URL('/', request.url));
       if (!asset.ok) return env.ASSETS.fetch(request);
-
-      const html = renderArtworkHtml(await asset.text(), resolved.work, resolved.canonicalPath);
-      const headers = new Headers(asset.headers);
-      headers.set('Content-Type', 'text/html; charset=utf-8');
-      headers.set('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600');
-      headers.delete('Content-Length');
-      headers.delete('Content-Encoding');
-      headers.delete('ETag');
-      const response = new Response(html, {
-        status: asset.status,
-        statusText: asset.statusText,
-        headers,
-      });
-      await cache.put(pageCacheKey, response.clone());
-      return response;
+      const html = renderStaticPageHtml(await asset.text(), url.pathname);
+      if (!html) return env.ASSETS.fetch(request);
+      return htmlResponse(asset, html, 'no-cache, must-revalidate');
     } catch {
-      // OG generation must never take the gallery offline.
       return env.ASSETS.fetch(request);
     }
   },

@@ -1,4 +1,4 @@
-# AZart (v13.6.5)
+# AZart (v13.10.0)
 
 Anna Zubar's gallery: fluid art and acrylic — paintings, painted stones, and commissioned works. RU/EN.
 
@@ -21,7 +21,7 @@ Anna Zubar's gallery: fluid art and acrylic — paintings, painted stones, and c
   - `admin/` — admin panel, authentication, works, orders, and settings.
 - `src/useDeepLink.ts` and `src/deepLinkLogic.ts` — URL/detail-card synchronization; the latter contains pure decisions covered by unit tests.
 - `src/styles/global.css` — global styles; feature-specific styles stay with their feature.
-- `src/worker.ts` — Cloudflare Worker entry point for per-artwork Open Graph metadata (it imports only `shared/lib/slug.ts`, so slugs match the router).
+- `src/worker.ts` and `src/workerSeo.ts` — Cloudflare Worker entry point and pure helpers for SEO, per-page/per-artwork Open Graph, Schema.org JSON-LD, and `/sitemap.xml` (using `shared/lib/slug.ts` so slugs match the router).
 - `src/version.ts` — application version displayed in the admin panel and used by release checks.
 - `scripts/` — release validation, CSP-host validation, architecture-boundary checks, and the Node test alias loader.
 - `.github/workflows/ci.yml` — GitHub Actions checks.
@@ -58,7 +58,7 @@ Dashboard → Authentication → Sessions / Sign-in → **Session timeout** (ina
 
 - Orders are stored in `order_requests` and appear in the admin panel: Site Management → **Orders** tab.
 - The Edge Function sends email to Anna (see the header of `supabase/functions/send-order-email/index.ts`):
-  `supabase functions deploy send-order-email`, then `supabase secrets set RESEND_API_KEY=... ADMIN_EMAIL=azartannazubar@gmail.com TURNSTILE_SECRET=... TURNSTILE_REQUIRED=true`.
+  `supabase functions deploy send-order-email`, then `supabase secrets set RESEND_API_KEY=... ADMIN_EMAIL=azartannazubar@gmail.com RESEND_FROM="AZart <orders@annazubar.com>" TURNSTILE_SECRET=... TURNSTILE_REQUIRED=true` (when a buyer enters an email in the contact field, they also receive a localized confirmation auto-reply once `RESEND_FROM` uses a verified domain).
 - The function is the ONLY order submission path: direct INSERT into `order_requests` is blocked by RLS; there is no frontend fallback insert (which would create duplicates).
 - If the function is not deployed, the form displays an error — requests are not silently lost or discarded. Deployment is required (see the function header).
 - Spam protection: Cloudflare Turnstile. Site key → `.env` (`VITE_TURNSTILE_SITE_KEY`); secret → `supabase secrets set TURNSTILE_SECRET=...`.
@@ -119,7 +119,7 @@ After deployment, verify:
 
 ## Deployment (Cloudflare Workers)
 
-The site is deployed with Workers + Static Assets, not Pages. `src/worker.ts` handles only `/paintings/<key>`, `/stones/<key>` and `/various/<key>` to generate per-work Open Graph and Twitter Card tags. Every other request is passed through to the existing Static Assets binding, which keeps the SPA behavior unchanged.
+The site is deployed with Workers + Static Assets, not Pages. `src/worker.ts` handles `/sitemap.xml`, public routes (`/`, `/catalog`, `/paintings`, `/stones`, `/various`, `/about`, `/order`), and artwork pages (`/(paintings|stones|various)/<key>`) to serve dynamic sitemap XML, per-page canonical/Open Graph/Twitter metadata, and Schema.org JSON-LD. `/admin` and static files (`/assets/*`, `/robots.txt`, `/og.jpg`) stay directly on Static Assets.
 
 Build and deploy:
 

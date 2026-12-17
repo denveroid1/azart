@@ -13,6 +13,7 @@ import { TURNSTILE_SITE_KEY } from '@/features/orders/turnstile.ts';
 import { useTurnstile } from '@/features/orders/useTurnstile.ts';
 import { navigate } from '@/shared/routing/router.ts';
 import { COPIED_EMAIL_RESET_MS } from '@/shared/core/config.ts';
+import { buildFavoritesOrderMessage } from '@/data/favorites/favorites.ts';
 import {
   EMPTY_ORDER,
   buildSimilarOrderMessage,
@@ -38,6 +39,10 @@ type OrderT = {
   orderFunctionDown: string;
   mailDraft: string;
   orderFailed: string;
+  available: string;
+  sold: string;
+  priceRequest: string;
+  favoritesOrderHeader: string;
 };
 
 export function useOrderForm({
@@ -60,8 +65,30 @@ export function useOrderForm({
   const autoMessageRef = useRef('');
   const turnstile = useTurnstile(active);
 
-  function openOrder(w?: Work, opts?: { similar?: boolean }) {
-    if (w && opts?.similar) {
+  function openOrder(w?: Work, opts?: { similar?: boolean; favorites?: Work[] }) {
+    const favs = opts?.favorites;
+    if (favs && favs.length === 1) {
+      const single = favs[0];
+      openOrder(single, { similar: single.status === 'sold' });
+      return;
+    }
+    if (favs && favs.length > 1) {
+      const nextMsg = buildFavoritesOrderMessage({
+        works: favs,
+        lang,
+        header: t.favoritesOrderHeader,
+        availableLabel: t.available,
+        soldLabel: t.sold,
+        priceRequestLabel: t.priceRequest,
+      });
+      setOrder((o) => ({
+        ...o,
+        workId: 'custom',
+        work: '',
+        message: !o.message.trim() || o.message === autoMessageRef.current ? nextMsg : o.message,
+      }));
+      autoMessageRef.current = nextMsg;
+    } else if (w && opts?.similar) {
       const nextMsg = buildSimilarOrderMessage(
         workTitle(w, lang),
         t.orderSimilarMsg,

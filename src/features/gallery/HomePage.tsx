@@ -4,6 +4,7 @@ import { CATS, catName, catDesc, workTitle, workDesc, T } from '@/shared/i18n/i1
 import { sortedByOrder } from '@/data/works/sort.ts';
 import type { Lang, PageId, Work } from '@/shared/core/types.ts';
 import LoadImg from '@/shared/ui/LoadImg.tsx';
+import { IcoHeart } from '@/shared/ui/icons.tsx';
 import { largestSide } from '@/features/gallery/galleryFilters.ts';
 
 type HomePageProps = {
@@ -14,6 +15,8 @@ type HomePageProps = {
   heroWork: Work | undefined;
   onGoTo: (p: PageId) => void;
   onOpenWork: (w: Work) => void;
+  isFavorite: (id: string | number) => boolean;
+  onToggleFavorite: (id: string | number) => void;
 };
 
 export default function HomePage({
@@ -24,6 +27,8 @@ export default function HomePage({
   heroWork,
   onGoTo,
   onOpenWork,
+  isFavorite,
+  onToggleFavorite,
 }: HomePageProps) {
   return (
     <>
@@ -79,6 +84,19 @@ export default function HomePage({
                 src={heroWork.image_url || heroWork.thumb_url}
                 priority
               />
+              <button
+                type="button"
+                className={`cardFavBtn${isFavorite(heroWork.id) ? ' active' : ''}`}
+                aria-label={isFavorite(heroWork.id) ? t.favoritesRemove : t.favoritesAdd}
+                aria-pressed={isFavorite(heroWork.id)}
+                title={isFavorite(heroWork.id) ? t.favoritesRemove : t.favoritesAdd}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggleFavorite(heroWork.id);
+                }}
+              >
+                <IcoHeart filled={isFavorite(heroWork.id)} />
+              </button>
               <span className="cardArrow" aria-hidden="true">
                 ↗
               </span>
@@ -179,6 +197,19 @@ export default function HomePage({
             ) : (
               <div className="noimg">{workTitle(w, lang)}</div>
             )}
+            <button
+              type="button"
+              className={`cardFavBtn${isFavorite(w.id) ? ' active' : ''}`}
+              aria-label={isFavorite(w.id) ? t.favoritesRemove : t.favoritesAdd}
+              aria-pressed={isFavorite(w.id)}
+              title={isFavorite(w.id) ? t.favoritesRemove : t.favoritesAdd}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleFavorite(w.id);
+              }}
+            >
+              <IcoHeart filled={isFavorite(w.id)} />
+            </button>
             <div className="cardBody">
               <h3>{workTitle(w, lang)}</h3>
               {workDesc(w, lang) && <p>{workDesc(w, lang)}</p>}

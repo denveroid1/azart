@@ -2,6 +2,36 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.10.0 — Order page step refinement and shipping/care FAQ
+
+- **Order steps (`i18n.ts`, `OrderPage.tsx`):** replaced step 3 ("fluid art cannot be repeated exactly") with the natural final step covering creation, finished artwork photos, and protective delivery.
+- **Shipping, packaging & care FAQ (`OrderPage.tsx`, `global.css`, `i18n.ts`):** added a localized RU/EN 5-item FAQ accordion below the order section covering custom lead/drying times, international shipping, packaging for canvases and stones, artwork care, and repeating sold fluid-art pieces.
+- No database schema changes or SQL migration required.
+
+## 13.9.0 — Buyer favorites (♡), shareable selections, and order integration
+
+- **Favorites storage & sharing (`favorites.ts`, `useFavorites.ts`):** visitors can save up to 24 works locally in `localStorage` (`azart_favorites_v1`), automatically pruning deleted or hidden items once the catalog loads.
+- **Heart toggles & header badge (`Header.tsx`, `HomePage.tsx`, `GalleryPage.tsx`, `WorkDetailModal.tsx`):** adds heart buttons on home/category cards and inside the work detail modal, plus a `♡ N` button in the header whenever at least one artwork is saved.
+- **Favorites modal & shared `?fav=` links (`FavoritesModal.tsx`):** lists saved works with thumbnails, availability, price, removal, and a **Share selection** button generating `/catalog?fav=...`. Opening a shared link previews the shared selection without overwriting the visitor's own saved items and lets them save it with one click.
+- **Order form integration (`useOrderForm.ts`, `OrderPage.tsx`):** clicking **Inquire about selected** opens `/order` (selecting a single available work directly, triggering the similar-work flow if a single sold work is selected, or prefilling a formatted selection list in custom-order mode for multiple works). The order artwork picker also surfaces saved favorites at the top.
+- **Tests (`favorites.test.ts`):** added unit tests for storage caps/pruning, `?fav=` URL parsing/building, and localized order message generation.
+- No database schema changes or SQL migration required.
+
+## 13.8.0 — Search engine SEO: sitemap.xml, robots.txt, and Schema.org JSON-LD
+
+- **`public/robots.txt`:** allows crawling public gallery routes, disallows `/admin`, and points crawlers to `https://annazubar.com/sitemap.xml`.
+- **Dynamic `/sitemap.xml` (`worker.ts`, `workerSeo.ts`):** serves an edge-cached XML sitemap containing all static pages (`/`, `/catalog`, `/paintings`, `/stones`, `/various`, `/about`, `/order`) plus all non-hidden artworks using canonical slug/ID resolution, `<lastmod>`, and `<image:image>` tags. Falls back to static routes if Supabase is unavailable.
+- **Schema.org JSON-LD & per-page canonicals (`workerSeo.ts`, `wrangler.jsonc`):** artwork detail pages embed `VisualArtwork` (with dimensions, availability `InStock`/`SoldOut`, and parsed price when formatted with currency) plus `BreadcrumbList`; public static routes receive per-page `<title>`, `description`, `og:*`, `<link rel="canonical">`, and `ArtGallery` / `CollectionPage` / `ProfilePage` / `ContactPage` structured data. `run_worker_first` in `wrangler.jsonc` covers public HTML routes and `/sitemap.xml` while keeping `/admin` and static assets directly on Static Assets.
+- **Tests (`worker.test.ts`):** expanded Worker SEO unit tests covering JSON-LD, price parsing, XSS escaping, static route metadata, and sitemap XML generation.
+- No database schema changes or SQL migration required.
+
+## 13.7.0 — Client email confirmation auto-reply on order submission
+
+- **Buyer confirmation email (`send-order-email`):** when the `contact` field contains a valid email address, the Edge Function now sends a clean RU/EN confirmation email ("Заявка принята" / "Request received") with the request summary (artwork, budget if provided, contact, message), `reply_to` pointed at `ADMIN_EMAIL`, and HTML-escaped fields. **Redeploy the function:** `supabase functions deploy send-order-email`.
+- **Verified sender support (`RESEND_FROM`):** reads an optional `RESEND_FROM` secret (defaulting to `AZart <onboarding@resend.dev>`). Because Resend restricts `onboarding@resend.dev` to the account owner address, external buyer auto-replies activate automatically once `RESEND_FROM` is set to a verified domain sender; until then, external auto-replies are skipped without errors while Anna's email and order persistence continue normally. Sets `reply_to` on Anna's notification email too when the buyer supplied an email.
+- **Email helpers & tests (`client-email.ts`):** extracts and validates email addresses from free-text contacts (ignoring phone numbers and `@telegram` handles), escapes HTML, builds localized text + HTML templates, and checks sender readiness. Added 5 Deno tests in `client-email.test.ts` (46 total Deno tests).
+- No database schema changes or SQL migration required.
+
 ## 13.6.5 — Vocabulary rows match the Works list
 
 - **Settings → Styles and tags:** style and tag rows now use the same controls

@@ -384,8 +384,30 @@
   gap: 10px;
 }
 
-.workDetailActionChips:not(:has(.workDetailWatch)) {
-  display: none;
+.workDetailFavBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  padding: 9px 16px;
+  background: var(--white);
+  cursor: pointer;
+}
+
+.workDetailFavBtn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.workDetailFavBtn.active {
+  border-color: var(--brand);
+  background: var(--brand-alpha-08);
+  color: var(--brand);
 }
 
 .workDetailShare {
@@ -593,10 +615,6 @@
 }
 
 @media (max-width: 900px), (hover: none) and (pointer: coarse) {
-  .workDetailActionChips:not(:has(.workDetailWatch)) {
-    display: flex;
-  }
-
   .workDetailShare {
     display: inline-flex;
   }

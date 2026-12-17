@@ -6,12 +6,13 @@ import { CATS, T, workTitle } from '@/shared/i18n/i18n.ts';
 import type { Lang, OrderFormState, Work } from '@/shared/core/types.ts';
 import { TURNSTILE_SITE_KEY } from '@/features/orders/turnstile.ts';
 import type { OrderStatus } from '@/features/orders/useOrderForm.ts';
-import { IcoFB, IcoTG, IcoYT } from '@/shared/ui/icons.tsx';
+import { IcoFB, IcoHeart, IcoTG, IcoYT } from '@/shared/ui/icons.tsx';
 
 type OrderPageProps = {
   t: (typeof T)[Lang];
   lang: Lang;
   publicWorks: Work[];
+  favoriteIds: string[];
   order: OrderFormState;
   setOrder: Dispatch<SetStateAction<OrderFormState>>;
   orderStatus: OrderStatus | null;
@@ -34,6 +35,7 @@ export default function OrderPage({
   t,
   lang,
   publicWorks,
+  favoriteIds,
   order,
   setOrder,
   orderStatus,
@@ -48,9 +50,25 @@ export default function OrderPage({
   copiedEmail,
 }: OrderPageProps) {
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [workSearch, setWorkSearch] = useState('');
   const [workCategory, setWorkCategory] = useState('all');
   const selectedWork = publicWorks.find((w) => String(w.id) === String(order.workId));
+  const faqItems = [
+    { q: t.orderFaq1Q, a: t.orderFaq1A },
+    { q: t.orderFaq2Q, a: t.orderFaq2A },
+    { q: t.orderFaq3Q, a: t.orderFaq3A },
+    { q: t.orderFaq4Q, a: t.orderFaq4A },
+    { q: t.orderFaq5Q, a: t.orderFaq5A },
+  ];
+  const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+  const favoriteWorksInPicker = useMemo(
+    () =>
+      favoriteIds
+        .map((id) => publicWorks.find((w) => String(w.id) === id))
+        .filter((w): w is Work => Boolean(w)),
+    [favoriteIds, publicWorks],
+  );
   const visibleWorks = useMemo(() => {
     const query = workSearch.trim().toLocaleLowerCase();
     return publicWorks.filter((work) => {
@@ -275,6 +293,42 @@ export default function OrderPage({
                         </button>
                       ))}
                     </div>
+                    {favoriteWorksInPicker.length > 0 &&
+                      workCategory === 'all' &&
+                      !workSearch.trim() && (
+                        <div className="orderPickerFavSection">
+                          <div className="orderPickerFavLabel">
+                            <IcoHeart filled />
+                            <span>{t.favoritesPickerTitle}</span>
+                          </div>
+                          <div className="orderPickerFavRow">
+                            {favoriteWorksInPicker.map((work) => (
+                              <button
+                                key={work.id}
+                                type="button"
+                                className={`orderPickerFavChip ${String(work.id) === String(order.workId) ? 'selected' : ''}`}
+                                onClick={() => {
+                                  setOrder({
+                                    ...order,
+                                    workId: String(work.id),
+                                    work: workTitle(work, lang),
+                                  });
+                                  setPickerOpen(false);
+                                }}
+                              >
+                                {(work.thumb_url || work.image_url) && (
+                                  <img
+                                    src={work.thumb_url || work.image_url}
+                                    alt=""
+                                    loading="lazy"
+                                  />
+                                )}
+                                <span>{workTitle(work, lang)}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     <div className="orderPickerGrid">
                       {visibleWorks.map((work) => (
                         <button
@@ -295,7 +349,14 @@ export default function OrderPage({
                           ) : (
                             <span className="orderWorkPlaceholder">✦</span>
                           )}
-                          <span className="orderPickerCardTitle">{workTitle(work, lang)}</span>
+                          <span className="orderPickerCardTitle">
+                            {favoriteSet.has(String(work.id)) && (
+                              <span className="orderPickerFavDot" aria-label={t.favoritesInList}>
+                                <IcoHeart filled />
+                              </span>
+                            )}
+                            {workTitle(work, lang)}
+                          </span>
                           <span className="orderPickerCardMeta">
                             {work.status === 'sold' ? t.sold : t.available}
                             <span>{work.price?.trim() || t.priceRequest}</span>
@@ -353,6 +414,34 @@ export default function OrderPage({
             </form>
           </div>
         </>
+      </section>
+      <section className="orderFaq" aria-labelledby="order-faq-title">
+        <div className="orderFaqHead">
+          <div className="orderEyebrow">FAQ</div>
+          <h3 id="order-faq-title">{t.orderFaqTitle}</h3>
+          <p>{t.orderFaqSub}</p>
+        </div>
+        <div className="orderFaqList">
+          {faqItems.map((item, idx) => {
+            const expanded = openFaq === idx;
+            return (
+              <div key={item.q} className={`orderFaqItem${expanded ? ' open' : ''}`}>
+                <button
+                  type="button"
+                  className="orderFaqTrigger"
+                  aria-expanded={expanded}
+                  onClick={() => setOpenFaq((cur) => (cur === idx ? null : idx))}
+                >
+                  <span>{item.q}</span>
+                  <span className="orderFaqToggle" aria-hidden="true">
+                    {expanded ? '−' : '+'}
+                  </span>
+                </button>
+                {expanded && <div className="orderFaqAnswer">{item.a}</div>}
+              </div>
+            );
+          })}
+        </div>
       </section>
       <div className="orderDirect">
         <div>

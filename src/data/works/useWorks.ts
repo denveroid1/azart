@@ -64,6 +64,7 @@ export function useWorks({
   onSettingsLoaded: (settings: SiteSettings, error: string | null) => void;
 }) {
   const [works, setWorks] = useState<Work[]>([]);
+  const [worksLoaded, setWorksLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [imagesFailed, setImagesFailed] = useState(false);
   const [adminCat, setAdminCat] = useState<'all' | Work['category']>('paintings');
@@ -79,6 +80,7 @@ export function useWorks({
   const load = useCallback(async () => {
     if (!isSupabaseConfigured || !supabase || !gallery) {
       setWorks(DEMO);
+      setWorksLoaded(true);
       return;
     }
     const res = await loadWorks(gallery);
@@ -91,6 +93,7 @@ export function useWorks({
     setLoadError(null);
     setImagesFailed(res.imagesFailed);
     setWorks(res.works);
+    setWorksLoaded(true);
     persistedOrder.current = res.works.map((work) => work.id);
     onSettingsLoaded(res.settings, res.settingsError);
     void flushPendingStorageCleanup(gallery);
@@ -178,6 +181,7 @@ export function useWorks({
 
   return {
     works,
+    worksLoaded,
     loadError,
     imagesFailed,
     adminCat,

@@ -577,6 +577,7 @@ nav button.active {
   margin: 8px 0 24px;
 }
 .card {
+  position: relative;
   background: var(--white);
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -2177,5 +2178,230 @@ nav button.active {
   }
   .orderChangeWork {
     margin-left: 90px;
+  }
+}
+
+/* Favorites header badge, card heart buttons, and OrderPicker favorites bar */
+.favNavBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 13px;
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.favNavBtn:hover {
+  border-color: var(--brand);
+  background: var(--brand-alpha-08);
+}
+
+.cardFavBtn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 4px 12px var(--black-alpha-12);
+  transition:
+    transform 0.15s,
+    color 0.15s,
+    background 0.15s;
+}
+
+.cardFavBtn:hover {
+  transform: scale(1.07);
+  color: var(--brand);
+  background: var(--white);
+}
+
+.cardFavBtn.active {
+  color: var(--brand);
+  background: var(--white);
+}
+
+.heroCard .cardFavBtn {
+  top: 20px;
+  right: 66px;
+}
+
+.orderPickerFavSection {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-soft);
+}
+
+.orderPickerFavLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand);
+  margin-bottom: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.orderPickerFavRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.orderPickerFavChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.orderPickerFavChip:hover,
+.orderPickerFavChip.selected {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.orderPickerFavChip img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.orderPickerFavDot {
+  display: inline-flex;
+  align-items: center;
+  color: var(--brand);
+  margin-right: 5px;
+  vertical-align: -2px;
+}
+
+.orderPickerFavDot svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Order page FAQ accordion */
+.orderFaq {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  padding: 28px 32px;
+  margin: 0 0 28px;
+}
+
+.orderFaqHead {
+  margin-bottom: 18px;
+}
+
+.orderFaqHead h3 {
+  font-size: 28px;
+  margin: 6px 0 6px;
+}
+
+.orderFaqHead p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.orderFaqList {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+
+.orderFaqItem {
+  border-bottom: 1px solid var(--line);
+}
+
+.orderFaqTrigger {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  background: none;
+  border: none;
+  text-align: left;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.orderFaqTrigger:hover,
+.orderFaqItem.open .orderFaqTrigger {
+  color: var(--brand);
+}
+
+.orderFaqToggle {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--muted-2);
+}
+
+.orderFaqItem.open .orderFaqToggle {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--brand-alpha-08);
+}
+
+.orderFaqAnswer {
+  padding: 0 40px 18px 0;
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+@media (max-width: 720px) {
+  .orderFaq {
+    padding: 22px 20px;
+  }
+
+  .orderFaqHead h3 {
+    font-size: 24px;
+  }
+
+  .orderFaqAnswer {
+    padding-right: 0;
   }
 }

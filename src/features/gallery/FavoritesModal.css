@@ -1,0 +1,276 @@
+.modalBox.favModalBox {
+  width: min(540px, 100%);
+  padding: 0;
+  overflow: hidden;
+}
+
+.favModalHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px 26px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.favModalEyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.favModalHead h2 {
+  margin: 4px 0 2px;
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.favModalCount {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted-2);
+}
+
+.favModalClose {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.favModalClose:hover {
+  border-color: var(--ink);
+}
+
+.favModalBody {
+  padding: 18px 26px 24px;
+}
+
+.favModalEmpty {
+  margin: 0;
+  padding: 36px 16px;
+  text-align: center;
+  color: var(--muted-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.favList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 52vh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.favRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+}
+
+.favRowMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.favRowThumb {
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--sand-2);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: var(--brown-muted);
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+}
+
+.favRowThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.favRowInfo {
+  min-width: 0;
+  flex: 1;
+}
+
+.favRowTitle {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.favRowMain:hover .favRowTitle {
+  color: var(--brand);
+}
+
+.favRowMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--muted-2);
+}
+
+.favRowStatus.sold {
+  color: var(--muted-2);
+}
+
+.favRowPrice {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.favRowRemove {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--muted-2);
+  font-size: 18px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.favRowRemove:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.favModalFooter {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.favDiscussBtn {
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.favModalSecondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.favShareBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--white);
+  color: var(--navy);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.favShareBtn:hover {
+  border-color: var(--navy);
+}
+
+.favShareBtn.copied {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.favShareBtn.failed {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.favGhostBtn {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 9px 15px;
+  color: var(--muted-2);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.favGhostBtn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.favSaveSharedBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--brand);
+  background: var(--brand-alpha-08);
+  color: var(--brand);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.favSaveSharedBtn:hover {
+  background: var(--brand);
+  color: var(--white);
+}
+
+@media (max-width: 600px) {
+  .favModalHead {
+    padding: 20px 18px 14px;
+  }
+
+  .favModalBody {
+    padding: 14px 18px 20px;
+  }
+}

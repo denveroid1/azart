@@ -19,7 +19,7 @@ import { CATS, catName, workTitle, workDesc, T } from '@/shared/i18n/i18n.ts';
 import { sortedByOrder } from '@/data/works/sort.ts';
 import type { Lang, PageId, Work, WorkAttribute } from '@/shared/core/types.ts';
 import LoadImg from '@/shared/ui/LoadImg.tsx';
-import { IcoPalette } from '@/shared/ui/icons.tsx';
+import { IcoHeart, IcoPalette } from '@/shared/ui/icons.tsx';
 import {
   applyAttrFilter,
   filtersToQuery,
@@ -44,6 +44,8 @@ type GalleryPageProps = {
   filterRequest: { kind: 'style' | 'tag'; key: string; nonce: number } | null;
   onFilterRequestApplied: () => void;
   entries: WorkAttribute[];
+  isFavorite: (id: string | number) => boolean;
+  onToggleFavorite: (id: string | number) => void;
 };
 
 export default function GalleryPage({
@@ -56,6 +58,8 @@ export default function GalleryPage({
   filterRequest,
   onFilterRequestApplied,
   entries,
+  isFavorite,
+  onToggleFavorite,
 }: GalleryPageProps) {
   const initialFilters = readFiltersFromSearch(window.location.search);
   const [status, setStatus] = useState<StatusFilter>(initialFilters.status);
@@ -320,6 +324,19 @@ export default function GalleryPage({
                   ) : (
                     <div className="noimg">{workTitle(w, lang)}</div>
                   )}
+                  <button
+                    type="button"
+                    className={`cardFavBtn${isFavorite(w.id) ? ' active' : ''}`}
+                    aria-label={isFavorite(w.id) ? t.favoritesRemove : t.favoritesAdd}
+                    aria-pressed={isFavorite(w.id)}
+                    title={isFavorite(w.id) ? t.favoritesRemove : t.favoritesAdd}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleFavorite(w.id);
+                    }}
+                  >
+                    <IcoHeart filled={isFavorite(w.id)} />
+                  </button>
                   <span className="cardArrow" aria-hidden="true">
                     ↗
                   </span>

@@ -12,10 +12,15 @@
 //
 // Deploy (requires Supabase CLI + supabase link):
 // supabase functions deploy send-order-email
-// supabase secrets set RESEND_API_KEY=<key from resend.com> ADMIN_EMAIL=azartannazubar@gmail.com TURNSTILE_SECRET=<secret from Cloudflare> TURNSTILE_REQUIRED=true
+// supabase secrets set RESEND_API_KEY=<key from resend.com> ADMIN_EMAIL=azartannazubar@gmail.com RESEND_FROM="AZart <orders@annazubar.com>" TURNSTILE_SECRET=<secret from Cloudflare> TURNSTILE_REQUIRED=true
 // Without RESEND_API_KEY, no email is sent, but the order is still saved (email: 'skipped').
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import {
+  buildClientConfirmationEmail,
+  canSendClientAutoReply,
+  extractClientEmail,
+} from './client-email.ts';
 import { parseIdempotencyKey, duplicateResponse } from './idempotency.ts';
 import { findExistingOrder, insertOrderOnce } from './insert-order-once.ts';
 import { createCorsHeaders } from '../_shared/cors.ts';
@@ -136,6 +141,7 @@ serve(async (req) => {
     const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const work_id =
       typeof body.work_id === 'string' && UUID_RE.test(body.work_id) ? body.work_id : null;
+    const lang: 'ru' | 'en' = body.lang === 'en' ? 'en' : 'ru';
     const payload = {
       name: name.trim(),
       contact: contact.trim(),
@@ -143,7 +149,7 @@ serve(async (req) => {
       work_title: String(body.work_title ?? '').slice(0, 200),
       message: String(body.message ?? '').slice(0, 2000),
       budget: String(body.budget ?? '').slice(0, 100),
-      lang: body.lang === 'en' ? 'en' : 'ru',
+      lang,
       status: 'new',
       idempotency_key,
     };
@@ -165,18 +171,24 @@ serve(async (req) => {
     // or the frontend would assume the request was not saved and submit it again.
     let email: 'sent' | 'failed' | 'skipped' = 'skipped';
     let emailStatus: number | null = null;
+    let clientEmailResult: 'sent' | 'failed' | 'skipped' = 'skipped';
+    let clientEmailStatus: number | null = null;
     const apiKey = Deno.env.get('RESEND_API_KEY');
     if (apiKey) {
+      const adminEmail = Deno.env.get('ADMIN_EMAIL') ?? 'azartannazubar@gmail.com';
+      // Resend: verify your own domain for production and set RESEND_FROM accordingly.
+      // onboarding@resend.dev is a test sender; emails are delivered only to your own address.
+      const fromAddress = Deno.env.get('RESEND_FROM')?.trim() || 'AZart <onboarding@resend.dev>';
+      const clientEmail = extractClientEmail(payload.contact);
+
       try {
-        const adminEmail = Deno.env.get('ADMIN_EMAIL') ?? 'azartannazubar@gmail.com';
-        // Resend: verify your own domain for production and change the from address accordingly.
-        // onboarding@resend.dev is a test sender; emails are delivered only to your own address.
         const res = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            from: 'AZart <onboarding@resend.dev>',
+            from: fromAddress,
             to: [adminEmail],
+            ...(clientEmail ? { reply_to: clientEmail } : {}),
             subject: `AZart — новая заявка: ${payload.work_title || 'заказная работа'}`,
             text: `Имя: ${payload.name}\nКонтакт: ${payload.contact}\nРабота: ${payload.work_title || '—'}\nБюджет: ${payload.budget || '—'}\nЯзык: ${payload.lang}\n\n${payload.message || ''}`,
           }),
@@ -194,10 +206,58 @@ serve(async (req) => {
         email = 'failed';
         console.log('resend error', String(e));
       }
+
+      if (canSendClientAutoReply(fromAddress, clientEmail, adminEmail)) {
+        try {
+          const confirmation = buildClientConfirmationEmail({
+            name: payload.name,
+            contact: payload.contact,
+            workTitle: payload.work_title,
+            budget: payload.budget,
+            message: payload.message,
+            lang: payload.lang,
+          });
+          const clientRes = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              from: fromAddress,
+              to: [clientEmail],
+              reply_to: adminEmail,
+              subject: confirmation.subject,
+              text: confirmation.text,
+              html: confirmation.html,
+            }),
+          });
+          clientEmailStatus = clientRes.status;
+          if (!clientRes.ok) {
+            clientEmailResult = 'failed';
+            const errText = await clientRes.text().catch(() => '');
+            console.log('resend client failed', clientRes.status, errText.slice(0, 500));
+          } else {
+            clientEmailResult = 'sent';
+            console.log('resend client ok', clientRes.status);
+          }
+        } catch (e) {
+          clientEmailResult = 'failed';
+          console.log('resend client error', String(e));
+        }
+      } else if (clientEmail) {
+        console.log('client auto-reply skipped: set RESEND_FROM to a verified domain sender');
+      }
     }
-    return new Response(JSON.stringify({ ok: true, email, email_status: emailStatus }), {
-      headers: { ...cors, 'Content-Type': 'application/json' },
-    });
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        email,
+        email_status: emailStatus,
+        client_email: clientEmailResult,
+        client_email_status: clientEmailStatus,
+      }),
+      {
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      },
+    );
   } catch (e) {
     // Internal details (database errors, stack text) stay in the function logs;
     // the client, and through it the visitor, only gets a generic message.

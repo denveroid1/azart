@@ -1,6 +1,13 @@
-import { test } from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderArtworkHtml, resolveArtwork, type OgWork } from './worker.ts';
+import {
+  buildSitemapXml,
+  renderArtworkHtml,
+  renderStaticPageHtml,
+  resolveArtwork,
+  type OgWork,
+} from './worker.ts';
+import { buildArtworkJsonLd, parsePriceOffer } from './workerSeo.ts';
 
 const painting: OgWork = {
   id: 'abc-123',
@@ -8,9 +15,32 @@ const painting: OgWork = {
   title_en: 'Sea Breeze',
   category: 'paintings',
   description_en: 'Blue and white fluid art',
+  price: '€240',
   status: 'available',
   image_url: 'https://images.example.test/sea.jpg',
+  width_cm: 60,
+  height_cm: 80,
+  depth_cm: 2,
+  created_at: '2026-11-10T12:00:00.000Z',
 };
+
+const BASE_HTML = [
+  '<!doctype html><html><head>',
+  '<title>AZart</title>',
+  '<meta name="description" content="Generic" />',
+  '<meta property="og:type" content="website" />',
+  '<meta property="og:url" content="https://old.example/" />',
+  '<meta property="og:image" content="https://old.example/og.jpg" />',
+  '<meta property="og:image:width" content="1200" />',
+  '<meta property="og:image:height" content="630" />',
+  '<meta property="og:title" content="Generic" />',
+  '<meta property="og:description" content="Generic" />',
+  '<meta name="twitter:card" content="summary_large_image" />',
+  '<meta name="twitter:title" content="Generic" />',
+  '<meta name="twitter:description" content="Generic" />',
+  '<meta name="twitter:image" content="https://old.example/og.jpg" />',
+  '</head><body></body></html>',
+].join('\n');
 
 test('artwork lookup supports ID, English slug, Russian slug and canonical category', () => {
   const works = [painting];
@@ -38,27 +68,14 @@ test('hidden works are not exposed and duplicate slugs use IDs as canonical keys
   );
 });
 
-test('artwork HTML receives escaped per-work OG, Twitter and canonical metadata', () => {
-  const html = [
-    '<!doctype html><html><head>',
-    '<title>AZart</title>',
-    '<meta name="description" content="Generic" />',
-    '<meta property="og:type" content="website" />',
-    '<meta property="og:url" content="https://old.example/" />',
-    '<meta property="og:image" content="https://old.example/og.jpg" />',
-    '<meta property="og:image:width" content="1200" />',
-    '<meta property="og:image:height" content="630" />',
-    '<meta property="og:title" content="Generic" />',
-    '<meta property="og:description" content="Generic" />',
-    '<meta name="twitter:card" content="summary_large_image" />',
-    '<meta name="twitter:title" content="Generic" />',
-    '<meta name="twitter:description" content="Generic" />',
-    '<meta name="twitter:image" content="https://old.example/og.jpg" />',
-    '</head><body></body></html>',
-  ].join('\n');
+test('artwork HTML receives escaped per-work OG, Twitter, canonical, and VisualArtwork JSON-LD', () => {
   const result = renderArtworkHtml(
-    html,
-    { ...painting, title_en: 'Sea & <Breeze>', description_en: 'A "blue" painting' },
+    BASE_HTML,
+    {
+      ...painting,
+      title_en: 'Sea & <Breeze>',
+      description_en: 'A "blue" </script><script>alert(1)</script> painting',
+    },
     '/paintings/sea-breeze',
   );
 
@@ -67,9 +84,122 @@ test('artwork HTML receives escaped per-work OG, Twitter and canonical metadata'
     result.includes('property="og:url" content="https://annazubar.com/paintings/sea-breeze"'),
   );
   assert.ok(result.includes('property="og:image" content="https://images.example.test/sea.jpg"'));
-  assert.ok(result.includes('property="og:description" content="A &quot;blue&quot; painting"'));
   assert.ok(result.includes('name="twitter:card" content="summary_large_image"'));
   assert.ok(result.includes('rel="canonical" href="https://annazubar.com/paintings/sea-breeze"'));
   assert.ok(!result.includes('og:image:width'));
   assert.ok(!result.includes('og:image:height'));
+
+  const jsonLdMatch = result.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(jsonLdMatch, 'expected JSON-LD script block');
+  assert.equal(jsonLdMatch[1].includes('</script>'), false);
+
+  const parsed = JSON.parse(jsonLdMatch[1]) as {
+    '@graph': Array<Record<string, unknown>>;
+  };
+  assert.equal(parsed['@graph'][0]['@type'], 'VisualArtwork');
+  assert.equal(parsed['@graph'][0].artform, 'Painting');
+  assert.deepEqual(parsed['@graph'][0].offers, {
+    '@type': 'Offer',
+    url: 'https://annazubar.com/paintings/sea-breeze',
+    availability: 'https://schema.org/InStock',
+    price: '240',
+    priceCurrency: 'EUR',
+  });
+  assert.equal(parsed['@graph'][1]['@type'], 'BreadcrumbList');
+});
+
+test('VisualArtwork JSON-LD handles sold status, dimensions and unparseable price safely', () => {
+  const soldStone: OgWork = {
+    id: 'stone-1',
+    title_ru: 'Камень',
+    title_en: 'Amber Stone',
+    category: 'stones',
+    status: 'sold',
+    price: 'Price on request',
+    width_cm: 12,
+    height_cm: 9,
+    depth_cm: null,
+  };
+  const ld = buildArtworkJsonLd(soldStone, '/stones/amber-stone') as {
+    '@graph': Array<Record<string, unknown>>;
+  };
+  const art = ld['@graph'][0];
+  assert.equal(art.artform, 'Painted Stone');
+  assert.deepEqual(art.width, {
+    '@type': 'QuantitativeValue',
+    value: 12,
+    unitCode: 'CMT',
+    unitText: 'cm',
+  });
+  assert.equal(art.depth, undefined);
+  assert.deepEqual(art.offers, {
+    '@type': 'Offer',
+    url: 'https://annazubar.com/stones/amber-stone',
+    availability: 'https://schema.org/SoldOut',
+  });
+});
+
+test('parsePriceOffer extracts clean numeric amounts and supported currencies', () => {
+  assert.deepEqual(parsePriceOffer('€250'), { price: '250', priceCurrency: 'EUR' });
+  assert.deepEqual(parsePriceOffer('1 200 USD'), { price: '1200', priceCurrency: 'USD' });
+  assert.deepEqual(parsePriceOffer('15,500 ₽'), { price: '15500', priceCurrency: 'RUB' });
+  assert.equal(parsePriceOffer('Price on request'), null);
+  assert.equal(parsePriceOffer(''), null);
+});
+
+test('renderStaticPageHtml customizes canonical, metadata, and Schema.org per public route', () => {
+  const home = renderStaticPageHtml(BASE_HTML, '/');
+  assert.ok(home);
+  assert.ok(home.includes('rel="canonical" href="https://annazubar.com/"'));
+  assert.ok(home.includes('"@type":"ArtGallery"'));
+
+  const paintings = renderStaticPageHtml(BASE_HTML, '/paintings/');
+  assert.ok(paintings);
+  assert.ok(paintings.includes('<title>Paintings — AZart</title>'));
+  assert.ok(paintings.includes('rel="canonical" href="https://annazubar.com/paintings"'));
+  assert.ok(paintings.includes('"@type":"CollectionPage"'));
+
+  const about = renderStaticPageHtml(BASE_HTML, '/about');
+  assert.ok(about);
+  assert.ok(about.includes('property="og:image" content="https://annazubar.com/about-anna.jpg"'));
+  assert.ok(about.includes('"@type":"ProfilePage"'));
+
+  assert.equal(renderStaticPageHtml(BASE_HTML, '/admin'), null);
+});
+
+test('buildSitemapXml outputs static pages, visible works with resolved slugs, and escaped image tags', () => {
+  const hidden: OgWork = {
+    ...painting,
+    id: 'hidden-1',
+    title_en: 'Hidden Piece',
+    status: 'hidden',
+  };
+  const duplicateA: OgWork = {
+    ...painting,
+    id: 'dup-1',
+    title_en: 'Ocean & Sky',
+    status: 'available',
+    image_url: 'https://images.example.test/a.jpg?w=1600&q=90',
+  };
+  const duplicateB: OgWork = {
+    ...painting,
+    id: 'dup-2',
+    title_en: 'Ocean & Sky',
+    status: 'sold',
+    image_url: null,
+  };
+
+  const xml = buildSitemapXml([hidden, duplicateA, duplicateB]);
+  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
+  assert.ok(xml.includes('<loc>https://annazubar.com/</loc>'));
+  assert.ok(xml.includes('<loc>https://annazubar.com/paintings</loc>'));
+  assert.ok(xml.includes('<loc>https://annazubar.com/paintings/dup-1</loc>'));
+  assert.ok(xml.includes('<loc>https://annazubar.com/paintings/dup-2</loc>'));
+  assert.equal(xml.includes('Hidden Piece'), false);
+  assert.ok(
+    xml.includes(
+      '<image:loc>https://images.example.test/a.jpg?w=1600&amp;q=90</image:loc><image:title>Ocean &amp; Sky</image:title>',
+    ),
+  );
+  assert.ok(xml.includes('<lastmod>2026-11-10</lastmod>'));
 });
