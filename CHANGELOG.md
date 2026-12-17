@@ -2,6 +2,14 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.8.0 — Search engine SEO: sitemap.xml, robots.txt, and Schema.org JSON-LD
+
+- **`public/robots.txt`:** allows crawling public gallery routes, disallows `/admin`, and points crawlers to `https://annazubar.com/sitemap.xml`.
+- **Dynamic `/sitemap.xml` (`worker.ts`, `workerSeo.ts`):** serves an edge-cached XML sitemap containing all static pages (`/`, `/catalog`, `/paintings`, `/stones`, `/various`, `/about`, `/order`) plus all non-hidden artworks using canonical slug/ID resolution, `<lastmod>`, and `<image:image>` tags. Falls back to static routes if Supabase is unavailable.
+- **Schema.org JSON-LD & per-page canonicals (`workerSeo.ts`, `wrangler.jsonc`):** artwork detail pages embed `VisualArtwork` (with dimensions, availability `InStock`/`SoldOut`, and parsed price when formatted with currency) plus `BreadcrumbList`; public static routes receive per-page `<title>`, `description`, `og:*`, `<link rel="canonical">`, and `ArtGallery` / `CollectionPage` / `ProfilePage` / `ContactPage` structured data. `run_worker_first` in `wrangler.jsonc` covers public HTML routes and `/sitemap.xml` while keeping `/admin` and static assets directly on Static Assets.
+- **Tests (`worker.test.ts`):** expanded Worker SEO unit tests covering JSON-LD, price parsing, XSS escaping, static route metadata, and sitemap XML generation.
+- No database schema changes or SQL migration required.
+
 ## 13.7.0 — Client email confirmation auto-reply on order submission
 
 - **Buyer confirmation email (`send-order-email`):** when the `contact` field contains a valid email address, the Edge Function now sends a clean RU/EN confirmation email ("Заявка принята" / "Request received") with the request summary (artwork, budget if provided, contact, message), `reply_to` pointed at `ADMIN_EMAIL`, and HTML-escaped fields. **Redeploy the function:** `supabase functions deploy send-order-email`.
