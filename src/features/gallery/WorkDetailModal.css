@@ -864,3 +864,16 @@
     margin-top: 4px;
   }
 }
+
+/* One height for all action chips: the 24px YouTube icon made the watch
+   button taller than favorites/share. */
+.workDetailWatch,
+.workDetailFavBtn,
+.workDetailShare {
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+}
