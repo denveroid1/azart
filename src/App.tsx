@@ -319,16 +319,12 @@ export default function App() {
                 editing={editor.editing}
                 form={editor.form}
                 setForm={editor.setForm}
-                files={editor.files}
-                setFiles={editor.setFiles}
-                keptImages={
-                  editor.editing
-                    ? (editor.editing.images || []).filter((im) =>
-                        editor.keptIds.includes(String(im.id)),
-                      )
-                    : []
-                }
-                onRemoveKept={(id) => editor.setKeptIds((prev) => prev.filter((x) => x !== id))}
+                draftPhotos={editor.draftPhotos}
+                onAddFiles={editor.addFiles}
+                onMovePhoto={editor.movePhoto}
+                onMovePhotoByUid={editor.movePhotoByUid}
+                onRemovePhoto={editor.removePhoto}
+                hasChanges={editor.hasChanges}
                 uploading={editor.uploading}
                 msg={editor.msg}
                 vocabulary={vocabularyApi}

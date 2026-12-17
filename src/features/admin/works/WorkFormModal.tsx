@@ -1,26 +1,19 @@
-import { useRef } from 'react';
-import Modal from '@/shared/ui/Modal.tsx';
+import { useMemo, useRef } from 'react';
 import { CATS, catName, workTitle } from '@/shared/i18n/i18n.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
-import type { Lang, Work, WorkForm, WorkImage } from '@/shared/core/types.ts';
+import type { Lang, Work, WorkForm } from '@/shared/core/types.ts';
 import type { VocabularyState } from '@/data/vocabulary/useVocabulary.ts';
-import '../AdminPanel.css';
+import Modal from '@/shared/ui/Modal.tsx';
 import { useDescribeArtwork } from '@/features/admin/works/useDescribeArtwork.ts';
 import { useObjectUrls } from '@/features/admin/works/useObjectUrls.ts';
 import PreviewColumn from '@/features/admin/works/workForm/PreviewColumn.tsx';
 import PublishSection from '@/features/admin/works/workForm/PublishSection.tsx';
 import PhotosSection from '@/features/admin/works/workForm/PhotosSection.tsx';
 import AttributesSection from '@/features/admin/works/workForm/AttributesSection.tsx';
-import { applyDescription, workPhotoSourceUrl } from '@/features/admin/works/describeArtwork.ts';
+import { applyDescription } from '@/features/admin/works/describeArtwork.ts';
+import { splitDraftPhotos, type DraftPhoto } from '@/features/admin/works/photoDraft.ts';
 
-// WorkFormModal: ONLY the add/edit form. No backend calls (the AI description request is in
-// useDescribeArtwork / describeArtwork.ts), no list state.
-// Props come from App: form values, files, keptImages, uploading, msg, callbacks.
-// Up to MAX_PHOTOS_PER_WORK photos per work (kept + new), plus width/height/depth in cm.
-// The preview column, the "Publishing" section and the "Photo" section live in ./workForm/.
-// Two-column modal: sticky full-image preview (contain) on the left,
-// sectioned form on the right, sticky footer below. Adding a work uses the same modal in an empty
-// state: a "No photo selected" placeholder and an "Add work" button.
+// WorkFormModal: ONLY the add/edit form.
 export interface WorkFormModalProps {
   open: boolean;
   t: Texts;
@@ -28,10 +21,12 @@ export interface WorkFormModalProps {
   editing: Work | null;
   form: WorkForm;
   setForm: (f: WorkForm) => void;
-  files: File[];
-  setFiles: (f: File[]) => void;
-  keptImages: WorkImage[];
-  onRemoveKept: (id: string) => void;
+  draftPhotos: DraftPhoto[];
+  onAddFiles: (files: File[]) => void;
+  onMovePhoto: (fromIndex: number, toIndex: number) => void;
+  onMovePhotoByUid: (sourceUid: string, targetUid: string) => void;
+  onRemovePhoto: (uid: string) => void;
+  hasChanges: boolean;
   uploading: boolean;
   msg: string;
   vocabulary: Pick<VocabularyState, 'entries' | 'vocabularyLoading' | 'vocabularyError'>;
@@ -47,32 +42,50 @@ export default function WorkFormModal(props: WorkFormModalProps) {
     editing,
     form,
     setForm,
-    files,
-    setFiles,
-    keptImages,
-    onRemoveKept,
+    draftPhotos,
+    onAddFiles,
+    onMovePhoto,
+    onMovePhotoByUid,
+    onRemovePhoto,
+    hasChanges,
     uploading,
     msg,
     vocabulary,
     onSubmit,
     onClose,
   } = props;
+
   const ai = useDescribeArtwork(t);
   // The request takes seconds: take the form as it is when the answer arrives, not as it was at
   // the click, so text typed in the meantime is not overwritten.
   const formRef = useRef(form);
   formRef.current = form;
-  const fileUrls = useObjectUrls(files);
-  // Preview priority: first new file, otherwise first kept photo, otherwise the cover.
-  const previewSrc = fileUrls[0] || workPhotoSourceUrl(keptImages, editing);
 
-  // AI description: nothing is saved automatically, values are inserted into the fields;
-  // editing and saving remain manual.
+  const { keptImages, files } = useMemo(() => splitDraftPhotos(draftPhotos), [draftPhotos]);
+  const fileUrls = useObjectUrls(files);
+
+  // Preview priority follows the exact draft photo order (slot #1 = cover).
+  const firstSlot = draftPhotos[0];
+  const previewSrc = !firstSlot
+    ? ''
+    : firstSlot.kind === 'new'
+      ? fileUrls[0] || ''
+      : firstSlot.image.thumb_url || firstSlot.image.image_url;
+
+  // AI description uses whichever photo is currently in position #1 (cover).
   const handleDescribe = () =>
-    ai.describe({ files, keptImages, editing, category: form.category }, (fields) =>
-      setForm(applyDescription(formRef.current, fields)),
+    ai.describe(
+      {
+        files: firstSlot?.kind === 'new' ? [firstSlot.file] : [],
+        keptImages: firstSlot?.kind === 'kept' ? [firstSlot.image] : keptImages,
+        editing: firstSlot ? editing : null,
+        category: form.category,
+      },
+      (fields) => setForm(applyDescription(formRef.current, fields)),
     );
+
   if (!open) return null;
+
   return (
     <Modal
       open={open}
@@ -211,11 +224,12 @@ export default function WorkFormModal(props: WorkFormModalProps) {
           </section>
           <PhotosSection
             t={t}
-            keptImages={keptImages}
-            onRemoveKept={onRemoveKept}
-            files={files}
-            setFiles={setFiles}
+            draftPhotos={draftPhotos}
             fileUrls={fileUrls}
+            onAddFiles={onAddFiles}
+            onMovePhoto={onMovePhoto}
+            onMovePhotoByUid={onMovePhotoByUid}
+            onRemovePhoto={onRemovePhoto}
             hasPreview={Boolean(previewSrc)}
             describing={ai.describing}
             describeMessage={ai.message}
@@ -223,14 +237,17 @@ export default function WorkFormModal(props: WorkFormModalProps) {
           />
         </div>
         <div className="workFormFooter">
-          <button type="submit" className="btnDark" disabled={uploading}>
+          <button
+            type="submit"
+            className="btnDark"
+            disabled={uploading || (Boolean(editing) && !hasChanges)}
+          >
             {uploading && <span className="btnSpinner" />}
             {uploading ? t.adding : editing ? t.save : t.addWork}
           </button>
           <button type="button" className="btnLight" onClick={onClose}>
             {t.cancelEdit}
           </button>
-
           {msg && <p className="workFormMsg">{msg}</p>}
         </div>
       </form>

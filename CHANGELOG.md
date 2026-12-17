@@ -2,6 +2,13 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.11.0 — Reorderable work photos & dirty-state Save button in Admin
+
+- **Photo reordering (`photoDraft.ts`, `PhotosSection.tsx`, `workUpload.ts`):** existing and newly added photos in `WorkFormModal` share a single ordered list with drag-and-drop and `←` / `→` buttons. Slot #1 is marked **Cover** and updates the live sticky preview, AI description source, and saved gallery cover (`save_work_with_images`) in one transaction.
+- **Dirty-state Save button (`useWorkEditor.ts`, `WorkFormModal.tsx`):** when editing an existing work, the **Save** button is enabled only when form fields, style/tags, photo list, or photo order actually differ from the initial state (returning a changed field or photo order back disables **Save** again).
+- **Tests (`photoDraft.test.ts`, `workUpload.test.ts`):** added unit tests for draft photo ordering, interleaved cover uploads, and dirty-state detection.
+- No database schema changes or SQL migration required.
+
 ## 13.10.0 — Order page step refinement and shipping/care FAQ
 
 - **Order steps (`i18n.ts`, `OrderPage.tsx`):** replaced step 3 ("fluid art cannot be repeated exactly") with the natural final step covering creation, finished artwork photos, and protective delivery.

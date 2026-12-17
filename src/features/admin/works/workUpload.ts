@@ -32,6 +32,7 @@ import { storagePathsForWork } from '@/data/works/storagePaths.ts';
 import { reportWarning } from '@/shared/core/errors.ts';
 import type { Work, WorkForm } from '@/shared/core/types.ts';
 import { isSupportedImageFile } from '@/shared/lib/image.ts';
+import type { UploadPhotoOrderItem } from '@/features/admin/works/photoDraft.ts';
 
 // Unique file-name stamp (full_<stamp>.jpg). randomUUID is available in all
 // browsers on HTTPS and localhost; without it (older browser, HTTP), the old fallback
@@ -54,6 +55,7 @@ export interface WorkUploadInput {
   works: Work[];
   files: File[];
   keptIds: string[];
+  photoOrder?: UploadPhotoOrderItem[];
   compress: CompressFn;
 }
 
@@ -63,9 +65,12 @@ export type WorkUploadResult =
   | { ok: false; error: Error };
 
 export async function uploadWorkPhotos(input: WorkUploadInput): Promise<WorkUploadResult> {
-  const { client, form, editing, works, files, keptIds, compress } = input;
+  const { client, form, editing, works, files, keptIds, photoOrder, compress } = input;
   // Up to MAX_PHOTOS_PER_WORK photos per work: kept (existing, retained photos) + files (new photos).
-  const kept = (editing?.images || []).filter((im) => keptIds.includes(String(im.id)));
+  const imagesById = new Map((editing?.images || []).map((im) => [String(im.id), im]));
+  const kept = keptIds
+    .map((id) => imagesById.get(id))
+    .filter((im): im is NonNullable<typeof im> => Boolean(im));
   const totalPhotos = kept.length + files.length;
   if (totalPhotos === 0) return { ok: false, reason: 'noPhoto' };
   if (totalPhotos > MAX_PHOTOS_PER_WORK) return { ok: false, reason: 'photosMax' };
@@ -106,10 +111,20 @@ export async function uploadWorkPhotos(input: WorkUploadInput): Promise<WorkUplo
     }
     // The cover is the first photo (kept photos come first, followed by new ones).
     // The server takes the cover from finalImages[0] inside save_work_with_images.
-    const finalImages = [
-      ...kept.map((im) => ({ image_url: im.image_url, thumb_url: im.thumb_url || '' })),
-      ...newImages,
-    ];
+    const finalImages = photoOrder
+      ? photoOrder
+          .map((slot) => {
+            if (slot.kind === 'kept') {
+              const im = imagesById.get(slot.id);
+              return im ? { image_url: im.image_url, thumb_url: im.thumb_url || '' } : null;
+            }
+            return newImages[slot.newIndex] ?? null;
+          })
+          .filter((im): im is { image_url: string; thumb_url: string } => Boolean(im))
+      : [
+          ...kept.map((im) => ({ image_url: im.image_url, thumb_url: im.thumb_url || '' })),
+          ...newImages,
+        ];
     // ONE save_work_with_images transaction — see api/mutations.ts saveWork:
     // gallery + flags + photos; if the RPC fails, nothing changes in the database.
     const { error } = await saveWork(client, { form, editing, works, images: finalImages });

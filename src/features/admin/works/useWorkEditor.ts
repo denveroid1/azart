@@ -1,20 +1,23 @@
-// Add/edit work form: form state,
+// Add/edit work form: form state, unified ordered draft photos, dirty tracking,
 // editing, and saving. Extracted from useWorks (12.9).
-// handleUpload is a thin wrapper around workUpload.uploadWorkPhotos (12.10):
-// this file handles only guards (Supabase, imagesFailed), messages, and form reset,
-// while limits, uploads, transaction, and rollback live in a tested pure function.
-// The work list is passed in as the works parameter; this hook does not own it,
-// and requests a reload through onSaved after a successful save (load from useWorks).
-// All network access goes through data/works/api: saveWork + uploadWorkImagePair
-// (the full+thumb pair upload lives in api/files.ts; the bucket is defined there only).
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Work, WorkForm } from '@/shared/core/types.ts';
 import { supabase, isSupabaseConfigured, gallery } from '@/data/supabase/supabaseClient.ts';
 import { safeRemoveItem } from '@/shared/lib/localStorage.ts';
 import { compressImage } from '@/shared/lib/image.ts';
 import { EMPTY_FORM, workToForm } from '@/data/works/form.ts';
 import { uploadWorkPhotos } from '@/features/admin/works/workUpload.ts';
-import { FORM_DRAFT_STORAGE_KEY } from '@/shared/core/config.ts';
+import {
+  appendDraftFiles,
+  createInitialDraftPhotos,
+  hasWorkFormChanges,
+  moveDraftPhoto,
+  moveDraftPhotoByUid,
+  removeDraftPhoto,
+  splitDraftPhotos,
+  type DraftPhoto,
+} from '@/features/admin/works/photoDraft.ts';
+import { FORM_DRAFT_STORAGE_KEY, MAX_PHOTOS_PER_WORK } from '@/shared/core/config.ts';
 import { notifyUser, errorMessage } from '@/shared/core/errors.ts';
 
 type EditorT = {
@@ -43,13 +46,44 @@ export function useWorkEditor({
 }) {
   const [editing, setEditing] = useState<Work | null>(null);
   const [form, setForm] = useState<WorkForm>({ ...EMPTY_FORM });
-  // Up to MAX_PHOTOS_PER_WORK photos per work: files are new files; keptIds are IDs of
-  // work_images rows to keep after editing (the rest are deleted).
-  const [files, setFiles] = useState<File[]>([]);
-  const [keptIds, setKeptIds] = useState<string[]>([]);
+  const [initialForm, setInitialForm] = useState<WorkForm>({ ...EMPTY_FORM });
+  const [draftPhotos, setDraftPhotos] = useState<DraftPhoto[]>([]);
+  const [initialKeptIds, setInitialKeptIds] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
   const [msg, setMsg] = useState('');
   const [showForm, setShowForm] = useState(false);
+
+  const { keptIds, files, photoOrder } = useMemo(
+    () => splitDraftPhotos(draftPhotos),
+    [draftPhotos],
+  );
+
+  const hasChanges = useMemo(
+    () =>
+      hasWorkFormChanges({
+        form,
+        initialForm,
+        draftPhotos,
+        initialKeptIds,
+      }),
+    [form, initialForm, draftPhotos, initialKeptIds],
+  );
+
+  function addFiles(incoming: File[]) {
+    setDraftPhotos((prev) => appendDraftFiles(prev, incoming, MAX_PHOTOS_PER_WORK));
+  }
+
+  function movePhoto(fromIndex: number, toIndex: number) {
+    setDraftPhotos((prev) => moveDraftPhoto(prev, fromIndex, toIndex));
+  }
+
+  function movePhotoByUid(sourceUid: string, targetUid: string) {
+    setDraftPhotos((prev) => moveDraftPhotoByUid(prev, sourceUid, targetUid));
+  }
+
+  function removePhoto(uid: string) {
+    setDraftPhotos((prev) => removeDraftPhoto(prev, uid));
+  }
 
   async function handleUpload(e: React.FormEvent) {
     e.preventDefault();
@@ -72,6 +106,7 @@ export function useWorkEditor({
         works,
         files,
         keptIds,
+        photoOrder,
         compress: compressImage,
       });
       if (!res.ok) {
@@ -92,10 +127,11 @@ export function useWorkEditor({
       }
       setMsg(t.saved);
       setEditing(null);
-      setFiles([]);
-      setKeptIds([]);
+      setDraftPhotos([]);
+      setInitialKeptIds([]);
       setShowForm(false);
       setForm({ ...EMPTY_FORM });
+      setInitialForm({ ...EMPTY_FORM });
       onSaved();
     } finally {
       setUploading(false);
@@ -107,10 +143,12 @@ export function useWorkEditor({
     // Start with a clean form every time; also remove any legacy draft
     // left in this browser by older versions.
     safeRemoveItem(FORM_DRAFT_STORAGE_KEY);
-    setForm({ ...EMPTY_FORM, category: adminCat === 'all' ? 'paintings' : adminCat });
+    const nextForm = { ...EMPTY_FORM, category: adminCat === 'all' ? 'paintings' : adminCat };
+    setForm(nextForm);
+    setInitialForm({ ...nextForm, tag_keys: [...nextForm.tag_keys] });
     setMsg('');
-    setFiles([]);
-    setKeptIds([]);
+    setDraftPhotos([]);
+    setInitialKeptIds([]);
     setShowForm(true);
   }
 
@@ -122,9 +160,14 @@ export function useWorkEditor({
       return;
     }
     setEditing(w);
-    setFiles([]);
-    setKeptIds((w.images || []).map((im) => String(im.id)));
-    setForm(workToForm(w));
+    const initialDraft = createInitialDraftPhotos(w);
+    const nextForm = workToForm(w);
+    setDraftPhotos(initialDraft);
+    setInitialKeptIds(
+      initialDraft.map((item) => (item.kind === 'kept' ? String(item.image.id) : '')),
+    );
+    setForm(nextForm);
+    setInitialForm({ ...nextForm, tag_keys: [...nextForm.tag_keys] });
     setMsg('');
     setShowForm(true);
   }
@@ -133,18 +176,20 @@ export function useWorkEditor({
     setShowForm(false);
     setEditing(null);
     setMsg('');
-    setFiles([]);
-    setKeptIds([]);
+    setDraftPhotos([]);
+    setInitialKeptIds([]);
   }
 
   return {
     editing,
     form,
     setForm,
-    files,
-    setFiles,
-    keptIds,
-    setKeptIds,
+    draftPhotos,
+    addFiles,
+    movePhoto,
+    movePhotoByUid,
+    removePhoto,
+    hasChanges,
     uploading,
     msg,
     showForm,
