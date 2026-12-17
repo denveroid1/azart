@@ -8,6 +8,15 @@ export interface ShareNavigator {
   clipboard?: { writeText: (text: string) => Promise<void> };
 }
 
+// Native share sheet only on touch devices: desktop Chrome opens the Windows
+// share popup and closes it immediately, resolving as if sharing succeeded,
+// so on desktop the predictable behaviour is copying the link.
+export function browserShareNavigator(): ShareNavigator {
+  const nav = window.navigator as ShareNavigator;
+  const touch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  return touch ? nav : { clipboard: nav.clipboard };
+}
+
 export function buildWorkShareUrl(work: Work, origin: string, pathname?: string): string {
   const cleanOrigin = origin.replace(/\/+$/, '');
   const prefix = `/${work.category}/`;

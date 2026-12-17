@@ -6,7 +6,11 @@ import type { Lang, Work, WorkAttribute } from '@/shared/core/types.ts';
 import { SHARE_COPIED_RESET_MS } from '@/shared/core/config.ts';
 import { IcoCheck, IcoHeart, IcoRoom, IcoShare, IcoZoomIn } from '@/shared/ui/icons.tsx';
 import { dimensionParts, formatDimValue, type DimKey } from '@/features/gallery/dims.ts';
-import { buildWorkShareUrl, shareWorkLink } from '@/features/gallery/shareWork.ts';
+import {
+  browserShareNavigator,
+  buildWorkShareUrl,
+  shareWorkLink,
+} from '@/features/gallery/shareWork.ts';
 import { computeRoomPlacement } from '@/features/gallery/roomScale.ts';
 import { pickAvailableFromSameCategory } from '@/features/gallery/similarWorks.ts';
 import WorkLightbox from '@/features/gallery/WorkLightbox.tsx';
@@ -181,7 +185,7 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
     const outcome = await shareWorkLink({
       url,
       title,
-      navigatorObj: window.navigator,
+      navigatorObj: browserShareNavigator(),
       fallbackCopy: legacyCopy,
     });
     if (outcome === 'copied' || outcome === 'failed') {

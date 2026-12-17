@@ -411,7 +411,7 @@
 }
 
 .workDetailShare {
-  display: none;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
   color: var(--navy);
@@ -611,12 +611,6 @@
   .workLightboxArrow {
     width: 40px;
     height: 40px;
-  }
-}
-
-@media (max-width: 900px), (hover: none) and (pointer: coarse) {
-  .workDetailShare {
-    display: inline-flex;
   }
 }
 
