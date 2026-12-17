@@ -20,6 +20,7 @@ export default function VocabularySection({
   const [editActive, setEditActive] = useState(true);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [addingKind, setAddingKind] = useState<WorkAttributeKind | null>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
   const [addRu, setAddRu] = useState('');
   const [addEn, setAddEn] = useState('');
 
@@ -151,19 +152,40 @@ export default function VocabularySection({
                             (entry.is_active === false ? ' vocabularyRowInactive' : '')
                           }
                           key={id}
+                          draggable
+                          onDragStart={() => setDragId(id)}
+                          onDragOver={(e) => {
+                            e.preventDefault();
+                          }}
+                          onDrop={() => {
+                            if (dragId) void vocabularyApi.dropEntry(dragId, id);
+                            setDragId(null);
+                          }}
                         >
+                          <span
+                            className="dragHandle"
+                            title={t.vocabularyDragHint}
+                            aria-label={t.vocabularyDragHint}
+                          >
+                            ⋮⋮
+                          </span>
                           <span className="vocabularyRowLabels">
                             <strong>{entry.label_ru}</strong>
                             {entry.label_en && entry.label_en !== entry.label_ru && (
                               <span> · {entry.label_en}</span>
                             )}
                           </span>
-                          <span className="vocabularyRowStatus">
+                          <span
+                            className={
+                              entry.is_active === false
+                                ? 'adminOrderStatus read'
+                                : 'adminOrderStatus active'
+                            }
+                          >
                             {entry.is_active === false ? t.vocabularyInactive : t.vocabularyActive}
                           </span>
-                          <span className="vocabularyRowActions">
+                          <span className="adminRowBtns">
                             <button
-                              className="vocabularyBtn"
                               aria-label={t.vocabularyMoveUp}
                               disabled={index === 0 || vocabularyBusy}
                               onClick={() => void vocabularyApi.moveEntry(id, -1)}
@@ -171,21 +193,15 @@ export default function VocabularySection({
                               ↑
                             </button>
                             <button
-                              className="vocabularyBtn"
                               aria-label={t.vocabularyMoveDown}
                               disabled={index === list.length - 1 || vocabularyBusy}
                               onClick={() => void vocabularyApi.moveEntry(id, 1)}
                             >
                               ↓
                             </button>
-                            <button className="vocabularyBtn" onClick={() => startEdit(entry)}>
-                              {t.vocabularyEdit}
-                            </button>
-                            <button
-                              className="vocabularyBtn"
-                              onClick={() => setConfirmDeleteId(id)}
-                            >
-                              {t.vocabularyDelete}
+                            <button onClick={() => startEdit(entry)}>✏️ {t.edit}</button>
+                            <button className="danger" onClick={() => setConfirmDeleteId(id)}>
+                              🗑️ {t.delete}
                             </button>
                           </span>
                         </div>

@@ -68,6 +68,7 @@ export function useVocabulary({
       return false;
     }
     await reload();
+    onChanged?.();
     return true;
   }
 
@@ -84,6 +85,7 @@ export function useVocabulary({
       return false;
     }
     await reload();
+    onChanged?.();
     return true;
   }
 
@@ -97,8 +99,8 @@ export function useVocabulary({
       return false;
     }
     await reload();
-    // Deletion stripped the key from works: reload them so the admin list
-    // and the work form do not keep the deleted key.
+    // Deletion stripped the key from works: reload them (and the public
+    // vocabulary) so nothing keeps the deleted key.
     onChanged?.();
     return true;
   }
@@ -129,6 +131,34 @@ export function useVocabulary({
       return false;
     }
     await reload();
+    onChanged?.();
+    return true;
+  }
+
+  // Drag-and-drop reorder, like works: dropping a row onto another row of
+  // the same kind swaps their sort_order values.
+  async function dropEntry(draggedId: string, targetId: string): Promise<boolean> {
+    if (demo || !gallery || draggedId === targetId) return false;
+    const dragged = entries.find((e) => String(e.id) === String(draggedId));
+    const target = entries.find((e) => String(e.id) === String(targetId));
+    if (!dragged || !target || dragged.kind !== target.kind) return false;
+    setVocabularyBusy(true);
+    const first = await updateVocabularyEntry(gallery, String(dragged.id), {
+      sort_order: target.sort_order ?? 0,
+    });
+    const second = first.error
+      ? first
+      : await updateVocabularyEntry(gallery, String(target.id), {
+          sort_order: dragged.sort_order ?? 0,
+        });
+    setVocabularyBusy(false);
+    if (first.error || second.error) {
+      setVocabularyError(first.error || second.error);
+      await reload();
+      return false;
+    }
+    await reload();
+    onChanged?.();
     return true;
   }
 
@@ -142,6 +172,7 @@ export function useVocabulary({
     updateEntry,
     deleteEntry,
     moveEntry,
+    dropEntry,
   };
 }
 
