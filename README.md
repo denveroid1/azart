@@ -1,4 +1,4 @@
-# AZart (v13.6.5)
+# AZart (v13.7.0)
 
 Anna Zubar's gallery: fluid art and acrylic — paintings, painted stones, and commissioned works. RU/EN.
 
@@ -58,7 +58,7 @@ Dashboard → Authentication → Sessions / Sign-in → **Session timeout** (ina
 
 - Orders are stored in `order_requests` and appear in the admin panel: Site Management → **Orders** tab.
 - The Edge Function sends email to Anna (see the header of `supabase/functions/send-order-email/index.ts`):
-  `supabase functions deploy send-order-email`, then `supabase secrets set RESEND_API_KEY=... ADMIN_EMAIL=azartannazubar@gmail.com TURNSTILE_SECRET=... TURNSTILE_REQUIRED=true`.
+  `supabase functions deploy send-order-email`, then `supabase secrets set RESEND_API_KEY=... ADMIN_EMAIL=azartannazubar@gmail.com RESEND_FROM="AZart <orders@annazubar.com>" TURNSTILE_SECRET=... TURNSTILE_REQUIRED=true` (when a buyer enters an email in the contact field, they also receive a localized confirmation auto-reply once `RESEND_FROM` uses a verified domain).
 - The function is the ONLY order submission path: direct INSERT into `order_requests` is blocked by RLS; there is no frontend fallback insert (which would create duplicates).
 - If the function is not deployed, the form displays an error — requests are not silently lost or discarded. Deployment is required (see the function header).
 - Spam protection: Cloudflare Turnstile. Site key → `.env` (`VITE_TURNSTILE_SITE_KEY`); secret → `supabase secrets set TURNSTILE_SECRET=...`.

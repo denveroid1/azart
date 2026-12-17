@@ -2,6 +2,13 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.7.0 — Client email confirmation auto-reply on order submission
+
+- **Buyer confirmation email (`send-order-email`):** when the `contact` field contains a valid email address, the Edge Function now sends a clean RU/EN confirmation email ("Заявка принята" / "Request received") with the request summary (artwork, budget if provided, contact, message), `reply_to` pointed at `ADMIN_EMAIL`, and HTML-escaped fields. **Redeploy the function:** `supabase functions deploy send-order-email`.
+- **Verified sender support (`RESEND_FROM`):** reads an optional `RESEND_FROM` secret (defaulting to `AZart <onboarding@resend.dev>`). Because Resend restricts `onboarding@resend.dev` to the account owner address, external buyer auto-replies activate automatically once `RESEND_FROM` is set to a verified domain sender; until then, external auto-replies are skipped without errors while Anna's email and order persistence continue normally. Sets `reply_to` on Anna's notification email too when the buyer supplied an email.
+- **Email helpers & tests (`client-email.ts`):** extracts and validates email addresses from free-text contacts (ignoring phone numbers and `@telegram` handles), escapes HTML, builds localized text + HTML templates, and checks sender readiness. Added 5 Deno tests in `client-email.test.ts` (46 total Deno tests).
+- No database schema changes or SQL migration required.
+
 ## 13.6.5 — Vocabulary rows match the Works list
 
 - **Settings → Styles and tags:** style and tag rows now use the same controls
