@@ -1738,6 +1738,36 @@ nav button.active {
     padding-top: calc(18px + env(safe-area-inset-top));
     padding-bottom: 12px;
   }
+  /* Keep logo, favorites and burger on one row: with wrapping allowed,
+     the favorites button pushed the burger onto a second line. */
+  .headerInner {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+  .logoBlock {
+    gap: 10px;
+    min-width: 0;
+  }
+  .logoBlock .logo {
+    font-size: 34px;
+  }
+  .logoName {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .logoTag {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .headerRight {
+    gap: 8px;
+    margin-left: auto;
+    flex: none;
+  }
+  .favNavBtn {
+    padding: 6px 10px;
+  }
   .burger {
     display: flex;
     flex-direction: column;
