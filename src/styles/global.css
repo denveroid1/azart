@@ -2435,3 +2435,26 @@ nav button.active {
     padding-right: 0;
   }
 }
+
+/* Header controls one height: 37px, matching the favorites button. */
+.favNavBtn,
+.ytBtn {
+  box-sizing: border-box;
+  height: 37px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.langSwitch {
+  box-sizing: border-box;
+  height: 37px;
+  align-items: center;
+}
+.langSwitch button {
+  padding: 4px 12px;
+}
+
+@media (max-width: 900px) {
+  .favNavBtn {
+    height: 42px;
+  }
+}

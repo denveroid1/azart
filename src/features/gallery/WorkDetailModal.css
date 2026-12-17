@@ -877,3 +877,10 @@
   font-size: 15px;
   font-weight: 600;
 }
+
+.workDetailWatch .ytIco {
+  width: 22px;
+  height: 16px;
+  border-radius: 4px;
+  font-size: 8px;
+}
