@@ -828,3 +828,39 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Compact desktop popup: thumbnails already show the active photo, so the
+   dots row is redundant; tighter info spacing gives the height back to the
+   media area (room preview included). */
+@media (min-width: 901px) {
+  .workDetailBox .photoDots {
+    display: none;
+  }
+  .workDetailBox .photoThumbs {
+    padding-top: 8px;
+  }
+  .workDetailBox .photoThumb {
+    width: 44px;
+    height: 44px;
+  }
+  .workDetailMedia {
+    min-height: 320px;
+  }
+  .workDetailInfo {
+    padding: 16px 36px 20px;
+    gap: 12px;
+  }
+  .workDetailTitle {
+    font-size: 32px;
+  }
+  .workDetailDesc {
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+  .workDetailWant {
+    padding: 14px 26px;
+    margin-top: 4px;
+  }
+}
