@@ -2,6 +2,15 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.9.0 — Buyer favorites (♡), shareable selections, and order integration
+
+- **Favorites storage & sharing (`favorites.ts`, `useFavorites.ts`):** visitors can save up to 24 works locally in `localStorage` (`azart_favorites_v1`), automatically pruning deleted or hidden items once the catalog loads.
+- **Heart toggles & header badge (`Header.tsx`, `HomePage.tsx`, `GalleryPage.tsx`, `WorkDetailModal.tsx`):** adds heart buttons on home/category cards and inside the work detail modal, plus a `♡ N` button in the header whenever at least one artwork is saved.
+- **Favorites modal & shared `?fav=` links (`FavoritesModal.tsx`):** lists saved works with thumbnails, availability, price, removal, and a **Share selection** button generating `/catalog?fav=...`. Opening a shared link previews the shared selection without overwriting the visitor's own saved items and lets them save it with one click.
+- **Order form integration (`useOrderForm.ts`, `OrderPage.tsx`):** clicking **Inquire about selected** opens `/order` (selecting a single available work directly, triggering the similar-work flow if a single sold work is selected, or prefilling a formatted selection list in custom-order mode for multiple works). The order artwork picker also surfaces saved favorites at the top.
+- **Tests (`favorites.test.ts`):** added unit tests for storage caps/pruning, `?fav=` URL parsing/building, and localized order message generation.
+- No database schema changes or SQL migration required.
+
 ## 13.8.0 — Search engine SEO: sitemap.xml, robots.txt, and Schema.org JSON-LD
 
 - **`public/robots.txt`:** allows crawling public gallery routes, disallows `/admin`, and points crawlers to `https://annazubar.com/sitemap.xml`.

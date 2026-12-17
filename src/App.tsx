@@ -15,6 +15,8 @@ import { loadVocabulary } from '@/data/vocabulary/vocabulary.ts';
 import { youtubeEmbedUrl } from '@/shared/lib/youtube.ts';
 import { sortedByOrder } from '@/data/works/sort.ts';
 import WorkDetailModal from '@/features/gallery/WorkDetailModal.tsx';
+import FavoritesModal from '@/features/gallery/FavoritesModal.tsx';
+import { useFavorites } from '@/data/favorites/useFavorites.ts';
 import { IcoYT, IcoFB, IcoTG, IcoMail } from '@/shared/ui/icons.tsx';
 import { pathFor, navigate } from '@/shared/routing/router.ts';
 import { useWorks } from '@/data/works/useWorks.ts';
@@ -89,6 +91,7 @@ export default function App() {
   });
   const orderForm = useOrderForm({ t, lang, works, active: deep.page === 'order' });
   const { publicWorks } = deep;
+  const favorites = useFavorites({ publicWorks, worksReady: worksApi.worksLoaded });
   // Mount the lazy admin once it has been opened and keep it mounted afterwards, so the panel
   // keeps its local state (selected tab) when it is closed and reopened.
   const [adminLoaded, setAdminLoaded] = useState(false);
@@ -178,6 +181,11 @@ export default function App() {
         onLang={setLangSave}
         onToggleMenu={() => setMenuOpen((o) => !o)}
         onCloseMenu={() => setMenuOpen(false)}
+        favoritesCount={favorites.favoriteWorks.length}
+        onOpenFavorites={() => {
+          setMenuOpen(false);
+          favorites.openFavorites();
+        }}
       />
       <div className="col pageWrap">
         {!isSupabaseConfigured && <p className="warn">{t.demoWarn}</p>}
@@ -206,6 +214,8 @@ export default function App() {
             heroWork={heroWork}
             onGoTo={goTo}
             onOpenWork={deep.openWork}
+            isFavorite={favorites.isFavorite}
+            onToggleFavorite={favorites.toggleFavorite}
           />
         )}
         {(deep.page === 'catalog' ||
@@ -222,6 +232,8 @@ export default function App() {
             filterRequest={galleryFilterRequest}
             onFilterRequestApplied={clearGalleryFilterRequest}
             entries={publicVocabulary}
+            isFavorite={favorites.isFavorite}
+            onToggleFavorite={favorites.toggleFavorite}
           />
         )}
         {deep.page === 'about' && (
@@ -232,6 +244,7 @@ export default function App() {
             t={t}
             lang={lang}
             publicWorks={publicWorks}
+            favoriteIds={favorites.favoriteIds}
             order={orderForm.order}
             setOrder={orderForm.setOrder}
             orderStatus={orderForm.orderStatus}
@@ -267,6 +280,21 @@ export default function App() {
           onSelectWork={(w) => deep.openWork(w, { replace: true })}
           onApplyFilter={applyGalleryFilter}
           entries={publicVocabulary}
+          isFavorite={favorites.isFavorite}
+          onToggleFavorite={favorites.toggleFavorite}
+        />
+        <FavoritesModal
+          open={favorites.favoritesOpen}
+          works={favorites.displayedWorks}
+          isViewingShared={favorites.isViewingShared}
+          t={t}
+          lang={lang}
+          onClose={favorites.closeFavorites}
+          onOpenWork={(w) => deep.openWork(w)}
+          onRemove={favorites.toggleFavorite}
+          onClear={favorites.clearFavorites}
+          onSaveShared={favorites.saveSharedToFavorites}
+          onDiscuss={(selectedFavs) => orderForm.openOrder(undefined, { favorites: selectedFavs })}
         />
         {adminLoaded && (
           <ChunkErrorBoundary message={t.adminLoadFailed}>

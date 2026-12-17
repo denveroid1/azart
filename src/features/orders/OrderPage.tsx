@@ -6,12 +6,13 @@ import { CATS, T, workTitle } from '@/shared/i18n/i18n.ts';
 import type { Lang, OrderFormState, Work } from '@/shared/core/types.ts';
 import { TURNSTILE_SITE_KEY } from '@/features/orders/turnstile.ts';
 import type { OrderStatus } from '@/features/orders/useOrderForm.ts';
-import { IcoFB, IcoTG, IcoYT } from '@/shared/ui/icons.tsx';
+import { IcoFB, IcoHeart, IcoTG, IcoYT } from '@/shared/ui/icons.tsx';
 
 type OrderPageProps = {
   t: (typeof T)[Lang];
   lang: Lang;
   publicWorks: Work[];
+  favoriteIds: string[];
   order: OrderFormState;
   setOrder: Dispatch<SetStateAction<OrderFormState>>;
   orderStatus: OrderStatus | null;
@@ -34,6 +35,7 @@ export default function OrderPage({
   t,
   lang,
   publicWorks,
+  favoriteIds,
   order,
   setOrder,
   orderStatus,
@@ -51,6 +53,14 @@ export default function OrderPage({
   const [workSearch, setWorkSearch] = useState('');
   const [workCategory, setWorkCategory] = useState('all');
   const selectedWork = publicWorks.find((w) => String(w.id) === String(order.workId));
+  const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+  const favoriteWorksInPicker = useMemo(
+    () =>
+      favoriteIds
+        .map((id) => publicWorks.find((w) => String(w.id) === id))
+        .filter((w): w is Work => Boolean(w)),
+    [favoriteIds, publicWorks],
+  );
   const visibleWorks = useMemo(() => {
     const query = workSearch.trim().toLocaleLowerCase();
     return publicWorks.filter((work) => {
@@ -275,6 +285,42 @@ export default function OrderPage({
                         </button>
                       ))}
                     </div>
+                    {favoriteWorksInPicker.length > 0 &&
+                      workCategory === 'all' &&
+                      !workSearch.trim() && (
+                        <div className="orderPickerFavSection">
+                          <div className="orderPickerFavLabel">
+                            <IcoHeart filled />
+                            <span>{t.favoritesPickerTitle}</span>
+                          </div>
+                          <div className="orderPickerFavRow">
+                            {favoriteWorksInPicker.map((work) => (
+                              <button
+                                key={work.id}
+                                type="button"
+                                className={`orderPickerFavChip ${String(work.id) === String(order.workId) ? 'selected' : ''}`}
+                                onClick={() => {
+                                  setOrder({
+                                    ...order,
+                                    workId: String(work.id),
+                                    work: workTitle(work, lang),
+                                  });
+                                  setPickerOpen(false);
+                                }}
+                              >
+                                {(work.thumb_url || work.image_url) && (
+                                  <img
+                                    src={work.thumb_url || work.image_url}
+                                    alt=""
+                                    loading="lazy"
+                                  />
+                                )}
+                                <span>{workTitle(work, lang)}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     <div className="orderPickerGrid">
                       {visibleWorks.map((work) => (
                         <button
@@ -295,7 +341,14 @@ export default function OrderPage({
                           ) : (
                             <span className="orderWorkPlaceholder">✦</span>
                           )}
-                          <span className="orderPickerCardTitle">{workTitle(work, lang)}</span>
+                          <span className="orderPickerCardTitle">
+                            {favoriteSet.has(String(work.id)) && (
+                              <span className="orderPickerFavDot" aria-label={t.favoritesInList}>
+                                <IcoHeart filled />
+                              </span>
+                            )}
+                            {workTitle(work, lang)}
+                          </span>
                           <span className="orderPickerCardMeta">
                             {work.status === 'sold' ? t.sold : t.available}
                             <span>{work.price?.trim() || t.priceRequest}</span>

@@ -4,7 +4,7 @@ import { youtubeIdFromUrl } from '@/shared/lib/youtube.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import type { Lang, Work, WorkAttribute } from '@/shared/core/types.ts';
 import { SHARE_COPIED_RESET_MS } from '@/shared/core/config.ts';
-import { IcoCheck, IcoRoom, IcoShare, IcoZoomIn } from '@/shared/ui/icons.tsx';
+import { IcoCheck, IcoHeart, IcoRoom, IcoShare, IcoZoomIn } from '@/shared/ui/icons.tsx';
 import { dimensionParts, formatDimValue, type DimKey } from '@/features/gallery/dims.ts';
 import { buildWorkShareUrl, shareWorkLink } from '@/features/gallery/shareWork.ts';
 import { computeRoomPlacement } from '@/features/gallery/roomScale.ts';
@@ -36,6 +36,8 @@ export interface WorkDetailModalProps {
   // A style/tag link clicked in the card: the gallery applies that filter.
   onApplyFilter: (req: { kind: 'style' | 'tag'; key: string }) => void;
   entries: WorkAttribute[];
+  isFavorite: (id: string | number) => boolean;
+  onToggleFavorite: (id: string | number) => void;
 }
 type Photo = { image_url?: string; thumb_url?: string };
 type ShareFeedback = 'idle' | 'copied' | 'failed';
@@ -73,6 +75,8 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
     onSelectWork,
     onApplyFilter,
     entries,
+    isFavorite,
+    onToggleFavorite,
   } = props;
   // NEVER put the raw youtube_url from the database into href — a value
   // such as javascript:alert(1) would execute on click (React does not sanitize href).
@@ -170,6 +174,7 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
   const roomPlacement = computeRoomPlacement(work);
   const showingRoom = roomView && Boolean(roomPlacement) && Boolean(cur?.image_url);
   const similarWorks = pickAvailableFromSameCategory(work, publicWorks);
+  const fav = isFavorite(work.id);
 
   const handleShare = async () => {
     const url = buildWorkShareUrl(work, window.location.origin, window.location.pathname);
@@ -421,6 +426,15 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
               {t.watch}
             </a>
           )}
+          <button
+            type="button"
+            className={`workDetailFavBtn${fav ? ' active' : ''}`}
+            aria-pressed={fav}
+            onClick={() => onToggleFavorite(work.id)}
+          >
+            <IcoHeart filled={fav} />
+            <span>{fav ? t.favoritesInList : t.favoritesAdd}</span>
+          </button>
           <button
             type="button"
             className={`workDetailShare${shareFeedback === 'copied' ? ' copied' : shareFeedback === 'failed' ? ' failed' : ''}`}

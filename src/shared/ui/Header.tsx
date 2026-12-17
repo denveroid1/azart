@@ -4,6 +4,7 @@
 import { CATS, catName, T } from '@/shared/i18n/i18n.ts';
 import type { Lang, PageId } from '@/shared/core/types.ts';
 import Logo from '@/shared/ui/Logo.tsx';
+import { IcoHeart } from '@/shared/ui/icons.tsx';
 
 type HeaderProps = {
   t: (typeof T)[Lang];
@@ -14,6 +15,8 @@ type HeaderProps = {
   onLang: (l: Lang) => void;
   onToggleMenu: () => void;
   onCloseMenu: () => void;
+  favoritesCount: number;
+  onOpenFavorites: () => void;
 };
 
 export default function Header({
@@ -25,6 +28,8 @@ export default function Header({
   onLang,
   onToggleMenu,
   onCloseMenu,
+  favoritesCount,
+  onOpenFavorites,
 }: HeaderProps) {
   return (
     <>
@@ -107,6 +112,18 @@ export default function Header({
             </a>
           </nav>
           <div className="headerRight">
+            {favoritesCount > 0 && (
+              <button
+                type="button"
+                className="favNavBtn"
+                aria-label={t.favoritesAriaNav}
+                title={t.favoritesTitle}
+                onClick={onOpenFavorites}
+              >
+                <IcoHeart filled />
+                <span>{favoritesCount}</span>
+              </button>
+            )}
             <div className="langSwitch">
               <button className={lang === 'en' ? 'active' : ''} onClick={() => onLang('en')}>
                 EN
