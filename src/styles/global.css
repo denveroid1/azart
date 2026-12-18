@@ -319,11 +319,17 @@ nav button.active {
   margin: 22px 0 20px;
   border-radius: 2px;
 }
+.heroIntroCard {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px 24px;
+  max-width: 560px;
+}
 .heroSub {
   font-size: 18px;
   line-height: 1.6;
   color: var(--text-soft);
-  max-width: 520px;
   margin: 0;
 }
 .heroSub2 {
@@ -817,6 +823,21 @@ nav button.active {
   margin: 12px 0 0;
   text-align: center;
 }
+.orderPrivacyNote {
+  color: var(--muted-2);
+  font-size: 12.5px;
+  line-height: 1.5;
+  margin: 8px 0 0;
+  text-align: center;
+}
+.orderPrivacyNote a {
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.orderPrivacyNote a:hover {
+  color: var(--brand);
+}
 .btnSubmit {
   margin-top: 18px;
 }
@@ -1010,10 +1031,10 @@ nav button.active {
   align-items: flex-end;
 }
 .footerInner {
-  padding-top: 34px;
-  padding-bottom: 40px;
+  padding-top: 22px;
+  padding-bottom: 24px;
   display: flex;
-  gap: 32px;
+  gap: 18px 28px;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
@@ -1032,12 +1053,12 @@ nav button.active {
 .footerTagline {
   color: var(--muted-2);
   font-size: 14px;
-  line-height: 1.5;
-  margin-top: 10px;
+  line-height: 1.45;
+  margin-top: 6px;
 }
 .footerLinks {
   display: flex;
-  gap: 26px;
+  gap: 20px;
   flex-wrap: wrap;
   align-items: center;
   padding-top: 0;
@@ -1067,7 +1088,7 @@ nav button.active {
   text-align: right;
   color: var(--muted-2);
   font-size: 14px;
-  line-height: 1.9;
+  line-height: 1.55;
   padding-top: 0;
 }
 .footerRight .manageLink {
@@ -1080,6 +1101,10 @@ nav button.active {
 .footerRight .manageLink:hover {
   color: var(--ink);
   text-decoration: underline;
+}
+.footerPrivacyLink {
+  display: inline-block;
+  text-decoration: none;
 }
 .manageLink {
   color: var(--gray) !important;
@@ -1445,6 +1470,11 @@ nav button.active {
 }
 .aboutHeroText {
   min-width: 0;
+  flex: 1;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 28px 32px;
 }
 .aboutHeroBio {
   color: var(--text-soft);
@@ -1864,6 +1894,14 @@ nav button.active {
     flex-direction: column;
     text-align: center;
     align-items: center;
+  }
+  .aboutHeroText {
+    padding: 22px 20px;
+    text-align: left;
+  }
+  .heroIntroCard {
+    padding: 18px 20px;
+    border-radius: 18px;
   }
   .aboutPortrait {
     width: 180px;
@@ -2457,5 +2495,65 @@ nav button.active {
 @media (max-width: 900px) {
   .favNavBtn {
     height: 42px;
+  }
+}
+
+/* Privacy Policy page */
+.privacyCard {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 36px 40px;
+  margin-bottom: 40px;
+}
+.privacyMeta {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--brand);
+  margin-bottom: 14px;
+}
+.privacyIntro {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink);
+  margin: 0 0 28px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.privacySections {
+  display: grid;
+  gap: 24px;
+}
+.privacySection + .privacySection {
+  padding-top: 22px;
+  border-top: 1px solid var(--line-soft);
+}
+.privacySection h2 {
+  font-family: var(--font-head);
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--navy);
+  margin: 0 0 8px;
+}
+.privacySection p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--text-soft);
+}
+.privacyContactActions {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+@media (max-width: 720px) {
+  .privacyCard {
+    padding: 24px 20px;
+  }
+  .privacySection h2 {
+    font-size: 19px;
   }
 }

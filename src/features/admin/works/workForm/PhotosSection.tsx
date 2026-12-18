@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import type { Texts } from '@/shared/i18n/i18n.ts';
-import type { WorkImage } from '@/shared/core/types.ts';
 import { MAX_PHOTOS_PER_WORK } from '@/shared/core/config.ts';
+import type { DraftPhoto } from '@/features/admin/works/photoDraft.ts';
 
-// "Photo" section of the work form: kept and new photos, the drop zone (up to
-// MAX_PHOTOS_PER_WORK photos in total), and the "generate title and description" button.
-// fileUrls[i] is the preview URL of files[i]. hasPreview: there is any photo to describe.
+// "Photo" section of the work form: unified ordered list of kept and new photos
+// (supports drag-and-drop and ←/→ reordering, where slot #1 is the cover),
+// the drop zone for adding new files (up to MAX_PHOTOS_PER_WORK total), and AI description.
 interface Props {
   t: Texts;
-  keptImages: WorkImage[];
-  onRemoveKept: (id: string) => void;
-  files: File[];
-  setFiles: (f: File[]) => void;
+  draftPhotos: DraftPhoto[];
   fileUrls: string[];
+  onAddFiles: (files: File[]) => void;
+  onMovePhoto: (fromIndex: number, toIndex: number) => void;
+  onMovePhotoByUid: (sourceUid: string, targetUid: string) => void;
+  onRemovePhoto: (uid: string) => void;
   hasPreview: boolean;
   describing: boolean;
   describeMessage: string;
@@ -21,63 +22,133 @@ interface Props {
 
 export default function PhotosSection({
   t,
-  keptImages,
-  onRemoveKept,
-  files,
-  setFiles,
+  draftPhotos,
   fileUrls,
+  onAddFiles,
+  onMovePhoto,
+  onMovePhotoByUid,
+  onRemovePhoto,
   hasPreview,
   describing,
   describeMessage,
   onDescribe,
 }: Props) {
-  const [dragOver, setDragOver] = useState(false);
-  const totalPhotos = keptImages.length + files.length;
-  const addFiles = (list: File[]) => {
-    const room = MAX_PHOTOS_PER_WORK - totalPhotos;
-    if (room <= 0) return;
-    setFiles([...files, ...list.slice(0, room)]);
-  };
+  const [dragOverZone, setDragOverZone] = useState(false);
+  const [draggingUid, setDraggingUid] = useState<string | null>(null);
+  const [dragOverUid, setDragOverUid] = useState<string | null>(null);
+
+  const totalPhotos = draftPhotos.length;
+  let newFileCursor = 0;
 
   return (
     <section className="workFormSection">
       <h3 className="workFormSectionTitle">{t.sectionPhoto}</h3>
       {totalPhotos > 0 && (
         <div className="workFormPhotos">
-          {keptImages.map((im) => (
-            <div className="workFormPhotoItem" key={im.id}>
-              <img src={im.thumb_url || im.image_url} alt="" />
-              <button type="button" className="quiet" onClick={() => onRemoveKept(String(im.id))}>
-                {t.removePhoto}
-              </button>
-            </div>
-          ))}
-          {files.map((f, i) => (
-            <div className="workFormPhotoItem" key={fileUrls[i] || f.name}>
-              <img src={fileUrls[i]} alt="" />
-              <button
-                type="button"
-                className="quiet"
-                onClick={() => setFiles(files.filter((_, j) => j !== i))}
+          {draftPhotos.map((slot, index) => {
+            const src =
+              slot.kind === 'kept'
+                ? slot.image.thumb_url || slot.image.image_url
+                : fileUrls[newFileCursor++] || '';
+            const isCover = index === 0;
+            const isDragging = draggingUid === slot.uid;
+            const isDropTarget = dragOverUid === slot.uid && draggingUid !== slot.uid;
+
+            return (
+              <div
+                key={slot.uid}
+                className={`workFormPhotoItem${isDragging ? ' dragging' : ''}${isDropTarget ? ' dragOver' : ''}`}
+                draggable={totalPhotos > 1}
+                onDragStart={(e) => {
+                  setDraggingUid(slot.uid);
+                  e.dataTransfer.effectAllowed = 'move';
+                  e.dataTransfer.setData('text/plain', slot.uid);
+                }}
+                onDragOver={(e) => {
+                  if (!draggingUid || draggingUid === slot.uid) return;
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = 'move';
+                  if (dragOverUid !== slot.uid) setDragOverUid(slot.uid);
+                }}
+                onDragLeave={() => {
+                  if (dragOverUid === slot.uid) setDragOverUid(null);
+                }}
+                onDrop={(e) => {
+                  if (!draggingUid) return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onMovePhotoByUid(draggingUid, slot.uid);
+                  setDraggingUid(null);
+                  setDragOverUid(null);
+                }}
+                onDragEnd={() => {
+                  setDraggingUid(null);
+                  setDragOverUid(null);
+                }}
               >
-                {t.removePhoto}
-              </button>
-            </div>
-          ))}
+                <div className="workFormPhotoTop">
+                  <span className={`workFormPhotoBadge${isCover ? ' cover' : ''}`}>
+                    {isCover ? t.coverPhoto : `#${index + 1}`}
+                  </span>
+                  {totalPhotos > 1 && (
+                    <span className="dragHandle" aria-hidden="true">
+                      ⋮⋮
+                    </span>
+                  )}
+                </div>
+                <img src={src} alt="" draggable={false} />
+                <div className="workFormPhotoActions">
+                  {totalPhotos > 1 && (
+                    <div className="workFormPhotoArrows">
+                      <button
+                        type="button"
+                        className="workFormPhotoMoveBtn"
+                        aria-label={t.movePhotoLeft}
+                        title={t.movePhotoLeft}
+                        disabled={index === 0}
+                        onClick={() => onMovePhoto(index, index - 1)}
+                      >
+                        ←
+                      </button>
+                      <button
+                        type="button"
+                        className="workFormPhotoMoveBtn"
+                        aria-label={t.movePhotoRight}
+                        title={t.movePhotoRight}
+                        disabled={index === totalPhotos - 1}
+                        onClick={() => onMovePhoto(index, index + 1)}
+                      >
+                        →
+                      </button>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    className="quiet workFormPhotoRemove"
+                    onClick={() => onRemovePhoto(slot.uid)}
+                  >
+                    {t.removePhoto}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
       {totalPhotos < MAX_PHOTOS_PER_WORK ? (
         <label
-          className={dragOver ? 'workFormDropzone dragOver' : 'workFormDropzone'}
+          className={dragOverZone ? 'workFormDropzone dragOver' : 'workFormDropzone'}
           onDragOver={(e) => {
+            if (draggingUid) return;
             e.preventDefault();
-            setDragOver(true);
+            setDragOverZone(true);
           }}
-          onDragLeave={() => setDragOver(false)}
+          onDragLeave={() => setDragOverZone(false)}
           onDrop={(e) => {
             e.preventDefault();
-            setDragOver(false);
-            addFiles([...(e.dataTransfer.files || [])]);
+            setDragOverZone(false);
+            if (draggingUid) return;
+            onAddFiles([...(e.dataTransfer.files || [])]);
           }}
         >
           <input
@@ -86,7 +157,7 @@ export default function PhotosSection({
             multiple
             hidden
             onChange={(e) => {
-              addFiles([...(e.target.files || [])]);
+              onAddFiles([...(e.target.files || [])]);
               e.target.value = '';
             }}
           />
@@ -108,7 +179,6 @@ export default function PhotosSection({
         {describing && <span className="btnSpinner" />}
         {describing ? t.describingAi : t.describeAi}
       </button>
-
       {!hasPreview && <p className="workFormMsg">{t.describeNoPhoto}</p>}
       {describeMessage && <p className="workFormMsg">{describeMessage}</p>}
     </section>

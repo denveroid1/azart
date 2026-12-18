@@ -34,6 +34,7 @@ import HomePage from '@/features/gallery/HomePage.tsx';
 import GalleryPage from '@/features/gallery/GalleryPage.tsx';
 import { attrFilterToQuery } from '@/features/gallery/galleryFilters.ts';
 import AboutPage from '@/features/gallery/AboutPage.tsx';
+import PrivacyPage from '@/features/gallery/PrivacyPage.tsx';
 import OrderPage from '@/features/orders/OrderPage.tsx';
 
 // The admin area (panel + work form + their CSS) is loaded only when /admin is first opened,
@@ -257,6 +258,15 @@ export default function App() {
             submitOrder={orderForm.submitOrder}
             copyEmail={orderForm.copyEmail}
             copiedEmail={orderForm.copiedEmail}
+            onOpenPrivacy={() => goTo('privacy')}
+          />
+        )}
+        {deep.page === 'privacy' && (
+          <PrivacyPage
+            t={t}
+            onGoTo={goTo}
+            copyEmail={orderForm.copyEmail}
+            copiedEmail={orderForm.copiedEmail}
           />
         )}
         <WorkDetailModal
@@ -319,16 +329,12 @@ export default function App() {
                 editing={editor.editing}
                 form={editor.form}
                 setForm={editor.setForm}
-                files={editor.files}
-                setFiles={editor.setFiles}
-                keptImages={
-                  editor.editing
-                    ? (editor.editing.images || []).filter((im) =>
-                        editor.keptIds.includes(String(im.id)),
-                      )
-                    : []
-                }
-                onRemoveKept={(id) => editor.setKeptIds((prev) => prev.filter((x) => x !== id))}
+                draftPhotos={editor.draftPhotos}
+                onAddFiles={editor.addFiles}
+                onMovePhoto={editor.movePhoto}
+                onMovePhotoByUid={editor.movePhotoByUid}
+                onRemovePhoto={editor.removePhoto}
+                hasChanges={editor.hasChanges}
                 uploading={editor.uploading}
                 msg={editor.msg}
                 vocabulary={vocabularyApi}
@@ -365,6 +371,18 @@ export default function App() {
           </div>
           <div className="footerRight">
             <div>© {new Date().getFullYear()} AZart</div>
+            <div>
+              <a
+                href="/privacy"
+                className="manageLink footerPrivacyLink"
+                onClick={(e) => {
+                  e.preventDefault();
+                  goTo('privacy');
+                }}
+              >
+                {t.privacyLink}
+              </a>
+            </div>
             <button className="quiet manageLink" onClick={() => goTo('admin')}>
               {auth.session ? t.manage : t.login}
             </button>

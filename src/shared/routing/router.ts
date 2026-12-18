@@ -2,7 +2,7 @@ import type { PageId, Work, CategoryId } from '@/shared/core/types.ts';
 import { slugifyTitle } from '@/shared/lib/slug.ts';
 
 // Tiny router - no dependency. History API, pretty URLs.
-// / -> home, /catalog, /paintings, /stones, /various, /about, /order, /admin
+// / -> home, /catalog, /paintings, /stones, /various, /about, /order, /privacy, /admin
 // /paintings/<id-or-slug> -> open work detail card (deep link).
 export interface Route {
   page: PageId;
@@ -17,6 +17,7 @@ const ROUTES: Record<string, Route> = {
   '/various': { page: 'various', admin: false },
   '/about': { page: 'about', admin: false },
   '/order': { page: 'order', admin: false },
+  '/privacy': { page: 'privacy', admin: false },
   '/admin': { page: 'home', admin: true },
 };
 export const PAGE_PATHS: Record<PageId, string> = {
@@ -27,6 +28,7 @@ export const PAGE_PATHS: Record<PageId, string> = {
   various: '/various',
   about: '/about',
   order: '/order',
+  privacy: '/privacy',
 };
 const CATEGORIES: CategoryId[] = ['paintings', 'stones', 'various'];
 function safeDecode(s: string): string {

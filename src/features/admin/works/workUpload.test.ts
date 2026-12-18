@@ -416,3 +416,51 @@ test('uploadWorkPhotos: old-file cleanup failure after successful RPC does not t
   assert.deepEqual(res, { ok: true });
   assert.equal(f.rpcCalls.length, 1); // work was saved
 });
+
+test('uploadWorkPhotos: preserves reordered keptIds and interleaved photoOrder for cover selection', async () => {
+  const f = makeFake();
+  const editing = {
+    id: '1',
+    title_ru: 'Т',
+    title_en: 'E',
+    category: 'paintings',
+    status: 'available',
+    images: [
+      {
+        id: 'im1',
+        work_id: '1',
+        image_url: 'https://fake/paintings/full_1.jpg',
+        thumb_url: 'https://fake/paintings/thumb_1.jpg',
+      },
+      {
+        id: 'im2',
+        work_id: '1',
+        image_url: 'https://fake/paintings/full_2.jpg',
+        thumb_url: 'https://fake/paintings/thumb_2.jpg',
+      },
+    ],
+  } as unknown as Work;
+
+  const res = await uploadWorkPhotos({
+    client: f.client,
+    form: FORM,
+    editing,
+    works: [],
+    files: [file('cover_new.jpg')],
+    keptIds: ['im2', 'im1'],
+    photoOrder: [
+      { kind: 'new', newIndex: 0 },
+      { kind: 'kept', id: 'im2' },
+      { kind: 'kept', id: 'im1' },
+    ],
+    compress: fakeCompress,
+  });
+
+  assert.deepEqual(res, { ok: true });
+  assert.equal(f.rpcCalls.length, 1);
+  const pImages = f.rpcCalls[0].p_images as Array<{ image_url: string; thumb_url: string }>;
+  assert.equal(pImages.length, 3);
+  assert.ok(pImages[0].image_url.includes('full_'));
+  assert.equal(pImages[1].image_url, 'https://fake/paintings/full_2.jpg');
+  assert.equal(pImages[2].image_url, 'https://fake/paintings/full_1.jpg');
+});

@@ -2,6 +2,21 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.12.0 — Bilingual Privacy Policy (/privacy)
+
+- **Privacy Policy page (`PrivacyPage.tsx`, `router.ts`, `pageTitle.ts`, `i18n.ts`):** added a full-width RU/EN `/privacy` page explaining order inquiry data, processing services (Supabase, Resend, Cloudflare Turnstile), local-only browser storage (`azart-lang`, `azart_favorites_v1`, `youtube-nocookie.com`, no tracking cookies or cookie banner), and data deletion requests via the order form, Telegram, or an obfuscated copy-email button (no plaintext email exposed to bots).
+- **Editorial text cards (`HomePage.tsx`, `global.css`):** styled the homepage intro copy (`.heroIntroCard`) and About bio block (`.aboutHeroText`) as clean white rounded cards matching the rest of the gallery.
+- **Compact footer & order form notice (`App.tsx`, `OrderPage.tsx`, `global.css`):** added a `/privacy` link in a compact footer and a clickable privacy notice directly beneath the order submit button.
+- **SEO & tests (`wrangler.jsonc`, `workerSeo.ts`, `router.test.ts`, `pageTitle.test.ts`, `worker.test.ts`):** registered `/privacy` in Worker routing, canonical/Schema.org metadata, sitemap entries, and unit tests.
+- No database schema changes or SQL migration required.
+
+## 13.11.0 — Reorderable work photos & dirty-state Save button in Admin
+
+- **Photo reordering (`photoDraft.ts`, `PhotosSection.tsx`, `workUpload.ts`):** existing and newly added photos in `WorkFormModal` share a single ordered list with drag-and-drop and `←` / `→` buttons. Slot #1 is marked **Cover** and updates the live sticky preview, AI description source, and saved gallery cover (`save_work_with_images`) in one transaction.
+- **Dirty-state Save button (`useWorkEditor.ts`, `WorkFormModal.tsx`):** when editing an existing work, the **Save** button is enabled only when form fields, style/tags, photo list, or photo order actually differ from the initial state (returning a changed field or photo order back disables **Save** again).
+- **Tests (`photoDraft.test.ts`, `workUpload.test.ts`):** added unit tests for draft photo ordering, interleaved cover uploads, and dirty-state detection.
+- No database schema changes or SQL migration required.
+
 ## 13.10.0 — Order page step refinement and shipping/care FAQ
 
 - **Order steps (`i18n.ts`, `OrderPage.tsx`):** replaced step 3 ("fluid art cannot be repeated exactly") with the natural final step covering creation, finished artwork photos, and protective delivery.

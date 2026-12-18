@@ -336,7 +336,10 @@ export const T = {
     prevPhoto: 'Предыдущее фото',
     nextPhoto: 'Следующее фото',
     addPhoto: 'Добавить фото',
-    removePhoto: 'Удалить фото',
+    removePhoto: 'Удалить',
+    coverPhoto: 'Обложка',
+    movePhotoLeft: 'Переместить фото левее',
+    movePhotoRight: 'Переместить фото правее',
     photosMax: 'Максимум 3 фото',
     photoThumb: 'Фото {n}',
     photoDrop: 'Перетащите фото сюда или выберите файл',
@@ -394,6 +397,31 @@ export const T = {
     orderFaq5Q: 'Можно ли точно повторить проданную работу?',
     orderFaq5A:
       'Флюид-арт каждый раз ложится по-своему, поэтому точная копия невозможна — и в этом его ценность. Анна сделает для вас похожую единственную в своём роде работу в выбранной палитре и размере.',
+    privacyLink: 'Политика конфиденциальности',
+    privacyTitle: 'Политика конфиденциальности',
+    privacySubtitle:
+      'Какие данные собирает галерея AZart (annazubar.com), зачем они нужны и как запросить удаление.',
+    privacyUpdated: 'Обновлено: декабрь 2026',
+    privacyIntro:
+      'Мы уважаем вашу приватность и собираем только минимум информации, необходимый для ответа на ваш запрос о картине или индивидуальном заказе.',
+    privacySec1Title: '1. Какие данные мы собираем',
+    privacySec1Body:
+      'Для просмотра галереи регистрация и передача личных данных не требуются. Когда вы отправляете заявку на странице заказа, вы добровольно указываете имя, контакт для связи (email, телефон, Telegram или WhatsApp), выбранную работу, пожелания и ориентировочный бюджет.',
+    privacySec2Title: '2. Зачем используются эти данные',
+    privacySec2Body:
+      'Мы используем указанные данные исключительно для ответа на вашу заявку, уточнения деталей работы, расчёта доставки и отправки одного автоматического письма-подтверждения, если вы указали email. Мы не продаём, не передаём в рекламные сети и не рассылаем маркетинговый спам.',
+    privacySec3Title: '3. Сервисы обработки и хранения',
+    privacySec3Body:
+      'Каталог и отправленные заявки хранятся в базе данных Supabase. Письма с подтверждением и уведомлением художника доставляются через сервис Resend с домена annazubar.com. Форма защищена от автоматического спама с помощью Cloudflare Turnstile, а сам сайт работает на инфраструктуре Cloudflare.',
+    privacySec4Title: '4. Cookies и локальное хранилище браузера',
+    privacySec4Body:
+      'На сайте нет рекламных и аналитических трекеров, поэтому мы не показываем раздражающий баннер о cookies. Локальное хранилище браузера (localStorage) используется только для выбранного языка интерфейса (azart-lang) и вашего личного списка избранных работ (azart_favorites_v1). Видео на странице «О художнике» встраиваются в режиме повышенной приватности YouTube (youtube-nocookie.com).',
+    privacySec5Title: '5. Ваши права и удаление данных',
+    privacySec5Body:
+      'Вы можете в любой момент запросить просмотр, исправление или полное удаление вашей заявки и контактных данных — для этого напишите через форму на странице заказа, в Telegram или скопируйте адрес электронной почты кнопкой ниже (мы не публикуем его в открытом виде для защиты от спам-ботов).',
+    orderPrivacyBefore: 'Отправляя заявку, вы соглашаетесь с ',
+    orderPrivacyLink: 'Политикой конфиденциальности',
+    privacyBackToOrder: 'Перейти к оформлению заказа',
   },
   en: {
     home: 'Home',
@@ -701,7 +729,10 @@ export const T = {
     prevPhoto: 'Previous photo',
     nextPhoto: 'Next photo',
     addPhoto: 'Add photo',
-    removePhoto: 'Remove photo',
+    removePhoto: 'Remove',
+    coverPhoto: 'Cover',
+    movePhotoLeft: 'Move photo left',
+    movePhotoRight: 'Move photo right',
     photosMax: 'Max 3 photos',
     photoThumb: 'Photo {n}',
     photoDrop: 'Drag a photo here or choose a file',
@@ -759,6 +790,31 @@ export const T = {
     orderFaq5Q: 'Can a sold painting be repeated identically?',
     orderFaq5A:
       'Fluid art flows naturally and can never be duplicated pixel-for-pixel — that uniqueness is part of its charm. Anna can create a similar one-of-a-kind work in the same palette and mood.',
+    privacyLink: 'Privacy Policy',
+    privacyTitle: 'Privacy Policy',
+    privacySubtitle:
+      'What data AZart gallery (annazubar.com) collects, why it is needed, and how to request deletion.',
+    privacyUpdated: 'Updated: December 2026',
+    privacyIntro:
+      'We respect your privacy and collect only the minimum information needed to respond to your artwork inquiry or custom commission request.',
+    privacySec1Title: '1. Data we collect',
+    privacySec1Body:
+      'No account or personal details are required to browse the gallery. When you submit the order form, you voluntarily provide your name, preferred contact (email, phone, Telegram, or WhatsApp), optional selected artwork, wishes, and approximate budget.',
+    privacySec2Title: '2. How we use your data',
+    privacySec2Body:
+      'Your details are used solely to review your inquiry, confirm artwork availability or discuss a commission, coordinate delivery, and send a single automatic confirmation email if you provided an email address. We never sell, rent, or use your contacts for marketing mailings.',
+    privacySec3Title: '3. Third-party services & storage',
+    privacySec3Body:
+      'The gallery catalog and submitted inquiries are stored in Supabase. Order notifications and confirmation emails are delivered via Resend from the annazubar.com domain. The order form is protected against spam by Cloudflare Turnstile, and the site is served through Cloudflare.',
+    privacySec4Title: '4. Cookies & browser storage',
+    privacySec4Body:
+      'This site does not use advertising or analytics tracking cookies, which is why no intrusive cookie banner is shown. Browser localStorage is used strictly for essential site features: saving your interface language (azart-lang) and your local favorites list (azart_favorites_v1). Studio videos on the About page use YouTube privacy-enhanced embeds (youtube-nocookie.com).',
+    privacySec5Title: '5. Your rights & data deletion',
+    privacySec5Body:
+      'You may request access to, correction of, or permanent deletion of your inquiry and contact details at any time — send a request via the order form, message on Telegram, or copy our studio email using the button below (it is omitted from plain text to prevent spam harvesting).',
+    orderPrivacyBefore: 'By submitting an inquiry, you agree to our ',
+    orderPrivacyLink: 'Privacy Policy',
+    privacyBackToOrder: 'Go to order form',
   },
 };
 export type Texts = typeof T.ru;

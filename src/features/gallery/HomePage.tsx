@@ -40,8 +40,10 @@ export default function HomePage({
             <em>{t.heroTitleEm}</em>
           </h1>
           <div className="heroRule"></div>
-          <p className="heroSub">{t.heroSub}</p>
-          <p className="heroSub heroSub2">{t.heroSub2}</p>
+          <div className="heroIntroCard">
+            <p className="heroSub">{t.heroSub}</p>
+            <p className="heroSub heroSub2">{t.heroSub2}</p>
+          </div>
           <div className="heroBtns">
             <button className="btnDark" onClick={() => onGoTo('catalog')}>
               {t.viewGallery} →

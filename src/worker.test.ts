@@ -164,6 +164,12 @@ test('renderStaticPageHtml customizes canonical, metadata, and Schema.org per pu
   assert.ok(about.includes('property="og:image" content="https://annazubar.com/about-anna.jpg"'));
   assert.ok(about.includes('"@type":"ProfilePage"'));
 
+  const privacy = renderStaticPageHtml(BASE_HTML, '/privacy');
+  assert.ok(privacy);
+  assert.ok(privacy.includes('<title>Privacy Policy — AZart</title>'));
+  assert.ok(privacy.includes('rel="canonical" href="https://annazubar.com/privacy"'));
+  assert.ok(privacy.includes('"@type":"WebPage"'));
+
   assert.equal(renderStaticPageHtml(BASE_HTML, '/admin'), null);
 });
 
@@ -193,6 +199,7 @@ test('buildSitemapXml outputs static pages, visible works with resolved slugs, a
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
   assert.ok(xml.includes('<loc>https://annazubar.com/</loc>'));
   assert.ok(xml.includes('<loc>https://annazubar.com/paintings</loc>'));
+  assert.ok(xml.includes('<loc>https://annazubar.com/privacy</loc>'));
   assert.ok(xml.includes('<loc>https://annazubar.com/paintings/dup-1</loc>'));
   assert.ok(xml.includes('<loc>https://annazubar.com/paintings/dup-2</loc>'));
   assert.equal(xml.includes('Hidden Piece'), false);

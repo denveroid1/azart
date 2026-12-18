@@ -7,6 +7,8 @@ test('router: pretty URLs parse', () => {
   assert.deepEqual(parseRoute('/catalog'), { page: 'catalog', admin: false });
   assert.deepEqual(parseRoute('/stones'), { page: 'stones', admin: false });
   assert.deepEqual(parseRoute('/order'), { page: 'order', admin: false });
+  assert.deepEqual(parseRoute('/privacy'), { page: 'privacy', admin: false });
+  assert.deepEqual(parseRoute('/privacy/'), { page: 'privacy', admin: false });
   assert.deepEqual(parseRoute('/admin'), { page: 'home', admin: true });
   assert.deepEqual(parseRoute('/stones/'), { page: 'stones', admin: false });
 });
@@ -17,6 +19,7 @@ test('router: pathFor', () => {
   assert.equal(pathFor('catalog', false), '/catalog');
   assert.equal(pathFor('stones', false), '/stones');
   assert.equal(pathFor('order', false), '/order');
+  assert.equal(pathFor('privacy', false), '/privacy');
   assert.equal(pathFor('home', true), '/admin');
   assert.equal(pathFor('home', false), '/');
 });

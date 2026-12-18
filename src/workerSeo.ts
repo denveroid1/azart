@@ -174,6 +174,30 @@ const STATIC_PAGES: Record<string, StaticPageSeo> = {
       ],
     },
   },
+  '/privacy': {
+    canonicalPath: '/privacy',
+    title: 'Privacy Policy — AZart',
+    description:
+      'Privacy notice for AZart (annazubar.com): how order inquiries, email confirmations, and browser preferences are handled.',
+    ogType: 'website',
+    image: `${SITE_ORIGIN}/og.jpg`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebPage',
+          url: `${SITE_ORIGIN}/privacy`,
+          name: 'Privacy Policy — AZart',
+          description:
+            'Privacy notice for AZart (annazubar.com): inquiry data handling, third-party processors, and deletion requests.',
+        },
+        breadcrumbListJsonLd([
+          { name: 'AZart', url: `${SITE_ORIGIN}/` },
+          { name: 'Privacy Policy', url: `${SITE_ORIGIN}/privacy` },
+        ]),
+      ],
+    },
+  },
 };
 
 const CATEGORY_LABELS: Record<OgWork['category'], { label: string; artform: string }> = {
@@ -519,6 +543,7 @@ const STATIC_SITEMAP_ENTRIES: Array<{ path: string; changefreq: string; priority
   { path: '/various', changefreq: 'weekly', priority: '0.8' },
   { path: '/about', changefreq: 'monthly', priority: '0.7' },
   { path: '/order', changefreq: 'monthly', priority: '0.7' },
+  { path: '/privacy', changefreq: 'yearly', priority: '0.4' },
 ];
 
 export function buildSitemapXml(works: OgWork[]): string {
