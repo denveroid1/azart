@@ -23,6 +23,8 @@
       "/about/",
       "/order",
       "/order/",
+      "/privacy",
+      "/privacy/",
     ],
     "not_found_handling": "single-page-application",
   },

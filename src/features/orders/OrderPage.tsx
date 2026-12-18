@@ -29,6 +29,7 @@ type OrderPageProps = {
   submitOrder: (e: React.FormEvent) => void;
   copyEmail: () => void;
   copiedEmail: boolean;
+  onOpenPrivacy: () => void;
 };
 
 export default function OrderPage({
@@ -48,6 +49,7 @@ export default function OrderPage({
   submitOrder,
   copyEmail,
   copiedEmail,
+  onOpenPrivacy,
 }: OrderPageProps) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
@@ -408,6 +410,19 @@ export default function OrderPage({
                 {orderSending ? t.sending : t.send}
               </button>
               <p className="orderSentNote">{t.orderSentNote}</p>
+              <p className="orderPrivacyNote">
+                {t.orderPrivacyBefore}
+                <a
+                  href="/privacy"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenPrivacy();
+                  }}
+                >
+                  {t.orderPrivacyLink}
+                </a>
+                .
+              </p>
               {orderStatus && (
                 <div className={`orderStatus ${orderStatus.type}`}>{orderStatus.text}</div>
               )}
