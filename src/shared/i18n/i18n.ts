@@ -24,6 +24,20 @@ export const CATS: { id: CategoryId; ru: string; en: string; desc_ru: string; de
       desc_en: 'Vases, bottles and other things, hand-painted.',
     },
   ];
+function ruWorkNoun(n: number): string {
+  const mod100 = Math.abs(n) % 100;
+  const mod10 = mod100 % 10;
+  if (mod100 >= 11 && mod100 <= 14) return 'работ';
+  if (mod10 === 1) return 'работа';
+  if (mod10 >= 2 && mod10 <= 4) return 'работы';
+  return 'работ';
+}
+
+function ruWorkGenitive(n: number): string {
+  const mod100 = Math.abs(n) % 100;
+  return mod100 % 10 === 1 && mod100 !== 11 ? 'работы' : 'работ';
+}
+
 export const T = {
   ru: {
     home: 'Главная',
@@ -110,9 +124,12 @@ export const T = {
     fluidSub: 'акрил + силуэты',
     fluidMedium: 'Флюид-арт · Акрил на холсте',
     openCategory: 'Открыть категорию',
-    worksCount: (n: number) => `${n} ${n === 1 ? 'работа' : n >= 2 && n <= 4 ? 'работы' : 'работ'}`,
+    worksCount: (n: number) => `${n} ${ruWorkNoun(n)}`,
     worksCountFiltered: (filtered: number, total: number) =>
-      `${filtered} ${filtered === 1 ? 'работа' : filtered >= 2 && filtered <= 4 ? 'работы' : 'работ'} из ${total} ${total === 1 ? 'работы' : 'работ'}`,
+      `${filtered} ${ruWorkNoun(filtered)} из ${total} ${ruWorkGenitive(total)}`,
+    filters: 'Фильтры',
+    clearAllFilters: 'Сбросить всё',
+    removeFilter: 'Убрать фильтр',
     searchPlaceholder: 'Поиск по названию…',
     clearSearch: 'Очистить поиск',
     availabilityLabel: 'Наличие',
@@ -510,6 +527,9 @@ export const T = {
     worksCount: (n: number) => `${n} ${n === 1 ? 'work' : 'works'}`,
     worksCountFiltered: (filtered: number, total: number) =>
       `${filtered} ${filtered === 1 ? 'work' : 'works'} of ${total} ${total === 1 ? 'work' : 'works'}`,
+    filters: 'Filters',
+    clearAllFilters: 'Clear all',
+    removeFilter: 'Remove filter',
     searchPlaceholder: 'Search by name…',
     clearSearch: 'Clear search',
     availabilityLabel: 'Availability',

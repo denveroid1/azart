@@ -2,6 +2,13 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.14.0 — Clean gallery filters & unified catalog cards
+
+- **Calm single-row toolbar & collapsible filter panel (`GalleryPage.tsx`, `icons.tsx`, `global.css`, `i18n.ts`):** replaced the 17 always-visible pills and three orange "All" buttons with a single toolbar row (work count left, search input with icon + **Filters** toggle button with active count badge right), an expandable white filter panel with neutral ink active states, and removable active filter chips shown beneath the toolbar when the panel is closed (avoiding duplication while editing).
+- **Unified 4-column gallery cards with prices (`GalleryPage.tsx`, `global.css`):** aligned Catalog and category grids with the Home page (4 columns desktop, square `object-fit: cover` media, hover-only heart on desktop / always visible on mobile, no corner arrow badge, title + `style · tags · dimensions` via shared `DimsLine` with lighter/smaller secondary arrows and hover tooltips, no truncated 3-line descriptions). Split the bottom card row cleanly between price (left: bold dark price, calm `text-soft` "Price on request", or muted strikethrough price when sold) and availability status (right: gallery-style status dot — green for **Available**, red dot with calm `text-soft` label for **Sold**).
+- **Russian pluralization fix (`i18n.ts`):** fixed `worksCount` / `worksCountFiltered` so numbers like 21 and 22 render correctly (`21 работа`, `22 работы`, `5 работ из 21 работы`).
+- No database schema changes or SQL migration required.
+
 ## 13.13.0 — Home page & navigation redesign
 
 - **Header labels & layout stability (`i18n.ts`, `Header.tsx`, `global.css`):** renamed **Каталог / Catalog** to **Все работы / All works** and **Разное / Various** to **Арт-объекты / Art objects** (including the admin sorting hint). Always reserves space for the favorites heart button so the header never shifts when items are saved.
