@@ -1229,69 +1229,39 @@ nav button.active {
   margin: 0;
   text-align: left;
 }
-/* Title row: title on the left, search on the right. The search aligns to
-   the title's bottom edge (flex-end), not its middle — with a tall title,
-   a centered search floated mid-title. */
-.catHeadTitleRow {
+/* Calm single-row catalog toolbar: count left, search + Filters button right. */
+.catToolbar {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-/* Count (left) and filter buttons (right) share one row. The row never
-   wraps: the filters block takes the remaining width and wraps internally,
-   so the first filter row stays on the count's line instead of dropping
-   below it with a gap. Baseline alignment puts the count text on the same
-   text line as the first row of pills: with flex-start the box tops lined
-   up, but the pill text (7px padding + border) sat ~8px below the count. */
-.catHeadRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-  flex-wrap: nowrap;
-}
-/* The count keeps its size: with nowrap it must not shrink and wrap. */
-.catHeadRow .catSub {
-  flex: none;
-}
-/* Gallery filters: button groups on the right of the count row,
-   groups separated by a divider — not a separate block, so the header stays compact.
-   Two rows: Availability + Size, then Style + Tags. .catFiltersBreak is a
-   full-width flex item that forces the second row, so no divider ever
-   dangles at the end of a row. Row gap is tighter than the column gap to
-   keep the block compact. The block takes the remaining width of the count
-   row (flex: 1) and wraps internally — it never drops below the count. */
-.catFilters {
-  display: flex;
-  flex: 1 1 auto;
-  min-width: 0;
   align-items: center;
-  gap: 10px 16px;
+  gap: 16px;
   flex-wrap: wrap;
-  justify-content: flex-end;
 }
-/* Flex break: zero-height, full-width, forces the next filter group
-   onto a new row. */
-.catFiltersBreak {
-  flex-basis: 100%;
-  height: 0;
-}
-/* One size for the whole header control zone: count, filter labels, buttons
-   and search are all 14px. Hierarchy comes from weight and color, not size:
-   labels are semibold muted, buttons are regular ink, the count is regular muted. */
 .catHead .catSub {
-  font-size: 14px;
+  font-size: 14.5px;
+  color: var(--text-soft);
+  margin: 0;
+}
+.catToolbarRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .catSearch {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
+  gap: 8px;
+  height: 38px;
+  padding: 0 13px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--white);
+  color: var(--muted-2);
+  box-sizing: border-box;
+  transition: border-color 0.15s;
+}
+.catSearch:focus-within {
+  border-color: var(--ink);
 }
 .catSearch input {
   border: none;
@@ -1300,7 +1270,10 @@ nav button.active {
   color: var(--ink);
   font: inherit;
   font-size: 14px;
-  width: 260px;
+  width: 210px;
+}
+.catSearch input::placeholder {
+  color: var(--muted);
 }
 .catSearchClear {
   background: none;
@@ -1308,56 +1281,271 @@ nav button.active {
   padding: 0 2px;
   color: var(--muted-2);
   font: inherit;
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1;
   cursor: pointer;
 }
-.catFilterGroup {
-  display: flex;
+.catSearchClear:hover {
+  color: var(--ink);
+}
+.catFilterToggle {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.catFilterToggle:hover,
+.catFilterToggle.open {
+  border-color: var(--ink);
+}
+.catFilterToggle.hasActive {
+  background: var(--bg-soft);
+  border-color: var(--ink);
+}
+.catFilterCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+/* Collapsible filter panel */
+.catFilterPanel {
+  margin-top: 14px;
+  padding: 20px 22px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 12px 30px var(--black-alpha-07);
+}
+.catFilterGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 28px;
+}
+.catFilterSection {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
 }
 .catFilterLabel {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
-  color: var(--muted-2);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-soft);
 }
-.catFilterDivider {
-  width: 1px;
-  height: 28px;
-  background: var(--line);
-  flex-shrink: 0;
+.catFilterPills {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
 }
 .catFilterBtn {
   background: var(--white);
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 7px 14px;
+  padding: 6px 13px;
   font: inherit;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--ink);
   cursor: pointer;
+  transition:
+    border-color 0.14s,
+    background 0.14s,
+    color 0.14s;
+}
+.catFilterBtn:hover {
+  border-color: var(--ink);
 }
 .catFilterBtn.active {
-  background: var(--brand);
-  border-color: var(--brand);
+  background: var(--ink);
+  border-color: var(--ink);
   color: var(--white);
 }
+.catFilterPanelFoot {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: flex-end;
+}
+/* Active filter chips strip shown under toolbar even when panel is closed */
+.catActiveChips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.catActiveChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.14s;
+}
+.catActiveChip:hover {
+  border-color: var(--ink);
+}
+.catActiveChipX {
+  color: var(--muted-2);
+  font-size: 15px;
+  line-height: 1;
+}
+.catClearAllBtn {
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.catClearAllBtn:hover {
+  color: var(--ink);
+}
 
+/* Unified 4-column catalog grid matching the Home page cards + prices */
 .gridCats {
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  align-items: stretch;
 }
 .gridCats .card {
-  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 20px;
   border: 1px solid var(--line);
+  overflow: visible;
 }
 .cardMedia {
   position: relative;
-  aspect-ratio: 4/5;
+  flex-shrink: 0;
+  aspect-ratio: 1 / 1;
+  border-radius: 19px 19px 0 0;
   overflow: hidden;
-  background: var(--sand-3);
+  background: var(--bg-soft);
+}
+.catWorkCard .cardFavBtn {
+  top: 10px;
+  right: 10px;
+}
+.catCardBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 14px 16px 14px;
+  gap: 5px;
+}
+.catCardBody h3 {
+  font-size: 18px;
+  line-height: 1.25;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.catCardMeta {
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.4;
+  min-height: 1.4em;
+  white-space: normal;
+  padding-bottom: 6px;
+}
+.catCardFooter {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.catCardPriceSlot {
+  min-width: 0;
+}
+.catCardPrice {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.catCardPriceMuted {
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: line-through;
+  white-space: nowrap;
+}
+.catCardPriceReq {
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 400;
+}
+.catCardStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.catStatusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.catCardStatus.available {
+  color: var(--green-dark);
+}
+.catCardStatus.available .catStatusDot {
+  background: var(--green);
+}
+.catCardStatus.sold {
+  color: var(--text-soft);
+}
+.catCardStatus.sold .catStatusDot {
+  background: var(--brand);
 }
 .cardMedia img {
   width: 100%;
@@ -1977,53 +2165,30 @@ nav button.active {
   }
 }
 
-/* Gallery filters on mobile (13.1). The header becomes one column with an
-   even 16px rhythm, and both inner rows dissolve (display: contents) so the
-   order is title -> rule -> count -> search -> filters: the count stays
-   attached to the title under the orange rule. The filter groups align left:
-   with flex-end, every wrapped line drifted right, which is what looked
-   crooked. The divider is hidden — the groups already stack. */
+/* Gallery toolbar & collapsible filter panel on mobile */
 @media (max-width: 760px) {
-  .catHead {
-    display: flex;
+  .catToolbar {
     flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .catToolbarRight {
+    width: 100%;
+  }
+  .catSearch {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .catSearch input {
+    width: 100%;
+    min-width: 0;
+  }
+  .catFilterGrid {
+    grid-template-columns: 1fr;
     gap: 16px;
   }
-  .catHeadTitleRow {
-    display: contents;
-  }
-  .catHeadTitleRow .catTitle {
-    order: 1;
-  }
-  /* Scoped to .catHead: the bare .catRule reset also hit the home
-     .catsHead rule (no flex gap there), so it lost its top margin
-     and glued itself to the "Галерея" title. .catsHead keeps its
-     base 18px/14px margins. */
-  .catHead .catRule {
-    order: 2;
-    margin: 0;
-  }
-  .catHeadRow {
-    display: contents;
-  }
-  .catSub {
-    order: 3;
-  }
-  .catHeadTitleRow .catSearch {
-    order: 4;
-    width: 100%;
-    box-sizing: border-box;
-  }
-  .catHeadTitleRow .catSearch input {
-    width: 100%;
-  }
-  .catFilters {
-    order: 5;
-    gap: 12px;
-    justify-content: flex-start;
-  }
-  .catFilterDivider {
-    display: none;
+  .catFilterPanel {
+    padding: 16px;
   }
 }
 
@@ -2662,7 +2827,8 @@ nav button.active {
    On touch/mobile devices the heart stays visible and the hover arrow is hidden. */
 @media (hover: hover) and (pointer: fine) {
   .heroCard .cardFavBtn,
-  .homeLatestCard .cardFavBtn {
+  .homeLatestCard .cardFavBtn,
+  .catWorkCard .cardFavBtn {
     opacity: 0;
     transform: translateY(4px);
     transition:
@@ -2675,8 +2841,11 @@ nav button.active {
   .heroCard:focus-within .cardFavBtn,
   .homeLatestCard:hover .cardFavBtn,
   .homeLatestCard:focus-within .cardFavBtn,
+  .catWorkCard:hover .cardFavBtn,
+  .catWorkCard:focus-within .cardFavBtn,
   .heroCard .cardFavBtn.active,
-  .homeLatestCard .cardFavBtn.active {
+  .homeLatestCard .cardFavBtn.active,
+  .catWorkCard .cardFavBtn.active {
     opacity: 1;
     transform: none;
   }
@@ -2684,7 +2853,8 @@ nav button.active {
 
 @media (hover: none), (max-width: 900px) {
   .heroCard .cardFavBtn,
-  .homeLatestCard .cardFavBtn {
+  .homeLatestCard .cardFavBtn,
+  .catWorkCard .cardFavBtn {
     opacity: 1;
     transform: none;
   }
