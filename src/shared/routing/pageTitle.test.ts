@@ -23,8 +23,8 @@ test('pageTitle: category, about and order pages are localised', () => {
 });
 
 test('pageTitle: catalog and privacy pages are localized', () => {
-  assert.equal(pageTitle({ t: T.en, lang: 'en', page: 'catalog' }), 'Catalog — AZart');
-  assert.equal(pageTitle({ t: T.ru, lang: 'ru', page: 'catalog' }), 'Каталог — AZart');
+  assert.equal(pageTitle({ t: T.en, lang: 'en', page: 'catalog' }), 'All works — AZart');
+  assert.equal(pageTitle({ t: T.ru, lang: 'ru', page: 'catalog' }), 'Все работы — AZart');
   assert.equal(pageTitle({ t: T.en, lang: 'en', page: 'privacy' }), `${T.en.privacyTitle} — AZart`);
   assert.equal(pageTitle({ t: T.ru, lang: 'ru', page: 'privacy' }), `${T.ru.privacyTitle} — AZart`);
 });

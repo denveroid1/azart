@@ -1,4 +1,4 @@
-import { formatDimValue } from '@/features/gallery/dims.ts';
+import DimsLine from '@/features/gallery/DimsLine.tsx';
 import { ROOM_WALL, type RoomPlacement } from '@/features/gallery/roomScale.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 
@@ -10,7 +10,6 @@ export interface WorkRoomPreviewProps {
 }
 
 export default function WorkRoomPreview({ imageUrl, title, placement, t }: WorkRoomPreviewProps) {
-  const dimText = `${formatDimValue(placement.widthCm)} × ${formatDimValue(placement.heightCm)} ${t.unitCm}`;
   const sofaText = t.roomSofaRef.replace('{sofa}', String(ROOM_WALL.sofaCm));
 
   return (
@@ -30,7 +29,15 @@ export default function WorkRoomPreview({ imageUrl, title, placement, t }: WorkR
         </div>
       </div>
       <div className="roomScaleBadge">
-        {dimText} · {sofaText}
+        <DimsLine
+          work={{
+            width_cm: placement.widthCm,
+            height_cm: placement.heightCm,
+            depth_cm: placement.depthCm,
+          }}
+          t={t}
+        />{' '}
+        · {sofaText}
       </div>
     </div>
   );

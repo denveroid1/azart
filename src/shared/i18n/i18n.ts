@@ -18,8 +18,8 @@ export const CATS: { id: CategoryId; ru: string; en: string; desc_ru: string; de
     },
     {
       id: 'various',
-      ru: 'Разное',
-      en: 'Various',
+      ru: 'Арт-объекты',
+      en: 'Art objects',
       desc_ru: 'Вазы, бутылки и другие вещи, расписанные вручную.',
       desc_en: 'Vases, bottles and other things, hand-painted.',
     },
@@ -27,7 +27,7 @@ export const CATS: { id: CategoryId; ru: string; en: string; desc_ru: string; de
 export const T = {
   ru: {
     home: 'Главная',
-    catalogNav: 'Каталог',
+    catalogNav: 'Все работы',
     // Browser tab title of the home page (other pages: "<page> — AZart", see pageTitle.ts).
     siteTitle: 'AZart - Art works - Акрил · Флюид-арт · Камни · DIY',
     adminLoadFailed: 'Не удалось загрузить админ-панель. Обновите страницу и попробуйте ещё раз.',
@@ -74,10 +74,9 @@ export const T = {
     heroBadge: 'Акрил · Флюид-арт · Камни · DIY',
     heroTitleA: 'Картины, в которых краска ',
     heroTitleEm: 'живёт своей жизнью',
-    heroSub:
-      'Акрил, флюид-арт, роспись камней и DIY-вещи для дома. Каждая работа единственная в своём роде: повторить её невозможно — краска каждый раз ложится по-новому.',
+    heroSub: 'Пишу акрилом, в том числе в технике флюид-арт, расписываю камни, вазы и бутылки.',
     heroSub2:
-      'Пишу акрилом и расписываю камни, вазы, бутылки и другие вещи — всё, что можно превратить в арт-объект. Работу можно заказать под ваш интерьер — по размеру, палитре и настроению, а можно выбрать готовую в галерее.',
+      'Повторов не делаю: вторая такая же работа всё равно не получится, как ни старайся. Если хочется что-то своё под интерьер — напишите, обсудим.',
     viewGallery: 'Смотреть галерею',
     priceRequest: 'Цена по запросу',
     available: 'В наличии',
@@ -99,12 +98,12 @@ export const T = {
     emptyText:
       'Анна готовит новые работы для этой категории. Загляните позже — или напишите ей о заказной работе.',
     toHome: 'На главную',
-    manage: 'Управление сайтом',
-    worksInGallery: 'работ в галерее',
-    worksInGallery1: 'работа в галерее',
-    worksInGallery234: 'работы в галерее',
+    manage: 'Мастерская',
+    worksInGallery: 'в галерее',
+    worksInGallery1: 'в галерее',
+    worksInGallery234: 'в галерее',
     statsDirs: 'направления',
-    statsUnique: 'каждая работа единственная',
+    statsUnique: 'повторов',
 
     galleryTitle: 'Галерея',
     fluidArt: 'Флюид-арт',
@@ -129,7 +128,7 @@ export const T = {
     tryOtherFilters: 'Попробуйте другие фильтры или сбросьте их.',
     resetFilters: 'Сбросить фильтры',
     featuredTitle: 'Последние работы',
-    featuredSub: 'Четыре работы, с которых можно начать знакомство с творчеством Анны.',
+    featuredSub: 'Восемь работ, с которых можно начать знакомство с творчеством Анны.',
     categoryIntro: 'Картины, расписные камни и вещи, которым краска дала вторую жизнь.',
     aboutText:
       'Анна Зубарь — художница, работает акрилом. Яркие краски и смелые композиции, каждая работа — в единственном экземпляре.',
@@ -267,7 +266,7 @@ export const T = {
     statusAll: 'Все статусы',
     dragHint:
       'Перетаскивай работы внутри этой категории, чтобы менять порядок. Для сортировки выбери категорию.',
-    allHint: 'Для сортировки выбери категорию — Картины, Камни или Разное.',
+    allHint: 'Для сортировки выбери категорию — Картины, Камни или Арт-объекты.',
     edit: 'Редактировать',
     delete: 'Удалить',
     orderLabel: 'Порядок',
@@ -425,7 +424,7 @@ export const T = {
   },
   en: {
     home: 'Home',
-    catalogNav: 'Catalog',
+    catalogNav: 'All works',
     siteTitle: 'AZart - Art works - Acrylic · Fluid art · Stones · DIY',
     adminLoadFailed: 'Could not load the admin panel. Reload the page and try again.',
     about: 'About the artist',
@@ -470,11 +469,11 @@ export const T = {
     orderWork: 'Order a work',
     heroBadge: 'Acrylic · Fluid art · Stones · DIY',
     heroTitleA: 'Paintings where paint ',
-    heroTitleEm: 'lives its own life',
+    heroTitleEm: 'has a life of its own',
     heroSub:
-      'Acrylic, fluid art, painted stones and DIY pieces for the home. Each work is one of a kind: it cannot be repeated — the paint falls differently every time.',
+      'I paint with acrylics, including fluid art, and hand-paint stones, vases and bottles.',
     heroSub2:
-      'I paint in acrylic and decorate stones, vases, bottles and other things — anything that can become an art object. A work can be commissioned for your interior — by size, palette and mood — or picked ready-made from the gallery.',
+      'I never repeat a work: a second one would come out different no matter how hard I tried. If you want something made for your interior, write to me and we will talk it over.',
     viewGallery: 'View gallery',
     priceRequest: 'Price on request',
     available: 'Available',
@@ -496,12 +495,12 @@ export const T = {
     emptyText:
       'Anna is preparing new works for this category. Check back later — or write to her about a custom piece.',
     toHome: 'Home',
-    manage: 'Manage site',
-    worksInGallery: 'works in gallery',
-    worksInGallery1: 'work in gallery',
-    worksInGallery234: 'works in gallery',
+    manage: 'Studio',
+    worksInGallery: 'in gallery',
+    worksInGallery1: 'in gallery',
+    worksInGallery234: 'in gallery',
     statsDirs: 'directions',
-    statsUnique: 'each work is one of a kind',
+    statsUnique: 'repeats',
 
     galleryTitle: 'Gallery',
     fluidArt: 'Fluid art',
@@ -526,7 +525,7 @@ export const T = {
     tryOtherFilters: 'Try other filters or reset them.',
     resetFilters: 'Reset filters',
     featuredTitle: 'Latest works',
-    featuredSub: 'Four works to start getting to know the art of Anna.',
+    featuredSub: 'Eight works to start getting to know the art of Anna.',
     categoryIntro: 'Paintings, painted stones and things that paint gave a second life.',
     aboutText:
       'Anna Zubar is an artist working with acrylic. Bright colours and bold compositions — and every work is made in a single copy.',
@@ -662,7 +661,7 @@ export const T = {
     searchOrders: 'Search orders...',
     statusAll: 'All statuses',
     dragHint: 'Drag works inside this category to reorder. To sort, choose a category.',
-    allHint: 'To sort, choose a category — Paintings, Stones or Various.',
+    allHint: 'To sort, choose a category — Paintings, Stones or Art objects.',
     edit: 'Edit',
     delete: 'Delete',
     orderLabel: 'Order',
