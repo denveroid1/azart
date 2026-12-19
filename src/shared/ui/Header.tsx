@@ -88,42 +88,20 @@ export default function Header({
                 </button>
               </div>
             </div>
-            <a
-              className="navYt"
-              href="https://www.youtube.com/@AnnaZubarart"
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => onCloseMenu()}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <rect x="2.5" y="5.5" width="19" height="13" rx="3.5" />
-                <path d="M10.5 9.5l4.5 2.5-4.5 2.5z" fill="currentColor" stroke="none" />
-              </svg>
-              <span>YouTube</span>
-            </a>
           </nav>
           <div className="headerRight">
-            {favoritesCount > 0 && (
-              <button
-                type="button"
-                className="favNavBtn"
-                aria-label={t.favoritesAriaNav}
-                title={t.favoritesTitle}
-                onClick={onOpenFavorites}
-              >
-                <IcoHeart filled />
-                <span>{favoritesCount}</span>
-              </button>
-            )}
+            <button
+              type="button"
+              className={favoritesCount > 0 ? 'favNavBtn' : 'favNavBtn favNavBtn--empty'}
+              aria-label={t.favoritesAriaNav}
+              aria-hidden={favoritesCount === 0}
+              tabIndex={favoritesCount > 0 ? 0 : -1}
+              title={favoritesCount > 0 ? t.favoritesTitle : undefined}
+              onClick={onOpenFavorites}
+            >
+              <IcoHeart filled />
+              <span>{favoritesCount > 0 ? favoritesCount : 0}</span>
+            </button>
             <div className="langSwitch">
               <button className={lang === 'en' ? 'active' : ''} onClick={() => onLang('en')}>
                 EN
@@ -132,27 +110,6 @@ export default function Header({
                 RU
               </button>
             </div>
-            <a
-              className="ytBtn"
-              href="https://www.youtube.com/@AnnaZubarart"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <rect x="2.5" y="5.5" width="19" height="13" rx="3.5" />
-                <path d="M10.5 9.5l4.5 2.5-4.5 2.5z" fill="currentColor" stroke="none" />
-              </svg>
-              <span>YouTube</span>
-            </a>
             <button
               className={menuOpen ? 'burger open' : 'burger'}
               aria-label={t.menu}

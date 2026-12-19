@@ -286,9 +286,8 @@ nav button.active {
   grid-template-columns: 1.05fr 0.95fr !important;
   gap: 48px;
   align-items: start;
-  padding: 52px 0 36px;
-  margin-top: -84px;
-  padding-top: 104px;
+  margin-top: 0;
+  padding: 48px 0 40px;
 }
 .heroLeft {
   min-width: 0;
@@ -357,9 +356,10 @@ nav button.active {
   font-size: 32px;
   line-height: 1;
   color: var(--brand);
+  font-variant-numeric: tabular-nums;
 }
 .heroStats span {
-  color: var(--muted-2);
+  color: var(--text-soft);
   font-size: 14px;
 }
 .heroStats > div + div {
@@ -373,57 +373,43 @@ nav button.active {
   background: var(--white);
   border: 10px solid var(--white);
   border-radius: 28px;
-  overflow: hidden;
+  overflow: visible;
   box-shadow: 0 20px 50px var(--black-alpha-12);
   cursor: pointer;
   position: relative;
 }
-.heroCard > img {
+.heroCardMedia {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--bg-soft);
+}
+.heroCardMedia > img {
   width: 100%;
   aspect-ratio: 4/4.2;
   object-fit: cover;
   border-radius: 18px;
 }
 .heroCardInfo {
-  padding: 16px 6px 6px;
+  padding: 16px 6px 8px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 .heroCardInfo b {
   font-family: 'Playfair Display', serif;
-  font-size: 19px;
+  font-size: 20px;
+  line-height: 1.25;
 }
-.heroCardInfo span {
-  color: var(--muted);
-  font-size: 14px;
+.heroCardInfo .heroMetaLine {
+  color: var(--text-soft);
+  font-size: 13.5px;
+  line-height: 1.45;
+  white-space: normal;
 }
-.heroCardInfo i {
-  color: var(--navy);
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 600;
-}
-.heroCardInfo .heroDesc {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  line-height: 1.5;
-}
-.heroCardInfo .cardPrice {
-  margin-top: 10px;
-}
-.heroCardInfo .cardPrice span {
-  color: var(--brand);
-}
-.heroCard .cardArrow {
-  top: 20px;
-  right: 20px;
-  bottom: auto;
-  opacity: 1;
-  transform: none;
+.heroCard .cardFavBtn {
+  top: 14px;
+  right: 14px;
 }
 .heroCardEmpty {
   aspect-ratio: 4/4.2;
@@ -446,31 +432,50 @@ nav button.active {
   height: 100%;
   object-fit: cover;
 }
+.homeGalleryBand {
+  background: var(--white);
+  border-top: 1px solid var(--line-soft2);
+  border-bottom: 1px solid var(--line-soft2);
+  margin: 44px 0 0;
+  padding: 72px 0 80px;
+}
 .cats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 22px;
-  margin: 22px 0 32px;
-}
-.catsHead {
-  margin-bottom: 28px;
-}
-.catsHead h2 {
-  font-size: 44px;
   margin: 0;
 }
+.catsHead {
+  margin-bottom: 36px;
+}
+.catsHead h2 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 52px;
+  line-height: 1.04;
+  margin: 0;
+}
+.catsHead .catRule {
+  margin: 18px auto 14px 0;
+}
+.catsHead .catSub {
+  line-height: 1.5;
+}
 .catCard {
-  background: var(--white);
+  background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 28px;
+  border-radius: 24px;
   overflow: hidden;
   cursor: pointer;
+  display: flex;
+  flex-direction: column;
   transition:
     transform 0.15s,
-    box-shadow 0.15s;
+    box-shadow 0.15s,
+    background 0.15s;
 }
 .catCard:hover {
   transform: translateY(-3px);
+  background: var(--white);
   box-shadow: 0 18px 34px var(--black-alpha-09);
 }
 .catImg {
@@ -491,16 +496,24 @@ nav button.active {
   color: var(--brown-muted);
 }
 .catBody {
-  padding: 22px 24px 24px;
+  padding: 18px 22px 20px;
 }
 .catBody h3 {
-  font-size: 28px;
-  margin: 0 0 10px;
+  font-size: 26px;
+  margin: 0;
+  line-height: 1.15;
+}
+.catCount {
+  color: var(--text-soft);
+  font-size: 13.5px;
+  font-weight: 500;
+  margin: 4px 0 10px;
 }
 .catBody p {
-  color: var(--muted);
-  line-height: 1.6;
-  margin: 0 0 14px;
+  color: var(--text-soft);
+  font-size: 14.5px;
+  line-height: 1.5;
+  margin: 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -554,26 +567,36 @@ nav button.active {
 }
 .featuredHead {
   display: block;
-  margin-bottom: 24px;
+  margin-bottom: 36px;
 }
 .featuredHead h2 {
-  font-size: 44px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 52px;
+  line-height: 1.04;
   margin: 0;
 }
 .featuredHead .catRule {
-  margin: 16px 0 12px;
+  margin: 18px auto 14px 0;
+}
+.featuredTitleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 .featuredSubRow {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 16px;
   flex-wrap: wrap;
 }
 .featuredSubRow p {
-  color: var(--muted);
+  color: var(--text-soft);
+  font-size: 16px;
   margin: 0;
-  line-height: 1.6;
+  line-height: 1.5;
   white-space: normal;
 }
 .grid {
@@ -604,7 +627,7 @@ nav button.active {
 }
 .card p {
   margin: 0 14px 14px;
-  color: var(--muted-2);
+  color: var(--text-soft);
   font-size: 14px;
 }
 .noimg {
@@ -1200,8 +1223,9 @@ nav button.active {
   border-radius: 2px;
 }
 .catSub {
-  color: var(--muted-2);
+  color: var(--text-soft);
   font-size: 16px;
+  line-height: 1.5;
   margin: 0;
   text-align: left;
 }
@@ -1384,7 +1408,7 @@ nav button.active {
 }
 .cardBody p {
   margin: 0;
-  color: var(--muted);
+  color: var(--text-soft);
   font-size: 14.5px;
   line-height: 1.6;
   display: -webkit-box;
@@ -1418,6 +1442,9 @@ nav button.active {
 }
 .pageWrap {
   flex: 1 0 auto;
+}
+.pageWrapHome {
+  width: 100%;
 }
 .logoBlock {
   display: flex;
@@ -1701,8 +1728,8 @@ nav button.active {
     grid-template-columns: 1fr !important;
   }
   .heroDemo {
-    margin-top: -70px;
-    padding-top: 96px;
+    margin-top: 0;
+    padding-top: 32px;
   }
   .cats {
     grid-template-columns: 1fr;
@@ -2253,7 +2280,9 @@ nav button.active {
 .favNavBtn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  min-width: 58px;
   background: var(--white);
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -2265,6 +2294,10 @@ nav button.active {
   transition:
     border-color 0.15s,
     background 0.15s;
+}
+.favNavBtn--empty {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .favNavBtn:hover {
@@ -2306,10 +2339,7 @@ nav button.active {
   background: var(--white);
 }
 
-.heroCard .cardFavBtn {
-  top: 20px;
-  right: 66px;
-}
+/* Positioned inside .heroCardMedia alongside .cardArrow. */
 
 .orderPickerFavSection {
   margin-bottom: 16px;
@@ -2556,4 +2586,180 @@ nav button.active {
   .privacySection h2 {
     font-size: 19px;
   }
+}
+
+/* Home page: Latest works 8-item grid & hover-only controls on desktop */
+.homeLatestSection {
+  padding-top: 68px;
+}
+.homeLatestGrid {
+  align-items: stretch;
+  margin: 0 0 24px;
+}
+.homeLatestCard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: visible;
+}
+.homeLatestMedia {
+  position: relative;
+  flex-shrink: 0;
+  aspect-ratio: 1 / 1;
+  background: var(--bg-soft);
+  border-radius: 19px 19px 0 0;
+  overflow: hidden;
+}
+.homeLatestMedia .imgLoadWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+.homeLatestMedia img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+.homeLatestMedia .noimg {
+  height: 100%;
+  aspect-ratio: 1 / 1;
+}
+.homeLatestCard .cardFavBtn {
+  top: 10px;
+  right: 10px;
+}
+.homeLatestBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 14px 16px 14px;
+  gap: 5px;
+  min-height: 100px;
+}
+.homeLatestBody h3 {
+  font-size: 18px;
+  line-height: 1.25;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.homeLatestMeta {
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.4;
+  min-height: 1.4em;
+  white-space: normal;
+}
+
+/* Desktop hover reveals arrow + heart; active hearts stay visible.
+   On touch/mobile devices the heart stays visible and the hover arrow is hidden. */
+@media (hover: hover) and (pointer: fine) {
+  .heroCard .cardFavBtn,
+  .homeLatestCard .cardFavBtn {
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity 0.18s,
+      transform 0.18s,
+      color 0.15s,
+      background 0.15s;
+  }
+  .heroCard:hover .cardFavBtn,
+  .heroCard:focus-within .cardFavBtn,
+  .homeLatestCard:hover .cardFavBtn,
+  .homeLatestCard:focus-within .cardFavBtn,
+  .heroCard .cardFavBtn.active,
+  .homeLatestCard .cardFavBtn.active {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (hover: none), (max-width: 900px) {
+  .heroCard .cardFavBtn,
+  .homeLatestCard .cardFavBtn {
+    opacity: 1;
+    transform: none;
+  }
+  .favNavBtn {
+    min-width: 54px;
+  }
+  .homeGalleryBand {
+    margin-top: 32px;
+    padding: 52px 0 56px;
+  }
+  .catsHead h2,
+  .featuredHead h2 {
+    font-size: 38px;
+  }
+  .homeLatestSection {
+    padding-top: 48px;
+  }
+}
+
+/* Shared dimension glyphs with instant hover tooltip above each arrow */
+.dimsLine {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 2px;
+}
+.dimPart,
+.dimUnit {
+  white-space: nowrap;
+}
+.dimGlyph {
+  position: relative;
+  display: inline-block;
+  font-size: 0.82em;
+  line-height: 1;
+  color: var(--muted-2);
+  vertical-align: 0.04em;
+  cursor: help;
+  transition: color 0.14s;
+}
+.dimGlyph:hover,
+.dimGlyph:focus-visible {
+  color: var(--text-soft);
+}
+.dimGlyph::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%) translateY(2px);
+  background: var(--ink);
+  color: var(--white);
+  font-family:
+    'Inter',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px var(--black-alpha-18);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.14s,
+    transform 0.14s;
+  z-index: 30;
+}
+.dimGlyph:hover::after,
+.dimGlyph:focus-visible::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }

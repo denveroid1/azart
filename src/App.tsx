@@ -9,6 +9,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react
 import type { Lang, PageId, WorkAttribute } from '@/shared/core/types.ts';
 import { safeGetItem, safeSetItem } from '@/shared/lib/localStorage.ts';
 import { LANG_STORAGE_KEY, LATEST_WORKS_COUNT } from '@/shared/core/config.ts';
+import { APP_VERSION } from '@/version.ts';
 import { T, CATS } from '@/shared/i18n/i18n.ts';
 import { gallery, isSupabaseConfigured } from '@/data/supabase/supabaseClient.ts';
 import { loadVocabulary } from '@/data/vocabulary/vocabulary.ts';
@@ -146,21 +147,6 @@ export default function App() {
     window.scrollTo(0, 0);
   };
 
-  // "Latest works": the LATEST_WORKS_COUNT newest items by created_at, regardless of category.
-  // sort_order is calculated within each category (max+10), so a global ranking by it
-  // pushed categories with lower values out; only paintings appeared on the home page.
-  const latestWorks = useMemo(
-    () =>
-      [...publicWorks]
-        .sort(
-          (a, b) =>
-            String(b.created_at || '').localeCompare(String(a.created_at || '')) ||
-            (b.sort_order || 0) - (a.sort_order || 0) ||
-            String(a.id).localeCompare(String(b.id)),
-        )
-        .slice(0, LATEST_WORKS_COUNT),
-    [publicWorks],
-  );
   const filtered =
     deep.page === 'home' || deep.page === 'catalog'
       ? publicWorks
@@ -169,6 +155,22 @@ export default function App() {
   // so aboutWork could pick an arbitrary publicWorks[0] (while heroWork was sorted).
   const sortedPublic = sortedByOrder(publicWorks);
   const heroWork = sortedPublic.find((w) => w.is_on_main_page) ?? sortedPublic[0];
+  const heroWorkId = heroWork?.id;
+  // "Latest works": the LATEST_WORKS_COUNT newest items by created_at, regardless of category,
+  // excluding the hero work so it never appears twice on the home page.
+  const latestWorks = useMemo(
+    () =>
+      publicWorks
+        .filter((w) => w.id !== heroWorkId)
+        .sort(
+          (a, b) =>
+            String(b.created_at || '').localeCompare(String(a.created_at || '')) ||
+            (b.sort_order || 0) - (a.sort_order || 0) ||
+            String(a.id).localeCompare(String(b.id)),
+        )
+        .slice(0, LATEST_WORKS_COUNT),
+    [publicWorks, heroWorkId],
+  );
   const aboutVideoEmbed = youtubeEmbedUrl(settingsApi.settings.about_video_url);
 
   return (
@@ -188,23 +190,30 @@ export default function App() {
           favorites.openFavorites();
         }}
       />
-      <div className="col pageWrap">
-        {!isSupabaseConfigured && <p className="warn">{t.demoWarn}</p>}
-        {worksApi.loadError && (
-          <p className="warn">
-            {t.loadFailed}
-            {worksApi.loadError}
-            {t.loadFailedNote}
-          </p>
-        )}
-        {worksApi.imagesFailed && deep.adminOpen && auth.isAdminUser && (
-          <p className="warn">{t.imagesLoadFailed}</p>
-        )}
-        {settingsApi.settingsLoadError && deep.adminOpen && auth.isAdminUser && (
-          <p className="warn">
-            {t.settingsLoadFailed}
-            {settingsApi.settingsLoadError}
-          </p>
+      <div className={deep.page === 'home' ? 'pageWrap pageWrapHome' : 'col pageWrap'}>
+        {(!isSupabaseConfigured ||
+          worksApi.loadError ||
+          (worksApi.imagesFailed && deep.adminOpen && auth.isAdminUser) ||
+          (settingsApi.settingsLoadError && deep.adminOpen && auth.isAdminUser)) && (
+          <div className={deep.page === 'home' ? 'col' : undefined}>
+            {!isSupabaseConfigured && <p className="warn">{t.demoWarn}</p>}
+            {worksApi.loadError && (
+              <p className="warn">
+                {t.loadFailed}
+                {worksApi.loadError}
+                {t.loadFailedNote}
+              </p>
+            )}
+            {worksApi.imagesFailed && deep.adminOpen && auth.isAdminUser && (
+              <p className="warn">{t.imagesLoadFailed}</p>
+            )}
+            {settingsApi.settingsLoadError && deep.adminOpen && auth.isAdminUser && (
+              <p className="warn">
+                {t.settingsLoadFailed}
+                {settingsApi.settingsLoadError}
+              </p>
+            )}
+          </div>
         )}
         {deep.page === 'home' && (
           <HomePage
@@ -213,6 +222,7 @@ export default function App() {
             publicWorks={publicWorks}
             latestWorks={latestWorks}
             heroWork={heroWork}
+            entries={publicVocabulary}
             onGoTo={goTo}
             onOpenWork={deep.openWork}
             isFavorite={favorites.isFavorite}
@@ -354,7 +364,7 @@ export default function App() {
           <div className="footerLinks">
             <a href="https://www.youtube.com/@AnnaZubarart" target="_blank" rel="noreferrer">
               <IcoYT />
-              <span>YouTube: @AnnaZubarart</span>
+              <span>YouTube</span>
             </a>
             <a href="https://www.facebook.com/AnnaZubarart/" target="_blank" rel="noreferrer">
               <IcoFB />
@@ -384,7 +394,7 @@ export default function App() {
               </a>
             </div>
             <button className="quiet manageLink" onClick={() => goTo('admin')}>
-              {auth.session ? t.manage : t.login}
+              {auth.session ? `${t.manage} (v${APP_VERSION})` : t.manage}
             </button>
           </div>
         </div>

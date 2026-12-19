@@ -26,7 +26,7 @@ export const SIZE_THRESHOLDS: Record<CategoryId, { small: number; medium: number
 export const DB_PAGE_SIZE = 1000;
 export const GALLERY_IMAGES_PAGE_SIZE = DB_PAGE_SIZE;
 export const SORT_ORDER_STEP = 10;
-export const LATEST_WORKS_COUNT = 4;
+export const LATEST_WORKS_COUNT = 8;
 
 // Storage
 export const STORAGE_BUCKET = 'paintings';

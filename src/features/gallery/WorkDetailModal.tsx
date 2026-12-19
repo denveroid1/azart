@@ -1,11 +1,12 @@
-import { Fragment, useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { workTitle, workDesc } from '@/shared/i18n/i18n.ts';
 import { youtubeIdFromUrl } from '@/shared/lib/youtube.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import type { Lang, Work, WorkAttribute } from '@/shared/core/types.ts';
 import { SHARE_COPIED_RESET_MS } from '@/shared/core/config.ts';
 import { IcoCheck, IcoHeart, IcoRoom, IcoShare, IcoZoomIn } from '@/shared/ui/icons.tsx';
-import { dimensionParts, formatDimValue, type DimKey } from '@/features/gallery/dims.ts';
+import { dimensionParts } from '@/features/gallery/dims.ts';
+import DimsLine from '@/features/gallery/DimsLine.tsx';
 import {
   browserShareNavigator,
   buildWorkShareUrl,
@@ -22,7 +23,7 @@ import './WorkDetailModal.css';
 // Up to 3 photos per work — a carousel INSIDE the detail card: arrows, dots,
 // thumbnails, and swipe. Keyboard arrows change photos when multiple photos exist;
 // with one photo, they navigate between works. Shift+←/→ is reserved for photo navigation.
-// Dimensions use one line, e.g. "↔ 60 × ↕ 40 × ↗ 4 cm", with a title tooltip on each arrow.
+// Dimensions use one line, e.g. "↔ 60 ↕ 40 ↗ 4 cm", with a title tooltip on each arrow.
 // Props: work, t, lang, index, total (in its category), onPrev, onNext, onClose, onWant.
 export interface WorkDetailModalProps {
   work: Work | null;
@@ -166,8 +167,6 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
   const title = workTitle(work, lang);
   const sold = work.status === 'sold';
   const dims = dimensionParts(work);
-  const dimTitle = (key: DimKey) =>
-    key === 'width' ? t.width : key === 'height' ? t.height : t.depth;
   const styleKey = work.style_key || null;
   const tagKeys = work.tag_keys ?? [];
   const attrLabel = (kind: 'style' | 'tag', key: string) => {
@@ -370,17 +369,7 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
           {dims.length === 0 ? (
             <div className="workDetailDims workDetailDimsEmpty">{t.sizeNotSpecified}</div>
           ) : (
-            <div className="workDetailDims">
-              {dims.map((p, i) => (
-                <Fragment key={p.key}>
-                  {i > 0 && <span className="workDetailDimSep"> × </span>}
-                  <span className="workDetailDim" title={dimTitle(p.key)}>
-                    {p.glyph} {formatDimValue(p.value)}
-                  </span>
-                </Fragment>
-              ))}
-              <span className="workDetailDimUnit"> {t.unitCm}</span>
-            </div>
+            <DimsLine work={work} t={t} className="workDetailDims" />
           )}
           {(styleKey || tagKeys.length > 0) && (
             <p className="workDetailAttrsLine">
