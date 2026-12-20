@@ -5,6 +5,14 @@ import type { WorkEditorState } from '@/features/admin/works/useWorkEditor.ts';
 import { CATS, catName, workTitle } from '@/shared/i18n/i18n.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import { sortedByOrder } from '@/data/works/sort.ts';
+import {
+  IcoArrowDown,
+  IcoArrowUp,
+  IcoEdit,
+  IcoPalette,
+  IcoSearch,
+  IcoTrash,
+} from '@/shared/ui/icons.tsx';
 
 // Works tab: filters, selection, delete confirmation, and drag-and-drop.
 // All local tab state lives here, not in AdminPanel.
@@ -97,11 +105,14 @@ export default function WorksTab({ t, lang, worksApi, editor }: WorksTabProps) {
             </button>
           ))}
         </div>
-        <input
-          placeholder={t.searchAdmin}
-          value={adminSearch}
-          onChange={(e) => setAdminSearch(e.target.value)}
-        />
+        <div className="adminSearchWrap">
+          <IcoSearch />
+          <input
+            placeholder={t.searchAdmin}
+            value={adminSearch}
+            onChange={(e) => setAdminSearch(e.target.value)}
+          />
+        </div>
         <select
           value={adminStatus}
           onChange={(e) => setAdminStatus(e.target.value as AdminStatusFilter)}
@@ -161,164 +172,204 @@ export default function WorksTab({ t, lang, worksApi, editor }: WorksTabProps) {
       <section className="adminListPanel adminListFull">
         {adminList.length === 0 && (
           <div className="adminEmptyState">
-            <div className="adminEmptyIcon">🎨</div>
+            <div className="adminEmptyIcon" aria-hidden="true">
+              <IcoPalette />
+            </div>
             <h3>{t.soon}</h3>
             <p>{t.adminEmptyText}</p>
           </div>
         )}
-        {adminList.map((w) => (
-          <div
-            key={w.id}
-            className="adminRow"
-            draggable
-            onDragStart={() => setDragId(w.id)}
-            onDragOver={(e) => {
-              e.preventDefault();
-            }}
-            onDrop={() => {
-              if (dragId) worksApi.onDrop(w, dragId);
-              setDragId(null);
-            }}
-          >
-            <input
-              type="checkbox"
-              className="adminCheck"
-              checked={selectedIds.has(String(w.id))}
-              onChange={() => toggleSelect(w.id)}
-              onClick={(e) => e.stopPropagation()}
-            />
-            <span className="dragHandle" title={t.dragHint} aria-label={t.dragHint}>
-              ⋮⋮
-            </span>
-            {w.thumb_url || w.image_url ? (
-              <img
-                className="adminThumb"
-                alt={workTitle(w, lang)}
-                src={w.thumb_url || w.image_url}
-                title={t.edit}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    editor.openEditForm(w);
-                  }
-                }}
-                onClick={() => editor.openEditForm(w)}
+        {adminList.map((w, idx) => {
+          const sold = w.status === 'sold';
+          const hidden = w.status === 'hidden';
+          const priceText = w.price?.trim() || '';
+          const categoryLabel = catName(CATS.find((c) => c.id === w.category) || CATS[0], lang);
+          return (
+            <div
+              key={w.id}
+              className="adminRow"
+              draggable
+              onDragStart={() => setDragId(w.id)}
+              onDragOver={(e) => {
+                e.preventDefault();
+              }}
+              onDrop={() => {
+                if (dragId) worksApi.onDrop(w, dragId);
+                setDragId(null);
+              }}
+              onClick={() => editor.openEditForm(w)}
+            >
+              <input
+                type="checkbox"
+                className="adminCheck"
+                checked={selectedIds.has(String(w.id))}
+                onChange={() => toggleSelect(w.id)}
+                onClick={(e) => e.stopPropagation()}
+                aria-label={workTitle(w, lang)}
               />
-            ) : (
-              <div
-                className="adminThumb adminThumbEmpty"
-                title={t.edit}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    editor.openEditForm(w);
-                  }
-                }}
-                onClick={() => editor.openEditForm(w)}
+              <span
+                className="dragHandle"
+                title={t.dragHint}
+                aria-label={t.dragHint}
+                onClick={(e) => e.stopPropagation()}
               >
-                —
-              </div>
-            )}
-            <span className="adminRowTitle">
-              <b>
-                {workTitle(w, lang)} · #{adminList.findIndex((x) => x.id === w.id) + 1}
-              </b>
-              {w.is_category_main ||
-              w.is_on_main_page ||
-              (w.width_cm == null && w.height_cm == null && w.depth_cm == null) ? (
-                <span className="adminFlags">
+                ⋮⋮
+              </span>
+              {w.thumb_url || w.image_url ? (
+                <img
+                  className="adminThumb"
+                  alt={workTitle(w, lang)}
+                  src={w.thumb_url || w.image_url}
+                />
+              ) : (
+                <div className="adminThumb adminThumbEmpty" aria-hidden="true">
+                  —
+                </div>
+              )}
+              <span className="adminRowTitle">
+                <span className="adminRowHeading">
+                  <b>
+                    {workTitle(w, lang)} <span className="adminRowNum">#{idx + 1}</span>
+                  </b>
                   {w.is_category_main ? (
                     <span className="adminFlag catMain">{t.badgeCategoryMain}</span>
                   ) : null}
                   {w.is_on_main_page ? (
                     <span className="adminFlag mainPage">{t.badgeMainPage}</span>
                   ) : null}
-                  {w.width_cm == null && w.height_cm == null && w.depth_cm == null ? (
-                    <span className="adminFlag noDims">{t.noDimensions}</span>
-                  ) : null}
                 </span>
-              ) : null}
-              <small>
-                {catName(CATS.find((c) => c.id === w.category) || CATS[0], lang)} •{' '}
-                {w.status === 'sold' ? (
-                  <span className="adminStatusSold">{t.sold}</span>
-                ) : w.status === 'hidden' ? (
-                  t.hidden
-                ) : (
-                  <span className="adminStatusAvailable">{t.available}</span>
-                )}
-              </small>
-              <small style={{ color: '#b85c3a' }}>{w.price || t.priceRequest}</small>
-            </span>
-            <span className="adminRowBtns">
-              <>
-                <button onClick={() => worksApi.move(w, -1)} aria-label={t.up}>
-                  ↑
-                </button>
-                <button onClick={() => worksApi.move(w, 1)} aria-label={t.down}>
-                  ↓
-                </button>
-              </>
-              <button onClick={() => editor.openEditForm(w)}>✏️ {t.edit}</button>
-              <button className="danger" onClick={() => setPendingDelete(w)}>
-                🗑️ {t.delete}
-              </button>
-            </span>
-          </div>
-        ))}
+                <small className="adminRowMeta">
+                  <span>{categoryLabel}</span>
+                  <span className="adminMetaDot" aria-hidden="true">
+                    ·
+                  </span>
+                  {sold ? (
+                    <>
+                      <span className="adminStatusSold">
+                        <span className="adminStatusDot" aria-hidden="true" />
+                        {t.sold}
+                      </span>
+                      {priceText ? <span className="adminPriceSold">{priceText}</span> : null}
+                    </>
+                  ) : hidden ? (
+                    <>
+                      <span className="adminStatusHidden">{t.hidden}</span>
+                      {priceText ? (
+                        <>
+                          <span className="adminMetaDot" aria-hidden="true">
+                            ·
+                          </span>
+                          <span className="adminPrice">{priceText}</span>
+                        </>
+                      ) : null}
+                    </>
+                  ) : priceText ? (
+                    <span className="adminPrice">{priceText}</span>
+                  ) : (
+                    <span className="adminPriceReq">{t.priceRequest}</span>
+                  )}
+                </small>
+              </span>
+              <span className="adminRowBtns" onClick={(e) => e.stopPropagation()}>
+                <span className="adminRowMoveBtns">
+                  <button
+                    type="button"
+                    className="adminIconBtn"
+                    onClick={() => worksApi.move(w, -1)}
+                    aria-label={t.up}
+                    title={t.up}
+                  >
+                    <IcoArrowUp />
+                  </button>
+                  <button
+                    type="button"
+                    className="adminIconBtn"
+                    onClick={() => worksApi.move(w, 1)}
+                    aria-label={t.down}
+                    title={t.down}
+                  >
+                    <IcoArrowDown />
+                  </button>
+                </span>
+                <span className="adminRowActionBtns">
+                  <button
+                    type="button"
+                    className="adminEditBtn"
+                    onClick={() => editor.openEditForm(w)}
+                  >
+                    <IcoEdit />
+                    <span>{t.edit}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="adminIconBtn danger"
+                    onClick={() => setPendingDelete(w)}
+                    aria-label={t.delete}
+                    title={t.delete}
+                  >
+                    <IcoTrash />
+                  </button>
+                </span>
+              </span>
+            </div>
+          );
+        })}
       </section>
-      {pendingBulk && selectedIds.size > 0 && (
-        <div className="adminConfirm adminConfirmBulk" role="alert" ref={confirmRef}>
-          <span>{t.confirmBulkDelete.replace('{n}', String(selectedIds.size))}</span>
-          <button
-            className="btnYes"
-            disabled={bulkDeleting}
-            onClick={async () => {
-              setBulkDeleting(true);
-              try {
-                const deleted = await worksApi.handleBulkDelete(selectedIds);
-                if (deleted) {
-                  setSelectedIds(new Set());
-                  setPendingBulk(false);
-                }
-              } finally {
-                setBulkDeleting(false);
-              }
-            }}
-          >
-            {bulkDeleting ? t.deletingWorks : t.yesDelete}
-          </button>
-          <button className="btnNo" disabled={bulkDeleting} onClick={() => setPendingBulk(false)}>
-            {t.cancelEdit}
-          </button>
-        </div>
-      )}
-      {bulkDeleting && (
-        <div className="adminProgress" role="status">
-          <div className="adminProgressLabel">{t.deletingWorks}</div>
-          <div className="adminProgressTrack">
-            <div className="adminProgressBar" />
+      {selectedIds.size > 0 && (
+        <div className="adminBulkDock">
+          {pendingBulk && (
+            <div className="adminConfirm adminConfirmBulk" role="alert" ref={confirmRef}>
+              <span>{t.confirmBulkDelete.replace('{n}', String(selectedIds.size))}</span>
+              <button
+                className="btnYes"
+                disabled={bulkDeleting}
+                onClick={async () => {
+                  setBulkDeleting(true);
+                  try {
+                    const deleted = await worksApi.handleBulkDelete(selectedIds);
+                    if (deleted) {
+                      setSelectedIds(new Set());
+                      setPendingBulk(false);
+                    }
+                  } finally {
+                    setBulkDeleting(false);
+                  }
+                }}
+              >
+                {bulkDeleting ? t.deletingWorks : t.yesDelete}
+              </button>
+              <button
+                className="btnNo"
+                disabled={bulkDeleting}
+                onClick={() => setPendingBulk(false)}
+              >
+                {t.cancelEdit}
+              </button>
+            </div>
+          )}
+          {bulkDeleting && (
+            <div className="adminProgress" role="status">
+              <div className="adminProgressLabel">{t.deletingWorks}</div>
+              <div className="adminProgressTrack">
+                <div className="adminProgressBar" />
+              </div>
+            </div>
+          )}
+          <div className="adminBulkBar">
+            <button type="button" className="btnBulkDelete" onClick={() => setPendingBulk(true)}>
+              <IcoTrash />
+              <span>{t.deleteSelected.replace('{n}', String(selectedIds.size))}</span>
+            </button>
+            <button
+              type="button"
+              className="btnLight adminBulkClear"
+              onClick={() => setSelectedIds(new Set())}
+            >
+              {t.clearSelection}
+            </button>
           </div>
         </div>
       )}
-      <div className="adminBulkBar">
-        <button
-          className="btnBulkDelete"
-          disabled={selectedIds.size === 0}
-          onClick={() => {
-            if (selectedIds.size > 0) setPendingBulk(true);
-          }}
-        >
-          {t.deleteSelected.replace('{n}', String(selectedIds.size))}
-        </button>
-        {selectedIds.size > 0 && (
-          <button className="btnLight" onClick={() => setSelectedIds(new Set())}>
-            {t.clearSelection}
-          </button>
-        )}
-      </div>
     </>
   );
 }

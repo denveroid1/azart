@@ -8,6 +8,7 @@ import type { VocabularyState } from '@/data/vocabulary/useVocabulary.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import { APP_VERSION } from '@/version.ts';
 import Modal from '@/shared/ui/Modal.tsx';
+import { IcoImage, IcoMail, IcoPlus, IcoSettings } from '@/shared/ui/icons.tsx';
 import LoginForm from '@/features/admin/auth/LoginForm.tsx';
 import WorksTab from '@/features/admin/works/WorksTab.tsx';
 import OrdersTab from '@/features/admin/orders/OrdersTab.tsx';
@@ -71,8 +72,19 @@ export default function AdminPanel({
     >
       {session && (
         <div className="adminHeadRow">
-          <h2>{t.manage}</h2>
-          <span className="adminVersion">v{APP_VERSION}</span>
+          <div className="adminHeadTitle">
+            <h2>{t.manage}</h2>
+            <span className="adminVersion">v{APP_VERSION}</span>
+          </div>
+          {adminCheckDone && isAdminUser && (
+            <span className="adminUser">
+              <span className="adminAvatar">{(session?.user?.email || 'A')[0].toUpperCase()}</span>
+              <span className="adminUserEmail">{session?.user?.email}</span>
+              <button className="adminLogoutBtn" onClick={onLogout}>
+                {t.logout}
+              </button>
+            </span>
+          )}
           <button className="closeBtn" aria-label={t.closeWindow} onClick={onClose}>
             ✕
           </button>
@@ -91,15 +103,6 @@ export default function AdminPanel({
         </>
       ) : (
         <>
-          <div className="adminTop">
-            <span className="adminUser">
-              <span className="adminAvatar">{(session?.user?.email || 'A')[0].toUpperCase()}</span>
-              {session?.user?.email}
-              <button className="adminLogoutBtn" onClick={onLogout}>
-                {t.logout}
-              </button>
-            </span>
-          </div>
           <div className="adminSectionTabs">
             <span
               className="adminSectionTabsGroup"
@@ -113,7 +116,7 @@ export default function AdminPanel({
                 aria-selected={adminSection === 'works'}
               >
                 <span className="adminTabIcon" aria-hidden="true">
-                  🖼️
+                  <IcoImage />
                 </span>
                 {t.worksTab}
                 <span className="adminTabBadge">{worksApi.works.length}</span>
@@ -125,7 +128,7 @@ export default function AdminPanel({
                 aria-selected={adminSection === 'orders'}
               >
                 <span className="adminTabIcon" aria-hidden="true">
-                  ✉️
+                  <IcoMail />
                 </span>
                 {t.orders}
                 {unreadOrders > 0 && (
@@ -139,14 +142,15 @@ export default function AdminPanel({
                 aria-selected={adminSection === 'settings'}
               >
                 <span className="adminTabIcon" aria-hidden="true">
-                  ⚙️
+                  <IcoSettings />
                 </span>
                 {t.settingsTab}
               </button>
             </span>
             {adminSection === 'works' && (
               <button className="btnDark adminAddBtn" onClick={editor.openAddForm}>
-                ＋ {t.addWork}
+                <IcoPlus />
+                <span>{t.addWork}</span>
               </button>
             )}
             {adminSection === 'orders' && (

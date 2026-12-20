@@ -2,6 +2,14 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.18.0 — Admin header & Works tab redesign
+
+- **Compact full-width admin header & monochrome SVG icons (`AdminPanel.tsx`, `AdminPanel.css`, `icons.tsx`):** widened the admin modal to match the site's `1240px` container, moved the signed-in email/avatar + logout into the center of the top row between **Workshop / Мастерская** (with version underneath) and `×` to cut header height on desktop (wrapping neatly to 2 rows on mobile), sized **Add work** to match the compact `38px` pill height of **Clear selection**, and replaced system emojis across tabs, actions, and empty state with crisp linear SVG icons (`IcoImage`, `IcoMail`, `IcoSettings`, `IcoPlus`, `IcoEdit`, `IcoTrash`, `IcoArrowUp`, `IcoArrowDown`, `IcoPalette`).
+- **Compact, scannable Works list (`WorksTab.tsx`, `AdminPanel.css`):** removed the noisy **No dimensions** label from the list rows, merged category, status, and price into one calm meta line aligned with the public site (bold `--ink` price, calm `text-soft` "Price on request", `● Sold` with optional strikethrough price and no "Price on request"), made the whole row clickable to edit, and calmed delete actions to subtle circular trash icons that tint red on hover.
+- **Better mobile Works cards (`WorksTab.tsx`, `AdminPanel.css`):** switched to a clean 2-row grid (checkbox + `56px` thumbnail + full-width wrapping title/meta on top, single balanced `↑ ↓` / **Edit** / trash bar below) and hid the drag handle on touch-width screens.
+- **Navy sticky bottom bulk action bar (`WorksTab.tsx`, `AdminPanel.css`):** showed **Delete selected (N)** and **Clear selection** in a high-contrast `var(--navy)` sticky bottom dock matching the header bar only when at least one work is selected.
+- No database schema changes or SQL migration required.
+
 ## 13.17.1 — Mobile fixes, Turnstile language & seamless navigation
 
 - **Seamless keyboard & swipe navigation (`WorkDetailModal.tsx`):** plain `← / →` keys and horizontal swipes now walk through all photos inside a work and seamlessly cross into the **next work** (at its first photo) or **previous work** (at its last photo) at the edges, instead of looping forever inside a multi-photo work. `Shift + ←/→`, in-image arrows, and fullscreen zoom stay inside the current work.
