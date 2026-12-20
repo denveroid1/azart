@@ -2,6 +2,7 @@
   max-width: 1240px;
   width: min(1240px, calc(100vw - 32px));
   max-height: 92vh;
+  border-radius: 20px;
   overflow-y: auto;
   overflow-x: hidden;
   box-sizing: border-box;
@@ -514,6 +515,12 @@
 .adminBulkDock .adminBulkClear:hover:not(:disabled) {
   background: var(--white-alpha-012);
 }
+.adminBulkDock .adminBulkClear:disabled {
+  border-color: var(--white-alpha-018);
+  color: var(--white-alpha-065);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 .btnBulkDelete {
   background: var(--white);
   border: 1px solid var(--danger-border);
@@ -642,6 +649,7 @@
   align-items: flex-end;
   gap: 12px;
   flex-wrap: wrap;
+  min-height: 60px;
   margin: 14px -24px 0;
   padding: 12px 24px 0;
   background: var(--navy);
@@ -656,10 +664,11 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  height: 48px;
   background: transparent;
   border: 0;
   border-radius: 14px 14px 0 0;
-  padding: 12px 20px;
+  padding: 0 20px;
   cursor: pointer;
   font-size: 14px;
   font-weight: 700;
@@ -669,6 +678,12 @@
   transition:
     background 0.15s,
     color 0.15s;
+}
+.adminSectionTabsGroup button:focus {
+  outline: none;
+}
+.adminSectionTabsGroup button:focus-visible {
+  box-shadow: 0 0 0 2px var(--white-alpha-065);
 }
 .adminSectionTabsGroup button:hover {
   background: var(--white-alpha-012);
@@ -727,8 +742,8 @@
 .modalBox.workFormBox {
   max-width: 1240px;
   width: min(1240px, calc(100vw - 32px));
-  max-height: 94vh;
-  height: min(940px, 94vh);
+  max-height: 92vh;
+  height: 92vh;
   background: var(--bg);
   padding: 0;
   overflow: hidden;
@@ -1210,43 +1225,51 @@
   gap: 9px;
   color: var(--ink);
 }
-.adminOrderFilterRow input {
+.adminOrderFilterRow .adminSearchWrap {
   flex: 1 1 100%;
-  padding: 11px;
-  border: 1px solid var(--gray-border);
-  border-radius: 12px;
-  background: var(--white);
 }
 .adminOrderRow {
   cursor: pointer;
 }
+.adminOrderRow.isUnread {
+  border-color: var(--sand-border-soft);
+}
+.adminOrderNewLabel {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--brand);
+  white-space: nowrap;
+}
+.adminOrderDate {
+  color: var(--muted-2);
+}
 .adminOrderStatus {
+  display: inline-flex;
+  align-items: center;
   flex: none;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 10px;
   border-radius: 999px;
   white-space: nowrap;
 }
 .adminOrderStatus.new {
-  background: var(--red-pale-2);
-  color: var(--red-brown);
-}
-.adminOrderStatus.active {
-  background: var(--green-pale);
-  color: var(--green-dark);
+  background: var(--brand-alpha-08);
+  color: var(--brand);
 }
 .adminOrderStatus.read {
-  background: var(--blue-pale);
-  color: var(--muted);
+  background: var(--white);
+  border: 1px solid var(--line);
+  color: var(--text-soft);
 }
-
 .modal.orderDetailModal {
   z-index: 300;
 }
 .modalBox.orderDetailBox {
-  max-width: 720px;
-  width: min(720px, calc(100vw - 32px));
+  max-width: 680px;
+  width: min(680px, calc(100vw - 32px));
   background: var(--white);
   padding: 0;
   overflow: hidden;
@@ -1255,57 +1278,54 @@
   flex-direction: column;
   max-height: 92vh;
 }
-.modalBox.orderDetailBox h2 {
-  font-size: 28px;
-  margin: 0 0 6px;
-}
-.modalBox.orderDetailBox .orderNote {
-  margin: 0 0 18px;
-}
-.modalBox.orderDetailBox .closeBtn {
-  position: absolute;
-}
 .orderDetailHead {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 20px 24px 16px;
+  padding: 16px 24px;
+  background: var(--bg);
   border-bottom: 1px solid var(--line);
   flex: 0 0 auto;
 }
 .orderDetailAvatar {
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--navy);
   color: var(--white);
   display: grid;
   place-items: center;
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: 22px;
+  font-size: 20px;
 }
 .orderDetailHeadText {
   flex: 1 1 auto;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
 }
-.modalBox.orderDetailBox .orderDetailHeadText h2 {
+.orderDetailTitleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+.modalBox.orderDetailBox .orderDetailTitleRow h2 {
   font-size: 22px;
   margin: 0;
-  line-height: 1.1;
+  line-height: 1.15;
 }
 .orderDetailHead .closeBtn {
   position: static;
   flex: none;
+  box-shadow: none;
+  border: 1px solid var(--line);
 }
 .orderDetailBody {
-  padding: 18px 24px 4px;
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  overflow-y: auto;
 }
 .orderDetailContact {
   display: flex;
@@ -1316,104 +1336,111 @@
 .orderDetailContactText {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .orderDetailLabel {
   display: block;
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted-2);
   font-weight: 700;
 }
 .orderDetailContactText b {
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 600;
+  color: var(--ink);
 }
 .btnCopyContact {
   flex: none;
-  border: 1px solid var(--line-2);
+  height: 34px;
+  border: 1px solid var(--line);
   background: var(--white);
   border-radius: 999px;
-  padding: 7px 14px;
+  padding: 0 14px;
   font-size: 13px;
   font-weight: 600;
   color: var(--navy);
   cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 .btnCopyContact:hover {
   border-color: var(--navy);
+  background: var(--bg);
 }
 .orderDetailMessage {
   margin: 0;
-  background: var(--sand-3);
-  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
   padding: 14px 16px;
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.6;
-  color: var(--text-dark);
+  color: var(--ink);
   white-space: pre-wrap;
 }
 .orderDetailMeta {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px 20px;
-  padding-bottom: 6px;
 }
 .orderDetailMeta > div {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 15px;
+  gap: 3px;
+  font-size: 14.5px;
+  color: var(--ink);
 }
 .orderDetailMeta b {
   font-weight: 600;
 }
-.orderDetailActions {
-  display: flex;
-  gap: 12px;
-  margin-top: 22px;
+.orderDetailBudget {
+  color: var(--terracotta);
 }
-.orderDetailBox .orderDetailActions {
+.orderDetailActions {
   display: flex;
   gap: 10px;
   align-items: center;
-  padding: 16px 24px 20px;
-  border-top: 1px solid var(--line);
-  margin-top: 10px;
+  padding: 14px 24px;
+  background: var(--navy);
+  border-top: 1px solid var(--white-alpha-012);
+  flex-wrap: wrap;
 }
-.orderDetailActions .btnBulkDelete {
-  padding: 11px 20px;
-  font-size: 15px;
-  font-weight: 600;
+.orderDetailDeleteBtn:hover {
+  border-color: var(--danger-border);
+  background: var(--white-alpha-012);
 }
-.orderDetailActions .btnLight {
-  padding: 11px 20px;
-  font-size: 15px;
-  font-weight: 600;
-}
-.orderDetailActions .btnDark {
-  padding: 11px 22px;
-  font-size: 15px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.orderDetailActions .btnLight {
+.orderDetailCloseBtn {
   margin-left: auto;
 }
-.orderDetailBox .adminConfirm {
-  margin: 16px 24px 20px;
-}
-.orderDetailBox .adminProgress {
-  margin: 12px 24px 16px;
-}
-.settingsSection {
-  margin: 20px 0 8px;
+.orderDetailFooter {
+  padding: 14px 24px;
+  background: var(--navy);
+  border-top: 1px solid var(--white-alpha-012);
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 10px;
+}
+.orderDetailFooter .adminConfirm {
+  position: static;
+  margin: 0;
+  color: var(--ink);
+}
+.orderDetailFooter .adminProgressLabel {
+  color: var(--white);
+}
+.orderDetailFooter .adminProgressTrack {
+  background: var(--white-alpha-018);
+}
+.settingsSection {
+  margin: 18px 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 .settingsBlock {
   display: flex;
@@ -1425,6 +1452,11 @@
   border-radius: 18px;
   padding: 20px 22px;
 }
+.settingsField {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 .settingsBlock h3 {
   margin: 0;
   font-size: 18px;
@@ -1435,49 +1467,215 @@
 .settingsHint {
   margin: 0;
   color: var(--text-soft);
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.5;
+}
+.settingsInlineRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .settingsBlock input,
 .settingsBlock textarea {
-  padding: 12px 14px;
+  padding: 9px 12px;
+  height: 38px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  font-size: 15px;
+  font-size: 14px;
   width: 100%;
   box-sizing: border-box;
   background: var(--white);
+  color: var(--ink);
+  transition: border-color 0.15s;
+}
+.settingsBlock input:focus,
+.settingsBlock textarea:focus {
+  border-color: var(--navy);
+  outline: none;
 }
 .settingsBlock textarea {
+  height: auto;
   resize: vertical;
   min-height: 96px;
   font-family: inherit;
   line-height: 1.5;
 }
+.settingsSaveBtn {
+  flex: none;
+  height: 38px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: none;
+  background: var(--brand);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    opacity 0.15s,
+    background 0.15s;
+}
+.settingsSaveBtn:hover:not(:disabled) {
+  opacity: 0.92;
+}
+.settingsSaveBtn:disabled {
+  background: var(--sand-4);
+  color: var(--muted-2);
+  cursor: not-allowed;
+}
 .settingsError {
   margin: 0;
-  color: var(--red-dark);
-  font-size: 14px;
-}
-.settingsActions {
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin-top: 4px;
-  padding: 14px 0 6px;
-  background: var(--bg);
-}
-.settingsActions .btnDark {
-  width: 100%;
-  padding: 14px;
-  font-size: 16px;
+  color: var(--danger);
+  font-size: 13px;
 }
 .settingsMsg {
-  font-size: 14px;
+  margin: 0;
+  font-size: 13px;
   color: var(--text-soft);
+}
+/* Vocabulary (tags and styles) in the Settings tab. */
+.vocabularyGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+.vocabularyGroupHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.vocabularyKindTitle {
+  margin: 0;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+  font-weight: 700;
+}
+.vocabularyList {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--white);
+}
+.vocabularyRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: nowrap;
+}
+.vocabularyRow:last-child {
+  border-bottom: none;
+}
+.vocabularyRowInactive .vocabularyRowLabels strong {
+  color: var(--text-soft);
+}
+.vocabularyRowLabels {
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: 14px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vocabularyEn {
+  color: var(--text-soft);
+  font-weight: 400;
+}
+.vocabularyInactiveLabel {
+  color: var(--muted-2);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.vocabularyRowEdit,
+.vocabularyRowConfirm {
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--bg);
+}
+.vocabularyRowEdit input {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.vocabularyEditBtns {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.vocabularyActiveLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.vocabularyActiveLabel input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--navy);
+}
+.vocabularyDeleteConfirm {
+  font-size: 13px;
+  color: var(--text-soft);
+  flex: 1 1 200px;
+}
+.vocabularyAddBtn,
+.vocabularyCancelBtn,
+.vocabularyConfirmBtn {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
+}
+.vocabularyAddBtn,
+.vocabularyCancelBtn {
+  background: var(--white);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.vocabularyAddBtn:hover,
+.vocabularyCancelBtn:hover {
+  border-color: var(--navy);
+  background: var(--bg);
+}
+.vocabularyConfirmBtn {
+  background: var(--danger);
+  border: 1px solid var(--danger);
+  color: var(--white);
+}
+.vocabularyConfirmBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 @media (max-width: 900px) {
   .adminRow {
@@ -1623,10 +1821,12 @@
     line-height: 1.1;
   }
   .modalBox.workFormBox {
+    display: block;
     width: calc(100vw - 16px);
     height: auto;
     max-height: 92vh;
     overflow-y: auto;
+    overflow-x: hidden;
   }
   .workForm .formRow2,
   .formChecks {
@@ -1638,42 +1838,146 @@
   .workFormLayout {
     display: flex;
     flex-direction: column;
+    flex: none;
+    min-height: auto;
   }
   .workFormHead {
+    flex: none;
     padding: 14px 16px;
   }
+  .modalBox.workFormBox .workFormHead h2 {
+    font-size: 22px;
+  }
   .workFormStudio {
+    flex: none;
+    min-height: auto;
     border-right: none;
     border-bottom: 1px solid var(--line);
-    overflow-y: visible;
+    overflow: visible;
     padding: 16px;
   }
+  .workFormPreviewWrap {
+    flex: none;
+  }
   .workFormPreviewBox {
+    flex: none;
     height: 220px;
+  }
+  .workFormPhotosCol {
+    flex: none;
+    min-height: auto;
+  }
+  .workFormPhotoItem {
+    padding: 5px;
+  }
+  .workFormPhotoMoveBtn,
+  .workFormPhotoRemoveBtn {
+    width: 24px;
+    height: 24px;
+  }
+  .workFormPhotoArrows {
+    gap: 2px;
   }
   .workFormDropzone.isEmpty {
     min-height: 180px;
     padding: 20px 16px;
   }
   .workFormScroll {
-    overflow-y: visible;
+    flex: none;
+    min-height: auto;
+    overflow: visible;
     padding: 16px;
+  }
+  .workForm textarea {
+    min-height: 112px;
   }
   .workFormFooter {
     position: sticky;
     bottom: 0;
     z-index: 10;
+    flex: none;
     padding: 12px 16px;
   }
   .workFormSaveBtn,
   .workFormCancelBtn {
     flex: 1 1 auto;
   }
+  .adminRow.adminOrderRow {
+    grid-template-columns: auto minmax(0, 1fr) auto !important;
+    gap: 8px 10px;
+  }
+  .adminRow.adminOrderRow .adminRowTitle {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .adminRow.adminOrderRow .adminRowBtns {
+    grid-column: 3;
+    grid-row: 1;
+    width: auto;
+  }
+  .settingsInlineRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .settingsBlock {
+    padding: 16px 14px;
+  }
+  .vocabularyRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .vocabularyRowLabels {
+    width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .vocabularyRow .adminRowBtns {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding-top: 8px;
+  }
+  .vocabularyRow .adminRowMoveBtns,
+  .vocabularyRow .adminRowActionBtns {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+  }
+  .vocabularyRow .adminIconBtn {
+    width: 32px;
+    height: 32px;
+    flex: none;
+  }
+  .vocabularyRow .adminEditBtn {
+    height: 32px;
+    padding: 0 11px;
+    font-size: 12.5px;
+    flex: none;
+  }
+  .vocabularyEditBtns {
+    width: 100%;
+  }
+  .vocabularyEditBtns button {
+    flex: 1 1 auto;
+  }
+  .vocabularyRowEdit input {
+    flex: 1 1 100%;
+  }
   .orderDetailMeta {
     grid-template-columns: 1fr;
   }
-  .orderDetailActions .btnLight {
+  .orderDetailCloseBtn {
     margin-left: 0;
+  }
+  .orderDetailActions .workFormSaveBtn,
+  .orderDetailActions .workFormCancelBtn {
+    flex: 1 1 auto;
   }
 }
 
@@ -1713,69 +2017,13 @@
 .attrTagStale {
   border-style: dashed;
 }
-/* Vocabulary (tags and styles) in the Settings tab. */
-.vocabularyList {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.vocabularyKindTitle {
-  margin: 22px 0 10px;
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--terracotta);
-  font-weight: 700;
-}
-.vocabularyRow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.vocabularyRowInactive .vocabularyRowLabels {
-  color: var(--text-soft);
-}
-.vocabularyRowLabels {
-  min-width: 0;
-  flex: 1 1 200px;
-}
-.vocabularyRowEdit {
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-}
-.vocabularyRowEdit input {
-  flex: 1 1 240px;
-  min-width: 0;
-}
-.vocabularyRowEdit button {
-  flex: none;
-}
-.vocabularyActiveLabel {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  cursor: pointer;
-}
-.vocabularyDeleteConfirm {
-  font-size: 13px;
-  color: var(--text-soft);
-}
-.vocabularyAddBtn {
-  margin-top: 22px;
-  align-self: flex-start;
-}
 
-/* Same height as the general settings Save button (.settingsActions .btnDark:
-   padding 14px, font-size 16px). Explicit height, so the btnLight border
-   does not make Cancel/Add taller than Save. */
-.vocabularyAddBtn,
-.vocabularyRowEdit .btnDark,
-.vocabularyRowEdit .btnLight {
-  box-sizing: border-box;
-  height: 48px;
-  padding: 0 26px;
-  font-size: 16px;
+@media (max-width: 480px) {
+  .vocabularyRow .adminEditBtn {
+    width: 32px;
+    padding: 0;
+  }
+  .vocabularyRow .adminEditBtn span {
+    display: none;
+  }
 }

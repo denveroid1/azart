@@ -2,6 +2,16 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.0.0 — Complete site & Workshop redesign (Settings & Orders)
+
+Marks the completion of the full visual redesign across the public site and every screen of the Workshop admin panel.
+
+- **Settings & Vocabulary (`SettingsTab.tsx`, `VocabularySection.tsx`, `AdminPanel.css`):** moved the compact `38px` **Save** button directly inside the video URL card (replacing the giant full-width red bar between cards), disabled it when unchanged, removed the noisy repeated **Active** pill (showing only muted `inactive` when off), replaced all emojis and text arrows with linear SVG icons (`IcoArrowUp`, `IcoArrowDown`, `IcoEdit`, `IcoTrash`, `IcoPlus`), unified **Add style / Add tag** and inline edit controls to crisp `36–38px` heights, and wrapped vocabulary items in a clean bordered list with hairline dividers.
+- **Orders list & bulk dock (`OrdersTab.tsx`, `OrderBulkBar.tsx`, `AdminPanel.css`):** added the search icon, replaced the repeated **Read** badge with a quiet unread-only `● New` indicator, showed the short request date inline, replaced the text **Delete** button with a circular `IcoTrash` icon, fixed the mobile orders grid (removing the empty thumbnail gap), and moved bulk order actions into the same `var(--navy)` sticky bottom dock used in **Works** (shown only when orders are selected).
+- **Order detail modal (`OrderDetailModal.tsx`, `AdminPanel.css`):** fixed the stretched grey status bar in the header into a compact inline badge beside the sender name, removed the duplicate **Status** metadata row, unified the header (`--bg`), bordered message card, and `var(--navy)` footer with `38px` action buttons and `IcoTrash`, and removed the inline budget color style.
+- **Polish & Order confirmation (`AdminPanel.css`, `OrderPage.tsx`, `global.css`, `i18n.ts`):** locked desktop admin tab bar height (`60px`) so switching to **Settings** never jumps, cleaned default browser focus outlines on tabs in favor of subtle `:focus-visible` rings, and refreshed the order-sent banner (rounded `20px` card, SVG check icon, compact `40px` **New request** button, and accurate copy with no future tense or "Price on request").
+- No database schema changes or SQL migration required.
+
 ## 13.19.0 — Add/Edit work modal redesign
 
 - **Unified modal geometry & footer (`WorkFormModal.tsx`, `AdminPanel.css`):** aligned the Add/Edit work modal with the main admin panel (`1240px` width, `max-height: 92vh`, `var(--bg)` shell, clean header with bordered `×` inside the header row, and full-width `var(--navy)` sticky footer with matching `38px` pill actions and a quiet disabled state when there are no unsaved changes).

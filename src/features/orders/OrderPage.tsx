@@ -6,7 +6,7 @@ import { CATS, T, workTitle } from '@/shared/i18n/i18n.ts';
 import type { Lang, OrderFormState, Work } from '@/shared/core/types.ts';
 import { TURNSTILE_SITE_KEY } from '@/features/orders/turnstile.ts';
 import type { OrderStatus } from '@/features/orders/useOrderForm.ts';
-import { IcoFB, IcoHeart, IcoTG, IcoYT } from '@/shared/ui/icons.tsx';
+import { IcoCheck, IcoFB, IcoHeart, IcoTG, IcoYT } from '@/shared/ui/icons.tsx';
 
 type OrderPageProps = {
   t: (typeof T)[Lang];
@@ -79,8 +79,10 @@ export default function OrderPage({
   return (
     <>
       {orderSent && (
-        <div className="orderSent">
-          <span className="orderSentCheck">✓</span>
+        <div className="orderSent" role="status">
+          <span className="orderSentCheck" aria-hidden="true">
+            <IcoCheck />
+          </span>
           <div className="orderSentText">
             <h2>{t.sent}</h2>
             <p>{t.sentNote}</p>

@@ -2,18 +2,31 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Lang, OrderRequest } from '@/shared/core/types.ts';
 import type { AuthState } from '@/features/admin/auth/useAuth.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
+import { IcoMail, IcoSearch, IcoTrash } from '@/shared/ui/icons.tsx';
 import OrderDetailModal from '@/features/admin/orders/OrderDetailModal.tsx';
 import OrderBulkBar from '@/features/admin/orders/OrderBulkBar.tsx';
 
-// Orders tab: search, list, selection, and single-order deletion confirmation.
-// Order details are in OrderDetailModal; bulk actions are in OrderBulkBar
-// (12.10: the tab had 477 lines; extraction made it smaller and simpler).
-// All local tab state lives here, not in AdminPanel.
+// Orders tab: matches the Works tab language (search icon, quiet unread-only badge,
+// date metadata, circular icon trash, and navy sticky bulk dock when selected).
 export interface OrdersTabProps {
   t: Texts;
   lang: Lang;
   auth: AuthState;
 }
+
+function formatShortDate(iso: string | undefined, lang: Lang): string {
+  if (!iso) return '';
+  try {
+    return new Date(iso).toLocaleDateString(lang === 'en' ? 'en-GB' : 'ru-RU', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
+  } catch {
+    return '';
+  }
+}
+
 export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
   const { orders } = auth;
   const [pendingOrder, setPendingOrder] = useState<OrderRequest | null>(null);
@@ -22,22 +35,23 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
   const [openOrder, setOpenOrder] = useState<OrderRequest | null>(null);
   const [singleOrderDeleting, setSingleOrderDeleting] = useState(false);
   const confirmRef = useRef<HTMLDivElement | null>(null);
-  // The confirmation must be visible where the action was triggered: scroll to it when it appears.
+
   useEffect(() => {
     if (pendingOrder && confirmRef.current) {
       confirmRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }, [pendingOrder]);
+
   function openOrderDetail(o: OrderRequest) {
     setOpenOrder(o);
     if (!o.is_read) auth.handleMarkOrderRead(String(o.id));
   }
-  // Live order for the detail window: use the latest auth state after a successful
-  // mark-as-read update; otherwise, the snapshot in openOrder would keep showing "New".
+
+  // Keep detail modal reactive after mark-as-read updates auth state.
   const liveOpenOrder = openOrder
     ? (orders.find((o) => String(o.id) === String(openOrder.id)) ?? openOrder)
     : null;
-  // Same dead-id cleanup as works selection: order list can shrink after deletes.
+
   useEffect(() => {
     setSelectedOrderIds((prev) => {
       if (prev.size === 0) return prev;
@@ -46,6 +60,7 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
       return new Set([...prev].filter((id) => alive.has(id)));
     });
   }, [orders]);
+
   const orderList = useMemo(() => {
     const q = orderSearch.trim().toLowerCase();
     if (!q) return orders;
@@ -57,8 +72,7 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
         .includes(q),
     );
   }, [orders, orderSearch]);
-  // "Mark as read" applies only to unread items among the selected orders.
-  // The button is enabled while at least one selected order is unread; no confirmation is needed (this is a safe, one-way action, like opening an order to mark it read).
+
   const unreadSelectedOrderIds = useMemo(
     () =>
       new Set(
@@ -69,6 +83,7 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
       ),
     [selectedOrderIds, orders],
   );
+
   function toggleSelectOrder(id: string) {
     setSelectedOrderIds((prev) => {
       const next = new Set(prev);
@@ -77,6 +92,7 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
       return next;
     });
   }
+
   function toggleSelectAllOrders() {
     const ids = orderList.map((o) => String(o.id));
     setSelectedOrderIds((prev) => {
@@ -87,14 +103,18 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
       return next;
     });
   }
+
   return (
     <>
       <div className="adminFilterRow adminOrderFilterRow">
-        <input
-          placeholder={t.searchOrders}
-          value={orderSearch}
-          onChange={(e) => setOrderSearch(e.target.value)}
-        />
+        <div className="adminSearchWrap">
+          <IcoSearch />
+          <input
+            placeholder={t.searchOrders}
+            value={orderSearch}
+            onChange={(e) => setOrderSearch(e.target.value)}
+          />
+        </div>
       </div>
       <div className="adminSelectAll">
         <label>
@@ -147,52 +167,73 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
       <section className="adminListPanel adminListFull">
         {orderList.length === 0 && (
           <div className="adminEmptyState">
-            <div className="adminEmptyIcon">✉️</div>
+            <div className="adminEmptyIcon" aria-hidden="true">
+              <IcoMail />
+            </div>
             <h3>{t.ordersEmpty}</h3>
           </div>
         )}
-        {orderList.map((o) => (
-          <div
-            key={o.id}
-            className="adminRow adminOrderRow"
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                openOrderDetail(o);
-              }
-            }}
-            onClick={() => openOrderDetail(o)}
-          >
-            <input
-              type="checkbox"
-              className="adminCheck"
-              checked={selectedOrderIds.has(String(o.id))}
-              onChange={() => toggleSelectOrder(o.id)}
-              onClick={(e) => e.stopPropagation()}
-            />
-            <span className="adminRowTitle">
-              <b>{o.name}</b>
-              <small>
-                {o.contact} • {o.work_title || t.custom}
-              </small>
-            </span>
-            <span className={o.is_read ? 'adminOrderStatus read' : 'adminOrderStatus new'}>
-              {o.is_read ? t.orderRead : t.orderNew}
-            </span>
-            <span className="adminRowBtns">
-              <button
-                className="danger"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setPendingOrder(o);
-                }}
-              >
-                🗑️ {t.orderDelete}
-              </button>
-            </span>
-          </div>
-        ))}
+        {orderList.map((o) => {
+          const shortDate = formatShortDate(o.created_at, lang);
+          return (
+            <div
+              key={o.id}
+              className={`adminRow adminOrderRow${!o.is_read ? ' isUnread' : ''}`}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') openOrderDetail(o);
+              }}
+              onClick={() => openOrderDetail(o)}
+            >
+              <input
+                type="checkbox"
+                className="adminCheck"
+                checked={selectedOrderIds.has(String(o.id))}
+                onChange={() => toggleSelectOrder(o.id)}
+                onClick={(e) => e.stopPropagation()}
+                aria-label={o.name}
+              />
+              <span className="adminRowTitle">
+                <span className="adminRowHeading">
+                  <b>{o.name}</b>
+                  {!o.is_read && (
+                    <span className="adminOrderNewLabel">
+                      <span className="adminStatusDot" aria-hidden="true" />
+                      {t.orderNew}
+                    </span>
+                  )}
+                </span>
+                <small className="adminRowMeta">
+                  <span>{o.contact}</span>
+                  <span className="adminMetaDot" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>{o.work_title || t.custom}</span>
+                  {shortDate && (
+                    <>
+                      <span className="adminMetaDot" aria-hidden="true">
+                        ·
+                      </span>
+                      <span className="adminOrderDate">{shortDate}</span>
+                    </>
+                  )}
+                </small>
+              </span>
+              <span className="adminRowBtns" onClick={(e) => e.stopPropagation()}>
+                <button
+                  type="button"
+                  className="adminIconBtn danger"
+                  aria-label={t.orderDelete}
+                  title={t.orderDelete}
+                  onClick={() => setPendingOrder(o)}
+                >
+                  <IcoTrash />
+                </button>
+              </span>
+            </div>
+          );
+        })}
       </section>
       <OrderBulkBar
         t={t}
