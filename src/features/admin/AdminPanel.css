@@ -60,7 +60,7 @@
   background: none;
   padding: 0 0 0 2px;
   font-weight: 500;
-  color: var(--muted);
+  color: var(--text-soft);
   cursor: pointer;
   white-space: nowrap;
   text-decoration: underline;
@@ -90,7 +90,7 @@
 }
 .adminVersion {
   font-size: 12px;
-  color: var(--muted-2);
+  color: var(--text-soft);
   font-weight: 400;
   white-space: nowrap;
 }
@@ -143,7 +143,7 @@
 }
 .loginSubtitle {
   margin: 0 0 12px;
-  color: var(--gray-light);
+  color: var(--text-soft);
   font-size: 14px;
   text-align: center;
 }
@@ -154,13 +154,14 @@
 }
 .loginField input {
   padding: 12px;
-  border: 1px solid var(--gray-border);
+  border: 1px solid var(--line);
   border-radius: 12px;
   width: 100%;
 }
 .loginField input:focus {
-  border-color: var(--terracotta);
+  border-color: var(--navy);
   outline: none;
+  box-shadow: 0 0 0 2px var(--navy-alpha-025);
 }
 .loginPassWrap {
   position: relative;
@@ -187,8 +188,8 @@
   display: block;
 }
 .loginError {
-  background: var(--red-pale);
-  color: var(--danger-dark);
+  background: var(--danger-bg);
+  color: var(--danger);
   padding: 10px 12px;
   border-radius: 10px;
   font-size: 14px;
@@ -241,7 +242,7 @@
 .adminSearchWrap svg {
   position: absolute;
   left: 12px;
-  color: var(--muted-2);
+  color: var(--text-soft);
   pointer-events: none;
 }
 .adminSearchWrap input {
@@ -302,7 +303,7 @@
     box-shadow 0.15s ease;
 }
 .adminRow:hover {
-  border-color: var(--sand-border-soft);
+  border-color: var(--sand-border);
   box-shadow: 0 6px 18px var(--navy-alpha-007);
 }
 .adminCheck {
@@ -314,7 +315,7 @@
 }
 .dragHandle {
   cursor: grab;
-  color: var(--sand-text);
+  color: var(--text-soft);
   font-size: 15px;
   line-height: 1;
   letter-spacing: -1px;
@@ -328,8 +329,8 @@
 .adminThumbEmpty {
   display: grid;
   place-items: center;
-  background: var(--sand-2);
-  color: var(--gray);
+  background: var(--sand);
+  color: var(--text-soft);
   width: 56px;
   height: 56px;
   border-radius: 12px;
@@ -356,7 +357,7 @@
   font-weight: 600;
 }
 .adminRowNum {
-  color: var(--muted-2);
+  color: var(--text-soft);
   font-weight: 500;
   font-size: 13px;
 }
@@ -370,7 +371,7 @@
   line-height: 1.4;
 }
 .adminMetaDot {
-  color: var(--muted-2);
+  color: var(--text-soft);
 }
 .adminPrice {
   color: var(--ink);
@@ -381,7 +382,7 @@
   font-weight: 400;
 }
 .adminPriceSold {
-  color: var(--muted-2);
+  color: var(--text-soft);
   text-decoration: line-through;
 }
 .adminStatusDot {
@@ -394,7 +395,7 @@
   vertical-align: 1px;
 }
 .adminStatusHidden {
-  color: var(--muted);
+  color: var(--text-soft);
   font-weight: 500;
 }
 .adminRowBtns {
@@ -432,7 +433,7 @@
     background 0.15s ease;
 }
 .adminRowBtns button:hover {
-  border-color: var(--sand-border-soft);
+  border-color: var(--sand-border);
   background: var(--bg);
 }
 .adminIconBtn {
@@ -445,13 +446,13 @@
   padding: 0 13px;
 }
 .adminRowBtns button.danger {
-  color: var(--muted);
+  color: var(--text-soft);
   border-color: var(--line);
 }
 .adminRowBtns button.danger:hover {
   color: var(--danger);
   border-color: var(--danger-border);
-  background: var(--red-pale);
+  background: var(--danger-bg);
 }
 .adminRowBtns button:disabled {
   opacity: 0.4;
@@ -465,7 +466,7 @@
   padding: 14px 24px 18px;
   background: var(--navy);
   color: var(--white);
-  border-top: 1px solid var(--white-alpha-012);
+  border-top: 1px solid var(--white-alpha-12);
   box-shadow: 0 -10px 28px var(--navy-alpha-025);
 }
 .adminBulkDock .adminConfirm {
@@ -479,7 +480,7 @@
   color: var(--white);
 }
 .adminBulkDock .adminProgressTrack {
-  background: var(--white-alpha-018);
+  background: var(--white-alpha-18);
 }
 .adminBulkBar {
   display: flex;
@@ -508,16 +509,16 @@
 }
 .adminBulkDock .adminBulkClear {
   background: transparent;
-  border: 1px solid var(--white-alpha-035);
+  border: 1px solid var(--white-alpha-35);
   color: var(--white);
   font-weight: 500;
 }
 .adminBulkDock .adminBulkClear:hover:not(:disabled) {
-  background: var(--white-alpha-012);
+  background: var(--white-alpha-12);
 }
 .adminBulkDock .adminBulkClear:disabled {
-  border-color: var(--white-alpha-018);
-  color: var(--white-alpha-065);
+  border-color: var(--white-alpha-18);
+  color: var(--white-alpha-65);
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -536,19 +537,6 @@
 .btnLight:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-.btnDanger {
-  border: 1px solid var(--danger-border-2);
-  background: var(--white);
-  color: var(--danger);
-  border-radius: 12px;
-  padding: 11px 18px;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.btnDanger:hover {
-  background: var(--danger-bg-2);
 }
 .adminConfirm {
   display: flex;
@@ -583,7 +571,7 @@
 }
 .adminConfirm .btnNo {
   background: var(--white);
-  border: 1px solid var(--gray-border);
+  border: 1px solid var(--line);
 }
 .adminConfirmBulk {
   margin: 16px 0 0;
@@ -594,15 +582,9 @@
   color: var(--text-soft);
   font-weight: 500;
 }
-.adminFlags {
-  display: inline-flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  align-self: flex-start;
-}
 .adminFlag {
   display: inline-block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   padding: 3px 9px;
   border-radius: 999px;
@@ -615,12 +597,12 @@
   color: var(--flag-orange);
 }
 .adminFlag.mainPage {
-  background: var(--flag-blue-bg);
-  color: var(--navy-2);
+  background: var(--blue-pale);
+  color: var(--navy);
 }
 .adminEmptyState {
   text-align: center;
-  background: linear-gradient(180deg, var(--white) 0%, var(--bg-soft) 100%);
+  background: linear-gradient(180deg, var(--white) 0%, var(--bg) 100%);
   border: 1px solid var(--line);
   border-radius: 24px;
   padding: 48px 24px 44px;
@@ -637,7 +619,7 @@
   color: var(--navy);
 }
 .adminEmptyState p {
-  color: var(--muted);
+  color: var(--text-soft);
   font-size: 15px;
   line-height: 1.6;
   margin: 0 auto;
@@ -674,7 +656,7 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--white-alpha-082);
+  color: var(--white-alpha-92);
   transition:
     background 0.15s,
     color 0.15s;
@@ -683,10 +665,10 @@
   outline: none;
 }
 .adminSectionTabsGroup button:focus-visible {
-  box-shadow: 0 0 0 2px var(--white-alpha-065);
+  box-shadow: 0 0 0 2px var(--white-alpha-65);
 }
 .adminSectionTabsGroup button:hover {
-  background: var(--white-alpha-012);
+  background: var(--white-alpha-12);
   color: var(--white);
 }
 .adminSectionTabsGroup button.active {
@@ -718,7 +700,7 @@
 .adminTabBadge {
   min-width: 22px;
   text-align: center;
-  background: var(--white-alpha-018);
+  background: var(--white-alpha-18);
   color: var(--white);
   border-radius: 999px;
   padding: 2px 7px;
@@ -795,7 +777,7 @@
 .modalBox.workFormBox .workFormHead .orderNote {
   margin: 0;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--text-soft);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -887,16 +869,16 @@
   gap: 4px;
 }
 .workFormPhotoBadge {
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--text-soft);
   padding: 2px 6px;
   border-radius: 999px;
-  background: var(--sand-5);
+  background: var(--bg);
 }
 .workFormPhotoBadge.cover {
   background: var(--brand-alpha-08);
-  color: var(--brand);
+  color: var(--brand-text);
 }
 .workFormPhotoItem img {
   width: 100%;
@@ -943,12 +925,12 @@
   cursor: not-allowed;
 }
 .workFormPhotoRemoveBtn {
-  color: var(--muted);
+  color: var(--text-soft);
 }
 .workFormPhotoRemoveBtn:hover {
   color: var(--danger);
   border-color: var(--danger-border);
-  background: var(--red-pale);
+  background: var(--danger-bg);
 }
 .workForm .workFormDropzone {
   display: flex;
@@ -972,7 +954,7 @@
 .workForm .workFormDropzone:hover,
 .workForm .workFormDropzone.dragOver {
   border-color: var(--navy);
-  background: var(--sand-5);
+  background: var(--bg);
 }
 .workFormDropzone.isEmpty {
   min-height: 280px;
@@ -1003,7 +985,7 @@
   height: 22px;
 }
 .workFormDropzone small {
-  color: var(--muted-2);
+  color: var(--text-soft);
   font-size: 11.5px;
   font-weight: 400;
   line-height: 1.4;
@@ -1011,7 +993,7 @@
 .workFormPhotosMeta {
   margin: 0;
   font-size: 12.5px;
-  color: var(--muted-2);
+  color: var(--text-soft);
   text-align: center;
 }
 .workFormAiBlock {
@@ -1099,6 +1081,7 @@
 .workForm textarea:focus {
   border-color: var(--navy);
   outline: none;
+  box-shadow: 0 0 0 2px var(--navy-alpha-025);
 }
 .workForm textarea {
   resize: vertical;
@@ -1149,7 +1132,7 @@
   padding: 14px 24px;
   background: var(--navy);
   color: var(--white);
-  border-top: 1px solid var(--white-alpha-012);
+  border-top: 1px solid var(--white-alpha-12);
   flex-wrap: wrap;
 }
 .workFormSaveBtn,
@@ -1178,24 +1161,24 @@
   opacity: 0.92;
 }
 .workFormSaveBtn:disabled {
-  background: var(--white-alpha-018);
+  background: var(--white-alpha-18);
   border-color: transparent;
-  color: var(--white-alpha-065);
+  color: var(--white-alpha-65);
   cursor: not-allowed;
 }
 .workFormCancelBtn {
   background: transparent;
-  border: 1px solid var(--white-alpha-035);
+  border: 1px solid var(--white-alpha-35);
   color: var(--white);
   font-weight: 500;
 }
 .workFormCancelBtn:hover {
-  background: var(--white-alpha-012);
+  background: var(--white-alpha-12);
 }
 .workFormMsg {
   margin: 0;
   font-size: 13px;
-  color: var(--white-alpha-082);
+  color: var(--white-alpha-92);
 }
 .formChecks {
   display: grid;
@@ -1232,18 +1215,18 @@
   cursor: pointer;
 }
 .adminOrderRow.isUnread {
-  border-color: var(--sand-border-soft);
+  border-color: var(--sand-border);
 }
 .adminOrderNewLabel {
   display: inline-flex;
   align-items: center;
   font-size: 11.5px;
   font-weight: 700;
-  color: var(--brand);
+  color: var(--brand-text);
   white-space: nowrap;
 }
 .adminOrderDate {
-  color: var(--muted-2);
+  color: var(--text-soft);
 }
 .adminOrderStatus {
   display: inline-flex;
@@ -1257,7 +1240,7 @@
 }
 .adminOrderStatus.new {
   background: var(--brand-alpha-08);
-  color: var(--brand);
+  color: var(--brand-text);
 }
 .adminOrderStatus.read {
   background: var(--white);
@@ -1342,10 +1325,10 @@
 }
 .orderDetailLabel {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--muted-2);
+  color: var(--text-soft);
   font-weight: 700;
 }
 .orderDetailContactText b {
@@ -1407,12 +1390,12 @@
   align-items: center;
   padding: 14px 24px;
   background: var(--navy);
-  border-top: 1px solid var(--white-alpha-012);
+  border-top: 1px solid var(--white-alpha-12);
   flex-wrap: wrap;
 }
 .orderDetailDeleteBtn:hover {
   border-color: var(--danger-border);
-  background: var(--white-alpha-012);
+  background: var(--white-alpha-12);
 }
 .orderDetailCloseBtn {
   margin-left: auto;
@@ -1420,7 +1403,7 @@
 .orderDetailFooter {
   padding: 14px 24px;
   background: var(--navy);
-  border-top: 1px solid var(--white-alpha-012);
+  border-top: 1px solid var(--white-alpha-12);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1434,7 +1417,7 @@
   color: var(--white);
 }
 .orderDetailFooter .adminProgressTrack {
-  background: var(--white-alpha-018);
+  background: var(--white-alpha-18);
 }
 .settingsSection {
   margin: 18px 0 8px;
@@ -1492,6 +1475,7 @@
 .settingsBlock textarea:focus {
   border-color: var(--navy);
   outline: none;
+  box-shadow: 0 0 0 2px var(--navy-alpha-025);
 }
 .settingsBlock textarea {
   height: auto;
@@ -1525,8 +1509,8 @@
   opacity: 0.92;
 }
 .settingsSaveBtn:disabled {
-  background: var(--sand-4);
-  color: var(--muted-2);
+  background: var(--sand);
+  color: var(--text-soft);
   cursor: not-allowed;
 }
 .settingsError {
@@ -1597,7 +1581,7 @@
   font-weight: 400;
 }
 .vocabularyInactiveLabel {
-  color: var(--muted-2);
+  color: var(--text-soft);
   font-size: 12.5px;
   font-weight: 500;
 }
@@ -1711,7 +1695,7 @@
     width: 100%;
     justify-content: space-between;
     padding-top: 8px;
-    border-top: 1px solid var(--sand-4);
+    border-top: 1px solid var(--sand);
   }
   .adminFilterRow {
     flex-direction: column;
@@ -1753,7 +1737,7 @@
     flex-wrap: nowrap;
     padding: 6px;
     border-radius: 999px;
-    background: var(--white-alpha-012);
+    background: var(--white-alpha-12);
   }
   .adminSectionTabsGroup button {
     /* Fixed height: the pill never changes height when the badge
@@ -1765,7 +1749,7 @@
     min-width: 0;
     padding: 0 6px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0;
     white-space: nowrap;
   }
@@ -1785,7 +1769,7 @@
   .adminSectionTabsGroup .adminTabBadgeUnread {
     min-width: 20px;
     padding: 1px 6px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .adminSectionTabs .adminAddBtn {
     margin-bottom: 0;
@@ -1981,11 +1965,6 @@
   }
 }
 
-.adminFlag.noDims {
-  background: #fdf0e6;
-  color: #b85c3a;
-  border: 1px solid #f0c9b0;
-}
 /* Style + tags picker in the work form (AttributesSection). */
 .attrTags {
   display: flex;

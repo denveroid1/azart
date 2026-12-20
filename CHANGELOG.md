@@ -2,6 +2,25 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.1.2 — Optical top spacing & uniform footer gap on all pages
+
+- **Optical top balance on Home (`global.css`):** compensated the internal Playfair Display ascender space above `52px`/`38px` section headings (`padding-top: 62px` on desktop, `41px` on mobile in `.homeGalleryBand` and `.homeLatestSection`), so the visual gap above **Gallery** and **Latest works** matches the `72px`/`48px` gap below their cards.
+- **Uniform footer distance on every page (`global.css`):** removed trailing bottom margins from the last element on Catalog (`.grid`, `.emptyState`), Order (`.orderDirect`), and About (`.aboutVideo`), making `.siteFooter` (`72px` desktop / `48px` mobile) the single source of truth across Home, Catalog, About, Order, and Privacy.
+
+## 14.1.1 — Uniform Home page section spacing
+
+- **Home vertical rhythm (`global.css`):** unified every gap between Home page sections and borders to `72px` on desktop (`48px` on mobile): `.heroDemo` bottom (`40+44px -> 72px`), `.homeGalleryBand` top/bottom (`72/80px -> 72px`), `.homeLatestSection` top (`68px -> 72px`), and `.homeLatestGrid` → `.siteFooter` (`24+72px -> 72px`).
+- **Header nav focus polish (`global.css`):** added slight rounding and offset to `nav button:focus-visible` so the keyboard ring sits cleanly around the label and underline.
+
+## 14.1.0 — Contrast, keyboard focus, heading typography & CSS cleanup
+
+Accessibility, typography, and CSS housekeeping pass after the 14.0.0 redesign:
+
+- **AA contrast & readability (`global.css`, `AdminPanel.css`, `WorkDetailModal.css`, `FavoritesModal.css`):** introduced `--brand-text: #c9261a` (5.18:1 on `--bg`) for normal-size red text while keeping `--brand: #e62e1b` for fills, borders, and large display marks; darkened `--terracotta` to `#a44d2e` (5.32:1); consolidated low-contrast secondary text tokens (`--muted`, `--muted-2`, `--gray`, `--gray-light`, `--brown-muted`, `--sand-text`) into `--text-soft: #666666` (5.33:1); fixed faint order-form placeholders (`opacity: 0.5` -> `1`); bumped remaining `10.5–11px` labels up to `11.5–12px`.
+- **Keyboard focus (`global.css`, `AdminPanel.css`):** added a global `:focus-visible` outline (`2px solid var(--navy)`) across the site and crisp focus rings on `.catSearch`, login, work form, and settings inputs.
+- **Heading typography (`global.css`, `i18n.ts`):** added `text-wrap: balance` on `h1, h2, h3` and non-breaking spaces (`\u00a0`) after short Russian prepositions in `heroTitleA`, `orderTitle`, and `featuredSub`.
+- **CSS token & dead-code cleanup:** reduced `:root` from `81` variables down to `38` semantic tokens (`0` unused, `0` raw hex colors outside `:root`, fixed `3` pre-existing undefined variable references `--text` and `--font-head`), removed `17` unused CSS classes (`.ytBtn`, `.navYt`, `.cardArrow`, `.cardPrice`, `.cardStatusBottom`, `.cardDimsNote`, `.catTitleRow`, `.featuredSubRow`, `.orderSticker`, `.orderPickerSold`, `.orderPickerFav*`, `.btnDanger`, `.adminFlags`, `.adminFlag.noDims`, `.statusSold`), and merged duplicate selectors across all stylesheets (`6,206 -> 5,929` lines).
+
 ## 14.0.0 — Complete site & Workshop redesign (Settings & Orders)
 
 Marks the completion of the full visual redesign across the public site and every screen of the Workshop admin panel.

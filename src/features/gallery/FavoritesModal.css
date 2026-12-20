@@ -41,7 +41,7 @@
 }
 .favModalClose:hover {
   border-color: var(--sand-border);
-  background: var(--bg-soft);
+  background: var(--bg);
 }
 .favModalBody {
   padding: 18px 26px 24px;
@@ -96,11 +96,11 @@
   height: 60px;
   border-radius: 10px;
   overflow: hidden;
-  background: var(--sand-2);
+  background: var(--sand);
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  color: var(--brown-muted);
+  color: var(--text-soft);
   font-family: 'Playfair Display', serif;
   font-size: 20px;
 }
@@ -123,7 +123,7 @@
   text-overflow: ellipsis;
 }
 .favRowMain:hover .favRowTitle {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 .favRowMeta {
   display: flex;
@@ -139,7 +139,7 @@
   font-weight: 700;
 }
 .favRowPriceMuted {
-  color: var(--muted);
+  color: var(--text-soft);
   font-weight: 500;
   text-decoration: line-through;
 }
@@ -164,7 +164,7 @@
   border-radius: 50%;
   border: none;
   background: transparent;
-  color: var(--muted-2);
+  color: var(--text-soft);
   font-size: 20px;
   line-height: 1;
   display: grid;
@@ -177,7 +177,7 @@
 }
 .favRowRemove:hover {
   background: var(--brand-alpha-08);
-  color: var(--brand);
+  color: var(--brand-text);
 }
 .favModalFooter {
   display: flex;
@@ -207,7 +207,7 @@
   gap: 8px;
   padding: 8px 15px;
   border-radius: 999px;
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--line);
   background: var(--white);
   color: var(--navy);
   font: inherit;
@@ -222,11 +222,11 @@
 .favShareBtn.copied {
   border-color: var(--green);
   background: var(--green-pale);
-  color: var(--green-dark);
+  color: var(--green);
 }
 .favShareBtn.failed {
   border-color: var(--brand);
-  color: var(--brand);
+  color: var(--brand-text);
 }
 .favGhostBtn {
   background: none;
@@ -240,7 +240,7 @@
   cursor: pointer;
 }
 .favGhostBtn:hover {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 .favSaveSharedBtn {
   display: inline-flex;
@@ -250,7 +250,7 @@
   border-radius: 999px;
   border: 1px solid var(--brand);
   background: var(--brand-alpha-08);
-  color: var(--brand);
+  color: var(--brand-text);
   font: inherit;
   font-size: 13.5px;
   font-weight: 600;
