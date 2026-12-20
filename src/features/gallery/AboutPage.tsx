@@ -1,4 +1,4 @@
-// About page: portrait, uniqueness, process steps, and video.
+// About page: portrait card, bio, process steps, and video split with CTAs.
 // Extracted from App.tsx (12.8). Video URL comes from settings (about_video_url),
 // and App computes the embed URL using youtubeEmbedUrl.
 import { T } from '@/shared/i18n/i18n.ts';
@@ -11,6 +11,17 @@ type AboutPageProps = {
 };
 
 export default function AboutPage({ t, aboutVideoEmbed, onGoTo }: AboutPageProps) {
+  const ctas = (
+    <div className="aboutCtas">
+      <button className="btnDark" onClick={() => onGoTo('catalog')}>
+        {t.viewGallery} →
+      </button>
+      <button className="btnLight" onClick={() => onGoTo('order')}>
+        {t.aboutOrderCta}
+      </button>
+    </div>
+  );
+
   return (
     <section className="catPage aboutPage">
       <div className="catHead">
@@ -19,25 +30,30 @@ export default function AboutPage({ t, aboutVideoEmbed, onGoTo }: AboutPageProps
         <p className="catSub">{t.heroBadge}</p>
       </div>
       <div className="aboutHero">
-        <img
-          className="aboutPortrait"
-          alt="Anna Zubar"
-          src="/about-anna.jpg"
-          width={440}
-          height={440}
-        />
+        <figure className="aboutPortraitCard">
+          <img
+            className="aboutPortrait"
+            alt={t.aboutArtistName}
+            src="/about-anna.jpg"
+            width={800}
+            height={800}
+          />
+          <figcaption className="aboutPortraitCap">
+            <span className="aboutPortraitName">{t.aboutArtistName}</span>
+            <span className="aboutPortraitRole">{t.aboutPhotoCap}</span>
+          </figcaption>
+        </figure>
         <div className="aboutHeroText">
           <p className="aboutHeroBio">{t.aboutText}</p>
           <p className="aboutHeroBio">{t.aboutText2}</p>
           <p className="aboutHeroBio">{t.aboutText3}</p>
         </div>
       </div>
-      <div className="aboutUnique">
-        <h2>{t.aboutUniqueT}</h2>
-        <p>{t.aboutUniqueD}</p>
-      </div>
       <div className="aboutSteps">
-        <h2>{t.aboutStepsTitle}</h2>
+        <div className="aboutSectionHead">
+          <h2>{t.aboutStepsTitle}</h2>
+          <div className="catRule"></div>
+        </div>
         <div className="aboutStepsGrid">
           <div className="aboutStep">
             <b>1</b>
@@ -56,19 +72,8 @@ export default function AboutPage({ t, aboutVideoEmbed, onGoTo }: AboutPageProps
           </div>
         </div>
       </div>
-      {aboutVideoEmbed && (
+      {aboutVideoEmbed ? (
         <div className="aboutVideo">
-          <div className="aboutRandomHead">
-            <h2>{t.aboutVideoT}</h2>
-            <a
-              className="btnLight aboutRandomBtn"
-              href="https://www.youtube.com/@AnnaZubarart"
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t.aboutVideoChannel}
-            </a>
-          </div>
           <div className="aboutVideoFrame">
             <iframe
               src={aboutVideoEmbed}
@@ -78,17 +83,24 @@ export default function AboutPage({ t, aboutVideoEmbed, onGoTo }: AboutPageProps
               allowFullScreen
             />
           </div>
-          <p className="aboutRandomNote">{t.aboutVideoNote}</p>
+          <div className="aboutVideoInfo">
+            <h2>{t.aboutVideoT}</h2>
+            <div className="catRule"></div>
+            <p className="aboutVideoNote">{t.aboutVideoNote}</p>
+            <a
+              className="aboutVideoLink"
+              href="https://www.youtube.com/@AnnaZubarart"
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t.aboutVideoChannel}
+            </a>
+            {ctas}
+          </div>
         </div>
+      ) : (
+        ctas
       )}
-      <div className="aboutCtas">
-        <button className="btnDark" onClick={() => onGoTo('catalog')}>
-          {t.viewGallery} →
-        </button>
-        <button className="btnLight" onClick={() => onGoTo('order')}>
-          {t.custom}
-        </button>
-      </div>
     </section>
   );
 }

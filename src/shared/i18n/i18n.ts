@@ -50,6 +50,8 @@ export const T = {
     aboutVideoChannel: 'YouTube-канал →',
     aboutVideoNote:
       'Полный процесс — от первого мазка до готовой работы. Больше роликов — на канале @AnnaZubarart.',
+    aboutArtistName: 'Анна Зубарь',
+    aboutOrderCta: 'Заказать работу',
     settingsTab: 'Настройки',
     settingsVideoLabel: 'Видео на странице About (ссылка YouTube)',
     settingsVideoHint:
@@ -148,12 +150,12 @@ export const T = {
     featuredSub: 'Восемь работ, с которых можно начать знакомство с творчеством Анны.',
     categoryIntro: 'Картины, расписные камни и вещи, которым краска дала вторую жизнь.',
     aboutText:
-      'Анна Зубарь — художница, работает акрилом. Яркие краски и смелые композиции, каждая работа — в единственном экземпляре.',
+      'Я работаю акрилом: люблю яркие краски, смелые композиции и живое движение цвета. Каждая работа рождается в единственном экземпляре.',
     aboutSub: 'Анна Зубарь · флюид-арт, акрил',
     aboutText2:
-      'Её вдохновение — сам цвет: зелень весенних листьев, золото осени, глубокая синева моря. Большинство работ начинаются без эскиза — с настроения, воспоминания или одного цвета, который задаёт всю картину.',
+      'Меня вдохновляет сам цвет: зелень весенних листьев, золото осени, глубокая синева моря. Большинство работ начинается без эскиза — с настроения, воспоминания или одного оттенка, который задаёт всю картину.',
     aboutText3:
-      'Кроме картин Анна расписывает камни, вазы и бутылки — небольшие вещи, которые становятся подарками и акцентами интерьера. Она также принимает заказы: работу для вашего интерьера, в ваших цветах. Как рождаются работы, можно посмотреть на её YouTube-канале @AnnaZubarart.',
+      'Кроме картин я расписываю камни, вазы и бутылки — небольшие вещи, которые становятся подарками и акцентами интерьера. Ещё я пишу работы на заказ: для вашего дома и в ваших цветах. Как всё рождается, можно посмотреть на моём YouTube-канале @AnnaZubarart.',
     aboutStepsTitle: 'Как рождается работа',
     aboutStep1T: 'Краска растекается',
     aboutStep1D: 'Акрил льётся и смешивается, создавая непредсказуемые узоры.',
@@ -161,10 +163,7 @@ export const T = {
     aboutStep2D: 'Поверх потёков добавляются силуэты, точки и линии.',
     aboutStep3T: 'Детали рисуются вручную',
     aboutStep3D: 'Каждая работа доводится вручную и остаётся единственной.',
-    aboutPhotoCap: 'флюид-арт, акрил',
-    aboutUniqueT: 'Каждая работа — в единственном экземпляре',
-    aboutUniqueD:
-      'Повторить поток краски невозможно: даже похожая работа будет единственной в своём роде.',
+    aboutPhotoCap: 'цвет, поток и настроение',
     orderEyebrow: 'ЗАКАЗАТЬ РАБОТУ',
     orderTitle: 'Картина, созданная для вас',
     orderLeftText:
@@ -450,6 +449,8 @@ export const T = {
     aboutVideoChannel: 'YouTube channel →',
     aboutVideoNote:
       'The full process — from the first brushstroke to the finished work. More videos on the @AnnaZubarart channel.',
+    aboutArtistName: 'Anna Zubar',
+    aboutOrderCta: 'Commission a work',
     settingsTab: 'Settings',
     settingsVideoLabel: 'About page video (YouTube link)',
     settingsVideoHint:
@@ -549,12 +550,12 @@ export const T = {
     featuredSub: 'Eight works to start getting to know the art of Anna.',
     categoryIntro: 'Paintings, painted stones and things that paint gave a second life.',
     aboutText:
-      'Anna Zubar is an artist working with acrylic. Bright colours and bold compositions — and every work is made in a single copy.',
+      'I work with acrylic — bright colours, bold compositions, and living movement on canvas. Every piece is made as a single one of a kind.',
     aboutSub: 'Anna Zubar · fluid art, acrylic',
     aboutText2:
-      'Her inspiration is colour itself: the green of spring leaves, the gold of autumn, the deep blue of the sea. Most works begin without a sketch — with a mood, a memory, or a single colour that sets the whole painting.',
+      'What inspires me most is colour itself: the green of spring leaves, the gold of autumn, the deep blue of the sea. Most works start without a sketch — with a mood, a memory, or a single shade that sets the whole painting.',
     aboutText3:
-      'Besides paintings, Anna paints stones, vases and bottles — small things that turn into gifts and interior accents. She also takes custom orders: a work for your interior, in your colours. Watch how the works are born on her YouTube channel @AnnaZubarart.',
+      'Alongside paintings, I hand-paint stones, vases and bottles — small pieces that make thoughtful gifts and interior accents. I also take custom commissions tailored to your space and palette. You can watch how the works come to life on my YouTube channel @AnnaZubarart.',
     aboutStepsTitle: 'How a work is born',
     aboutStep1T: 'The paint flows',
     aboutStep1D: 'Acrylic pours and mixes, creating unpredictable patterns.',
@@ -562,10 +563,7 @@ export const T = {
     aboutStep2D: 'Silhouettes, dots and lines are added over the flows.',
     aboutStep3T: 'Details are drawn by hand',
     aboutStep3D: 'Each work is finished by hand and stays one of a kind.',
-    aboutPhotoCap: 'fluid art, acrylic',
-    aboutUniqueT: 'Each work is one of a kind',
-    aboutUniqueD:
-      'It is impossible to repeat the paint flow: even a similar work will be one of a kind.',
+    aboutPhotoCap: 'colour, flow & mood',
     orderEyebrow: 'ORDER A WORK',
     orderTitle: 'A painting made for you',
     orderLeftText:

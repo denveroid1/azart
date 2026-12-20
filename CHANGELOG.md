@@ -2,6 +2,13 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.17.0 — About page refinement, portrait card & first-person bio
+
+- **Portrait card & warmer first-person bio (`AboutPage.tsx`, `global.css`, `i18n.ts`, `public/about-anna.jpg`):** replaced the circular portrait with a bright border with a clean rounded gallery card (`276px`, soft white frame + shadow, square `800×800` cropped portrait with zero contour or corner artifacts, and **Анна Зубарь / цвет, поток и настроение** · **Anna Zubar / colour, flow & mood** caption), rewrote the three bio paragraphs in warm first person (RU & EN), balanced the bio card reading measure (`max-width: 72ch`), and removed the redundant beige uniqueness quote box that repeated the bio and step 3.
+- **Editorial section rhythm (`AboutPage.tsx`, `global.css`):** added consistent short brand rules under **How a work is born** and **The process on video** matching the rest of the site, and toned down the step numbers (`1 / 2 / 3`) to calm `--muted-2`.
+- **Two-column video & CTA layout (`AboutPage.tsx`, `global.css`, `i18n.ts`):** paired the YouTube embed (`1.45fr`) beside a calm description column (`1fr`) on desktop (stacking cleanly on mobile/tablet) so the player no longer dominates the full viewport, fixed the stray underline on `.btnLight` links (including **YouTube channel →**), and replaced the casual secondary CTA label with **Заказать работу / Commission a work** (`aboutOrderCta`).
+- No database schema changes or SQL migration required.
+
 ## 13.16.0 — Order page, work picker & FAQ cleanup
 
 - **Calmer order form (`OrderPage.tsx`, `global.css`, `i18n.ts`):** removed the technical "request will go to email / price on request" line beneath **Submit** (keeping the privacy notice), replaced the red **No obligation** sticker with a quiet subtitle under the form heading, switched active order-type pills to calm `--ink` so **Submit** is the sole bright accent button, tightened the **Wishes** textarea height (`192px → 112px`), and removed the redundant outer box around the Turnstile widget.
