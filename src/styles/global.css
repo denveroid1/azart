@@ -1408,6 +1408,8 @@ nav button.active {
   font-size: 18px;
   line-height: 1.25;
   margin: 0;
+  /* Reserve two title lines so metadata starts at the same height. */
+  min-height: 2.5em;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -2678,6 +2680,8 @@ nav button.active {
   font-size: 18px;
   line-height: 1.25;
   margin: 0;
+  /* Match the catalog card title area for consistent metadata alignment. */
+  min-height: 2.5em;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
