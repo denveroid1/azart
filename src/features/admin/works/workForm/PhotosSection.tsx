@@ -2,10 +2,18 @@ import { useState } from 'react';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import { MAX_PHOTOS_PER_WORK } from '@/shared/core/config.ts';
 import type { DraftPhoto } from '@/features/admin/works/photoDraft.ts';
+import {
+  IcoArrowLeft,
+  IcoArrowRight,
+  IcoImage,
+  IcoSparkles,
+  IcoTrash,
+  IcoUpload,
+} from '@/shared/ui/icons.tsx';
 
-// "Photo" section of the work form: unified ordered list of kept and new photos
-// (supports drag-and-drop and ←/→ reordering, where slot #1 is the cover),
-// the drop zone for adding new files (up to MAX_PHOTOS_PER_WORK total), and AI description.
+// Left studio column photo controls: unified hero dropzone when empty,
+// compact 3-slot grid (drag-and-drop, ←/→, icon trash) when photos exist,
+// compact add-more dropzone below MAX_PHOTOS_PER_WORK, and calm secondary AI button.
 interface Props {
   t: Texts;
   draftPhotos: DraftPhoto[];
@@ -36,13 +44,11 @@ export default function PhotosSection({
   const [dragOverZone, setDragOverZone] = useState(false);
   const [draggingUid, setDraggingUid] = useState<string | null>(null);
   const [dragOverUid, setDragOverUid] = useState<string | null>(null);
-
   const totalPhotos = draftPhotos.length;
   let newFileCursor = 0;
 
   return (
-    <section className="workFormSection">
-      <h3 className="workFormSectionTitle">{t.sectionPhoto}</h3>
+    <section className="workFormPhotosCol">
       {totalPhotos > 0 && (
         <div className="workFormPhotos">
           {draftPhotos.map((slot, index) => {
@@ -53,7 +59,6 @@ export default function PhotosSection({
             const isCover = index === 0;
             const isDragging = draggingUid === slot.uid;
             const isDropTarget = dragOverUid === slot.uid && draggingUid !== slot.uid;
-
             return (
               <div
                 key={slot.uid}
@@ -98,7 +103,7 @@ export default function PhotosSection({
                 </div>
                 <img src={src} alt="" draggable={false} />
                 <div className="workFormPhotoActions">
-                  {totalPhotos > 1 && (
+                  {totalPhotos > 1 ? (
                     <div className="workFormPhotoArrows">
                       <button
                         type="button"
@@ -108,7 +113,7 @@ export default function PhotosSection({
                         disabled={index === 0}
                         onClick={() => onMovePhoto(index, index - 1)}
                       >
-                        ←
+                        <IcoArrowLeft />
                       </button>
                       <button
                         type="button"
@@ -118,16 +123,20 @@ export default function PhotosSection({
                         disabled={index === totalPhotos - 1}
                         onClick={() => onMovePhoto(index, index + 1)}
                       >
-                        →
+                        <IcoArrowRight />
                       </button>
                     </div>
+                  ) : (
+                    <span />
                   )}
                   <button
                     type="button"
-                    className="quiet workFormPhotoRemove"
+                    className="workFormPhotoRemoveBtn"
+                    aria-label={t.removePhoto}
+                    title={t.removePhoto}
                     onClick={() => onRemovePhoto(slot.uid)}
                   >
-                    {t.removePhoto}
+                    <IcoTrash />
                   </button>
                 </div>
               </div>
@@ -137,7 +146,7 @@ export default function PhotosSection({
       )}
       {totalPhotos < MAX_PHOTOS_PER_WORK ? (
         <label
-          className={dragOverZone ? 'workFormDropzone dragOver' : 'workFormDropzone'}
+          className={`workFormDropzone${totalPhotos === 0 ? ' isEmpty' : ''}${dragOverZone ? ' dragOver' : ''}`}
           onDragOver={(e) => {
             if (draggingUid) return;
             e.preventDefault();
@@ -162,25 +171,28 @@ export default function PhotosSection({
             }}
           />
           <span className="workFormDropIcon" aria-hidden="true">
-            ⬆️
+            {totalPhotos === 0 ? <IcoImage /> : <IcoUpload />}
           </span>
+          {totalPhotos === 0 && <strong className="workFormDropTitle">{t.photoNotChosen}</strong>}
           <span>{t.photoDrop}</span>
           <small>{t.photoHint}</small>
         </label>
       ) : (
-        <p className="workFormMsg">{t.photosMax}</p>
+        <p className="workFormPhotosMeta">{t.photosMax}</p>
       )}
-      <button
-        type="button"
-        className="btnDark"
-        disabled={describing || !hasPreview}
-        onClick={onDescribe}
-      >
-        {describing && <span className="btnSpinner" />}
-        {describing ? t.describingAi : t.describeAi}
-      </button>
-      {!hasPreview && <p className="workFormMsg">{t.describeNoPhoto}</p>}
-      {describeMessage && <p className="workFormMsg">{describeMessage}</p>}
+      <div className="workFormAiBlock">
+        <button
+          type="button"
+          className="workFormAiBtn"
+          disabled={describing || !hasPreview}
+          onClick={onDescribe}
+        >
+          {describing ? <span className="btnSpinner btnSpinnerDark" /> : <IcoSparkles />}
+          <span>{describing ? t.describingAi : t.describeAi}</span>
+        </button>
+        {!hasPreview && <p className="workFormAiHint">{t.describeNoPhoto}</p>}
+        {describeMessage && <p className="workFormAiHint">{describeMessage}</p>}
+      </div>
     </section>
   );
 }

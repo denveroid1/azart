@@ -63,7 +63,7 @@ export function useOrderForm({
   const [copiedEmail, setCopiedEmail] = useState(false);
   const orderKeyRef = useRef<OrderKeyState>(null);
   const autoMessageRef = useRef('');
-  const turnstile = useTurnstile(active);
+  const turnstile = useTurnstile(active, lang);
 
   function openOrder(w?: Work, opts?: { similar?: boolean; favorites?: Work[] }) {
     const favs = opts?.favorites;

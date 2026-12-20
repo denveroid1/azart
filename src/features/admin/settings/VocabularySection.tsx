@@ -2,10 +2,11 @@ import { useState } from 'react';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import type { WorkAttribute, WorkAttributeKind } from '@/shared/core/types.ts';
 import type { VocabularyState } from '@/data/vocabulary/useVocabulary.ts';
+import { IcoArrowDown, IcoArrowUp, IcoEdit, IcoPlus, IcoTrash } from '@/shared/ui/icons.tsx';
 
-// Vocabulary section in the admin Settings tab: two lists, styles and tags.
-// All local UI state (which row is being edited, delete confirmation, the add form)
-// lives here; the data and the mutations live in useVocabulary.
+// Vocabulary section in the admin Settings tab: styles and tags.
+// Matches the Works tab language: monochrome SVG icons, quiet inactive-only label,
+// circular trash button, and compact 38px buttons.
 export default function VocabularySection({
   t,
   vocabularyApi,
@@ -58,6 +59,7 @@ export default function VocabularySection({
   }
 
   const kinds: WorkAttributeKind[] = ['style', 'tag'];
+
   return (
     <div className="settingsBlock">
       <h3>{t.vocabularyTitle}</h3>
@@ -76,10 +78,26 @@ export default function VocabularySection({
               .filter((e) => e.kind === kind)
               .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
             return (
-              <div key={kind}>
-                <h4 className="vocabularyKindTitle">
-                  {kind === 'style' ? t.vocabularyStyles : t.vocabularyTags}
-                </h4>
+              <div className="vocabularyGroup" key={kind}>
+                <div className="vocabularyGroupHead">
+                  <h4 className="vocabularyKindTitle">
+                    {kind === 'style' ? t.vocabularyStyles : t.vocabularyTags}
+                  </h4>
+                  {addingKind !== kind && (
+                    <button
+                      type="button"
+                      className="vocabularyAddBtn"
+                      onClick={() => {
+                        setAddingKind(kind);
+                        setAddRu('');
+                        setAddEn('');
+                      }}
+                    >
+                      <IcoPlus />
+                      <span>{kind === 'style' ? t.vocabularyAddStyle : t.vocabularyAddTag}</span>
+                    </button>
+                  )}
+                </div>
                 {list.length === 0 ? (
                   <p className="settingsHint">{t.vocabularyEmpty}</p>
                 ) : (
@@ -107,41 +125,55 @@ export default function VocabularySection({
                               />
                               {t.vocabularyActive}
                             </label>
-                            <button
-                              className="btnDark"
-                              disabled={vocabularyBusy || !editRu.trim()}
-                              onClick={() => void saveEdit(id)}
-                            >
-                              {t.vocabularySave}
-                            </button>
-                            <button className="btnLight" onClick={() => setEditingId(null)}>
-                              {t.vocabularyCancel}
-                            </button>
+                            <div className="vocabularyEditBtns">
+                              <button
+                                type="button"
+                                className="settingsSaveBtn"
+                                disabled={vocabularyBusy || !editRu.trim()}
+                                onClick={() => void saveEdit(id)}
+                              >
+                                {t.vocabularySave}
+                              </button>
+                              <button
+                                type="button"
+                                className="vocabularyCancelBtn"
+                                onClick={() => setEditingId(null)}
+                              >
+                                {t.vocabularyCancel}
+                              </button>
+                            </div>
                           </div>
                         );
                       }
                       if (confirmDeleteId === id) {
                         return (
-                          <div className="vocabularyRow" key={id}>
+                          <div className="vocabularyRow vocabularyRowConfirm" key={id}>
                             <span className="vocabularyRowLabels">
                               <strong>{entry.label_ru}</strong>
                               {entry.label_en && entry.label_en !== entry.label_ru && (
-                                <span> · {entry.label_en}</span>
+                                <span className="vocabularyEn"> · {entry.label_en}</span>
                               )}
                             </span>
                             <span className="vocabularyDeleteConfirm">
                               {t.vocabularyDeleteWarn}
                             </span>
-                            <button
-                              className="btnDark"
-                              disabled={vocabularyBusy}
-                              onClick={() => void confirmDelete(id)}
-                            >
-                              {t.vocabularyDeleteYes}
-                            </button>
-                            <button className="btnLight" onClick={() => setConfirmDeleteId(null)}>
-                              {t.vocabularyCancel}
-                            </button>
+                            <div className="vocabularyEditBtns">
+                              <button
+                                type="button"
+                                className="vocabularyConfirmBtn"
+                                disabled={vocabularyBusy}
+                                onClick={() => void confirmDelete(id)}
+                              >
+                                {t.vocabularyDeleteYes}
+                              </button>
+                              <button
+                                type="button"
+                                className="vocabularyCancelBtn"
+                                onClick={() => setConfirmDeleteId(null)}
+                              >
+                                {t.vocabularyCancel}
+                              </button>
+                            </div>
                           </div>
                         );
                       }
@@ -172,44 +204,66 @@ export default function VocabularySection({
                           <span className="vocabularyRowLabels">
                             <strong>{entry.label_ru}</strong>
                             {entry.label_en && entry.label_en !== entry.label_ru && (
-                              <span> · {entry.label_en}</span>
+                              <span className="vocabularyEn"> · {entry.label_en}</span>
+                            )}
+                            {entry.is_active === false && (
+                              <span className="vocabularyInactiveLabel">
+                                {' · '}
+                                {t.vocabularyInactive.toLowerCase()}
+                              </span>
                             )}
                           </span>
-                          <span
-                            className={
-                              entry.is_active === false
-                                ? 'adminOrderStatus read'
-                                : 'adminOrderStatus active'
-                            }
-                          >
-                            {entry.is_active === false ? t.vocabularyInactive : t.vocabularyActive}
-                          </span>
                           <span className="adminRowBtns">
-                            <button
-                              aria-label={t.vocabularyMoveUp}
-                              disabled={index === 0 || vocabularyBusy}
-                              onClick={() => void vocabularyApi.moveEntry(id, -1)}
-                            >
-                              ↑
-                            </button>
-                            <button
-                              aria-label={t.vocabularyMoveDown}
-                              disabled={index === list.length - 1 || vocabularyBusy}
-                              onClick={() => void vocabularyApi.moveEntry(id, 1)}
-                            >
-                              ↓
-                            </button>
-                            <button onClick={() => startEdit(entry)}>✏️ {t.edit}</button>
-                            <button className="danger" onClick={() => setConfirmDeleteId(id)}>
-                              🗑️ {t.delete}
-                            </button>
+                            <span className="adminRowMoveBtns">
+                              <button
+                                type="button"
+                                className="adminIconBtn"
+                                aria-label={t.vocabularyMoveUp}
+                                title={t.vocabularyMoveUp}
+                                disabled={index === 0 || vocabularyBusy}
+                                onClick={() => void vocabularyApi.moveEntry(id, -1)}
+                              >
+                                <IcoArrowUp />
+                              </button>
+                              <button
+                                type="button"
+                                className="adminIconBtn"
+                                aria-label={t.vocabularyMoveDown}
+                                title={t.vocabularyMoveDown}
+                                disabled={index === list.length - 1 || vocabularyBusy}
+                                onClick={() => void vocabularyApi.moveEntry(id, 1)}
+                              >
+                                <IcoArrowDown />
+                              </button>
+                            </span>
+                            <span className="adminRowActionBtns">
+                              <button
+                                type="button"
+                                className="adminEditBtn"
+                                aria-label={t.edit}
+                                title={t.edit}
+                                onClick={() => startEdit(entry)}
+                              >
+                                <IcoEdit />
+                                <span>{t.edit}</span>
+                              </button>
+                              <button
+                                type="button"
+                                className="adminIconBtn danger"
+                                aria-label={t.delete}
+                                title={t.delete}
+                                onClick={() => setConfirmDeleteId(id)}
+                              >
+                                <IcoTrash />
+                              </button>
+                            </span>
                           </span>
                         </div>
                       );
                     })}
                   </div>
                 )}
-                {addingKind === kind ? (
+                {addingKind === kind && (
                   <div className="vocabularyRow vocabularyRowEdit">
                     <input
                       value={addRu}
@@ -221,28 +275,24 @@ export default function VocabularySection({
                       onChange={(e) => setAddEn(e.target.value)}
                       placeholder={t.vocabularyLabelEn}
                     />
-                    <button
-                      className="btnDark"
-                      disabled={vocabularyBusy || !addRu.trim()}
-                      onClick={() => void saveAdd()}
-                    >
-                      {t.vocabularySave}
-                    </button>
-                    <button className="btnLight" onClick={() => setAddingKind(null)}>
-                      {t.vocabularyCancel}
-                    </button>
+                    <div className="vocabularyEditBtns">
+                      <button
+                        type="button"
+                        className="settingsSaveBtn"
+                        disabled={vocabularyBusy || !addRu.trim()}
+                        onClick={() => void saveAdd()}
+                      >
+                        {t.vocabularySave}
+                      </button>
+                      <button
+                        type="button"
+                        className="vocabularyCancelBtn"
+                        onClick={() => setAddingKind(null)}
+                      >
+                        {t.vocabularyCancel}
+                      </button>
+                    </div>
                   </div>
-                ) : (
-                  <button
-                    className="btnLight vocabularyAddBtn"
-                    onClick={() => {
-                      setAddingKind(kind);
-                      setAddRu('');
-                      setAddEn('');
-                    }}
-                  >
-                    {kind === 'style' ? t.vocabularyAddStyle : t.vocabularyAddTag}
-                  </button>
                 )}
               </div>
             );

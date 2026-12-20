@@ -4,16 +4,16 @@ import type { Texts } from '@/shared/i18n/i18n.ts';
 import type { Lang, Work, WorkForm } from '@/shared/core/types.ts';
 import type { VocabularyState } from '@/data/vocabulary/useVocabulary.ts';
 import Modal from '@/shared/ui/Modal.tsx';
+import { applyDescription } from '@/features/admin/works/describeArtwork.ts';
 import { useDescribeArtwork } from '@/features/admin/works/useDescribeArtwork.ts';
 import { useObjectUrls } from '@/features/admin/works/useObjectUrls.ts';
+import { splitDraftPhotos, type DraftPhoto } from '@/features/admin/works/photoDraft.ts';
 import PreviewColumn from '@/features/admin/works/workForm/PreviewColumn.tsx';
 import PublishSection from '@/features/admin/works/workForm/PublishSection.tsx';
 import PhotosSection from '@/features/admin/works/workForm/PhotosSection.tsx';
-import AttributesSection from '@/features/admin/works/workForm/AttributesSection.tsx';
-import { applyDescription } from '@/features/admin/works/describeArtwork.ts';
-import { splitDraftPhotos, type DraftPhoto } from '@/features/admin/works/photoDraft.ts';
+import { StyleField, TagsField } from '@/features/admin/works/workForm/AttributesSection.tsx';
 
-// WorkFormModal: ONLY the add/edit form.
+// WorkFormModal: add/edit artwork modal styled identically to AdminPanel (1240px, --bg, --navy footer).
 export interface WorkFormModalProps {
   open: boolean;
   t: Texts;
@@ -26,10 +26,10 @@ export interface WorkFormModalProps {
   onMovePhoto: (fromIndex: number, toIndex: number) => void;
   onMovePhotoByUid: (sourceUid: string, targetUid: string) => void;
   onRemovePhoto: (uid: string) => void;
-  hasChanges: boolean;
   uploading: boolean;
+  hasChanges: boolean;
   msg: string;
-  vocabulary: Pick<VocabularyState, 'entries' | 'vocabularyLoading' | 'vocabularyError'>;
+  vocabulary: VocabularyState;
   onSubmit: (e: React.FormEvent) => void;
   onClose: () => void;
 }
@@ -47,8 +47,8 @@ export default function WorkFormModal(props: WorkFormModalProps) {
     onMovePhoto,
     onMovePhotoByUid,
     onRemovePhoto,
-    hasChanges,
     uploading,
+    hasChanges,
     msg,
     vocabulary,
     onSubmit,
@@ -56,8 +56,7 @@ export default function WorkFormModal(props: WorkFormModalProps) {
   } = props;
 
   const ai = useDescribeArtwork(t);
-  // The request takes seconds: take the form as it is when the answer arrives, not as it was at
-  // the click, so text typed in the meantime is not overwritten.
+  // Keep the latest form state in a ref so async AI responses never overwrite edits typed meanwhile.
   const formRef = useRef(form);
   formRef.current = form;
 
@@ -72,7 +71,6 @@ export default function WorkFormModal(props: WorkFormModalProps) {
       ? fileUrls[0] || ''
       : firstSlot.image.thumb_url || firstSlot.image.image_url;
 
-  // AI description uses whichever photo is currently in position #1 (cover).
   const handleDescribe = () =>
     ai.describe(
       {
@@ -94,15 +92,41 @@ export default function WorkFormModal(props: WorkFormModalProps) {
       boxClassName="workFormBox"
       onEscape={onClose}
     >
-      <button className="closeBtn" aria-label={t.closeWindow} onClick={onClose}>
-        ✕
-      </button>
       <form className="adminForm workForm workFormLayout" onSubmit={onSubmit}>
         <div className="workFormHead">
-          <h2>{editing ? t.editWork : t.addWork}</h2>
-          <p className="orderNote">{editing ? workTitle(editing, lang) : t.addWorkSubtitle}</p>
+          <div className="workFormHeadText">
+            <h2>{editing ? t.editWork : t.addWork}</h2>
+            <p className="orderNote">{editing ? workTitle(editing, lang) : t.addWorkSubtitle}</p>
+          </div>
+          <button type="button" className="closeBtn" aria-label={t.closeWindow} onClick={onClose}>
+            ✕
+          </button>
         </div>
-        <PreviewColumn t={t} lang={lang} editing={editing} previewSrc={previewSrc} />
+
+        <aside className="workFormStudio">
+          <PreviewColumn
+            t={t}
+            lang={lang}
+            editing={editing}
+            previewSrc={previewSrc}
+            category={form.category}
+            titleHint={lang === 'ru' ? form.title_ru : form.title_en || form.title_ru}
+          />
+          <PhotosSection
+            t={t}
+            draftPhotos={draftPhotos}
+            fileUrls={fileUrls}
+            onAddFiles={onAddFiles}
+            onMovePhoto={onMovePhoto}
+            onMovePhotoByUid={onMovePhotoByUid}
+            onRemovePhoto={onRemovePhoto}
+            hasPreview={Boolean(previewSrc)}
+            describing={ai.describing}
+            describeMessage={ai.message}
+            onDescribe={handleDescribe}
+          />
+        </aside>
+
         <div className="workFormScroll">
           <section className="workFormSection">
             <h3 className="workFormSectionTitle">{t.sectionMain}</h3>
@@ -141,32 +165,40 @@ export default function WorkFormModal(props: WorkFormModalProps) {
                   ))}
                 </select>
               </label>
-              <label>
-                {t.youtube}
-                <input
-                  value={form.youtube_url}
-                  onChange={(e) => setForm({ ...form, youtube_url: e.target.value })}
-                  placeholder={t.youtubePh}
-                />
-              </label>
+              <StyleField
+                t={t}
+                lang={lang}
+                form={form}
+                setForm={setForm}
+                entries={vocabulary.entries}
+              />
             </div>
+            <label>
+              {t.youtube}
+              <input
+                value={form.youtube_url}
+                onChange={(e) => setForm({ ...form, youtube_url: e.target.value })}
+                placeholder={t.youtubePh}
+              />
+            </label>
+            <TagsField
+              t={t}
+              lang={lang}
+              form={form}
+              setForm={setForm}
+              entries={vocabulary.entries}
+              vocabularyLoading={vocabulary.vocabularyLoading}
+              vocabularyError={vocabulary.vocabularyError}
+            />
           </section>
-          <AttributesSection
-            t={t}
-            lang={lang}
-            form={form}
-            setForm={setForm}
-            entries={vocabulary.entries}
-            vocabularyLoading={vocabulary.vocabularyLoading}
-            vocabularyError={vocabulary.vocabularyError}
-          />
+
           <section className="workFormSection">
             <h3 className="workFormSectionTitle">{t.sectionDesc}</h3>
             <div className="formRow2">
               <label>
                 {t.descRu}
                 <textarea
-                  rows={6}
+                  rows={4}
                   value={form.description_ru}
                   placeholder={t.descRuPh}
                   onChange={(e) => setForm({ ...form, description_ru: e.target.value })}
@@ -175,7 +207,7 @@ export default function WorkFormModal(props: WorkFormModalProps) {
               <label>
                 {t.descEn}
                 <textarea
-                  rows={6}
+                  rows={4}
                   value={form.description_en}
                   placeholder={t.descEnPh}
                   onChange={(e) => setForm({ ...form, description_en: e.target.value })}
@@ -183,73 +215,24 @@ export default function WorkFormModal(props: WorkFormModalProps) {
               </label>
             </div>
           </section>
+
           <PublishSection t={t} form={form} setForm={setForm} />
-          <section className="workFormSection">
-            <h3 className="workFormSectionTitle">{t.sectionSizes}</h3>
-            <div className="formRow2">
-              <label>
-                {t.widthCm}
-                <input
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  inputMode="decimal"
-                  value={form.width_cm}
-                  onChange={(e) => setForm({ ...form, width_cm: e.target.value })}
-                />
-              </label>
-              <label>
-                {t.heightCm}
-                <input
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  inputMode="decimal"
-                  value={form.height_cm}
-                  onChange={(e) => setForm({ ...form, height_cm: e.target.value })}
-                />
-              </label>
-            </div>
-            <label>
-              {t.depthCm}
-              <input
-                type="number"
-                min="0"
-                step="0.1"
-                inputMode="decimal"
-                value={form.depth_cm}
-                onChange={(e) => setForm({ ...form, depth_cm: e.target.value })}
-              />
-            </label>
-          </section>
-          <PhotosSection
-            t={t}
-            draftPhotos={draftPhotos}
-            fileUrls={fileUrls}
-            onAddFiles={onAddFiles}
-            onMovePhoto={onMovePhoto}
-            onMovePhotoByUid={onMovePhotoByUid}
-            onRemovePhoto={onRemovePhoto}
-            hasPreview={Boolean(previewSrc)}
-            describing={ai.describing}
-            describeMessage={ai.message}
-            onDescribe={handleDescribe}
-          />
         </div>
-        <div className="workFormFooter">
+
+        <footer className="workFormFooter">
           <button
             type="submit"
-            className="btnDark"
+            className="workFormSaveBtn"
             disabled={uploading || (Boolean(editing) && !hasChanges)}
           >
             {uploading && <span className="btnSpinner" />}
-            {uploading ? t.adding : editing ? t.save : t.addWork}
+            <span>{uploading ? t.adding : editing ? t.save : t.addWork}</span>
           </button>
-          <button type="button" className="btnLight" onClick={onClose}>
+          <button type="button" className="workFormCancelBtn" onClick={onClose}>
             {t.cancelEdit}
           </button>
           {msg && <p className="workFormMsg">{msg}</p>}
-        </div>
+        </footer>
       </form>
     </Modal>
   );

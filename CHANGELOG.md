@@ -2,6 +2,59 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.1.2 — Optical top spacing & uniform footer gap on all pages
+
+- **Optical top balance on Home (`global.css`):** compensated the internal Playfair Display ascender space above `52px`/`38px` section headings (`padding-top: 62px` on desktop, `41px` on mobile in `.homeGalleryBand` and `.homeLatestSection`), so the visual gap above **Gallery** and **Latest works** matches the `72px`/`48px` gap below their cards.
+- **Uniform footer distance on every page (`global.css`):** removed trailing bottom margins from the last element on Catalog (`.grid`, `.emptyState`), Order (`.orderDirect`), and About (`.aboutVideo`), making `.siteFooter` (`72px` desktop / `48px` mobile) the single source of truth across Home, Catalog, About, Order, and Privacy.
+
+## 14.1.1 — Uniform Home page section spacing
+
+- **Home vertical rhythm (`global.css`):** unified every gap between Home page sections and borders to `72px` on desktop (`48px` on mobile): `.heroDemo` bottom (`40+44px -> 72px`), `.homeGalleryBand` top/bottom (`72/80px -> 72px`), `.homeLatestSection` top (`68px -> 72px`), and `.homeLatestGrid` → `.siteFooter` (`24+72px -> 72px`).
+- **Header nav focus polish (`global.css`):** added slight rounding and offset to `nav button:focus-visible` so the keyboard ring sits cleanly around the label and underline.
+
+## 14.1.0 — Contrast, keyboard focus, heading typography & CSS cleanup
+
+Accessibility, typography, and CSS housekeeping pass after the 14.0.0 redesign:
+
+- **AA contrast & readability (`global.css`, `AdminPanel.css`, `WorkDetailModal.css`, `FavoritesModal.css`):** introduced `--brand-text: #c9261a` (5.18:1 on `--bg`) for normal-size red text while keeping `--brand: #e62e1b` for fills, borders, and large display marks; darkened `--terracotta` to `#a44d2e` (5.32:1); consolidated low-contrast secondary text tokens (`--muted`, `--muted-2`, `--gray`, `--gray-light`, `--brown-muted`, `--sand-text`) into `--text-soft: #666666` (5.33:1); fixed faint order-form placeholders (`opacity: 0.5` -> `1`); bumped remaining `10.5–11px` labels up to `11.5–12px`.
+- **Keyboard focus (`global.css`, `AdminPanel.css`):** added a global `:focus-visible` outline (`2px solid var(--navy)`) across the site and crisp focus rings on `.catSearch`, login, work form, and settings inputs.
+- **Heading typography (`global.css`, `i18n.ts`):** added `text-wrap: balance` on `h1, h2, h3` and non-breaking spaces (`\u00a0`) after short Russian prepositions in `heroTitleA`, `orderTitle`, and `featuredSub`.
+- **CSS token & dead-code cleanup:** reduced `:root` from `81` variables down to `38` semantic tokens (`0` unused, `0` raw hex colors outside `:root`, fixed `3` pre-existing undefined variable references `--text` and `--font-head`), removed `17` unused CSS classes (`.ytBtn`, `.navYt`, `.cardArrow`, `.cardPrice`, `.cardStatusBottom`, `.cardDimsNote`, `.catTitleRow`, `.featuredSubRow`, `.orderSticker`, `.orderPickerSold`, `.orderPickerFav*`, `.btnDanger`, `.adminFlags`, `.adminFlag.noDims`, `.statusSold`), and merged duplicate selectors across all stylesheets (`6,206 -> 5,929` lines).
+
+## 14.0.0 — Complete site & Workshop redesign (Settings & Orders)
+
+Marks the completion of the full visual redesign across the public site and every screen of the Workshop admin panel.
+
+- **Settings & Vocabulary (`SettingsTab.tsx`, `VocabularySection.tsx`, `AdminPanel.css`):** moved the compact `38px` **Save** button directly inside the video URL card (replacing the giant full-width red bar between cards), disabled it when unchanged, removed the noisy repeated **Active** pill (showing only muted `inactive` when off), replaced all emojis and text arrows with linear SVG icons (`IcoArrowUp`, `IcoArrowDown`, `IcoEdit`, `IcoTrash`, `IcoPlus`), unified **Add style / Add tag** and inline edit controls to crisp `36–38px` heights, and wrapped vocabulary items in a clean bordered list with hairline dividers.
+- **Orders list & bulk dock (`OrdersTab.tsx`, `OrderBulkBar.tsx`, `AdminPanel.css`):** added the search icon, replaced the repeated **Read** badge with a quiet unread-only `● New` indicator, showed the short request date inline, replaced the text **Delete** button with a circular `IcoTrash` icon, fixed the mobile orders grid (removing the empty thumbnail gap), and moved bulk order actions into the same `var(--navy)` sticky bottom dock used in **Works** (shown only when orders are selected).
+- **Order detail modal (`OrderDetailModal.tsx`, `AdminPanel.css`):** fixed the stretched grey status bar in the header into a compact inline badge beside the sender name, removed the duplicate **Status** metadata row, unified the header (`--bg`), bordered message card, and `var(--navy)` footer with `38px` action buttons and `IcoTrash`, and removed the inline budget color style.
+- **Polish & Order confirmation (`AdminPanel.css`, `OrderPage.tsx`, `global.css`, `i18n.ts`):** locked desktop admin tab bar height (`60px`) so switching to **Settings** never jumps, cleaned default browser focus outlines on tabs in favor of subtle `:focus-visible` rings, and refreshed the order-sent banner (rounded `20px` card, SVG check icon, compact `40px` **New request** button, and accurate copy with no future tense or "Price on request").
+- No database schema changes or SQL migration required.
+
+## 13.19.0 — Add/Edit work modal redesign
+
+- **Unified modal geometry & footer (`WorkFormModal.tsx`, `AdminPanel.css`):** aligned the Add/Edit work modal with the main admin panel (`1240px` width, `max-height: 92vh`, `var(--bg)` shell, clean header with bordered `×` inside the header row, and full-width `var(--navy)` sticky footer with matching `38px` pill actions and a quiet disabled state when there are no unsaved changes).
+- **Visual studio column on the left (`PreviewColumn.tsx`, `PhotosSection.tsx`, `icons.tsx`):** moved photo upload, the 3-slot reorder grid, and AI generation directly into the left column beneath the uncropped `object-fit: contain` preview (turning the empty state into a single clickable drag-and-drop zone so users no longer scroll past the entire form to upload a photo), replaced all emojis with monochrome SVG icons (`IcoImage`, `IcoUpload`, `IcoSparkles`, `IcoArrowLeft`, `IcoArrowRight`, `IcoTrash`), switched photo controls to compact icon buttons, and styled **Generate title and description** as a calm secondary `--navy` action so it never competes with **Save**.
+- **Tighter, calmer form (`WorkFormModal.tsx`, `AttributesSection.tsx`, `PublishSection.tsx`, `i18n.ts`):** consolidated 7 sections into 3 (**Main**, **Descriptions**, **Publishing & dimensions**), paired **Style** beside **Category**, switched active tag chips to `--ink`, placed **Width / Height / Depth** in one 3-column row, softened the description textareas, and removed the sparkle emoji from `describeAi`.
+- No database schema changes or SQL migration required.
+
+## 13.18.0 — Admin header & Works tab redesign
+
+- **Compact full-width admin header & monochrome SVG icons (`AdminPanel.tsx`, `AdminPanel.css`, `icons.tsx`):** widened the admin modal to match the site's `1240px` container, moved the signed-in email/avatar + logout into the center of the top row between **Workshop / Мастерская** (with version underneath) and `×` to cut header height on desktop (wrapping neatly to 2 rows on mobile), sized **Add work** to match the compact `38px` pill height of **Clear selection**, and replaced system emojis across tabs, actions, and empty state with crisp linear SVG icons (`IcoImage`, `IcoMail`, `IcoSettings`, `IcoPlus`, `IcoEdit`, `IcoTrash`, `IcoArrowUp`, `IcoArrowDown`, `IcoPalette`).
+- **Compact, scannable Works list (`WorksTab.tsx`, `AdminPanel.css`):** removed the noisy **No dimensions** label from the list rows, merged category, status, and price into one calm meta line aligned with the public site (bold `--ink` price, calm `text-soft` "Price on request", `● Sold` with optional strikethrough price and no "Price on request"), made the whole row clickable to edit, and calmed delete actions to subtle circular trash icons that tint red on hover.
+- **Better mobile Works cards (`WorksTab.tsx`, `AdminPanel.css`):** switched to a clean 2-row grid (checkbox + `56px` thumbnail + full-width wrapping title/meta on top, single balanced `↑ ↓` / **Edit** / trash bar below) and hid the drag handle on touch-width screens.
+- **Navy sticky bottom bulk action bar (`WorksTab.tsx`, `AdminPanel.css`):** showed **Delete selected (N)** and **Clear selection** in a high-contrast `var(--navy)` sticky bottom dock matching the header bar only when at least one work is selected.
+- No database schema changes or SQL migration required.
+
+## 13.17.1 — Mobile fixes, Turnstile language & seamless navigation
+
+- **Seamless keyboard & swipe navigation (`WorkDetailModal.tsx`):** plain `← / →` keys and horizontal swipes now walk through all photos inside a work and seamlessly cross into the **next work** (at its first photo) or **previous work** (at its last photo) at the edges, instead of looping forever inside a multi-photo work. `Shift + ←/→`, in-image arrows, and fullscreen zoom stay inside the current work.
+- **Mobile menu divider (`global.css`):** removed the stray bottom border beneath the **EN / RU** language switcher inside the mobile navigation drawer.
+- **Turnstile language & narrow mobile width (`global.css`, `useTurnstile.ts`, `useOrderForm.ts`):** kept Turnstile free of any extra wrapper box so it stays clean and flush, eased `.orderRight` side padding on very narrow phones (`≤420px`), and passed `language: lang` so EN pages render English text instead of wrapping Russian links inside `65px`.
+- **Direct-contact banner on mobile (`global.css`):** made **Copy email / Скопировать email** full width on `≤640px` so all three social icon buttons sit cleanly together in a row underneath.
+- **Privacy Policy heading on mobile (`global.css`):** scaled `.privacyPage .catTitle` fluidly with `clamp(23px, 6.8vw, 38px)` and `overflow-wrap: anywhere` so **Политика конфиденциальности** fits cleanly on narrow screens.
+- No database schema changes or SQL migration required.
+
 ## 13.17.0 — About page refinement, portrait card & first-person bio
 
 - **Portrait card & warmer first-person bio (`AboutPage.tsx`, `global.css`, `i18n.ts`, `public/about-anna.jpg`):** replaced the circular portrait with a bright border with a clean rounded gallery card (`276px`, soft white frame + shadow, square `800×800` cropped portrait with zero contour or corner artifacts, and **Анна Зубарь / цвет, поток и настроение** · **Anna Zubar / colour, flow & mood** caption), rewrote the three bio paragraphs in warm first person (RU & EN), balanced the bio card reading measure (`max-width: 72ch`), and removed the redundant beige uniqueness quote box that repeated the bio and step 3.

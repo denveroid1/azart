@@ -2,12 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { Lang, OrderRequest } from '@/shared/core/types.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import Modal from '@/shared/ui/Modal.tsx';
+import { IcoTrash } from '@/shared/ui/icons.tsx';
 import { buildOrderMailto } from '@/features/admin/orders/mailto.ts';
 
-// Order detail modal, extracted from OrdersTab (12.10) when the tab had grown to 477 lines.
-// Owns its state: delete confirmation, deletion, and the "copied" indicator.
-// Escape closes the modal here (previously handled by an effect in OrdersTab);
-// AdminPanel still lets Escape through when .orderDetailModal is open.
+// Order detail modal unified with AdminPanel and WorkFormModal (--bg header, crisp body, --navy footer).
 export default function OrderDetailModal({
   t,
   lang,
@@ -25,12 +23,14 @@ export default function OrderDetailModal({
   const [deleting, setDeleting] = useState(false);
   const [copiedContact, setCopiedContact] = useState(false);
   const copyTimer = useRef<number | null>(null);
+
   useEffect(
     () => () => {
       if (copyTimer.current) window.clearTimeout(copyTimer.current);
     },
     [],
   );
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -38,17 +38,18 @@ export default function OrderDetailModal({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
+
   async function copyContact() {
     try {
       await navigator.clipboard.writeText(order.contact);
     } catch {
-      // Copy failed (clipboard permission unavailable): the contact is visible
-      // in the order details, so the user can select it manually.
+      // Clipboard unavailable: the contact stays selectable right in the modal.
     }
     setCopiedContact(true);
     if (copyTimer.current) window.clearTimeout(copyTimer.current);
     copyTimer.current = window.setTimeout(() => setCopiedContact(false), 1500);
   }
+
   return (
     <Modal
       open
@@ -62,10 +63,13 @@ export default function OrderDetailModal({
           {(order.name || '?').trim().charAt(0).toUpperCase()}
         </span>
         <div className="orderDetailHeadText">
-          <h2>{order.name}</h2>
-          <span className={order.is_read ? 'adminOrderStatus read' : 'adminOrderStatus new'}>
-            {order.is_read ? t.orderRead : t.orderNew}
-          </span>
+          <div className="orderDetailTitleRow">
+            <h2>{order.name}</h2>
+            <span className={order.is_read ? 'adminOrderStatus read' : 'adminOrderStatus new'}>
+              {!order.is_read && <span className="adminStatusDot" aria-hidden="true" />}
+              {order.is_read ? t.orderRead : t.orderNew}
+            </span>
+          </div>
         </div>
         <button className="closeBtn" aria-label={t.closeWindow} onClick={onClose}>
           ✕
@@ -102,23 +106,19 @@ export default function OrderDetailModal({
             </span>
           </div>
           <div>
-            <span className="orderDetailLabel">{t.orderStatusLabel}</span>
-            <span>{order.is_read ? t.orderRead : t.orderNew}</span>
-          </div>
-          <div>
             <span className="orderDetailLabel">{t.orderSourceLabel}</span>
             <span>{t.orderSourceForm}</span>
           </div>
           {order.budget && (
             <div>
               <span className="orderDetailLabel">{t.orderBudget}</span>
-              <b style={{ color: '#b85c3a' }}>{order.budget}</b>
+              <b className="orderDetailBudget">{order.budget}</b>
             </div>
           )}
         </div>
       </div>
       {pendingDelete ? (
-        <>
+        <div className="orderDetailFooter">
           <div className="adminConfirm" role="alert">
             <span>{t.confirmDeleteOrder}</span>
             <button
@@ -151,16 +151,13 @@ export default function OrderDetailModal({
               </div>
             </div>
           )}
-        </>
+        </div>
       ) : (
         <div className="orderDetailActions">
           <button
             type="button"
-            className="btnDark"
+            className="workFormSaveBtn"
             onClick={async () => {
-              // Best-effort clipboard copy before opening mailto:
-              // if copying fails, the email composer still opens,
-              // and the contact is already in the To field.
               await copyContact();
               const mailto = buildOrderMailto(
                 order.contact,
@@ -173,10 +170,15 @@ export default function OrderDetailModal({
           >
             {copiedContact ? t.copied : t.orderReply}
           </button>
-          <button className="btnDanger" onClick={() => setPendingDelete(true)}>
-            🗑️ {t.orderDelete}
+          <button
+            type="button"
+            className="workFormCancelBtn orderDetailDeleteBtn"
+            onClick={() => setPendingDelete(true)}
+          >
+            <IcoTrash />
+            <span>{t.orderDelete}</span>
           </button>
-          <button className="btnLight" onClick={onClose}>
+          <button type="button" className="workFormCancelBtn orderDetailCloseBtn" onClick={onClose}>
             {t.closeWindow}
           </button>
         </div>

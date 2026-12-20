@@ -1,12 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Texts } from '@/shared/i18n/i18n.ts';
+import { IcoCheck, IcoTrash } from '@/shared/ui/icons.tsx';
 
-// Bulk order actions, extracted from OrdersTab (12.10).
-// Owns its state: bulk-delete confirmation, deletion,
-// and mark-as-read. The parent passes only counters and actions
-// (auth.*); the parent clears selection only after the delete action succeeds.
-// The confirmation must be visible where the action was triggered: when it appears,
-// scroll to it (the effect was moved here from OrdersTab).
+// Sticky navy bottom dock for bulk order actions — matches WorksTab (13.18.0).
+// Rendered only when at least one order is selected.
 export default function OrderBulkBar({
   t,
   selectedCount,
@@ -26,18 +23,22 @@ export default function OrderBulkBar({
   const [deleting, setDeleting] = useState(false);
   const [markingRead, setMarkingRead] = useState(false);
   const confirmRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
     if (pendingBulk && confirmRef.current) {
       confirmRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }, [pendingBulk]);
-  // No selection means no confirmation (also clear any stale confirmation).
+
   useEffect(() => {
     if (selectedCount === 0) setPendingBulk(false);
   }, [selectedCount]);
+
+  if (selectedCount === 0) return null;
+
   return (
-    <>
-      {pendingBulk && selectedCount > 0 && (
+    <div className="adminBulkDock">
+      {pendingBulk && (
         <div className="adminConfirm adminConfirmBulk" role="alert" ref={confirmRef}>
           <span>{t.confirmBulkDeleteOrders.replace('{n}', String(selectedCount))}</span>
           <button
@@ -77,17 +78,13 @@ export default function OrderBulkBar({
         </div>
       )}
       <div className="adminBulkBar">
-        <button
-          className="btnBulkDelete"
-          disabled={selectedCount === 0}
-          onClick={() => {
-            if (selectedCount > 0) setPendingBulk(true);
-          }}
-        >
-          {t.deleteSelected.replace('{n}', String(selectedCount))}
+        <button type="button" className="btnBulkDelete" onClick={() => setPendingBulk(true)}>
+          <IcoTrash />
+          <span>{t.deleteSelected.replace('{n}', String(selectedCount))}</span>
         </button>
         <button
-          className="btnLight"
+          type="button"
+          className="btnLight adminBulkClear"
           disabled={unreadSelectedCount === 0 || markingRead}
           onClick={async () => {
             setMarkingRead(true);
@@ -98,14 +95,13 @@ export default function OrderBulkBar({
             }
           }}
         >
-          {t.markReadSelected.replace('{n}', String(unreadSelectedCount))}
+          <IcoCheck />
+          <span>{t.markReadSelected.replace('{n}', String(unreadSelectedCount))}</span>
         </button>
-        {selectedCount > 0 && (
-          <button className="btnLight" onClick={onClearSelection}>
-            {t.clearSelection}
-          </button>
-        )}
+        <button type="button" className="btnLight adminBulkClear" onClick={onClearSelection}>
+          {t.clearSelection}
+        </button>
       </div>
-    </>
+    </div>
   );
 }

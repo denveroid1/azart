@@ -1,7 +1,7 @@
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import type { WorkForm } from '@/shared/core/types.ts';
 
-// "Publishing" section of the work form: price, status, and the two "main" flags.
+// Combined "Publishing & dimensions" section: price, status, W/H/D in one row, and main flags.
 interface Props {
   t: Texts;
   form: WorkForm;
@@ -31,6 +31,44 @@ export default function PublishSection({ t, form, setForm }: Props) {
             <option value="sold">{t.sold}</option>
             <option value="hidden">{t.hidden}</option>
           </select>
+        </label>
+      </div>
+      <div className="formRow3">
+        <label>
+          {t.widthCm}
+          <input
+            type="number"
+            min="0"
+            step="0.1"
+            inputMode="decimal"
+            placeholder="—"
+            value={form.width_cm}
+            onChange={(e) => setForm({ ...form, width_cm: e.target.value })}
+          />
+        </label>
+        <label>
+          {t.heightCm}
+          <input
+            type="number"
+            min="0"
+            step="0.1"
+            inputMode="decimal"
+            placeholder="—"
+            value={form.height_cm}
+            onChange={(e) => setForm({ ...form, height_cm: e.target.value })}
+          />
+        </label>
+        <label>
+          {t.depthCm}
+          <input
+            type="number"
+            min="0"
+            step="0.1"
+            inputMode="decimal"
+            placeholder="—"
+            value={form.depth_cm}
+            onChange={(e) => setForm({ ...form, depth_cm: e.target.value })}
+          />
         </label>
       </div>
       <div className="formChecks">

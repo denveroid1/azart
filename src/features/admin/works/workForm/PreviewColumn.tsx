@@ -2,39 +2,36 @@ import { CATS, catName, workTitle } from '@/shared/i18n/i18n.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import type { Lang, Work } from '@/shared/core/types.ts';
 
-// Left column of the work form: a sticky preview of the whole image (contain) with a caption in
-// edit mode, or a "No photo selected" placeholder. previewSrc is '' when there is no photo.
+// Top block of the left studio column: full uncropped preview (object-fit: contain)
+// with a quiet caption. When there is no photo yet, PhotosSection renders a unified dropzone.
 interface Props {
   t: Texts;
   lang: Lang;
   editing: Work | null;
   previewSrc: string;
+  category: Work['category'];
+  titleHint: string;
 }
 
-export default function PreviewColumn({ t, lang, editing, previewSrc }: Props) {
+export default function PreviewColumn({
+  t,
+  lang,
+  editing,
+  previewSrc,
+  category,
+  titleHint,
+}: Props) {
+  if (!previewSrc) return null;
+  const captionTitle = titleHint.trim() || (editing ? workTitle(editing, lang) : '');
+  const categoryLabel = catName(CATS.find((c) => c.id === category) || CATS[0], lang);
   return (
-    <aside className="workFormPreviewCol">
-      <div
-        className={previewSrc ? 'workFormPreviewBox' : 'workFormPreviewBox workFormPreviewEmpty'}
-      >
-        {previewSrc ? (
-          <img alt={editing ? workTitle(editing, lang) : t.photo} src={previewSrc} />
-        ) : (
-          <>
-            <span className="workFormPreviewIcon" aria-hidden="true">
-              🖼️
-            </span>
-            <span>{t.photoNotChosen}</span>
-            <small>{t.photoChosenHint}</small>
-          </>
-        )}
+    <div className="workFormPreviewWrap">
+      <div className="workFormPreviewBox">
+        <img alt={captionTitle || t.photo} src={previewSrc} />
       </div>
-      {editing && (
-        <span className="workFormPreviewCap">
-          {workTitle(editing, lang)} ·{' '}
-          {catName(CATS.find((c) => c.id === editing.category) || CATS[0], lang)}
-        </span>
-      )}
-    </aside>
+      <span className="workFormPreviewCap">
+        {captionTitle ? `${captionTitle} · ${categoryLabel}` : categoryLabel}
+      </span>
+    </div>
   );
 }

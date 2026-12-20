@@ -20,9 +20,9 @@ import Modal from '@/shared/ui/Modal.tsx';
 import './WorkDetailModal.css';
 
 // WorkDetailModal: the opened work card, demo layout.
-// Up to 3 photos per work — a carousel INSIDE the detail card: arrows, dots,
-// thumbnails, and swipe. Keyboard arrows change photos when multiple photos exist;
-// with one photo, they navigate between works. Shift+←/→ is reserved for photo navigation.
+// Up to 3 photos per work — a carousel inside the detail card with arrows,
+// thumbnails, and swipe. Plain ←/→ and swipe step through photos and seamlessly
+// advance to the next/previous work at the boundary; Shift+←/→ stays inside the work.
 // Dimensions use one line, e.g. "↔ 60 ↕ 40 ↗ 4 cm", with a title tooltip on each arrow.
 // Props: work, t, lang, index, total (in its category), onPrev, onNext, onClose, onWant.
 export interface WorkDetailModalProps {
@@ -100,10 +100,19 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
   const [shareFeedback, setShareFeedback] = useState<ShareFeedback>('idle');
   const shareTimerRef = useRef<number | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const pendingLastPhotoRef = useRef(false);
+  const lastWorkIdRef = useRef<Work['id'] | undefined>(undefined);
 
-  // A new work starts with its first photo, closed lightbox, photo view, and clean share state.
+  // A new work starts at its first photo (or its last photo when stepping back from the next work).
   useEffect(() => {
-    setPhotoIdx(0);
+    if (work?.id === lastWorkIdRef.current) return;
+    lastWorkIdRef.current = work?.id;
+    if (pendingLastPhotoRef.current) {
+      pendingLastPhotoRef.current = false;
+      setPhotoIdx(Math.max(0, photos.length - 1));
+    } else {
+      setPhotoIdx(0);
+    }
     setZoomOpen(false);
     setRoomView(false);
     setShareFeedback('idle');
@@ -112,7 +121,7 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
       window.clearTimeout(shareTimerRef.current);
       shareTimerRef.current = null;
     }
-  }, [work?.id]);
+  }, [work?.id, photos.length]);
 
   useEffect(() => {
     return () => {
@@ -127,27 +136,44 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
     },
     [photos.length],
   );
+  // Seamless step: walks through photos of the current work and crosses into the
+  // next work (first photo) or previous work (last photo) at the boundary.
+  const stepSeamless = useCallback(
+    (d: 1 | -1) => {
+      if (d === 1) {
+        if (photoIdx < photos.length - 1) setPhotoIdx(photoIdx + 1);
+        else if (total > 1) {
+          pendingLastPhotoRef.current = false;
+          onNext();
+        } else if (photos.length > 1) setPhotoIdx(0);
+      } else {
+        if (photoIdx > 0) setPhotoIdx(photoIdx - 1);
+        else if (total > 1) {
+          pendingLastPhotoRef.current = true;
+          onPrev();
+        } else if (photos.length > 1) setPhotoIdx(photos.length - 1);
+      }
+    },
+    [photoIdx, photos.length, total, onNext, onPrev],
+  );
   useEffect(() => {
     if (!work || zoomOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      // Plain arrows mirror swipe: with multiple photos they change photos; with one photo they change works.
-      // Shift+←/→ forces photo navigation and does nothing when the work has only one photo.
       if (e.key === 'ArrowLeft') {
-        if (e.shiftKey || photos.length > 1) goPhoto(-1);
-        else onPrev();
+        if (e.shiftKey) goPhoto(-1);
+        else stepSeamless(-1);
       }
       if (e.key === 'ArrowRight') {
-        if (e.shiftKey || photos.length > 1) goPhoto(1);
-        else onNext();
+        if (e.shiftKey) goPhoto(1);
+        else stepSeamless(1);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [work, zoomOpen, photos.length, onClose, onPrev, onNext, goPhoto]);
+  }, [work, zoomOpen, goPhoto, stepSeamless]);
   // Swipe / mouse drag threshold: 40px. Ignore arrow buttons —
   // clicking them must not start a drag (closest('button') in onMouseDown).
-  // With multiple photos, swipe changes photos; with one photo, it changes works,
-  // just like keyboard arrows without Shift (left = next, right = previous).
+  // Mirrors plain keyboard arrows: seamless across photos and into adjacent works.
   const dragX = useRef<number | null>(null);
   const suppressClickRef = useRef(false);
   const swipeEnd = (x: number) => {
@@ -155,13 +181,8 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
     const dx = x - dragX.current;
     dragX.current = null;
     if (Math.abs(dx) >= 10) suppressClickRef.current = true;
-    if (photos.length > 1) {
-      if (dx <= -40) goPhoto(1);
-      else if (dx >= 40) goPhoto(-1);
-    } else {
-      if (dx <= -40) onNext();
-      else if (dx >= 40) onPrev();
-    }
+    if (dx <= -40) stepSeamless(1);
+    else if (dx >= 40) stepSeamless(-1);
   };
   if (!work) return null;
   const title = workTitle(work, lang);
