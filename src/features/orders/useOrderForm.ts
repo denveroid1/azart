@@ -61,6 +61,8 @@ export function useOrderForm({
   const [orderSending, setOrderSending] = useState(false);
   const [orderSent, setOrderSent] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copyEmailError, setCopyEmailError] = useState<string | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const orderKeyRef = useRef<OrderKeyState>(null);
   const autoMessageRef = useRef('');
   const turnstile = useTurnstile(active, lang);
@@ -180,21 +182,33 @@ export function useOrderForm({
 
   function copyEmail() {
     const em = getEmail();
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(em).catch(() => {
-        // Copy failed (clipboard permission unavailable): the address is visible next to
-        // the button and can be selected manually; "Copied" is only
-        // a transient confirmation that the button was clicked.
-      });
+    if (copyTimerRef.current) {
+      clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
     }
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), COPIED_EMAIL_RESET_MS);
+    const handleFailure = () => {
+      setCopiedEmail(false);
+      setCopyEmailError(em);
+    };
+    if (!navigator.clipboard?.writeText) {
+      handleFailure();
+      return;
+    }
+    navigator.clipboard.writeText(em).then(() => {
+      setCopyEmailError(null);
+      setCopiedEmail(true);
+      copyTimerRef.current = setTimeout(() => {
+        setCopiedEmail(false);
+        copyTimerRef.current = null;
+      }, COPIED_EMAIL_RESET_MS);
+    }, handleFailure);
   }
 
   // Reset status when leaving the page (goTo in App).
   function clearStatus() {
     setOrderStatus(null);
     setOrderSent(false);
+    setCopyEmailError(null);
   }
 
   return {
@@ -205,6 +219,7 @@ export function useOrderForm({
     orderSent,
     setOrderSent,
     copiedEmail,
+    copyEmailError,
     turnstileToken: turnstile.token,
     turnstileFailed: turnstile.failed,
     turnstileBoxRef: turnstile.boxRef,

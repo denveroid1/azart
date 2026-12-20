@@ -7,9 +7,16 @@ type PrivacyPageProps = {
   onGoTo: (p: PageId) => void;
   copyEmail: () => void;
   copiedEmail: boolean;
+  copyEmailError?: string | null;
 };
 
-export default function PrivacyPage({ t, onGoTo, copyEmail, copiedEmail }: PrivacyPageProps) {
+export default function PrivacyPage({
+  t,
+  onGoTo,
+  copyEmail,
+  copiedEmail,
+  copyEmailError,
+}: PrivacyPageProps) {
   const sections = [
     { title: t.privacySec1Title, body: t.privacySec1Body },
     { title: t.privacySec2Title, body: t.privacySec2Body },
@@ -36,7 +43,7 @@ export default function PrivacyPage({ t, onGoTo, copyEmail, copiedEmail }: Priva
               {sec.hasContactActions && (
                 <div className="privacyContactActions">
                   <button type="button" className="btnLight" onClick={copyEmail}>
-                    {copiedEmail ? t.emailCopied : '✉ ' + t.writeAnna}
+                    {copiedEmail ? t.emailCopied : copyEmailError || '✉ ' + t.writeAnna}
                   </button>
                 </div>
               )}

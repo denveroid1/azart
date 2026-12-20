@@ -2,6 +2,13 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.1.3 — Card keyboard guard, shared Back/Forward, honest email copy & URL search
+
+- **Card keyboard navigation (`HomePage.tsx`, `GalleryPage.tsx`):** ignored bubbled `Enter`/`Space` events from nested interactive controls (`e.target !== e.currentTarget`), so keyboard activation of the favorite button no longer opens the artwork modal or blocks button clicks.
+- **Shared favorites Back/Forward (`favorites.ts`, `useFavorites.ts`, `favorites.test.ts`):** extracted `resolveSharedFavPopstate` and updated `popstate` handling so navigating Back to a URL without `?fav=` clears shared mode and closes the shared modal, while navigating Forward restores it. Added unit tests covering Back, Forward, and personal favorites.
+- **Honest email copy (`useOrderForm.ts`, `OrderPage.tsx`, `PrivacyPage.tsx`):** only show the copied confirmation after `navigator.clipboard.writeText` resolves; on failure or unavailable Clipboard API, reveal the email address directly on the button so visitors can copy it manually.
+- **Search query in URL (`galleryFilters.ts`, `GalleryPage.tsx`, `galleryFilters.test.ts`):** synced the trimmed gallery search query with `?q=` via `replaceState`, reload, and `popstate`, with round-trip unit tests.
+
 ## 14.1.2 — Optical top spacing & uniform footer gap on all pages
 
 - **Optical top balance on Home (`global.css`):** compensated the internal Playfair Display ascender space above `52px`/`38px` section headings (`padding-top: 62px` on desktop, `41px` on mobile in `.homeGalleryBand` and `.homeLatestSection`), so the visual gap above **Gallery** and **Latest works** matches the `72px`/`48px` gap below their cards.

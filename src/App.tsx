@@ -268,6 +268,7 @@ export default function App() {
             submitOrder={orderForm.submitOrder}
             copyEmail={orderForm.copyEmail}
             copiedEmail={orderForm.copiedEmail}
+            copyEmailError={orderForm.copyEmailError}
             onOpenPrivacy={() => goTo('privacy')}
           />
         )}
@@ -277,6 +278,7 @@ export default function App() {
             onGoTo={goTo}
             copyEmail={orderForm.copyEmail}
             copiedEmail={orderForm.copiedEmail}
+            copyEmailError={orderForm.copyEmailError}
           />
         )}
         <WorkDetailModal

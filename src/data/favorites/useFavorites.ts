@@ -5,6 +5,7 @@ import {
   pruneFavoriteIds,
   readSharedFavIdsFromSearch,
   resolveFavoriteWorks,
+  resolveSharedFavPopstate,
   saveFavoriteIds,
   stripFavFromSearch,
   toggleFavoriteId,
@@ -23,14 +24,21 @@ export function useFavorites({
   );
   const [favoritesOpen, setFavoritesOpen] = useState(false);
   const autoOpenedSharedRef = useRef(false);
+  const sharedIdsRef = useRef(sharedIds);
+  const favoritesOpenRef = useRef(favoritesOpen);
+  sharedIdsRef.current = sharedIds;
+  favoritesOpenRef.current = favoritesOpen;
 
   useEffect(() => {
     const onPop = () => {
-      const next = readSharedFavIdsFromSearch(window.location.search);
-      if (next) {
-        autoOpenedSharedRef.current = false;
-        setSharedIds(next);
-      }
+      const outcome = resolveSharedFavPopstate({
+        search: window.location.search,
+        hadShared: Boolean(sharedIdsRef.current),
+        favoritesOpen: favoritesOpenRef.current,
+      });
+      if (outcome.resetAutoOpen) autoOpenedSharedRef.current = false;
+      setSharedIds(outcome.sharedIds);
+      if (outcome.closeModal) setFavoritesOpen(false);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);

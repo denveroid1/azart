@@ -83,6 +83,26 @@ export function readSharedFavIdsFromSearch(search: string): string[] | null {
   return ids.length > 0 ? ids : null;
 }
 
+export function resolveSharedFavPopstate(args: {
+  search: string;
+  hadShared: boolean;
+  favoritesOpen: boolean;
+}): {
+  sharedIds: string[] | null;
+  resetAutoOpen: boolean;
+  closeModal: boolean;
+} {
+  const next = readSharedFavIdsFromSearch(args.search);
+  if (next) {
+    return { sharedIds: next, resetAutoOpen: true, closeModal: false };
+  }
+  return {
+    sharedIds: null,
+    resetAutoOpen: false,
+    closeModal: args.hadShared && args.favoritesOpen,
+  };
+}
+
 export function stripFavFromSearch(search: string): string {
   const params = new URLSearchParams(search);
   if (!params.has('fav')) return search;

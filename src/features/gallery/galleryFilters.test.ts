@@ -208,30 +208,39 @@ test('readAttrFiltersFromSearch: style and repeated tags round-trip', () => {
   assert.deepEqual(readAttrFiltersFromSearch(''), { style: 'all', tags: [] });
 });
 
-test('filtersToQuery: only non-default filters go into the query', () => {
-  assert.equal(filtersToQuery({ status: 'all', size: 'all', style: 'all', tags: [] }), '');
+test('filtersToQuery: only non-default filters and trimmed search go into the query', () => {
+  assert.equal(
+    filtersToQuery({ status: 'all', size: 'all', style: 'all', tags: [], query: '   ' }),
+    '',
+  );
   assert.equal(
     filtersToQuery({
       status: 'sold',
       size: 'large',
       style: 'fluid-art',
       tags: ['sea', 'tree'],
+      query: '  sunset  ',
     }),
-    '?status=sold&size=large&style=fluid-art&tag=sea&tag=tree',
+    '?status=sold&size=large&style=fluid-art&tag=sea&tag=tree&q=sunset',
   );
 });
 
-test('readFiltersFromSearch: full filter state round-trips, unknown values fall back to all', () => {
-  assert.deepEqual(readFiltersFromSearch('?status=sold&size=large&style=fluid-art&tag=sea'), {
-    status: 'sold',
-    size: 'large',
-    style: 'fluid-art',
-    tags: ['sea'],
-  });
+test('readFiltersFromSearch: full filter state and search query round-trip, unknown values fall back to all', () => {
+  assert.deepEqual(
+    readFiltersFromSearch('?status=sold&size=large&style=fluid-art&tag=sea&q=sunset'),
+    {
+      status: 'sold',
+      size: 'large',
+      style: 'fluid-art',
+      tags: ['sea'],
+      query: 'sunset',
+    },
+  );
   assert.deepEqual(readFiltersFromSearch('?status=soon&size=huge'), {
     status: 'all',
     size: 'all',
     style: 'all',
     tags: [],
+    query: '',
   });
 });

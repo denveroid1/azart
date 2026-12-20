@@ -52,17 +52,17 @@ export default function GalleryPage({
   const initialFilters = readFiltersFromSearch(window.location.search);
   const [status, setStatus] = useState<StatusFilter>(initialFilters.status);
   const [size, setSize] = useState<SizeFilter>(initialFilters.size);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialFilters.query);
   const [style, setStyle] = useState(initialFilters.style);
   const [selectedTags, setSelectedTags] = useState<string[]>(initialFilters.tags);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  // Switching category resets filters, search, and collapses the filter panel.
+  // Switching category syncs filters and search from the URL and collapses the panel.
   useEffect(() => {
     const next = readFiltersFromSearch(window.location.search);
     setStatus(next.status);
     setSize(next.size);
-    setQuery('');
+    setQuery(next.query);
     setStyle(next.style);
     setSelectedTags(next.tags);
     setFiltersOpen(false);
@@ -87,6 +87,7 @@ export default function GalleryPage({
       const q = readFiltersFromSearch(window.location.search);
       setStatus(q.status);
       setSize(q.size);
+      setQuery(q.query);
       setStyle(q.style);
       setSelectedTags(q.tags);
     };
@@ -94,7 +95,7 @@ export default function GalleryPage({
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  // Keep the URL in sync with the filters (search stays local).
+  // Keep the URL in sync with the filters and search query.
   const lastPageRef = useRef(page);
   useEffect(() => {
     if (lastPageRef.current !== page) {
@@ -104,9 +105,9 @@ export default function GalleryPage({
     window.history.replaceState(
       null,
       '',
-      window.location.pathname + filtersToQuery({ status, size, style, tags: selectedTags }),
+      window.location.pathname + filtersToQuery({ status, size, style, tags: selectedTags, query }),
     );
-  }, [page, status, size, style, selectedTags]);
+  }, [page, status, size, style, selectedTags, query]);
 
   const filters: GalleryFilters = useMemo(
     () => ({ status, size, query, style, tags: selectedTags }),
@@ -414,6 +415,7 @@ export default function GalleryPage({
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget) return;
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
                       onOpenWork(w);

@@ -42,14 +42,14 @@ export function attrFilterToQuery(req: AttrFilterRequest): string {
 }
 
 // The full gallery filter state as a query string, e.g.
-// "?status=sold&size=large&style=fluid-art&tag=sea&tag=tree".
-// Only non-default values are written; the name search stays local to
-// the page (a text input, not a shareable filter).
+// "?status=sold&size=large&style=fluid-art&tag=sea&tag=tree&q=sunset".
+// Only non-default values are written.
 export type GalleryQueryFilters = {
   status: StatusFilter;
   size: SizeFilter;
   style: string;
   tags: string[];
+  query?: string;
 };
 
 export function filtersToQuery(f: GalleryQueryFilters): string {
@@ -58,6 +58,8 @@ export function filtersToQuery(f: GalleryQueryFilters): string {
   if (f.size !== 'all') p.set('size', f.size);
   if (f.style !== 'all') p.set('style', f.style);
   for (const tag of f.tags) p.append('tag', tag);
+  const q = (f.query ?? '').trim();
+  if (q) p.set('q', q);
   const s = p.toString();
   return s ? `?${s}` : '';
 }
@@ -65,7 +67,7 @@ export function filtersToQuery(f: GalleryQueryFilters): string {
 // The reverse: read the filter state back from window.location.search.
 // Unknown status/size values fall back to 'all' — a hand-edited or
 // stale link must never leave the gallery in a state no button can produce.
-export function readFiltersFromSearch(search: string): GalleryQueryFilters {
+export function readFiltersFromSearch(search: string): Required<GalleryQueryFilters> {
   const p = new URLSearchParams(search);
   const status = p.get('status');
   const size = p.get('size');
@@ -74,6 +76,7 @@ export function readFiltersFromSearch(search: string): GalleryQueryFilters {
     size: size === 'small' || size === 'medium' || size === 'large' ? size : 'all',
     style: p.get('style') || 'all',
     tags: p.getAll('tag'),
+    query: p.get('q') ?? '',
   };
 }
 
