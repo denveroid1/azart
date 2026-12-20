@@ -2806,3 +2806,11 @@ nav button.active {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+
+/* Single-column cards on mobile don't need reserved title space. */
+@media (max-width: 640px) {
+  .catCardBody h3,
+  .homeLatestBody h3 {
+    min-height: 0;
+  }
+}
