@@ -2,6 +2,14 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.15.0 — Two-column artwork popup & unified sold-only status
+
+- **Larger two-column desktop artwork popup (`WorkDetailModal.tsx`, `WorkDetailModal.css`):** aligned the popup to the `1240px` site container (`1.4fr / 0.85fr`) with a soft gallery matte and subtle artwork shadow (no harsh side stripes), uncropped **View in room** sofa scaling (`min(...)` fit preserving true artwork-to-sofa proportions), and clean responsive stacking on mobile.
+- **Cleaner media controls, specs & action hierarchy (`WorkDetailModal.tsx`, `WorkDetailModal.css`):** removed the redundant `1 / 3` counter overlay and dots row, added comfortable bottom padding to thumbnails with warm brand active highlight (`--brand`, dimmed inactive), separated **Size / Style / Tags** into aligned editorial rows between hairline dividers, accented real prices (`26px` brand bold), and placed circular **Favorite**, **Share**, and **YouTube** icon buttons together right next to the primary CTA.
+- **Unified status & price language everywhere (`GalleryPage.tsx`, `WorkDetailModal.tsx`, `WorkDetailModal.css`):** removed the redundant **Available** indicator from catalog cards so only **Sold** shows a status marker (subtle red dot + calm `text-soft` label, plus muted strikethrough price when present). Standardized real prices to bold dark `--ink` and "Price on request" to calm `text-soft` across catalog cards, the artwork popup header, and the "Available in this category" strip.
+- **Mobile popup & Favorites cleanup (`WorkDetailModal.css`, `FavoritesModal.tsx`, `FavoritesModal.css`):** stacked the primary CTA full-width above the centered icon buttons on small phones (no wrapped two-line button), hid photo carousel arrows on mobile (swipe + thumbnails remain) and shrunk corner controls to reduce canvas clutter. Removed the redundant **AZart** eyebrow in **Favorites**, fixed sold rows so they show `● Sold` (and muted strikethrough price if set) instead of "Price on request", dropped redundant "Available" labels, softened row remove buttons, and made **Clear** a quiet underlined link.
+- No database schema changes or SQL migration required.
+
 ## 13.14.0 — Clean gallery filters & unified catalog cards
 
 - **Calm single-row toolbar & collapsible filter panel (`GalleryPage.tsx`, `icons.tsx`, `global.css`, `i18n.ts`):** replaced the 17 always-visible pills and three orange "All" buttons with a single toolbar row (work count left, search input with icon + **Filters** toggle button with active count badge right), an expandable white filter panel with neutral ink active states, and removable active filter chips shown beneath the toolbar when the panel is closed (avoiding duplication while editing).

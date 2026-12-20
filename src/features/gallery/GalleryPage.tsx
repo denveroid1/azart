@@ -460,12 +460,12 @@ export default function GalleryPage({
                           <span className="catCardPriceReq">{t.priceRequest}</span>
                         )}
                       </span>
-                      <span
-                        className={`catCardStatus ${w.status === 'sold' ? 'sold' : 'available'}`}
-                      >
-                        <span className="catStatusDot" aria-hidden="true"></span>
-                        {w.status === 'sold' ? t.sold : t.available}
-                      </span>
+                      {w.status === 'sold' && (
+                        <span className="catCardStatus sold">
+                          <span className="catStatusDot" aria-hidden="true"></span>
+                          {t.sold}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </article>

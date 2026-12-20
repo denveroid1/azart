@@ -1,7 +1,7 @@
 .statusSold {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--brand);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-soft);
   white-space: nowrap;
 }
 .workDetailOverlay {
@@ -15,29 +15,55 @@
   padding: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  border-radius: 28px;
-  height: min(94vh, calc(100vh - 32px));
-  max-height: 94vh;
+  border-radius: 26px;
+  height: auto;
+  max-height: min(94vh, calc(100vh - 32px));
 }
 .workDetailClose {
-  z-index: 3;
+  z-index: 4;
+}
+
+/* Two-column desktop layout: balanced artwork left, calm details & actions right */
+.workDetailGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(350px, 0.85fr);
+  align-items: stretch;
+  min-width: 0;
+}
+.workDetailMediaCol {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+  min-width: 0;
 }
 .workDetailMedia {
   position: relative;
-  background: var(--sand);
+  background: var(--bg);
   flex: 1 1 auto;
-  min-height: 240px;
+  min-height: 460px;
+  height: min(74vh, 720px);
+  padding: 24px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
-.workDetailMedia img {
-  width: 100%;
-  height: 100%;
+.workDetailMedia.workDetailMediaRoom {
+  padding: 0;
+}
+.workDetailMedia img.workDetailMediaImg {
+  width: auto;
+  height: auto;
+  max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  border-radius: 0;
+  border-radius: 4px;
+  box-shadow: 0 12px 32px rgba(30, 42, 58, 0.13);
+}
+.workDetailMediaImg {
+  cursor: zoom-in;
 }
 .workDetailNoImg {
   font-family: 'Playfair Display', Georgia, serif;
@@ -46,154 +72,56 @@
   padding: 32px;
   text-align: center;
 }
-.workDetailInfo {
-  padding: 22px 44px 28px;
+.photoThumbs {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  padding: 4px 16px 16px;
+  background: var(--bg);
   flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
 }
-.workDetailHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 24px;
-}
-.workDetailTitle {
-  font-size: 36px;
-  margin: 0;
-  line-height: 1.05;
-}
-.workDetailDesc {
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--text-soft);
-  margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 6;
-  line-clamp: 6;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.workDetailPriceBox {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: flex-end;
-  text-align: right;
-  padding-top: 6px;
-}
-.workDetailPrice {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--brand);
-  white-space: nowrap;
-}
-.workDetailPriceBox .statusSold {
-  white-space: nowrap;
-}
-.workDetailDims {
-  font-size: 15px;
-  color: var(--text-soft);
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  column-gap: 8px;
-  row-gap: 4px;
-}
-.workDetailDim {
-  cursor: help;
-  white-space: nowrap;
-}
-.workDetailDimSep {
-  white-space: nowrap;
-}
-.workDetailDimUnit {
-  white-space: nowrap;
-}
-.workDetailMetaRow {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.workDetailAttrsLine {
-  margin: 0 0 0 auto;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--text-soft);
-  text-align: right;
-}
-.workDetailAttrLink {
+.photoThumb {
+  width: 52px;
+  height: 52px;
   padding: 0;
-  border: none;
-  background: none;
-  color: var(--navy);
-  font: inherit;
-  font-weight: 600;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  overflow: hidden;
   cursor: pointer;
-  text-decoration: none;
-}
-.workDetailAttrLink:hover {
-  color: var(--brand);
-  text-decoration: underline;
-}
-.workDetailWatch {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--navy);
-  font-weight: 600;
-  text-decoration: none;
-  border: 1px solid var(--line-2);
-  border-radius: 999px;
-  padding: 9px 16px;
   background: var(--white);
-  align-self: flex-start;
-}
-.workDetailWatch .ytIco {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
   flex: none;
-  border-radius: 6px;
-  background: var(--yt-red);
-  color: var(--white);
-  font-size: 11px;
-  line-height: 1;
+  opacity: 0.62;
+  transition:
+    border-color 0.15s,
+    opacity 0.15s,
+    box-shadow 0.15s;
 }
-.workDetailWant {
+.photoThumb:hover {
+  opacity: 0.92;
+  border-color: var(--sand-border);
+}
+.photoThumb img {
   width: 100%;
-  padding: 17px 26px;
-  font-size: 18px;
-  margin-top: 24px;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
-.workNavRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-top: 4px;
-  color: var(--muted-2);
-  font-size: 14px;
-}
-.workNavRow button {
-  font-size: 14px;
+.photoThumb.active {
+  opacity: 1;
+  border-color: var(--brand);
+  box-shadow: 0 2px 10px var(--black-alpha-09);
 }
 .carouselArrow {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 46px;
-  height: 46px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   border: none;
   background: var(--white-alpha-092);
   box-shadow: 0 4px 16px var(--black-alpha-018);
-  font-size: 30px;
+  font-size: 28px;
   line-height: 1;
   color: var(--ink);
   cursor: pointer;
@@ -206,153 +134,11 @@
   background: var(--white);
 }
 .carouselPrev {
-  left: 16px;
+  left: 14px;
 }
 .carouselNext {
-  right: 16px;
+  right: 14px;
 }
-.carouselCounter {
-  position: absolute;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--black-alpha-055);
-  color: var(--white);
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 13px;
-  font-weight: 600;
-  z-index: 2;
-}
-.photoThumbs {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  padding: 10px 16px 0;
-  background: var(--bg);
-  flex: 0 0 auto;
-}
-.photoThumb {
-  width: 56px;
-  height: 56px;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: 10px;
-  overflow: hidden;
-  cursor: pointer;
-  background: var(--sand);
-  flex: none;
-}
-.photoThumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.photoThumb.active {
-  border-color: var(--brand);
-}
-.photoDots {
-  display: flex;
-  gap: 6px;
-  justify-content: center;
-  align-items: center;
-  padding: 8px 0 16px;
-  background: var(--bg);
-  flex: 0 0 auto;
-}
-.photoDot {
-  width: 8px;
-  height: 8px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: var(--sand-border-soft);
-  cursor: pointer;
-  transition: width 0.25s;
-}
-.photoDot.active {
-  width: 28px;
-  border-radius: 999px;
-  background: var(--brand);
-}
-@media (max-width: 900px) {
-  .modalBox.workDetailBox {
-    height: auto;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-  .workDetailMedia {
-    flex: 0 0 auto;
-    height: min(52vh, 420px);
-    min-height: 260px;
-    width: 100%;
-  }
-  .workDetailMedia img {
-    max-height: 100%;
-  }
-  .workDetailInfo {
-    padding: 28px 24px 28px;
-  }
-  .workDetailTitle {
-    font-size: 34px;
-  }
-  .carouselArrow {
-    width: 40px;
-    height: 40px;
-  }
-  /* The old flex row let the Next button drop to a second line whenever
-     the three items + gaps exceeded the row: narrow phone, RU labels,
-     wide counter ("21 / 21") — the two 40% button bases alone are 80%.
-     A 3-column grid keeps Prev | counter | Next on one row at every
-     width and language; long labels wrap inside their own column. */
-  .workNavRow {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
-    gap: 8px;
-  }
-  .workNavRow button {
-    min-width: 0;
-    white-space: normal;
-    text-align: center;
-    flex: none;
-    line-height: 1.3;
-  }
-  .workNavRow span {
-    flex: none;
-    white-space: nowrap;
-    text-align: center;
-  }
-}
-@media (max-width: 900px) {
-  .workDetailMedia.workDetailMediaRoom {
-    height: clamp(230px, 60vw, 360px);
-    min-height: 230px;
-  }
-}
-
-@media (max-width: 600px) {
-  .workDetailHead {
-    flex-direction: column;
-    gap: 8px;
-  }
-  .workDetailPriceBox {
-    align-items: flex-start;
-    text-align: left;
-    padding-top: 0;
-  }
-}
-
-.workDetailDimsEmpty {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.workDetailMediaImg {
-  cursor: zoom-in;
-}
-
 .workDetailZoomBtn {
   position: absolute;
   right: 14px;
@@ -373,79 +159,230 @@
     background 0.15s,
     transform 0.15s;
 }
-
 .workDetailZoomBtn:hover {
   background: var(--white);
   transform: scale(1.06);
 }
 
-.workDetailActionChips {
+/* Right column: title, price/sold, dims & attrs, description, actions */
+.workDetailInfo {
+  padding: 40px 36px 28px 34px;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.workDetailFavBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--ink);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  border: 1px solid var(--line-2);
-  border-radius: 999px;
-  padding: 9px 16px;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
   background: var(--white);
-  cursor: pointer;
 }
-
-.workDetailFavBtn:hover {
-  border-color: var(--brand);
+.workDetailTitle {
+  font-size: 30px;
+  margin: 0;
+  line-height: 1.15;
+  padding-right: 38px;
+}
+.workDetailPriceRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: -2px;
+}
+.workDetailPrice {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--brand);
+  white-space: nowrap;
 }
-
-.workDetailFavBtn.active {
-  border-color: var(--brand);
-  background: var(--brand-alpha-08);
-  color: var(--brand);
+.workDetailPriceMuted {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: line-through;
+  white-space: nowrap;
 }
-
-.workDetailShare {
+.workDetailPriceReq {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-soft);
+}
+.workDetailSoldBadge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+.workDetailSoldBadge .catStatusDot {
+  background: var(--brand);
+}
+.workDetailMetaGrid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 9px 16px;
+  align-items: baseline;
+  margin: 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.workDetailMetaGrid dt {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.workDetailMetaGrid dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-soft);
+  min-width: 0;
+}
+.workDetailSep {
+  color: var(--muted-2);
+}
+.workDetailDims {
+  font-size: 14px;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 4px;
+}
+.workDetailDimsEmpty {
+  color: var(--muted);
+  font-size: 13px;
+}
+.workDetailAttrLink {
+  padding: 0;
+  border: none;
+  background: none;
   color: var(--navy);
   font: inherit;
-  font-size: 15px;
   font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.workDetailAttrLink:hover {
+  color: var(--brand);
+  text-decoration: underline;
+}
+.workDetailDesc {
+  font-size: 15px;
+  line-height: 1.62;
+  color: var(--text-soft);
+  margin: 4px 0 0;
+}
+
+/* Clean 2-level action hierarchy: CTA + icon buttons, then quiet video link */
+.workDetailActionsBlock {
+  margin-top: auto;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.workDetailPrimaryRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.workDetailWant {
+  flex: 1 1 auto;
+  padding: 12px 18px;
+  font-size: 15px;
+  text-align: center;
+}
+.workDetailIconBtn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 50%;
   border: 1px solid var(--line-2);
-  border-radius: 999px;
-  padding: 9px 16px;
   background: var(--white);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  padding: 0;
   cursor: pointer;
   transition:
     border-color 0.15s,
     background 0.15s,
     color 0.15s;
 }
-
-.workDetailShare:hover {
-  border-color: var(--navy-alpha-025);
-  background: var(--sand-5);
+.workDetailFavBtn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
 }
-
+.workDetailFavBtn.active {
+  border-color: var(--brand);
+  background: var(--brand-alpha-08);
+  color: var(--brand);
+}
+.workDetailShare:hover {
+  border-color: var(--ink);
+}
 .workDetailShare.copied {
   border-color: var(--green);
   background: var(--green-pale);
   color: var(--green-dark);
 }
-
 .workDetailShare.failed {
   border-color: var(--danger-border);
   background: var(--danger-bg);
   color: var(--danger);
+}
+.workDetailShare[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 7px);
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--white);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 20;
+}
+.workDetailYtBtn:hover {
+  border-color: var(--yt-red);
+  color: var(--yt-red);
+}
+
+/* Full-width bottom section: similar available works + prev/next navigation */
+.workDetailFooter {
+  border-top: 1px solid var(--line);
+  padding: 18px 36px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--white);
+}
+.workNavRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+.workNavRow button {
+  font-size: 14px;
+  color: var(--text-soft);
+}
+.workNavRow button:hover {
+  color: var(--ink);
 }
 
 .workLightbox {
@@ -658,16 +595,16 @@
   height: 100%;
   container-type: size;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: var(--sand);
+  background: var(--bg);
 }
 
 .roomStage {
   position: relative;
   flex: none;
-  width: max(100cqw, calc(100cqh * 1376 / 768));
+  width: min(100cqw, calc(100cqh * 1376 / 768));
   aspect-ratio: 1376 / 768;
   overflow: hidden;
 }
@@ -734,26 +671,22 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 4px;
 }
-
 .workDetailSimilarTitle {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--navy);
 }
-
 .workDetailSimilarGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 10px;
 }
-
 .workDetailSimilarCard {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px;
+  padding: 8px 10px;
   border-radius: 14px;
   border: 1px solid var(--line);
   background: var(--bg);
@@ -765,16 +698,14 @@
     background 0.15s,
     transform 0.15s;
 }
-
 .workDetailSimilarCard:hover {
   border-color: var(--sand-border);
   background: var(--white);
   transform: translateY(-1px);
 }
-
 .workDetailSimilarThumb {
-  width: 54px;
-  height: 54px;
+  width: 52px;
+  height: 52px;
   border-radius: 10px;
   overflow: hidden;
   background: var(--sand);
@@ -785,7 +716,6 @@
   font-family: 'Playfair Display', Georgia, serif;
   font-size: 18px;
 }
-
 .modalBox .workDetailSimilarThumb img {
   display: block;
   width: 100%;
@@ -793,14 +723,12 @@
   object-fit: cover;
   border-radius: 10px;
 }
-
 .workDetailSimilarMeta {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
-
 .workDetailSimilarName {
   font-size: 14px;
   font-weight: 600;
@@ -809,74 +737,119 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 .workDetailSimilarPrice {
   font-size: 13px;
-  font-weight: 700;
-  color: var(--brand);
+  font-weight: 600;
+  color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
-@media (max-width: 720px) {
-  .workDetailSimilarGrid {
-    grid-template-columns: 1fr;
-  }
+.workDetailSimilarPriceReq {
+  font-weight: 400;
+  color: var(--text-soft);
 }
 
-/* Compact desktop popup: thumbnails already show the active photo, so the
-   dots row is redundant; tighter info spacing gives the height back to the
-   media area (room preview included). */
-@media (min-width: 901px) {
-  .workDetailBox .photoDots {
-    display: none;
+@media (max-width: 900px) {
+  .modalBox.workDetailBox {
+    height: auto;
+    max-height: calc(100vh - 20px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
-  .workDetailBox .photoThumbs {
-    padding-top: 8px;
+  .workDetailGrid {
+    grid-template-columns: 1fr;
   }
-  .workDetailBox .photoThumb {
-    width: 44px;
-    height: 44px;
+  .workDetailMediaCol {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
   }
   .workDetailMedia {
-    min-height: 320px;
+    min-height: 260px;
+    height: min(50vh, 420px);
+    padding: 16px;
+    width: 100%;
+  }
+  .workDetailMedia.workDetailMediaRoom {
+    padding: 0;
+  }
+  .workDetailMedia.workDetailMediaRoom {
+    height: clamp(230px, 60vw, 360px);
+    min-height: 230px;
   }
   .workDetailInfo {
-    padding: 16px 36px 20px;
+    padding: 22px 20px 20px;
     gap: 12px;
   }
   .workDetailTitle {
-    font-size: 32px;
+    font-size: 28px;
+    padding-right: 0;
   }
-  .workDetailDesc {
-    font-size: 15px;
-    line-height: 1.55;
-    -webkit-line-clamp: 4;
-    line-clamp: 4;
+  .workDetailActionsBlock {
+    margin-top: 0;
+    padding-top: 6px;
+  }
+  .workDetailFooter {
+    padding: 16px 20px 20px;
+  }
+  .carouselArrow {
+    width: 40px;
+    height: 40px;
+  }
+  .workDetailSimilarGrid {
+    grid-template-columns: 1fr;
+  }
+  .workNavRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+  }
+  .workNavRow button {
+    min-width: 0;
+    white-space: normal;
+    text-align: center;
+    flex: none;
+    line-height: 1.3;
+  }
+  .workNavRow span {
+    flex: none;
+    white-space: nowrap;
+    text-align: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .workDetailMedia {
+    padding: 12px;
+  }
+  .carouselArrow {
+    display: none;
+  }
+  .workDetailZoomBtn {
+    right: 10px;
+    bottom: 10px;
+    width: 32px;
+    height: 32px;
+  }
+  .workDetailRoomBtn {
+    top: 10px;
+    left: 10px;
+    height: 32px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+  .workDetailTitle {
+    font-size: 26px;
+  }
+  .workDetailPrimaryRow {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
   }
   .workDetailWant {
-    padding: 14px 26px;
-    margin-top: 4px;
+    flex: 1 1 100%;
+    width: 100%;
+    padding: 13px 20px;
   }
-}
-
-/* One height for all action chips: the 24px YouTube icon made the watch
-   button taller than favorites/share. */
-.workDetailWatch,
-.workDetailFavBtn,
-.workDetailShare {
-  box-sizing: border-box;
-  height: 40px;
-  padding: 0 16px;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.workDetailWatch .ytIco {
-  width: 22px;
-  height: 16px;
-  border-radius: 4px;
-  font-size: 8px;
 }
