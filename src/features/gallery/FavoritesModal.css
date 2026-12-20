@@ -1,9 +1,9 @@
 .modalBox.favModalBox {
-  width: min(540px, 100%);
+  width: min(520px, 100%);
   padding: 0;
   overflow: hidden;
+  border-radius: 24px;
 }
-
 .favModalHead {
   display: flex;
   justify-content: space-between;
@@ -12,27 +12,16 @@
   padding: 24px 26px 16px;
   border-bottom: 1px solid var(--line);
 }
-
-.favModalEyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--brand);
-}
-
 .favModalHead h2 {
-  margin: 4px 0 2px;
-  font-size: 28px;
+  margin: 0;
+  font-size: 30px;
   line-height: 1.15;
 }
-
 .favModalCount {
   margin: 4px 0 0;
-  font-size: 13px;
-  color: var(--muted-2);
+  font-size: 13.5px;
+  color: var(--text-soft);
 }
-
 .favModalClose {
   width: 36px;
   height: 36px;
@@ -40,31 +29,31 @@
   border: 1px solid var(--line);
   background: var(--white);
   color: var(--ink);
-  font-size: 24px;
+  font-size: 22px;
   line-height: 1;
   display: grid;
   place-items: center;
   flex-shrink: 0;
   cursor: pointer;
+  transition:
+    border-color 0.14s,
+    background 0.14s;
 }
-
 .favModalClose:hover {
-  border-color: var(--ink);
+  border-color: var(--sand-border);
+  background: var(--bg-soft);
 }
-
 .favModalBody {
   padding: 18px 26px 24px;
 }
-
 .favModalEmpty {
   margin: 0;
   padding: 36px 16px;
   text-align: center;
-  color: var(--muted-2);
+  color: var(--text-soft);
   font-size: 15px;
   line-height: 1.5;
 }
-
 .favList {
   display: flex;
   flex-direction: column;
@@ -73,7 +62,6 @@
   overflow-y: auto;
   padding-right: 2px;
 }
-
 .favRow {
   display: flex;
   align-items: center;
@@ -82,8 +70,14 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--white);
+  transition:
+    border-color 0.14s,
+    background 0.14s;
 }
-
+.favRow:hover {
+  border-color: var(--sand-border);
+  background: var(--bg);
+}
 .favRowMain {
   flex: 1;
   min-width: 0;
@@ -97,7 +91,6 @@
   cursor: pointer;
   color: inherit;
 }
-
 .favRowThumb {
   width: 60px;
   height: 60px;
@@ -111,19 +104,16 @@
   font-family: 'Playfair Display', serif;
   font-size: 20px;
 }
-
 .favRowThumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
-
 .favRowInfo {
   min-width: 0;
   flex: 1;
 }
-
 .favRowTitle {
   font-weight: 700;
   font-size: 15px;
@@ -132,66 +122,78 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 .favRowMain:hover .favRowTitle {
   color: var(--brand);
 }
-
 .favRowMeta {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 6px 10px;
-  margin-top: 3px;
-  font-size: 13px;
-  color: var(--muted-2);
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: var(--text-soft);
 }
-
-.favRowStatus.sold {
-  color: var(--muted-2);
-}
-
 .favRowPrice {
-  color: var(--brand);
-  font-weight: 600;
+  color: var(--ink);
+  font-weight: 700;
 }
-
+.favRowPriceMuted {
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: line-through;
+}
+.favRowPriceReq {
+  color: var(--text-soft);
+  font-weight: 400;
+}
+.favRowSold {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-soft);
+}
+.favRowSold .catStatusDot {
+  background: var(--brand);
+}
 .favRowRemove {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1px solid var(--line);
-  background: var(--bg-soft);
+  border: none;
+  background: transparent;
   color: var(--muted-2);
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1;
   display: grid;
   place-items: center;
   flex-shrink: 0;
   cursor: pointer;
+  transition:
+    background 0.14s,
+    color 0.14s;
 }
-
 .favRowRemove:hover {
-  border-color: var(--brand);
+  background: var(--brand-alpha-08);
   color: var(--brand);
 }
-
 .favModalFooter {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   margin-top: 18px;
   padding-top: 16px;
   border-top: 1px solid var(--line);
 }
-
 .favDiscussBtn {
   width: 100%;
-  padding: 13px 18px;
+  padding: 13px 20px;
   border-radius: 999px;
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 600;
 }
-
 .favModalSecondary {
   display: flex;
   flex-wrap: wrap;
@@ -199,78 +201,69 @@
   justify-content: space-between;
   align-items: center;
 }
-
 .favShareBtn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 15px;
+  padding: 8px 15px;
   border-radius: 999px;
   border: 1px solid var(--line-2);
   background: var(--white);
   color: var(--navy);
   font: inherit;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
+  transition: border-color 0.14s;
 }
-
 .favShareBtn:hover {
   border-color: var(--navy);
 }
-
 .favShareBtn.copied {
   border-color: var(--green);
   background: var(--green-pale);
   color: var(--green-dark);
 }
-
 .favShareBtn.failed {
   border-color: var(--brand);
   color: var(--brand);
 }
-
 .favGhostBtn {
   background: none;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 9px 15px;
-  color: var(--muted-2);
+  border: none;
+  padding: 6px 4px;
+  color: var(--text-soft);
   font: inherit;
-  font-size: 14px;
+  font-size: 13.5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
-
 .favGhostBtn:hover {
-  border-color: var(--brand);
   color: var(--brand);
 }
-
 .favSaveSharedBtn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 9px 15px;
+  padding: 8px 15px;
   border-radius: 999px;
   border: 1px solid var(--brand);
   background: var(--brand-alpha-08);
   color: var(--brand);
   font: inherit;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
 }
-
 .favSaveSharedBtn:hover {
   background: var(--brand);
   color: var(--white);
 }
-
 @media (max-width: 600px) {
   .favModalHead {
     padding: 20px 18px 14px;
   }
-
   .favModalBody {
     padding: 14px 18px 20px;
   }

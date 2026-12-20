@@ -2,6 +2,28 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.17.0 — About page refinement, portrait card & first-person bio
+
+- **Portrait card & warmer first-person bio (`AboutPage.tsx`, `global.css`, `i18n.ts`, `public/about-anna.jpg`):** replaced the circular portrait with a bright border with a clean rounded gallery card (`276px`, soft white frame + shadow, square `800×800` cropped portrait with zero contour or corner artifacts, and **Анна Зубарь / цвет, поток и настроение** · **Anna Zubar / colour, flow & mood** caption), rewrote the three bio paragraphs in warm first person (RU & EN), balanced the bio card reading measure (`max-width: 72ch`), and removed the redundant beige uniqueness quote box that repeated the bio and step 3.
+- **Editorial section rhythm (`AboutPage.tsx`, `global.css`):** added consistent short brand rules under **How a work is born** and **The process on video** matching the rest of the site, and toned down the step numbers (`1 / 2 / 3`) to calm `--muted-2`.
+- **Two-column video & CTA layout (`AboutPage.tsx`, `global.css`, `i18n.ts`):** paired the YouTube embed (`1.45fr`) beside a calm description column (`1fr`) on desktop (stacking cleanly on mobile/tablet) so the player no longer dominates the full viewport, fixed the stray underline on `.btnLight` links (including **YouTube channel →**), and replaced the casual secondary CTA label with **Заказать работу / Commission a work** (`aboutOrderCta`).
+- No database schema changes or SQL migration required.
+
+## 13.16.0 — Order page, work picker & FAQ cleanup
+
+- **Calmer order form (`OrderPage.tsx`, `global.css`, `i18n.ts`):** removed the technical "request will go to email / price on request" line beneath **Submit** (keeping the privacy notice), replaced the red **No obligation** sticker with a quiet subtitle under the form heading, switched active order-type pills to calm `--ink` so **Submit** is the sole bright accent button, tightened the **Wishes** textarea height (`192px → 112px`), and removed the redundant outer box around the Turnstile widget.
+- **Unified work picker & selected-work card (`OrderPage.tsx`, `global.css`):** dropped the redundant eyebrow and duplicate **From your favorites** strip (favorite works already appear first with hearts in the grid), switched active category pills to calm `--ink`, and aligned status/price styling with the rest of the site (no redundant "Available" label; bold dark price, calm `text-soft` "Price on request", or `● Sold` with muted strikethrough price when set).
+- **FAQ & direct-contact banner (`OrderPage.tsx`, `i18n.ts`):** removed the redundant red **FAQ** eyebrow above **Frequently asked questions** and shortened the banner CTA button to **Copy email / Скопировать email**.
+- No database schema changes or SQL migration required.
+
+## 13.15.0 — Two-column artwork popup & unified sold-only status
+
+- **Larger two-column desktop artwork popup (`WorkDetailModal.tsx`, `WorkDetailModal.css`):** aligned the popup to the `1240px` site container (`1.4fr / 0.85fr`) with a soft gallery matte and subtle artwork shadow (no harsh side stripes), uncropped **View in room** sofa scaling (`min(...)` fit preserving true artwork-to-sofa proportions), and clean responsive stacking on mobile.
+- **Cleaner media controls, specs & action hierarchy (`WorkDetailModal.tsx`, `WorkDetailModal.css`):** removed the redundant `1 / 3` counter overlay and dots row, added comfortable bottom padding to thumbnails with warm brand active highlight (`--brand`, dimmed inactive), separated **Size / Style / Tags** into aligned editorial rows between hairline dividers, accented real prices (`26px` brand bold), and placed circular **Favorite**, **Share**, and **YouTube** icon buttons together right next to the primary CTA.
+- **Unified status & price language everywhere (`GalleryPage.tsx`, `WorkDetailModal.tsx`, `WorkDetailModal.css`):** removed the redundant **Available** indicator from catalog cards so only **Sold** shows a status marker (subtle red dot + calm `text-soft` label, plus muted strikethrough price when present). Standardized real prices to bold dark `--ink` and "Price on request" to calm `text-soft` across catalog cards, the artwork popup header, and the "Available in this category" strip.
+- **Mobile popup & Favorites cleanup (`WorkDetailModal.css`, `FavoritesModal.tsx`, `FavoritesModal.css`):** stacked the primary CTA full-width above the centered icon buttons on small phones (no wrapped two-line button), hid photo carousel arrows on mobile (swipe + thumbnails remain) and shrunk corner controls to reduce canvas clutter. Removed the redundant **AZart** eyebrow in **Favorites**, fixed sold rows so they show `● Sold` (and muted strikethrough price if set) instead of "Price on request", dropped redundant "Available" labels, softened row remove buttons, and made **Clear** a quiet underlined link.
+- No database schema changes or SQL migration required.
+
 ## 13.14.0 — Clean gallery filters & unified catalog cards
 
 - **Calm single-row toolbar & collapsible filter panel (`GalleryPage.tsx`, `icons.tsx`, `global.css`, `i18n.ts`):** replaced the 17 always-visible pills and three orange "All" buttons with a single toolbar row (work count left, search input with icon + **Filters** toggle button with active count badge right), an expandable white filter panel with neutral ink active states, and removable active filter chips shown beneath the toolbar when the panel is closed (avoiding duplication while editing).

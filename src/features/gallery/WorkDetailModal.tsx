@@ -4,7 +4,7 @@ import { youtubeIdFromUrl } from '@/shared/lib/youtube.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import type { Lang, Work, WorkAttribute } from '@/shared/core/types.ts';
 import { SHARE_COPIED_RESET_MS } from '@/shared/core/config.ts';
-import { IcoCheck, IcoHeart, IcoRoom, IcoShare, IcoZoomIn } from '@/shared/ui/icons.tsx';
+import { IcoCheck, IcoHeart, IcoRoom, IcoShare, IcoYT, IcoZoomIn } from '@/shared/ui/icons.tsx';
 import { dimensionParts } from '@/features/gallery/dims.ts';
 import DimsLine from '@/features/gallery/DimsLine.tsx';
 import {
@@ -224,158 +224,158 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
       >
         ✕
       </button>
-      <div
-        className={`workDetailMedia${showingRoom ? ' workDetailMediaRoom' : ''}`}
-        onTouchStart={(e) => {
-          if (showingRoom) return;
-          dragX.current = e.touches[0].clientX;
-        }}
-        onTouchEnd={(e) => {
-          if (showingRoom) return;
-          swipeEnd(e.changedTouches[0].clientX);
-        }}
-        onMouseDown={(e) => {
-          suppressClickRef.current = false;
-          if (showingRoom || (e.target as HTMLElement).closest('button')) return;
-          dragX.current = e.clientX;
-        }}
-        onMouseUp={(e) => {
-          if (showingRoom) return;
-          swipeEnd(e.clientX);
-        }}
-        onMouseLeave={() => {
-          dragX.current = null;
-        }}
-      >
-        {cur?.image_url ? (
-          showingRoom && roomPlacement ? (
-            <WorkRoomPreview
-              imageUrl={cur.image_url}
-              title={title}
-              placement={roomPlacement}
-              t={t}
-            />
-          ) : (
-            <>
-              <img
-                className="workDetailMediaImg"
-                alt={title}
-                src={cur.image_url}
-                draggable={false}
-                onClick={() => {
-                  if (suppressClickRef.current) {
-                    suppressClickRef.current = false;
-                    return;
-                  }
-                  setZoomOpen(true);
-                }}
-              />
-              <button
-                type="button"
-                className="workDetailZoomBtn"
-                aria-label={t.zoomPhoto}
-                title={t.zoomPhoto}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setZoomOpen(true);
-                }}
-              >
-                <IcoZoomIn />
-              </button>
-            </>
-          )
-        ) : (
-          <div className="workDetailNoImg">{title}</div>
-        )}
-        {cur?.image_url && roomPlacement && (
-          <button
-            type="button"
-            className={`workDetailRoomBtn${showingRoom ? ' active' : ''}`}
-            aria-pressed={showingRoom}
-            onClick={(e) => {
-              e.stopPropagation();
-              setRoomView((v) => !v);
+      <div className="workDetailGrid">
+        <div className="workDetailMediaCol">
+          <div
+            className={`workDetailMedia${showingRoom ? ' workDetailMediaRoom' : ''}`}
+            onTouchStart={(e) => {
+              if (showingRoom) return;
+              dragX.current = e.touches[0].clientX;
+            }}
+            onTouchEnd={(e) => {
+              if (showingRoom) return;
+              swipeEnd(e.changedTouches[0].clientX);
+            }}
+            onMouseDown={(e) => {
+              suppressClickRef.current = false;
+              if (showingRoom || (e.target as HTMLElement).closest('button')) return;
+              dragX.current = e.clientX;
+            }}
+            onMouseUp={(e) => {
+              if (showingRoom) return;
+              swipeEnd(e.clientX);
+            }}
+            onMouseLeave={() => {
+              dragX.current = null;
             }}
           >
-            <IcoRoom />
-            <span>{showingRoom ? t.viewPhoto : t.viewInRoom}</span>
-          </button>
-        )}
-        {photos.length > 1 && !showingRoom && (
-          <>
-            <button
-              className="carouselArrow carouselPrev"
-              aria-label={t.prevPhoto}
-              onClick={(e) => {
-                e.stopPropagation();
-                goPhoto(-1);
-              }}
-            >
-              ‹
-            </button>
-            <button
-              className="carouselArrow carouselNext"
-              aria-label={t.nextPhoto}
-              onClick={(e) => {
-                e.stopPropagation();
-                goPhoto(1);
-              }}
-            >
-              ›
-            </button>
-            <span className="carouselCounter">
-              {photoIdx + 1} / {photos.length}
-            </span>
-          </>
-        )}
-      </div>
-      {photos.length > 1 && (
-        <>
-          <div className="photoThumbs">
-            {photos.map((p, i) => (
-              <button
-                key={i}
-                className={i === photoIdx ? 'photoThumb active' : 'photoThumb'}
-                aria-label={t.photoThumb.replace('{n}', String(i + 1))}
-                onClick={() => setPhotoIdx(i)}
-              >
-                <img alt="" src={p.thumb_url || p.image_url} draggable={false} />
-              </button>
-            ))}
-          </div>
-          <div className="photoDots">
-            {photos.map((_, i) => (
-              <button
-                key={i}
-                className={i === photoIdx ? 'photoDot active' : 'photoDot'}
-                aria-label={t.photoThumb.replace('{n}', String(i + 1))}
-                onClick={() => setPhotoIdx(i)}
-              />
-            ))}
-          </div>
-        </>
-      )}
-      <div className="workDetailInfo">
-        <div className="workDetailHead">
-          <h2 className="workDetailTitle">{title}</h2>
-          <div className="workDetailPriceBox">
-            {(!sold || work.price) && (
-              <div className="workDetailPrice">{work.price || t.priceRequest}</div>
-            )}
-            {sold && <div className="statusSold">{t.sold}</div>}
-          </div>
-        </div>
-        <div className="workDetailMetaRow">
-          {dims.length === 0 ? (
-            <div className="workDetailDims workDetailDimsEmpty">{t.sizeNotSpecified}</div>
-          ) : (
-            <DimsLine work={work} t={t} className="workDetailDims" />
-          )}
-          {(styleKey || tagKeys.length > 0) && (
-            <p className="workDetailAttrsLine">
-              {styleKey && (
+            {cur?.image_url ? (
+              showingRoom && roomPlacement ? (
+                <WorkRoomPreview
+                  imageUrl={cur.image_url}
+                  title={title}
+                  placement={roomPlacement}
+                  t={t}
+                />
+              ) : (
                 <>
-                  {t.styleLabel}:{' '}
+                  <img
+                    className="workDetailMediaImg"
+                    alt={title}
+                    src={cur.image_url}
+                    draggable={false}
+                    onClick={() => {
+                      if (suppressClickRef.current) {
+                        suppressClickRef.current = false;
+                        return;
+                      }
+                      setZoomOpen(true);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="workDetailZoomBtn"
+                    aria-label={t.zoomPhoto}
+                    title={t.zoomPhoto}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setZoomOpen(true);
+                    }}
+                  >
+                    <IcoZoomIn />
+                  </button>
+                </>
+              )
+            ) : (
+              <div className="workDetailNoImg">{title}</div>
+            )}
+            {cur?.image_url && roomPlacement && (
+              <button
+                type="button"
+                className={`workDetailRoomBtn${showingRoom ? ' active' : ''}`}
+                aria-pressed={showingRoom}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setRoomView((v) => !v);
+                }}
+              >
+                <IcoRoom />
+                <span>{showingRoom ? t.viewPhoto : t.viewInRoom}</span>
+              </button>
+            )}
+            {photos.length > 1 && !showingRoom && (
+              <>
+                <button
+                  className="carouselArrow carouselPrev"
+                  aria-label={t.prevPhoto}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goPhoto(-1);
+                  }}
+                >
+                  ‹
+                </button>
+                <button
+                  className="carouselArrow carouselNext"
+                  aria-label={t.nextPhoto}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goPhoto(1);
+                  }}
+                >
+                  ›
+                </button>
+              </>
+            )}
+          </div>
+          {photos.length > 1 && (
+            <div className="photoThumbs">
+              {photos.map((p, i) => (
+                <button
+                  key={i}
+                  className={i === photoIdx ? 'photoThumb active' : 'photoThumb'}
+                  aria-label={t.photoThumb.replace('{n}', String(i + 1))}
+                  onClick={() => setPhotoIdx(i)}
+                >
+                  <img alt="" src={p.thumb_url || p.image_url} draggable={false} />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="workDetailInfo">
+          <h2 className="workDetailTitle">{title}</h2>
+
+          <div className="workDetailPriceRow">
+            {sold ? (
+              <>
+                {work.price && <span className="workDetailPriceMuted">{work.price}</span>}
+                <span className="workDetailSoldBadge">
+                  <span className="catStatusDot" aria-hidden="true"></span>
+                  {t.sold}
+                </span>
+              </>
+            ) : work.price ? (
+              <span className="workDetailPrice">{work.price}</span>
+            ) : (
+              <span className="workDetailPriceReq">{t.priceRequest}</span>
+            )}
+          </div>
+
+          <dl className="workDetailMetaGrid">
+            <dt>{t.sizeLabel}</dt>
+            <dd>
+              {dims.length === 0 ? (
+                <span className="workDetailDimsEmpty">{t.sizeNotSpecified}</span>
+              ) : (
+                <DimsLine work={work} t={t} className="workDetailDims" />
+              )}
+            </dd>
+            {styleKey && (
+              <>
+                <dt>{t.styleLabel}</dt>
+                <dd>
                   <button
                     type="button"
                     className="workDetailAttrLink"
@@ -383,15 +383,16 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
                   >
                     {attrLabel('style', styleKey)}
                   </button>
-                </>
-              )}
-              {styleKey && tagKeys.length > 0 && ' · '}
-              {tagKeys.length > 0 && (
-                <>
-                  {t.tagsLabel}:{' '}
+                </dd>
+              </>
+            )}
+            {tagKeys.length > 0 && (
+              <>
+                <dt>{t.tagsLabel}</dt>
+                <dd>
                   {tagKeys.map((key, i) => (
                     <span key={key}>
-                      {i > 0 && ', '}
+                      {i > 0 && <span className="workDetailSep"> · </span>}
                       <button
                         type="button"
                         className="workDetailAttrLink"
@@ -401,93 +402,114 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
                       </button>
                     </span>
                   ))}
-                </>
+                </dd>
+              </>
+            )}
+          </dl>
+
+          {workDesc(work, lang) && <p className="workDetailDesc">{workDesc(work, lang)}</p>}
+
+          <div className="workDetailActionsBlock">
+            <div className="workDetailPrimaryRow">
+              <button
+                className="btnDark workDetailWant"
+                onClick={() => (sold ? onOrderSimilar(work) : onWant(work))}
+              >
+                {sold ? t.orderSimilar : t.wantThis}
+              </button>
+              <button
+                type="button"
+                className={`workDetailIconBtn workDetailFavBtn${fav ? ' active' : ''}`}
+                aria-label={fav ? t.favoritesRemove : t.favoritesAdd}
+                aria-pressed={fav}
+                title={fav ? t.favoritesInList : t.favoritesAdd}
+                onClick={() => onToggleFavorite(work.id)}
+              >
+                <IcoHeart filled={fav} />
+              </button>
+              <button
+                type="button"
+                className={`workDetailIconBtn workDetailShare${shareFeedback === 'copied' ? ' copied' : shareFeedback === 'failed' ? ' failed' : ''}`}
+                aria-label={shareLabel}
+                title={shareLabel}
+                data-tip={shareFeedback !== 'idle' ? shareLabel : undefined}
+                onClick={handleShare}
+              >
+                {shareFeedback === 'copied' ? <IcoCheck /> : <IcoShare />}
+              </button>
+              {ytId && (
+                <a
+                  className="workDetailIconBtn workDetailYtBtn"
+                  href={`https://www.youtube.com/watch?v=${ytId}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={t.watch}
+                  title={t.watch}
+                >
+                  <IcoYT />
+                </a>
               )}
-            </p>
-          )}
-        </div>
-        {workDesc(work, lang) && <p className="workDetailDesc">{workDesc(work, lang)}</p>}
-        <div className="workDetailActionChips">
-          {ytId && (
-            <a
-              className="workDetailWatch"
-              href={`https://www.youtube.com/watch?v=${ytId}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <span className="ytIco">▶</span>
-              {t.watch}
-            </a>
-          )}
-          <button
-            type="button"
-            className={`workDetailFavBtn${fav ? ' active' : ''}`}
-            aria-pressed={fav}
-            onClick={() => onToggleFavorite(work.id)}
-          >
-            <IcoHeart filled={fav} />
-            <span>{fav ? t.favoritesInList : t.favoritesAdd}</span>
-          </button>
-          <button
-            type="button"
-            className={`workDetailShare${shareFeedback === 'copied' ? ' copied' : shareFeedback === 'failed' ? ' failed' : ''}`}
-            onClick={handleShare}
-          >
-            {shareFeedback === 'copied' ? <IcoCheck /> : <IcoShare />}
-            <span>{shareLabel}</span>
-          </button>
-        </div>
-        <button
-          className="btnDark workDetailWant"
-          onClick={() => (sold ? onOrderSimilar(work) : onWant(work))}
-        >
-          {sold ? t.orderSimilar : t.wantThis}
-        </button>
-        {sold && similarWorks.length > 0 && (
-          <div className="workDetailSimilar">
-            <div className="workDetailSimilarTitle">{t.availableInCategory}</div>
-            <div className="workDetailSimilarGrid">
-              {similarWorks.map((alt) => {
-                const altTitle = workTitle(alt, lang);
-                const altThumb = alt.thumb_url || alt.image_url;
-                return (
-                  <button
-                    key={alt.id}
-                    type="button"
-                    className="workDetailSimilarCard"
-                    onClick={() => onSelectWork(alt)}
-                  >
-                    <div className="workDetailSimilarThumb">
-                      {altThumb ? (
-                        <img src={altThumb} alt={altTitle} draggable={false} />
-                      ) : (
-                        <span>{altTitle.slice(0, 1)}</span>
-                      )}
-                    </div>
-                    <div className="workDetailSimilarMeta">
-                      <div className="workDetailSimilarName">{altTitle}</div>
-                      <div className="workDetailSimilarPrice">{alt.price || t.priceRequest}</div>
-                    </div>
-                  </button>
-                );
-              })}
             </div>
           </div>
-        )}
-        {total > 1 && (
-          <div className="workNavRow">
-            <button className="quiet" onClick={onPrev}>
-              ← {t.prevWork}
-            </button>
-            <span>
-              {index + 1} / {total}
-            </span>
-            <button className="quiet" onClick={onNext}>
-              {t.nextWork} →
-            </button>
-          </div>
-        )}
+        </div>
       </div>
+
+      {((sold && similarWorks.length > 0) || total > 1) && (
+        <div className="workDetailFooter">
+          {sold && similarWorks.length > 0 && (
+            <div className="workDetailSimilar">
+              <div className="workDetailSimilarTitle">{t.availableInCategory}</div>
+              <div className="workDetailSimilarGrid">
+                {similarWorks.map((alt) => {
+                  const altTitle = workTitle(alt, lang);
+                  const altThumb = alt.thumb_url || alt.image_url;
+                  return (
+                    <button
+                      key={alt.id}
+                      type="button"
+                      className="workDetailSimilarCard"
+                      onClick={() => onSelectWork(alt)}
+                    >
+                      <div className="workDetailSimilarThumb">
+                        {altThumb ? (
+                          <img src={altThumb} alt={altTitle} draggable={false} />
+                        ) : (
+                          <span>{altTitle.slice(0, 1)}</span>
+                        )}
+                      </div>
+                      <div className="workDetailSimilarMeta">
+                        <div className="workDetailSimilarName">{altTitle}</div>
+                        <div
+                          className={
+                            alt.price
+                              ? 'workDetailSimilarPrice'
+                              : 'workDetailSimilarPrice workDetailSimilarPriceReq'
+                          }
+                        >
+                          {alt.price || t.priceRequest}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          {total > 1 && (
+            <div className="workNavRow">
+              <button className="quiet" onClick={onPrev}>
+                ← {t.prevWork}
+              </button>
+              <span>
+                {index + 1} / {total}
+              </span>
+              <button className="quiet" onClick={onNext}>
+                {t.nextWork} →
+              </button>
+            </div>
+          )}
+        </div>
+      )}
       <WorkLightbox
         open={zoomOpen}
         photos={photos}

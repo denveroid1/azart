@@ -275,6 +275,7 @@ nav button.active {
   font-size: 17px;
   font-weight: 500;
   color: var(--ink);
+  text-decoration: none;
 }
 .btnDark:disabled {
   opacity: 0.6;
@@ -749,11 +750,8 @@ nav button.active {
 }
 
 .orderFormDemo textarea {
-  min-height: 96px;
+  min-height: 112px;
   resize: vertical;
-}
-.orderFormDemo textarea {
-  min-height: 192px;
 }
 .formRow2 {
   display: grid;
@@ -776,9 +774,9 @@ nav button.active {
   padding: 10px 16px;
 }
 .orderTypePills button.active {
-  background: var(--brand);
+  background: var(--ink);
   color: var(--white);
-  border-color: var(--brand);
+  border-color: var(--ink);
 }
 .orderStatus {
   padding: 12px 14px;
@@ -847,10 +845,10 @@ nav button.active {
   text-align: center;
 }
 .orderPrivacyNote {
-  color: var(--muted-2);
+  color: var(--text-soft);
   font-size: 12.5px;
   line-height: 1.5;
-  margin: 8px 0 0;
+  margin: 12px 0 0;
   text-align: center;
 }
 .orderPrivacyNote a {
@@ -979,15 +977,19 @@ nav button.active {
 }
 .orderFormHead {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin: 0 0 26px;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 22px;
 }
 .orderFormHead h3 {
   font-size: 28px;
   margin: 0;
+}
+.orderFormSub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-soft);
+  line-height: 1.45;
 }
 .orderFormHead > * {
   min-width: 0;
@@ -1033,10 +1035,6 @@ nav button.active {
   color: var(--brand);
 }
 .turnstileWrap {
-  background: var(--white);
-  border: 1px solid var(--line-soft2);
-  border-radius: 14px;
-  padding: 10px 14px;
   min-height: 65px;
   display: flex;
   align-items: center;
@@ -1669,19 +1667,51 @@ nav button.active {
 }
 .aboutHero {
   display: flex;
-  gap: 40px;
-  align-items: center;
+  gap: 32px;
+  align-items: stretch;
   margin: 8px 0 64px;
   min-width: 0;
 }
-.aboutPortrait {
-  width: 220px;
-  height: 220px;
+.aboutPortraitCard {
+  margin: 0;
+  width: 276px;
   flex: none;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 12px 12px 16px;
+  box-shadow: 0 12px 30px var(--navy-alpha-007);
+  display: flex;
+  flex-direction: column;
+}
+.aboutPortrait {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
-  border-radius: 50%;
-  border: 3px solid var(--brand);
-  box-shadow: 0 10px 28px var(--navy-alpha-014);
+  object-position: center top;
+  border-radius: 16px;
+  display: block;
+  background: var(--white);
+}
+.aboutPortraitCap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 6px 0;
+  text-align: center;
+}
+.aboutPortraitName {
+  font-family: 'Playfair Display', serif;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+.aboutPortraitRole {
+  font-size: 13px;
+  color: var(--text-soft);
+  line-height: 1.4;
 }
 .aboutHeroText {
   min-width: 0;
@@ -1689,43 +1719,33 @@ nav button.active {
   background: var(--white);
   border: 1px solid var(--line);
   border-radius: 24px;
-  padding: 28px 32px;
+  padding: 36px 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 .aboutHeroBio {
   color: var(--text-soft);
-  font-size: 18px;
-  line-height: 1.7;
+  font-size: 17.5px;
+  line-height: 1.72;
   margin: 0;
+  max-width: 72ch;
 }
 .aboutHeroBio + .aboutHeroBio {
   margin-top: 14px;
 }
-.aboutRandomHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
+.aboutSectionHead {
+  margin-bottom: 24px;
 }
-.aboutRandomHead h2 {
+.aboutSectionHead h2 {
   font-size: 28px;
   margin: 0;
 }
-.aboutRandomBtn {
-  white-space: nowrap;
-}
-.aboutRandomNote {
-  color: var(--muted-2);
-  font-size: 14px;
-  margin: 8px 0 14px;
+.aboutSectionHead .catRule {
+  margin: 14px 0 0;
 }
 .aboutSteps {
   margin-bottom: 64px;
-}
-.aboutSteps h2 {
-  font-size: 28px;
-  margin: 0 0 18px;
 }
 .aboutStepsGrid {
   display: grid;
@@ -1740,13 +1760,16 @@ nav button.active {
   box-shadow: 0 12px 30px var(--navy-alpha-007);
 }
 .aboutStep b {
-  color: var(--brand);
-  font-size: 32px;
+  display: inline-block;
+  color: var(--muted-2);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
   font-family: 'Playfair Display', serif;
 }
 .aboutStep h3 {
   font-size: 20px;
-  margin: 12px 0 8px;
+  margin: 14px 0 8px;
 }
 .aboutStep p {
   color: var(--text-soft);
@@ -1763,37 +1786,59 @@ nav button.active {
 .aboutCtas a {
   text-decoration: none;
 }
-.aboutUnique {
-  background: var(--sand);
-  border-left: 4px solid var(--brand);
-  border-radius: 16px;
-  padding: 26px 28px;
-  margin-bottom: 64px;
-}
-.aboutUnique h2 {
-  font-size: 26px;
-  margin: 0 0 8px;
-}
-.aboutUnique p {
-  color: var(--text-soft);
-  line-height: 1.65;
-  margin: 0;
-  font-size: 16px;
-}
 .aboutVideo {
-  margin: 0 0 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+  margin: 0 0 16px;
 }
 .aboutVideoFrame {
   aspect-ratio: 16/9;
   border-radius: 24px;
   overflow: hidden;
   background: var(--black);
+  box-shadow: 0 12px 30px var(--navy-alpha-007);
 }
 .aboutVideoFrame iframe {
   width: 100%;
   height: 100%;
   border: 0;
   display: block;
+}
+.aboutVideoInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.aboutVideoInfo h2 {
+  font-size: 28px;
+  margin: 0;
+}
+.aboutVideoInfo .catRule {
+  margin: 14px 0 18px;
+}
+.aboutVideoNote {
+  color: var(--text-soft);
+  font-size: 16px;
+  line-height: 1.65;
+  margin: 0 0 16px;
+}
+.aboutVideoLink {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  margin-bottom: 28px;
+  transition: color 0.15s ease;
+}
+.aboutVideoLink:hover {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .adminProgress {
   margin: 12px 0 0;
@@ -2104,23 +2149,29 @@ nav button.active {
     white-space: normal;
   }
 }
+@media (max-width: 900px) {
+  .aboutVideo {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
 @media (max-width: 760px) {
   .aboutHero {
     flex-direction: column;
     text-align: center;
     align-items: center;
+    gap: 20px;
+  }
+  .aboutPortraitCard {
+    width: min(100%, 300px);
   }
   .aboutHeroText {
-    padding: 22px 20px;
+    padding: 24px 20px;
     text-align: left;
   }
   .heroIntroCard {
     padding: 18px 20px;
     border-radius: 18px;
-  }
-  .aboutPortrait {
-    width: 180px;
-    height: 180px;
   }
   .aboutStepsGrid {
     grid-template-columns: 1fr;
@@ -2315,7 +2366,7 @@ nav button.active {
 .orderPickerHead {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
   margin-bottom: 18px;
 }
@@ -2348,16 +2399,19 @@ nav button.active {
   margin-bottom: 18px;
 }
 .orderPickerCategories button {
-  padding: 8px 13px;
+  padding: 7px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: transparent;
-  color: var(--text);
+  background: var(--white);
+  color: var(--ink);
   cursor: pointer;
 }
+.orderPickerCategories button:hover {
+  border-color: var(--ink);
+}
 .orderPickerCategories button.active {
-  background: var(--brand);
-  border-color: var(--brand);
+  background: var(--ink);
+  border-color: var(--ink);
   color: var(--white);
 }
 .orderPickerGrid {
@@ -2399,21 +2453,44 @@ nav button.active {
   color: var(--text-soft);
   font-size: 11px;
 }
+.orderSelectedWorkMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 13.5px;
+}
 .orderPickerCardMeta {
   display: flex;
-  justify-content: space-between;
-  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   color: var(--text-soft);
-  font-size: 11px;
+  font-size: 12.5px;
 }
-.orderPickerCardMeta span {
-  color: var(--text);
-  font-weight: 600;
-  text-align: right;
+.orderSelectedWorkPrice,
+.orderPickerPrice {
+  color: var(--ink);
+  font-weight: 700;
 }
-.orderSelectedWorkPrice {
-  color: var(--text);
-  font-weight: 600;
+.orderPriceMuted {
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: line-through;
+}
+.orderPriceReq {
+  color: var(--text-soft);
+  font-weight: 400;
+}
+.orderSoldBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-soft);
+  font-weight: 500;
+}
+.orderSoldBadge .catStatusDot {
+  background: var(--brand);
 }
 .orderPickerEmpty {
   grid-column: 1 / -1;

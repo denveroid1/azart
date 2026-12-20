@@ -80,7 +80,6 @@ export default function FavoritesModal({
     >
       <div className="favModalHead">
         <div>
-          <div className="favModalEyebrow">AZart</div>
           <h2>{title}</h2>
           {works.length > 0 && <p className="favModalCount">{subtitle}</p>}
         </div>
@@ -122,10 +121,21 @@ export default function FavoritesModal({
                       <div className="favRowInfo">
                         <div className="favRowTitle">{name}</div>
                         <div className="favRowMeta">
-                          <span className={`favRowStatus${w.status === 'sold' ? ' sold' : ''}`}>
-                            {w.status === 'sold' ? t.sold : t.available}
-                          </span>
-                          <span className="favRowPrice">{w.price?.trim() || t.priceRequest}</span>
+                          {w.status === 'sold' ? (
+                            <>
+                              {w.price?.trim() && (
+                                <span className="favRowPriceMuted">{w.price.trim()}</span>
+                              )}
+                              <span className="favRowSold">
+                                <span className="catStatusDot" aria-hidden="true"></span>
+                                {t.sold}
+                              </span>
+                            </>
+                          ) : w.price?.trim() ? (
+                            <span className="favRowPrice">{w.price.trim()}</span>
+                          ) : (
+                            <span className="favRowPriceReq">{t.priceRequest}</span>
+                          )}
                         </div>
                       </div>
                     </button>
