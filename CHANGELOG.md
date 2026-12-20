@@ -2,6 +2,13 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.19.0 — Add/Edit work modal redesign
+
+- **Unified modal geometry & footer (`WorkFormModal.tsx`, `AdminPanel.css`):** aligned the Add/Edit work modal with the main admin panel (`1240px` width, `max-height: 92vh`, `var(--bg)` shell, clean header with bordered `×` inside the header row, and full-width `var(--navy)` sticky footer with matching `38px` pill actions and a quiet disabled state when there are no unsaved changes).
+- **Visual studio column on the left (`PreviewColumn.tsx`, `PhotosSection.tsx`, `icons.tsx`):** moved photo upload, the 3-slot reorder grid, and AI generation directly into the left column beneath the uncropped `object-fit: contain` preview (turning the empty state into a single clickable drag-and-drop zone so users no longer scroll past the entire form to upload a photo), replaced all emojis with monochrome SVG icons (`IcoImage`, `IcoUpload`, `IcoSparkles`, `IcoArrowLeft`, `IcoArrowRight`, `IcoTrash`), switched photo controls to compact icon buttons, and styled **Generate title and description** as a calm secondary `--navy` action so it never competes with **Save**.
+- **Tighter, calmer form (`WorkFormModal.tsx`, `AttributesSection.tsx`, `PublishSection.tsx`, `i18n.ts`):** consolidated 7 sections into 3 (**Main**, **Descriptions**, **Publishing & dimensions**), paired **Style** beside **Category**, switched active tag chips to `--ink`, placed **Width / Height / Depth** in one 3-column row, softened the description textareas, and removed the sparkle emoji from `describeAi`.
+- No database schema changes or SQL migration required.
+
 ## 13.18.0 — Admin header & Works tab redesign
 
 - **Compact full-width admin header & monochrome SVG icons (`AdminPanel.tsx`, `AdminPanel.css`, `icons.tsx`):** widened the admin modal to match the site's `1240px` container, moved the signed-in email/avatar + logout into the center of the top row between **Workshop / Мастерская** (with version underneath) and `×` to cut header height on desktop (wrapping neatly to 2 rows on mobile), sized **Add work** to match the compact `38px` pill height of **Clear selection**, and replaced system emojis across tabs, actions, and empty state with crisp linear SVG icons (`IcoImage`, `IcoMail`, `IcoSettings`, `IcoPlus`, `IcoEdit`, `IcoTrash`, `IcoArrowUp`, `IcoArrowDown`, `IcoPalette`).

@@ -725,256 +725,126 @@
   z-index: 200;
 }
 .modalBox.workFormBox {
-  max-width: 1080px;
-  width: min(1080px, calc(100vw - 32px));
-  max-height: 96vh;
-  overflow-y: auto;
-  background: var(--white);
+  max-width: 1240px;
+  width: min(1240px, calc(100vw - 32px));
+  max-height: 94vh;
+  height: min(940px, 94vh);
+  background: var(--bg);
   padding: 0;
   overflow: hidden;
   border-radius: 20px;
   display: flex;
   flex-direction: column;
-  height: min(96vh, calc(100vh - 16px));
+  box-sizing: border-box;
 }
-.modalBox.workFormBox h2 {
-  font-size: 28px;
-  margin: 0 0 6px;
-}
-.modalBox.workFormBox .orderNote {
-  color: var(--muted);
-  margin: 0 0 22px;
-  line-height: 1.5;
-}
-.modalBox.workFormBox .closeBtn {
-  position: absolute;
+.modalBox.workFormBox * {
+  box-sizing: border-box;
+  min-width: 0;
 }
 .workFormBox .closeBtn {
-  position: absolute;
-}
-.workForm {
-  display: grid;
-  gap: 18px;
-}
-.workForm label {
-  display: grid;
-  gap: 6px;
-  font-weight: 600;
-  font-size: 14px;
-  min-width: 0;
-}
-.workForm input,
-.workForm select,
-.workForm textarea {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid var(--gray-border);
-  border-radius: 12px;
-  font-family: inherit;
-  background: var(--white);
-  font-size: 14px;
-}
-.workForm textarea {
-  resize: vertical;
-  min-height: 110px;
-}
-.workForm .formRow2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-.workFormBox .workForm label {
-  color: var(--navy);
-}
-.workFormHead {
-  padding: 18px 28px 12px;
-  border-bottom: 1px solid var(--line);
-  flex: 0 0 auto;
-  grid-column: 2;
-  grid-row: 1;
-  min-width: 0;
-}
-.modalBox.workFormBox .workFormHead h2 {
-  font-size: 26px;
-  margin: 0 0 4px;
-}
-.modalBox.workFormBox .workFormHead .orderNote {
-  margin: 0;
-  color: var(--muted);
+  position: static;
+  flex: none;
+  box-shadow: none;
+  border: 1px solid var(--line);
 }
 .workFormLayout {
   display: grid;
-  grid-template-columns: 340px 1fr;
+  grid-template-columns: 380px minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 0;
   flex: 1 1 auto;
   min-height: 0;
 }
-.workFormPreviewCol {
-  background: var(--sand);
-  padding: 0;
+.workFormHead {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.workFormHeadText {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  min-height: 0;
+  gap: 2px;
+  min-width: 0;
+}
+.modalBox.workFormBox .workFormHead h2 {
+  font-size: 26px;
+  line-height: 1.1;
+  margin: 0;
+}
+.modalBox.workFormBox .workFormHead .orderNote {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
+}
+.workFormStudio {
   grid-column: 1;
-  grid-row: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px 28px;
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  min-height: 0;
+}
+.workFormPreviewWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
 }
 .workFormPreviewBox {
-  flex: 1 1 auto;
-  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  height: 310px;
+  padding: 10px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 16px;
   overflow: hidden;
-  border-radius: 0;
-  background: var(--sand);
 }
 .workFormPreviewBox img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  border-radius: 0;
-}
-.workFormPreviewEmpty {
-  flex-direction: column;
-  gap: 10px;
-  border: 2px dashed var(--sand-border);
-  color: var(--muted-2);
-  text-align: center;
-  padding: 20px;
-}
-.workFormPreviewIcon {
-  font-size: 40px;
-}
-.workFormPreviewEmpty small {
-  font-size: 13px;
+  object-fit: contain;
+  border-radius: 8px;
+  display: block;
 }
 .workFormPreviewCap {
-  font-size: 13px;
-  color: var(--muted);
-  text-align: center;
-  padding: 0 12px 10px;
-}
-.workFormScroll {
-  overflow-y: auto;
-  padding: 18px 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  min-height: 0;
-  grid-column: 2;
-  grid-row: 2;
-}
-.workFormScroll label {
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--text-soft);
+  text-align: center;
+  line-height: 1.4;
 }
-.workFormScroll textarea {
-  resize: vertical;
-  min-height: 0;
-}
-.workFormSection {
+.workFormPhotosCol {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-width: 0;
-}
-.workFormSectionTitle {
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--terracotta);
-  font-weight: 700;
-}
-.workFormDropzone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  border: 2px dashed var(--sand-border);
-  border-radius: 14px;
-  padding: 10px 14px;
-  text-align: center;
-  cursor: pointer;
-  color: var(--navy);
-  background: var(--sand-5);
-}
-.workFormDropzone.dragOver {
-  border-color: var(--navy);
-  background: var(--sand-4);
-}
-.workFormDropIcon {
-  font-size: 18px;
-}
-.workFormDropzone small {
-  color: var(--muted-2);
-  font-size: 12px;
-}
-.workFormFooter {
-  grid-column: 2;
-  grid-row: 3;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  padding: 14px 28px;
-  border-top: 1px solid var(--line);
-  background: var(--white);
-  flex-wrap: wrap;
-}
-.workFormFooter .btnDark {
-  padding: 12px 26px;
-  font-size: 16px;
-}
-.workFormFooter .btnLight {
-  padding: 12px 20px;
-  font-size: 15px;
-}
-.workFormMsg {
-  margin: 0;
-  font-size: 14px;
-  color: var(--text-soft);
-}
-.formChecks {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin: 4px 0;
-}
-.formCheck {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 15px;
-  cursor: pointer;
-}
-.formCheck input {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  accent-color: var(--navy-2);
-}
-.workForm .formCheck {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 .workFormPhotos {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 .workFormPhotoItem {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  width: 118px;
-  padding: 8px;
-  border: 1px solid var(--gray-line);
+  padding: 6px;
+  border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--white);
   transition:
@@ -1002,10 +872,10 @@
   gap: 4px;
 }
 .workFormPhotoBadge {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  color: var(--muted-2);
-  padding: 2px 7px;
+  color: var(--text-soft);
+  padding: 2px 6px;
   border-radius: 999px;
   background: var(--sand-5);
 }
@@ -1015,7 +885,7 @@
 }
 .workFormPhotoItem img {
   width: 100%;
-  height: 96px;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
   border-radius: 8px;
   display: block;
@@ -1029,33 +899,316 @@
 }
 .workFormPhotoArrows {
   display: inline-flex;
-  gap: 4px;
+  gap: 3px;
 }
-.workFormPhotoMoveBtn {
-  width: 24px;
-  height: 24px;
+.workFormPhotoMoveBtn,
+.workFormPhotoRemoveBtn {
+  width: 26px;
+  height: 26px;
   border-radius: 999px;
-  border: 1px solid var(--gray-line);
-  background: var(--sand-5);
+  border: 1px solid var(--line);
+  background: var(--white);
   color: var(--navy);
-  font-size: 12px;
-  line-height: 1;
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 0;
   cursor: pointer;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s;
 }
 .workFormPhotoMoveBtn:hover:not(:disabled) {
   border-color: var(--navy);
+  background: var(--bg);
 }
 .workFormPhotoMoveBtn:disabled {
-  opacity: 0.35;
+  opacity: 0.32;
   cursor: not-allowed;
 }
-.workFormPhotoRemove {
+.workFormPhotoRemoveBtn {
+  color: var(--muted);
+}
+.workFormPhotoRemoveBtn:hover {
+  color: var(--danger);
+  border-color: var(--danger-border);
+  background: var(--red-pale);
+}
+.workForm .workFormDropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1.5px dashed var(--sand-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--navy);
+  background: var(--white);
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.workForm .workFormDropzone:hover,
+.workForm .workFormDropzone.dragOver {
+  border-color: var(--navy);
+  background: var(--sand-5);
+}
+.workFormDropzone.isEmpty {
+  min-height: 280px;
+  padding: 28px 20px;
+  font-size: 14px;
+}
+.workFormDropTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.workFormDropIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.workFormDropzone.isEmpty .workFormDropIcon {
+  width: 48px;
+  height: 48px;
+}
+.workFormDropzone.isEmpty .workFormDropIcon svg {
+  width: 22px;
+  height: 22px;
+}
+.workFormDropzone small {
+  color: var(--muted-2);
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.workFormPhotosMeta {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted-2);
+  text-align: center;
+}
+.workFormAiBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 14px;
+}
+.workFormAiBtn {
+  width: 100%;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--navy);
+  background: var(--white);
+  color: var(--navy);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    opacity 0.15s;
+}
+.workFormAiBtn:hover:not(:disabled) {
+  background: var(--navy);
+  color: var(--white);
+}
+.workFormAiBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btnSpinnerDark {
+  border-color: var(--navy-alpha-025);
+  border-top-color: var(--navy);
+}
+.workFormAiHint {
+  margin: 0;
   font-size: 12px;
-  padding: 0;
-  margin-left: auto;
+  color: var(--text-soft);
+  text-align: center;
+  line-height: 1.4;
+}
+.workFormScroll {
+  grid-column: 2;
+  grid-row: 2;
+  overflow-y: auto;
+  padding: 16px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  background: var(--white);
+}
+.workForm label,
+.workFormFieldLabel {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--navy);
+  min-width: 0;
+}
+.workForm input,
+.workForm select,
+.workForm textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  font-family: inherit;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+  transition: border-color 0.15s;
+}
+.workForm input:focus,
+.workForm select:focus,
+.workForm textarea:focus {
+  border-color: var(--navy);
+  outline: none;
+}
+.workForm textarea {
+  resize: vertical;
+  min-height: 98px;
+  line-height: 1.48;
+}
+.workForm .formRow2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.workForm .formRow3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.workFormSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.workFormSection:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+.workFormSectionTitle {
+  margin: 0;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+  font-weight: 700;
+}
+.workFormTagsField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.workFormFooter {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 24px;
+  background: var(--navy);
+  color: var(--white);
+  border-top: 1px solid var(--white-alpha-012);
+  flex-wrap: wrap;
+}
+.workFormSaveBtn,
+.workFormCancelBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    opacity 0.15s,
+    background 0.15s;
+}
+.workFormSaveBtn {
+  background: var(--brand);
+  border: 1px solid var(--brand);
+  color: var(--white);
+}
+.workFormSaveBtn:hover:not(:disabled) {
+  opacity: 0.92;
+}
+.workFormSaveBtn:disabled {
+  background: var(--white-alpha-018);
+  border-color: transparent;
+  color: var(--white-alpha-065);
+  cursor: not-allowed;
+}
+.workFormCancelBtn {
+  background: transparent;
+  border: 1px solid var(--white-alpha-035);
+  color: var(--white);
+  font-weight: 500;
+}
+.workFormCancelBtn:hover {
+  background: var(--white-alpha-012);
+}
+.workFormMsg {
+  margin: 0;
+  font-size: 13px;
+  color: var(--white-alpha-082);
+}
+.formChecks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-top: 2px;
+}
+.formCheck {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+}
+.formCheck input {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  accent-color: var(--navy);
+}
+.workForm .formCheck {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
 }
 .adminOrderFilterRow input {
   flex: 1 1 100%;
@@ -1469,34 +1622,52 @@
     font-size: 26px;
     line-height: 1.1;
   }
-  .workForm .formRow2 {
+  .modalBox.workFormBox {
+    width: calc(100vw - 16px);
+    height: auto;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  .workForm .formRow2,
+  .formChecks {
     grid-template-columns: 1fr;
+  }
+  .workForm .formRow3 {
+    gap: 8px;
   }
   .workFormLayout {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    display: flex;
+    flex-direction: column;
   }
   .workFormHead {
-    grid-column: 1;
-    grid-row: 1;
+    padding: 14px 16px;
   }
-  .workFormScroll {
-    grid-column: 1;
-    grid-row: 3;
-  }
-  .workFormFooter {
-    grid-column: 1;
-    grid-row: 4;
-  }
-  .workFormPreviewCol {
+  .workFormStudio {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    overflow-y: visible;
     padding: 16px;
-    grid-column: 1;
-    grid-row: 2;
   }
   .workFormPreviewBox {
     height: 220px;
-    flex: none;
-    border-radius: 14px;
+  }
+  .workFormDropzone.isEmpty {
+    min-height: 180px;
+    padding: 20px 16px;
+  }
+  .workFormScroll {
+    overflow-y: visible;
+    padding: 16px;
+  }
+  .workFormFooter {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    padding: 12px 16px;
+  }
+  .workFormSaveBtn,
+  .workFormCancelBtn {
+    flex: 1 1 auto;
   }
   .orderDetailMeta {
     grid-template-columns: 1fr;
@@ -1512,28 +1683,31 @@
   border: 1px solid #f0c9b0;
 }
 /* Style + tags picker in the work form (AttributesSection). */
-.workFormSection .attrTagsLabel {
-  display: block;
-  margin-top: 12px;
-}
 .attrTags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
+  gap: 7px;
 }
 .attrTag {
   background: var(--white);
-  border: 1px solid var(--gray-border);
+  border: 1px solid var(--line);
   color: var(--ink);
   border-radius: 999px;
-  padding: 6px 14px;
-  font-size: 14px;
+  padding: 5px 13px;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+.attrTag:hover {
+  border-color: var(--ink);
 }
 .attrTagOn {
-  background: var(--brand);
-  border-color: var(--brand);
+  background: var(--ink);
+  border-color: var(--ink);
   color: var(--white);
 }
 .attrTagStale {
