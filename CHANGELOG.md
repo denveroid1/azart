@@ -2,6 +2,15 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.17.1 — Mobile fixes, Turnstile language & seamless navigation
+
+- **Seamless keyboard & swipe navigation (`WorkDetailModal.tsx`):** plain `← / →` keys and horizontal swipes now walk through all photos inside a work and seamlessly cross into the **next work** (at its first photo) or **previous work** (at its last photo) at the edges, instead of looping forever inside a multi-photo work. `Shift + ←/→`, in-image arrows, and fullscreen zoom stay inside the current work.
+- **Mobile menu divider (`global.css`):** removed the stray bottom border beneath the **EN / RU** language switcher inside the mobile navigation drawer.
+- **Turnstile language & narrow mobile width (`global.css`, `useTurnstile.ts`, `useOrderForm.ts`):** kept Turnstile free of any extra wrapper box so it stays clean and flush, eased `.orderRight` side padding on very narrow phones (`≤420px`), and passed `language: lang` so EN pages render English text instead of wrapping Russian links inside `65px`.
+- **Direct-contact banner on mobile (`global.css`):** made **Copy email / Скопировать email** full width on `≤640px` so all three social icon buttons sit cleanly together in a row underneath.
+- **Privacy Policy heading on mobile (`global.css`):** scaled `.privacyPage .catTitle` fluidly with `clamp(23px, 6.8vw, 38px)` and `overflow-wrap: anywhere` so **Политика конфиденциальности** fits cleanly on narrow screens.
+- No database schema changes or SQL migration required.
+
 ## 13.17.0 — About page refinement, portrait card & first-person bio
 
 - **Portrait card & warmer first-person bio (`AboutPage.tsx`, `global.css`, `i18n.ts`, `public/about-anna.jpg`):** replaced the circular portrait with a bright border with a clean rounded gallery card (`276px`, soft white frame + shadow, square `800×800` cropped portrait with zero contour or corner artifacts, and **Анна Зубарь / цвет, поток и настроение** · **Anna Zubar / colour, flow & mood** caption), rewrote the three bio paragraphs in warm first person (RU & EN), balanced the bio card reading measure (`max-width: 72ch`), and removed the redundant beige uniqueness quote box that repeated the bio and step 3.

@@ -2125,8 +2125,7 @@ nav button.active {
   }
   .navLang {
     display: block;
-    padding: 10px 4px 12px;
-    border-bottom: 1px solid var(--sand-4);
+    padding: 12px 4px 4px;
   }
   .navLang .langSwitch {
     display: inline-flex;
@@ -2186,6 +2185,14 @@ nav button.active {
 @media (max-width: 640px) {
   .orderFormDemo .formRow2 {
     grid-template-columns: 1fr;
+  }
+  .orderDirectBtns {
+    width: 100%;
+  }
+  .orderDirectBtns .btnLight {
+    flex: 1 0 100%;
+    width: 100%;
+    text-align: center;
   }
   .orderSent {
     flex-direction: column;
@@ -2822,11 +2829,20 @@ nav button.active {
   gap: 12px;
 }
 @media (max-width: 720px) {
+  .privacyPage .catTitle {
+    font-size: clamp(23px, 6.8vw, 38px);
+    overflow-wrap: anywhere;
+  }
   .privacyCard {
     padding: 24px 20px;
   }
   .privacySection h2 {
     font-size: 19px;
+  }
+}
+@media (max-width: 420px) {
+  .orderRight {
+    padding: 20px 12px 24px;
   }
 }
 

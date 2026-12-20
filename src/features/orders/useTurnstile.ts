@@ -4,13 +4,14 @@
 // only when VITE_TURNSTILE_SITE_KEY is set; without a key nothing is loaded or rendered,
 // and the Edge Function skips verification (setup mode).
 import { useEffect, useRef, useState } from 'react';
+import type { Lang } from '@/shared/core/types.ts';
 import {
   TURNSTILE_SITE_KEY,
   getTurnstileApi,
   loadTurnstileScript,
 } from '@/features/orders/turnstile.ts';
 
-export function useTurnstile(active: boolean) {
+export function useTurnstile(active: boolean, lang: Lang) {
   const [token, setToken] = useState('');
   const [failed, setFailed] = useState(false);
   const boxRef = useRef<HTMLDivElement | null>(null);
@@ -19,6 +20,7 @@ export function useTurnstile(active: boolean) {
   useEffect(() => {
     if (!active || !TURNSTILE_SITE_KEY) return;
     let cancelled = false;
+    setToken('');
     loadTurnstileScript()
       .then(() => {
         if (cancelled) return;
@@ -29,6 +31,7 @@ export function useTurnstile(active: boolean) {
           sitekey: TURNSTILE_SITE_KEY,
           theme: 'light',
           size: 'flexible',
+          language: lang,
           action: 'order',
           callback: (value: string) => setToken(value),
           'expired-callback': () => setToken(''),
@@ -51,7 +54,7 @@ export function useTurnstile(active: boolean) {
         widgetRef.current = null;
       }
     };
-  }, [active]);
+  }, [active, lang]);
 
   // Reset CAPTCHA after ANY error (and after success).
   // Turnstile tokens are single-use: if submission fails (network, 500, expired token),
