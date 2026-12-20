@@ -185,6 +185,7 @@ export const T = {
     orderDirectKicker: 'Предпочитаете написать сами?',
     orderDirectText: 'Короткое сообщение — и обсудим вашу работу без формы.',
     orderNoObligation: 'Без обязательств',
+    orderNoObligationSub: 'Без обязательств — просто обсудим детали.',
     orderFormTitle: 'Ваша заявка',
     orderLeftText2:
       'Можно выбрать работу из галереи или заказать новую — под размер стены, цвета интерьера или в подарок. Анна покажет варианты палитры и подскажет, какой формат подойдёт лучше.',
@@ -193,7 +194,7 @@ export const T = {
     orderHow2: 'Камень или ваза с росписью в подарок',
     orderHow3: 'Работа по вашим цветам и настроению',
     orderHow4: 'Повтор понравившейся работы — похожая, но единственная',
-    writeAnna: 'Написать Анне — скопировать email',
+    writeAnna: 'Скопировать email',
     writeAnnaLink: 'Написать Анне',
     emailCopied: '✓ Email скопирован',
     emailNote:
@@ -585,6 +586,7 @@ export const T = {
     orderDirectKicker: 'Prefer to write yourself?',
     orderDirectText: 'A short message — and we will discuss your work without the form.',
     orderNoObligation: 'No obligation',
+    orderNoObligationSub: 'No obligation — we’ll just talk through the details.',
     orderFormTitle: 'Your request',
     orderLeftText2:
       'You can pick a work from the gallery or order a new one — sized for your wall, matched to your interior colours, or as a gift. Anna will show palette options and help choose the best format.',
@@ -593,7 +595,7 @@ export const T = {
     orderHow2: 'A painted stone or vase as a gift',
     orderHow3: 'A work in your colours and mood',
     orderHow4: 'A repeat of a favourite work — similar, but one of a kind',
-    writeAnna: 'Write to Anna — copy email',
+    writeAnna: 'Copy email',
     writeAnnaLink: 'Write to Anna',
     emailCopied: '✓ Email copied',
     emailNote: 'Email: azartannazubar@gmail.com — click to copy. No mail app needed.',

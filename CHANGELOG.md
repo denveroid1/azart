@@ -2,6 +2,13 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 13.16.0 — Order page, work picker & FAQ cleanup
+
+- **Calmer order form (`OrderPage.tsx`, `global.css`, `i18n.ts`):** removed the technical "request will go to email / price on request" line beneath **Submit** (keeping the privacy notice), replaced the red **No obligation** sticker with a quiet subtitle under the form heading, switched active order-type pills to calm `--ink` so **Submit** is the sole bright accent button, tightened the **Wishes** textarea height (`192px → 112px`), and removed the redundant outer box around the Turnstile widget.
+- **Unified work picker & selected-work card (`OrderPage.tsx`, `global.css`):** dropped the redundant eyebrow and duplicate **From your favorites** strip (favorite works already appear first with hearts in the grid), switched active category pills to calm `--ink`, and aligned status/price styling with the rest of the site (no redundant "Available" label; bold dark price, calm `text-soft` "Price on request", or `● Sold` with muted strikethrough price when set).
+- **FAQ & direct-contact banner (`OrderPage.tsx`, `i18n.ts`):** removed the redundant red **FAQ** eyebrow above **Frequently asked questions** and shortened the banner CTA button to **Copy email / Скопировать email**.
+- No database schema changes or SQL migration required.
+
 ## 13.15.0 — Two-column artwork popup & unified sold-only status
 
 - **Larger two-column desktop artwork popup (`WorkDetailModal.tsx`, `WorkDetailModal.css`):** aligned the popup to the `1240px` site container (`1.4fr / 0.85fr`) with a soft gallery matte and subtle artwork shadow (no harsh side stripes), uncropped **View in room** sofa scaling (`min(...)` fit preserving true artwork-to-sofa proportions), and clean responsive stacking on mobile.

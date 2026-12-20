@@ -64,13 +64,6 @@ export default function OrderPage({
     { q: t.orderFaq5Q, a: t.orderFaq5A },
   ];
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
-  const favoriteWorksInPicker = useMemo(
-    () =>
-      favoriteIds
-        .map((id) => publicWorks.find((w) => String(w.id) === id))
-        .filter((w): w is Work => Boolean(w)),
-    [favoriteIds, publicWorks],
-  );
   const visibleWorks = useMemo(() => {
     const query = workSearch.trim().toLocaleLowerCase();
     return publicWorks.filter((work) => {
@@ -152,7 +145,7 @@ export default function OrderPage({
           <div className="orderRight">
             <div className="orderFormHead">
               <h3>{t.orderFormTitle}</h3>
-              <span className="orderSticker">✦ {t.orderNoObligation}</span>
+              <p className="orderFormSub">{t.orderNoObligationSub}</p>
             </div>
             <form className="orderFormDemo" onSubmit={submitOrder}>
               <label>{t.orderType}</label>
@@ -214,10 +207,25 @@ export default function OrderPage({
                       )}
                       <div className="orderSelectedWorkInfo">
                         <strong>{workTitle(selectedWork, lang)}</strong>
-                        <span>{selectedWork.status === 'sold' ? t.sold : t.available}</span>
-                        <span className="orderSelectedWorkPrice">
-                          {selectedWork.price?.trim() || t.priceRequest}
-                        </span>
+                        <div className="orderSelectedWorkMeta">
+                          {selectedWork.status === 'sold' ? (
+                            <>
+                              {selectedWork.price?.trim() && (
+                                <span className="orderPriceMuted">{selectedWork.price.trim()}</span>
+                              )}
+                              <span className="orderSoldBadge">
+                                <span className="catStatusDot" aria-hidden="true"></span>
+                                {t.sold}
+                              </span>
+                            </>
+                          ) : selectedWork.price?.trim() ? (
+                            <span className="orderSelectedWorkPrice">
+                              {selectedWork.price.trim()}
+                            </span>
+                          ) : (
+                            <span className="orderPriceReq">{t.priceRequest}</span>
+                          )}
+                        </div>
                       </div>
                       <button
                         type="button"
@@ -256,10 +264,7 @@ export default function OrderPage({
                     aria-label={t.chooseWork}
                   >
                     <div className="orderPickerHead">
-                      <div>
-                        <span>{t.workInterest}</span>
-                        <h3>{t.chooseWork}</h3>
-                      </div>
+                      <h3>{t.chooseWork}</h3>
                       <button
                         type="button"
                         className="orderPickerClose"
@@ -295,42 +300,6 @@ export default function OrderPage({
                         </button>
                       ))}
                     </div>
-                    {favoriteWorksInPicker.length > 0 &&
-                      workCategory === 'all' &&
-                      !workSearch.trim() && (
-                        <div className="orderPickerFavSection">
-                          <div className="orderPickerFavLabel">
-                            <IcoHeart filled />
-                            <span>{t.favoritesPickerTitle}</span>
-                          </div>
-                          <div className="orderPickerFavRow">
-                            {favoriteWorksInPicker.map((work) => (
-                              <button
-                                key={work.id}
-                                type="button"
-                                className={`orderPickerFavChip ${String(work.id) === String(order.workId) ? 'selected' : ''}`}
-                                onClick={() => {
-                                  setOrder({
-                                    ...order,
-                                    workId: String(work.id),
-                                    work: workTitle(work, lang),
-                                  });
-                                  setPickerOpen(false);
-                                }}
-                              >
-                                {(work.thumb_url || work.image_url) && (
-                                  <img
-                                    src={work.thumb_url || work.image_url}
-                                    alt=""
-                                    loading="lazy"
-                                  />
-                                )}
-                                <span>{workTitle(work, lang)}</span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
                     <div className="orderPickerGrid">
                       {visibleWorks.map((work) => (
                         <button
@@ -360,8 +329,21 @@ export default function OrderPage({
                             {workTitle(work, lang)}
                           </span>
                           <span className="orderPickerCardMeta">
-                            {work.status === 'sold' ? t.sold : t.available}
-                            <span>{work.price?.trim() || t.priceRequest}</span>
+                            {work.status === 'sold' ? (
+                              <>
+                                {work.price?.trim() && (
+                                  <span className="orderPriceMuted">{work.price.trim()}</span>
+                                )}
+                                <span className="orderSoldBadge">
+                                  <span className="catStatusDot" aria-hidden="true"></span>
+                                  {t.sold}
+                                </span>
+                              </>
+                            ) : work.price?.trim() ? (
+                              <span className="orderPickerPrice">{work.price.trim()}</span>
+                            ) : (
+                              <span className="orderPriceReq">{t.priceRequest}</span>
+                            )}
                           </span>
                         </button>
                       ))}
@@ -409,7 +391,6 @@ export default function OrderPage({
               >
                 {orderSending ? t.sending : t.send}
               </button>
-              <p className="orderSentNote">{t.orderSentNote}</p>
               <p className="orderPrivacyNote">
                 {t.orderPrivacyBefore}
                 <a
@@ -432,7 +413,6 @@ export default function OrderPage({
       </section>
       <section className="orderFaq" aria-labelledby="order-faq-title">
         <div className="orderFaqHead">
-          <div className="orderEyebrow">FAQ</div>
           <h3 id="order-faq-title">{t.orderFaqTitle}</h3>
           <p>{t.orderFaqSub}</p>
         </div>

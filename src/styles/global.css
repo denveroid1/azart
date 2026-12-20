@@ -749,11 +749,8 @@ nav button.active {
 }
 
 .orderFormDemo textarea {
-  min-height: 96px;
+  min-height: 112px;
   resize: vertical;
-}
-.orderFormDemo textarea {
-  min-height: 192px;
 }
 .formRow2 {
   display: grid;
@@ -776,9 +773,9 @@ nav button.active {
   padding: 10px 16px;
 }
 .orderTypePills button.active {
-  background: var(--brand);
+  background: var(--ink);
   color: var(--white);
-  border-color: var(--brand);
+  border-color: var(--ink);
 }
 .orderStatus {
   padding: 12px 14px;
@@ -847,10 +844,10 @@ nav button.active {
   text-align: center;
 }
 .orderPrivacyNote {
-  color: var(--muted-2);
+  color: var(--text-soft);
   font-size: 12.5px;
   line-height: 1.5;
-  margin: 8px 0 0;
+  margin: 12px 0 0;
   text-align: center;
 }
 .orderPrivacyNote a {
@@ -979,15 +976,19 @@ nav button.active {
 }
 .orderFormHead {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin: 0 0 26px;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 22px;
 }
 .orderFormHead h3 {
   font-size: 28px;
   margin: 0;
+}
+.orderFormSub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-soft);
+  line-height: 1.45;
 }
 .orderFormHead > * {
   min-width: 0;
@@ -1033,10 +1034,6 @@ nav button.active {
   color: var(--brand);
 }
 .turnstileWrap {
-  background: var(--white);
-  border: 1px solid var(--line-soft2);
-  border-radius: 14px;
-  padding: 10px 14px;
   min-height: 65px;
   display: flex;
   align-items: center;
@@ -2315,7 +2312,7 @@ nav button.active {
 .orderPickerHead {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
   margin-bottom: 18px;
 }
@@ -2348,16 +2345,19 @@ nav button.active {
   margin-bottom: 18px;
 }
 .orderPickerCategories button {
-  padding: 8px 13px;
+  padding: 7px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: transparent;
-  color: var(--text);
+  background: var(--white);
+  color: var(--ink);
   cursor: pointer;
 }
+.orderPickerCategories button:hover {
+  border-color: var(--ink);
+}
 .orderPickerCategories button.active {
-  background: var(--brand);
-  border-color: var(--brand);
+  background: var(--ink);
+  border-color: var(--ink);
   color: var(--white);
 }
 .orderPickerGrid {
@@ -2399,21 +2399,44 @@ nav button.active {
   color: var(--text-soft);
   font-size: 11px;
 }
+.orderSelectedWorkMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 13.5px;
+}
 .orderPickerCardMeta {
   display: flex;
-  justify-content: space-between;
-  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   color: var(--text-soft);
-  font-size: 11px;
+  font-size: 12.5px;
 }
-.orderPickerCardMeta span {
-  color: var(--text);
-  font-weight: 600;
-  text-align: right;
+.orderSelectedWorkPrice,
+.orderPickerPrice {
+  color: var(--ink);
+  font-weight: 700;
 }
-.orderSelectedWorkPrice {
-  color: var(--text);
-  font-weight: 600;
+.orderPriceMuted {
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: line-through;
+}
+.orderPriceReq {
+  color: var(--text-soft);
+  font-weight: 400;
+}
+.orderSoldBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-soft);
+  font-weight: 500;
+}
+.orderSoldBadge .catStatusDot {
+  background: var(--brand);
 }
 .orderPickerEmpty {
   grid-column: 1 / -1;
