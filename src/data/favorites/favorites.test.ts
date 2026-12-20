@@ -11,6 +11,7 @@ import {
   pruneFavoriteIds,
   readSharedFavIdsFromSearch,
   resolveFavoriteWorks,
+  resolveSharedFavPopstate,
   saveFavoriteIds,
   stripFavFromSearch,
   toggleFavoriteId,
@@ -121,4 +122,29 @@ test('buildFavoritesOrderMessage formats localized list of works with status and
   });
   assert.ok(en.includes('— «Sea Breeze» (Available, €240)'));
   assert.ok(en.includes('— «Лагуна» (Sold, Price on request)'));
+});
+
+test('resolveSharedFavPopstate handles Browser Back and Forward between shared and normal URLs', () => {
+  // Back from shared selection to plain catalog: clears shared state and closes modal.
+  assert.deepEqual(resolveSharedFavPopstate({ search: '', hadShared: true, favoritesOpen: true }), {
+    sharedIds: null,
+    resetAutoOpen: false,
+    closeModal: true,
+  });
+
+  // Back while viewing personal favorites (never shared): leaves modal open.
+  assert.deepEqual(
+    resolveSharedFavPopstate({
+      search: '?status=available',
+      hadShared: false,
+      favoritesOpen: true,
+    }),
+    { sharedIds: null, resetAutoOpen: false, closeModal: false },
+  );
+
+  // Forward back to a shared selection URL: restores sharedIds and re-enables auto-open.
+  assert.deepEqual(
+    resolveSharedFavPopstate({ search: '?fav=w1,w2', hadShared: false, favoritesOpen: false }),
+    { sharedIds: ['w1', 'w2'], resetAutoOpen: true, closeModal: false },
+  );
 });

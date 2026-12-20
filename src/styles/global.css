@@ -2035,7 +2035,7 @@ nav button.active {
     gap: 20px;
   }
   .aboutPortraitCard {
-    width: min(100%, 300px);
+    width: 100%;
   }
   .aboutHeroText {
     padding: 24px 20px;

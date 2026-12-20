@@ -29,6 +29,7 @@ type OrderPageProps = {
   submitOrder: (e: React.FormEvent) => void;
   copyEmail: () => void;
   copiedEmail: boolean;
+  copyEmailError?: string | null;
   onOpenPrivacy: () => void;
 };
 
@@ -49,6 +50,7 @@ export default function OrderPage({
   submitOrder,
   copyEmail,
   copiedEmail,
+  copyEmailError,
   onOpenPrivacy,
 }: OrderPageProps) {
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -448,7 +450,7 @@ export default function OrderPage({
         </div>
         <div className="orderDirectBtns">
           <button className="btnLight" onClick={copyEmail}>
-            {copiedEmail ? t.emailCopied : '✉ ' + t.writeAnna}
+            {copiedEmail ? t.emailCopied : copyEmailError || '✉ ' + t.writeAnna}
           </button>
           <a
             className="orderIconBtn"
