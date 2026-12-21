@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.2.2 — Remove unused galleryApi & dead i18n keys
+
+- **Removed legacy `galleryApi.ts` and `galleryApi.test.ts`:** superseded earlier by `src/data/works/api/` (`client.ts`, `load.ts`, `mutations.ts`, `files.ts`).
+- **Removed 33 unused i18n keys in both RU and EN (`src/shared/i18n/i18n.ts`):** cleaned up dead strings with zero references across `src/`, `scripts/`, and `supabase/` (keeping RU and EN strictly in sync).
+
 ## 14.2.1 — Unified breakpoints & normalized integer type scale
 
 - **Breakpoints unified to 3 tiers (`global.css`, `WorkDetailModal.css`, `FavoritesModal.css`, `AdminPanel.css`):** collapsed `420px`, `480px`, `600px`, `720px`, and `760px` into `640px` (leaving `640px` / `900px` / `1024px`). Replaced the `420px` `.orderRight` padding rule with fluid `clamp(12px, 4vw, 24px)`. Moving `.aboutHero` from `760px` to `640px` also keeps the two-column layout on ~760px tablets instead of stretching the portrait full-width.
