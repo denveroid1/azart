@@ -466,6 +466,7 @@
   padding: 14px 24px 18px;
   background: var(--navy);
   color: var(--white);
+  border-radius: 0 0 20px 20px;
   border-top: 1px solid var(--white-alpha-12);
   box-shadow: 0 -10px 28px var(--navy-alpha-025);
 }
@@ -819,7 +820,7 @@
   display: block;
 }
 .workFormPreviewCap {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-soft);
   text-align: center;
   line-height: 1.4;
@@ -869,7 +870,7 @@
   gap: 4px;
 }
 .workFormPhotoBadge {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--text-soft);
   padding: 2px 6px;
@@ -986,13 +987,13 @@
 }
 .workFormDropzone small {
   color: var(--text-soft);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 1.4;
 }
 .workFormPhotosMeta {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-soft);
   text-align: center;
 }
@@ -1014,7 +1015,7 @@
   border: 1px solid var(--navy);
   background: var(--white);
   color: var(--navy);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
@@ -1058,7 +1059,7 @@
   display: grid;
   gap: 5px;
   font-weight: 600;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--navy);
   min-width: 0;
 }
@@ -1112,7 +1113,7 @@
 }
 .workFormSectionTitle {
   margin: 0;
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--terracotta);
@@ -1220,7 +1221,7 @@
 .adminOrderNewLabel {
   display: inline-flex;
   align-items: center;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--brand-text);
   white-space: nowrap;
@@ -1232,7 +1233,7 @@
   display: inline-flex;
   align-items: center;
   flex: none;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   padding: 3px 10px;
   border-radius: 999px;
@@ -1332,7 +1333,7 @@
   font-weight: 700;
 }
 .orderDetailContactText b {
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--ink);
 }
@@ -1361,7 +1362,7 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 14px 16px;
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--ink);
   white-space: pre-wrap;
@@ -1375,7 +1376,7 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: 14.5px;
+  font-size: 14px;
   color: var(--ink);
 }
 .orderDetailMeta b {
@@ -1435,10 +1436,24 @@
   border-radius: 18px;
   padding: 20px 22px;
 }
+.settingsFields {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
 .settingsField {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
+}
+.settingsField + .settingsField {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.settingsLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
 }
 .settingsBlock h3 {
   margin: 0;
@@ -1450,15 +1465,25 @@
 .settingsHint {
   margin: 0;
   color: var(--text-soft);
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.5;
 }
-.settingsInlineRow {
+.settingsBlock select.settingsCurrencySelect {
+  width: auto;
+  min-width: 240px;
+  max-width: 320px;
+  cursor: pointer;
+}
+.settingsFooter {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
 }
 .settingsBlock input,
+.settingsBlock select,
 .settingsBlock textarea {
   padding: 9px 12px;
   height: 38px;
@@ -1472,6 +1497,7 @@
   transition: border-color 0.15s;
 }
 .settingsBlock input:focus,
+.settingsBlock select:focus,
 .settingsBlock textarea:focus {
   border-color: var(--navy);
   outline: none;
@@ -1519,9 +1545,28 @@
   font-size: 13px;
 }
 .settingsMsg {
-  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
   font-size: 13px;
-  color: var(--text-soft);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.settingsMsg svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.settingsMsg.ok {
+  background: var(--green-pale);
+  color: var(--green);
+}
+.settingsMsg.err {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
 }
 /* Vocabulary (tags and styles) in the Settings tab. */
 .vocabularyGroup {
@@ -1539,7 +1584,7 @@
 }
 .vocabularyKindTitle {
   margin: 0;
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--terracotta);
@@ -1582,7 +1627,7 @@
 }
 .vocabularyInactiveLabel {
   color: var(--text-soft);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
 }
 .vocabularyRowEdit,
@@ -1605,7 +1650,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--ink);
   cursor: pointer;
   white-space: nowrap;
@@ -1627,7 +1672,7 @@
   height: 36px;
   padding: 0 16px;
   border-radius: 999px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1;
   display: inline-flex;
@@ -1662,6 +1707,11 @@
   cursor: not-allowed;
 }
 @media (max-width: 900px) {
+  /* Match mobile padding to the -16px / -20px negative margins of
+     .adminSectionTabs and .adminBulkDock so both sit flush edge-to-edge. */
+  .modalBox.adminWide {
+    padding: 16px 16px 20px;
+  }
   .adminRow {
     display: grid !important;
     grid-template-columns: auto 56px minmax(0, 1fr);
@@ -1898,10 +1948,12 @@
     grid-column: 3;
     grid-row: 1;
     width: auto;
+    padding-top: 0;
+    border-top: none;
   }
-  .settingsInlineRow {
-    flex-direction: column;
-    align-items: stretch;
+  .settingsBlock select.settingsCurrencySelect {
+    width: 100%;
+    max-width: none;
   }
   .settingsBlock {
     padding: 16px 14px;
@@ -1941,7 +1993,7 @@
   .vocabularyRow .adminEditBtn {
     height: 32px;
     padding: 0 11px;
-    font-size: 12.5px;
+    font-size: 12px;
     flex: none;
   }
   .vocabularyEditBtns {
@@ -1997,7 +2049,7 @@
   border-style: dashed;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   .vocabularyRow .adminEditBtn {
     width: 32px;
     padding: 0;

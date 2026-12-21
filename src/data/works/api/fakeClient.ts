@@ -252,7 +252,7 @@ export const FORM: WorkForm = {
   category: 'paintings',
   description_ru: '',
   description_en: '',
-  price: '',
+  price: '250',
   status: 'available',
   youtube_url: '',
   width_cm: '10,5',

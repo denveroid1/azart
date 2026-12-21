@@ -91,7 +91,13 @@ export default function App() {
       reloadPublicVocabulary();
     },
   });
-  const orderForm = useOrderForm({ t, lang, works, active: deep.page === 'order' });
+  const orderForm = useOrderForm({
+    t,
+    lang,
+    currency: settingsApi.settings.currency,
+    works,
+    active: deep.page === 'order',
+  });
   const { publicWorks } = deep;
   const favorites = useFavorites({ publicWorks, worksReady: worksApi.worksLoaded });
   // Mount the lazy admin once it has been opened and keep it mounted afterwards, so the panel
@@ -236,6 +242,8 @@ export default function App() {
           <GalleryPage
             t={t}
             lang={lang}
+            currency={settingsApi.settings.currency}
+            pageSize={Number(settingsApi.settings.gallery_page_size)}
             page={deep.page}
             filtered={filtered}
             onGoTo={goTo}
@@ -254,6 +262,7 @@ export default function App() {
           <OrderPage
             t={t}
             lang={lang}
+            currency={settingsApi.settings.currency}
             publicWorks={publicWorks}
             favoriteIds={favorites.favoriteIds}
             order={orderForm.order}
@@ -286,6 +295,7 @@ export default function App() {
           publicWorks={publicWorks}
           t={t}
           lang={lang}
+          currency={settingsApi.settings.currency}
           index={deep.selectedIdx}
           total={deep.selectedCatWorks.length}
           onPrev={() => deep.goSelected(-1)}
@@ -311,6 +321,7 @@ export default function App() {
           isViewingShared={favorites.isViewingShared}
           t={t}
           lang={lang}
+          currency={settingsApi.settings.currency}
           onClose={favorites.closeFavorites}
           onOpenWork={(w) => deep.openWork(w)}
           onRemove={favorites.toggleFavorite}
@@ -338,6 +349,7 @@ export default function App() {
                 open={deep.adminOpen && auth.isAdminUser && editor.showForm}
                 t={t}
                 lang={lang}
+                currency={settingsApi.settings.currency}
                 editing={editor.editing}
                 form={editor.form}
                 setForm={editor.setForm}

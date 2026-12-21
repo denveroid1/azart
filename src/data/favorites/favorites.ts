@@ -6,6 +6,7 @@ import {
   type PendingStore,
 } from '@/shared/lib/localStorage.ts';
 import { workTitle } from '@/shared/i18n/i18n.ts';
+import { DEFAULT_CURRENCY, formatPrice, type SiteCurrency } from '@/shared/lib/price.ts';
 
 export const FAVORITES_STORAGE_KEY = 'azart_favorites_v1';
 export const MAX_FAVORITES = 24;
@@ -122,16 +123,25 @@ export function buildFavoritesShareUrl(origin: string, ids: string[]): string {
 export function buildFavoritesOrderMessage(args: {
   works: Work[];
   lang: Lang;
+  currency?: SiteCurrency;
   header: string;
   availableLabel: string;
   soldLabel: string;
   priceRequestLabel: string;
 }): string {
-  const { works, lang, header, availableLabel, soldLabel, priceRequestLabel } = args;
+  const {
+    works,
+    lang,
+    currency = DEFAULT_CURRENCY,
+    header,
+    availableLabel,
+    soldLabel,
+    priceRequestLabel,
+  } = args;
   const lines = works.map((w) => {
     const title = workTitle(w, lang).trim() || String(w.id);
     const status = w.status === 'sold' ? soldLabel : availableLabel;
-    const price = w.price?.trim() || priceRequestLabel;
+    const price = formatPrice(w.price, currency, lang) || priceRequestLabel;
     return `— «${title}» (${status}, ${price})`;
   });
   return [header, ...lines].join('\n');

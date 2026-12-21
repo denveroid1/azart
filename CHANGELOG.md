@@ -2,6 +2,38 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.4.0 — Configurable gallery “Load more” pagination
+
+- **Site setting (`settings.ts`, `settings.test.ts`, `SettingsTab.tsx`, `i18n.ts`):** added `gallery_page_size` to **General settings** with presets `12` / `24` / `36` / `48` / `Show all` (default `24`). No database migration required.
+- **Gallery “Load more” (`GalleryPage.tsx`, `App.tsx`, `global.css`):** slices ordered catalog/category results to the configured step, shows a quiet **Showing X of Y** counter with a **Load more (N)** button when more works remain, and resets cleanly when switching categories or filters. Previous/next navigation inside the artwork modal continues to browse all public works.
+
+## 14.3.0 — Smart similarity ranking for sold artwork alternatives
+
+- **Similarity scoring (`similarWorks.ts`, `similarWorks.test.ts`):** replaced plain gallery-order alternatives for sold works with a deterministic score inside the same category: `+3` per shared tag (case-insensitive, deduplicated), `+2` for matching style, and `+1` for comparable surface area (within `1.8×`), keeping gallery order as a stable tie-breaker and fallback. Added unit tests covering ranking, deduplication, and empty-attribute fallback.
+- **Honest heading (`WorkDetailModal.tsx`, `i18n.ts`):** shows **"Similar available works"** / **"Похожие работы в наличии"** when recommendations match by style or tag, and keeps **"Available in this category"** / **"В наличии в этой категории"** on fallback.
+
+## 14.2.3 — Mobile Studio edge-to-edge bars & order row fix
+
+- **Mobile Studio full-width bars (`AdminPanel.css`):** aligned `.modalBox.adminWide` mobile padding (`16px 16px 20px`) with the negative margins of `.adminSectionTabs` and `.adminBulkDock`, so both navy bars sit flush edge-to-edge instead of leaving cream side gutters. Added matching `border-radius: 0 0 20px 20px` to `.adminBulkDock`.
+- **Mobile order row divider (`AdminPanel.css`):** removed the inherited `border-top` and `padding-top` from `.adminRow.adminOrderRow .adminRowBtns` so no stray line appears above the trash icon.
+
+## 14.2.2 — Remove unused galleryApi & dead i18n keys
+
+- **Removed legacy `galleryApi.ts` and `galleryApi.test.ts`:** superseded earlier by `src/data/works/api/` (`client.ts`, `load.ts`, `mutations.ts`, `files.ts`).
+- **Removed 33 unused i18n keys in both RU and EN (`src/shared/i18n/i18n.ts`):** cleaned up dead strings with zero references across `src/`, `scripts/`, and `supabase/` (keeping RU and EN strictly in sync).
+
+## 14.2.1 — Unified breakpoints & normalized integer type scale
+
+- **Breakpoints unified to 3 tiers (`global.css`, `WorkDetailModal.css`, `FavoritesModal.css`, `AdminPanel.css`):** collapsed `420px`, `480px`, `600px`, `720px`, and `760px` into `640px` (leaving `640px` / `900px` / `1024px`). Replaced the `420px` `.orderRight` padding rule with fluid `clamp(12px, 4vw, 24px)`. Moving `.aboutHero` from `760px` to `640px` also keeps the two-column layout on ~760px tablets instead of stretching the portrait full-width.
+- **Type scale cleanup (all 4 CSS files):** eliminated every fractional `.5px` size (`11.5`, `12.5`, `13.5`, `14.5`, `15.5`, `17.5`) and folded stray near-duplicate sizes (`19/21 -> 20`, `34 -> 36`, `40 -> 38`, `42 -> 44`, `46 -> 48`). True micro-badges and uppercase labels stay at `12px`; readable body, hints, buttons, and metadata move up to `13–14px`.
+
+## 14.2.0 — Integer artwork price & site-wide currency setting
+
+- **Integer price storage (`supabase.sql`, `src/shared/core/types.ts`, `src/shared/lib/price.ts`):** changed `gallery.price` from `text` to `integer` (`NULL` = Price on request, `check (price is null or price > 0)`), updated `save_work_with_images` RPC signature to `p_price integer`, and added `parsePrice` / `formatPrice` helpers using `Intl.NumberFormat`.
+- **Site currency & unified Settings card (`src/data/settings/settings.ts`, `SettingsTab.tsx`, `AdminPanel.css`, `i18n.ts`):** added a site-wide `currency` setting (`USD` / `EUR` / `ILS`, defaulting to `USD`) with a compact select, grouped About video + currency into a single **General settings** card with one Save button, and replaced the floating status text with an inline auto-clearing badge beside the button.
+- **UI & form integration (`PublishSection.tsx`, `WorksTab.tsx`, `GalleryPage.tsx`, `WorkDetailModal.tsx`, `FavoritesModal.tsx`, `OrderPage.tsx`, `useOrderForm.ts`, `favorites.ts`):** switched the admin price input to a positive integer field labeled with the active currency symbol and formatted prices across catalog, detail, similar works, favorites, order picker, and inquiry messages.
+- **Worker SEO (`workerSeo.ts`, `worker.ts`):** replaced text `parsePriceOffer` with `buildPriceOffer(price, currency)`, loaded `currency` from `site_settings` (cached), and bumped OG cache keys to `v3`.
+
 ## 14.1.3 — Card keyboard guard, shared Back/Forward, honest email copy & URL search
 
 - **Card keyboard navigation (`HomePage.tsx`, `GalleryPage.tsx`):** ignored bubbled `Enter`/`Space` events from nested interactive controls (`e.target !== e.currentTarget`), so keyboard activation of the favorite button no longer opens the artwork modal or blocks button clicks.

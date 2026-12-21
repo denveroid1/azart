@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Lang, Work } from '@/shared/core/types.ts';
+import { formatPrice, type SiteCurrency } from '@/shared/lib/price.ts';
 import { T, workTitle } from '@/shared/i18n/i18n.ts';
 import Modal from '@/shared/ui/Modal.tsx';
 import { IcoCheck, IcoHeart, IcoShare } from '@/shared/ui/icons.tsx';
@@ -13,6 +14,7 @@ interface FavoritesModalProps {
   isViewingShared: boolean;
   t: (typeof T)[Lang];
   lang: Lang;
+  currency: SiteCurrency;
   onClose: () => void;
   onOpenWork: (w: Work) => void;
   onRemove: (id: string) => void;
@@ -27,6 +29,7 @@ export default function FavoritesModal({
   isViewingShared,
   t,
   lang,
+  currency,
   onClose,
   onOpenWork,
   onRemove,
@@ -121,21 +124,27 @@ export default function FavoritesModal({
                       <div className="favRowInfo">
                         <div className="favRowTitle">{name}</div>
                         <div className="favRowMeta">
-                          {w.status === 'sold' ? (
-                            <>
-                              {w.price?.trim() && (
-                                <span className="favRowPriceMuted">{w.price.trim()}</span>
-                              )}
-                              <span className="favRowSold">
-                                <span className="catStatusDot" aria-hidden="true"></span>
-                                {t.sold}
-                              </span>
-                            </>
-                          ) : w.price?.trim() ? (
-                            <span className="favRowPrice">{w.price.trim()}</span>
-                          ) : (
-                            <span className="favRowPriceReq">{t.priceRequest}</span>
-                          )}
+                          {(() => {
+                            const priceText = formatPrice(w.price, currency, lang);
+                            if (w.status === 'sold') {
+                              return (
+                                <>
+                                  {priceText && (
+                                    <span className="favRowPriceMuted">{priceText}</span>
+                                  )}
+                                  <span className="favRowSold">
+                                    <span className="catStatusDot" aria-hidden="true"></span>
+                                    {t.sold}
+                                  </span>
+                                </>
+                              );
+                            }
+                            return priceText ? (
+                              <span className="favRowPrice">{priceText}</span>
+                            ) : (
+                              <span className="favRowPriceReq">{t.priceRequest}</span>
+                            );
+                          })()}
                         </div>
                       </div>
                     </button>

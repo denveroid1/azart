@@ -1,6 +1,7 @@
 // Pure SEO, Open Graph, Schema.org JSON-LD, and XML sitemap builders shared by the Cloudflare Worker
 // and unit tests. Dependency-free except for shared/lib/slug.ts so URLs match the SPA router.
 import { slugifyTitle } from '@/shared/lib/slug.ts';
+import { DEFAULT_CURRENCY, normalizeCurrency, type SiteCurrency } from '@/shared/lib/price.ts';
 
 export interface OgWork {
   id: string;
@@ -9,7 +10,7 @@ export interface OgWork {
   category: 'paintings' | 'stones' | 'various';
   description_ru?: string | null;
   description_en?: string | null;
-  price?: string | null;
+  price?: number | null;
   status: string;
   image_url?: string | null;
   thumb_url?: string | null;
@@ -369,35 +370,12 @@ function setJsonLd(html: string, jsonLd: Record<string, unknown>): string {
   return withoutExisting.replace(/<\/head>/i, '  ' + tag + '\n</head>');
 }
 
-export function parsePriceOffer(
-  raw?: string | null,
-): { price: string; priceCurrency: string } | null {
-  if (!raw) return null;
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-
-  let currency: string | null = null;
-  if (/€|\beur\b/i.test(trimmed)) currency = 'EUR';
-  else if (/\$|\busd\b/i.test(trimmed)) currency = 'USD';
-  else if (/₽|\brub\b|руб/i.test(trimmed)) currency = 'RUB';
-  else if (/£|\bgbp\b/i.test(trimmed)) currency = 'GBP';
-  else if (/₴|\buah\b|грн/i.test(trimmed)) currency = 'UAH';
-  if (!currency) return null;
-
-  const numMatch = trimmed.match(/(\d+(?:[\s.,]\d{3})*(?:[.,]\d{1,2})?|\d+)/);
-  if (!numMatch) return null;
-  const rawNum = numMatch[1].replace(/\s+/g, '');
-  let normalized: string;
-  if (/^\d{1,3}(,\d{3})+$/.test(rawNum)) {
-    normalized = rawNum.replace(/,/g, '');
-  } else if (/^\d{1,3}(\.\d{3})+$/.test(rawNum)) {
-    normalized = rawNum.replace(/\./g, '');
-  } else {
-    normalized = rawNum.replace(/,/g, '.');
-  }
-  const value = Number(normalized);
-  if (!Number.isFinite(value) || value <= 0) return null;
-  return { price: String(value), priceCurrency: currency };
+export function buildPriceOffer(
+  price?: number | null,
+  currency: SiteCurrency = DEFAULT_CURRENCY,
+): { price: string; priceCurrency: SiteCurrency } | null {
+  if (typeof price !== 'number' || !Number.isInteger(price) || price <= 0) return null;
+  return { price: String(price), priceCurrency: normalizeCurrency(currency) };
 }
 
 function dimensionValue(cm?: number | null): Record<string, unknown> | undefined {
@@ -410,7 +388,11 @@ function dimensionValue(cm?: number | null): Record<string, unknown> | undefined
   };
 }
 
-export function buildArtworkJsonLd(work: OgWork, canonicalPath: string): Record<string, unknown> {
+export function buildArtworkJsonLd(
+  work: OgWork,
+  canonicalPath: string,
+  currency: SiteCurrency = DEFAULT_CURRENCY,
+): Record<string, unknown> {
   const title = (work.title_en || work.title_ru || 'Original artwork').trim();
   const description = (
     work.description_en ||
@@ -426,7 +408,7 @@ export function buildArtworkJsonLd(work: OgWork, canonicalPath: string): Record<
   const width = dimensionValue(work.width_cm);
   const height = dimensionValue(work.height_cm);
   const depth = dimensionValue(work.depth_cm);
-  const priceOffer = parsePriceOffer(work.price);
+  const priceOffer = buildPriceOffer(work.price, currency);
 
   const artwork: Record<string, unknown> = {
     '@type': 'VisualArtwork',
@@ -474,7 +456,12 @@ export function buildArtworkJsonLd(work: OgWork, canonicalPath: string): Record<
   };
 }
 
-export function renderArtworkHtml(html: string, work: OgWork, canonicalPath: string): string {
+export function renderArtworkHtml(
+  html: string,
+  work: OgWork,
+  canonicalPath: string,
+  currency: SiteCurrency = DEFAULT_CURRENCY,
+): string {
   const title = (work.title_en || work.title_ru || 'Original artwork').trim();
   const description = (
     work.description_en ||
@@ -502,7 +489,7 @@ export function renderArtworkHtml(html: string, work: OgWork, canonicalPath: str
   result = setMeta(result, 'name', 'twitter:description', description);
   result = setMeta(result, 'name', 'twitter:image', imageUrl);
   result = setMeta(result, 'name', 'twitter:image:alt', title);
-  return setJsonLd(result, buildArtworkJsonLd(work, canonicalPath));
+  return setJsonLd(result, buildArtworkJsonLd(work, canonicalPath, currency));
 }
 
 export function renderStaticPageHtml(html: string, pathname: string): string | null {
