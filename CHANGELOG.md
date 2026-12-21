@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.3.0 — Smart similarity ranking for sold artwork alternatives
+
+- **Similarity scoring (`similarWorks.ts`, `similarWorks.test.ts`):** replaced plain gallery-order alternatives for sold works with a deterministic score inside the same category: `+3` per shared tag (case-insensitive, deduplicated), `+2` for matching style, and `+1` for comparable surface area (within `1.8×`), keeping gallery order as a stable tie-breaker and fallback. Added unit tests covering ranking, deduplication, and empty-attribute fallback.
+- **Honest heading (`WorkDetailModal.tsx`, `i18n.ts`):** shows **"Similar available works"** / **"Похожие работы в наличии"** when recommendations match by style or tag, and keeps **"Available in this category"** / **"В наличии в этой категории"** on fallback.
+
 ## 14.2.3 — Mobile Studio edge-to-edge bars & order row fix
 
 - **Mobile Studio full-width bars (`AdminPanel.css`):** aligned `.modalBox.adminWide` mobile padding (`16px 16px 20px`) with the negative margins of `.adminSectionTabs` and `.adminBulkDock`, so both navy bars sit flush edge-to-edge instead of leaving cream side gutters. Added matching `border-radius: 0 0 20px 20px` to `.adminBulkDock`.

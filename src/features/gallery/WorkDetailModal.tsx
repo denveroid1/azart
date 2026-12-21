@@ -14,7 +14,7 @@ import {
   shareWorkLink,
 } from '@/features/gallery/shareWork.ts';
 import { computeRoomPlacement } from '@/features/gallery/roomScale.ts';
-import { pickAvailableFromSameCategory } from '@/features/gallery/similarWorks.ts';
+import { pickSimilarAvailableWorks } from '@/features/gallery/similarWorks.ts';
 import WorkLightbox from '@/features/gallery/WorkLightbox.tsx';
 import WorkRoomPreview from '@/features/gallery/WorkRoomPreview.tsx';
 import Modal from '@/shared/ui/Modal.tsx';
@@ -200,7 +200,7 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
   const cur = photos[photoIdx];
   const roomPlacement = computeRoomPlacement(work);
   const showingRoom = roomView && Boolean(roomPlacement) && Boolean(cur?.image_url);
-  const similarWorks = pickAvailableFromSameCategory(work, publicWorks);
+  const { items: similarWorks, hasAttributeMatch } = pickSimilarAvailableWorks(work, publicWorks);
   const fav = isFavorite(work.id);
 
   const handleShare = async () => {
@@ -486,7 +486,9 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
         <div className="workDetailFooter">
           {sold && similarWorks.length > 0 && (
             <div className="workDetailSimilar">
-              <div className="workDetailSimilarTitle">{t.availableInCategory}</div>
+              <div className="workDetailSimilarTitle">
+                {hasAttributeMatch ? t.similarAvailable : t.availableInCategory}
+              </div>
               <div className="workDetailSimilarGrid">
                 {similarWorks.map((alt) => {
                   const altTitle = workTitle(alt, lang);
