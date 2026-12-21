@@ -36,7 +36,7 @@ const work = (overrides: Partial<Work>): Work => ({
   title_en: 'Sea Breeze',
   category: 'paintings',
   status: 'available',
-  price: '€240',
+  price: 240,
   image_url: 'https://example.test/1.jpg',
   ...overrides,
 });
@@ -95,32 +95,34 @@ test('buildFavoritesOrderMessage formats localized list of works with status and
       id: 'w1',
       title_ru: 'Морской бриз',
       title_en: 'Sea Breeze',
-      price: '€240',
+      price: 240,
       status: 'available',
     }),
-    work({ id: 'w2', title_ru: 'Лагуна', title_en: '', price: '', status: 'sold' }),
+    work({ id: 'w2', title_ru: 'Лагуна', title_en: '', price: null, status: 'sold' }),
   ];
   const ru = buildFavoritesOrderMessage({
     works,
     lang: 'ru',
+    currency: 'EUR',
     header: 'Рассматриваю работы из избранного:',
     availableLabel: 'В наличии',
     soldLabel: 'Продана',
     priceRequestLabel: 'По запросу',
   });
   assert.match(ru, /^Рассматриваю работы из избранного:/);
-  assert.ok(ru.includes('— «Морской бриз» (В наличии, €240)'));
+  assert.ok(ru.includes('— «Морской бриз» (В наличии, 240\u00a0€)'));
   assert.ok(ru.includes('— «Лагуна» (Продана, По запросу)'));
 
   const en = buildFavoritesOrderMessage({
     works,
     lang: 'en',
+    currency: 'USD',
     header: 'Interested in these saved artworks:',
     availableLabel: 'Available',
     soldLabel: 'Sold',
     priceRequestLabel: 'Price on request',
   });
-  assert.ok(en.includes('— «Sea Breeze» (Available, €240)'));
+  assert.ok(en.includes('— «Sea Breeze» (Available, $240)'));
   assert.ok(en.includes('— «Лагуна» (Sold, Price on request)'));
 });
 

@@ -1435,10 +1435,24 @@
   border-radius: 18px;
   padding: 20px 22px;
 }
+.settingsFields {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
 .settingsField {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
+}
+.settingsField + .settingsField {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.settingsLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
 }
 .settingsBlock h3 {
   margin: 0;
@@ -1453,12 +1467,22 @@
   font-size: 13.5px;
   line-height: 1.5;
 }
-.settingsInlineRow {
+.settingsBlock select.settingsCurrencySelect {
+  width: auto;
+  min-width: 240px;
+  max-width: 320px;
+  cursor: pointer;
+}
+.settingsFooter {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
 }
 .settingsBlock input,
+.settingsBlock select,
 .settingsBlock textarea {
   padding: 9px 12px;
   height: 38px;
@@ -1472,6 +1496,7 @@
   transition: border-color 0.15s;
 }
 .settingsBlock input:focus,
+.settingsBlock select:focus,
 .settingsBlock textarea:focus {
   border-color: var(--navy);
   outline: none;
@@ -1519,9 +1544,28 @@
   font-size: 13px;
 }
 .settingsMsg {
-  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
   font-size: 13px;
-  color: var(--text-soft);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.settingsMsg svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.settingsMsg.ok {
+  background: var(--green-pale);
+  color: var(--green);
+}
+.settingsMsg.err {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
 }
 /* Vocabulary (tags and styles) in the Settings tab. */
 .vocabularyGroup {
@@ -1899,9 +1943,9 @@
     grid-row: 1;
     width: auto;
   }
-  .settingsInlineRow {
-    flex-direction: column;
-    align-items: stretch;
+  .settingsBlock select.settingsCurrencySelect {
+    width: 100%;
+    max-width: none;
   }
   .settingsBlock {
     padding: 16px 14px;

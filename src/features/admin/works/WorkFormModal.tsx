@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react';
 import { CATS, catName, workTitle } from '@/shared/i18n/i18n.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import type { Lang, Work, WorkForm } from '@/shared/core/types.ts';
+import type { SiteCurrency } from '@/shared/lib/price.ts';
 import type { VocabularyState } from '@/data/vocabulary/useVocabulary.ts';
 import Modal from '@/shared/ui/Modal.tsx';
 import { applyDescription } from '@/features/admin/works/describeArtwork.ts';
@@ -18,6 +19,7 @@ export interface WorkFormModalProps {
   open: boolean;
   t: Texts;
   lang: Lang;
+  currency: SiteCurrency;
   editing: Work | null;
   form: WorkForm;
   setForm: (f: WorkForm) => void;
@@ -39,6 +41,7 @@ export default function WorkFormModal(props: WorkFormModalProps) {
     open,
     t,
     lang,
+    currency,
     editing,
     form,
     setForm,
@@ -216,7 +219,7 @@ export default function WorkFormModal(props: WorkFormModalProps) {
             </div>
           </section>
 
-          <PublishSection t={t} form={form} setForm={setForm} />
+          <PublishSection t={t} currency={currency} form={form} setForm={setForm} />
         </div>
 
         <footer className="workFormFooter">

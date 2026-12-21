@@ -1,21 +1,27 @@
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import type { WorkForm } from '@/shared/core/types.ts';
+import { CURRENCY_SYMBOL, type SiteCurrency } from '@/shared/lib/price.ts';
 
 // Combined "Publishing & dimensions" section: price, status, W/H/D in one row, and main flags.
 interface Props {
   t: Texts;
+  currency: SiteCurrency;
   form: WorkForm;
   setForm: (f: WorkForm) => void;
 }
 
-export default function PublishSection({ t, form, setForm }: Props) {
+export default function PublishSection({ t, currency, form, setForm }: Props) {
   return (
     <section className="workFormSection">
       <h3 className="workFormSectionTitle">{t.sectionPublish}</h3>
       <div className="formRow2">
         <label>
-          {t.price}
+          {`${t.price}, ${CURRENCY_SYMBOL[currency]}`}
           <input
+            type="number"
+            min="1"
+            step="1"
+            inputMode="numeric"
             value={form.price}
             onChange={(e) => setForm({ ...form, price: e.target.value })}
             placeholder={t.pricePh}

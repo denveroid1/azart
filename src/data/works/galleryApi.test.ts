@@ -237,7 +237,7 @@ const FORM: WorkForm = {
   category: 'paintings',
   description_ru: '',
   description_en: '',
-  price: '',
+  price: '250',
   status: 'available',
   youtube_url: '',
   width_cm: '10,5',
@@ -390,6 +390,7 @@ test('saveWork: RPC includes sort_order and photos, dimensions use parseDimensio
   assert.equal(error, null);
   assert.equal(f.rpcCalls.length, 1);
   assert.equal(f.rpcCalls[0].p_sort_order, 110);
+  assert.equal(f.rpcCalls[0].p_price, 250);
   assert.equal(f.rpcCalls[0].p_width_cm, 10.5);
   assert.equal(f.rpcCalls[0].p_height_cm, null);
   assert.equal((f.rpcCalls[0].p_images as unknown[]).length, 1);

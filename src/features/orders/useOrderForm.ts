@@ -14,6 +14,7 @@ import { useTurnstile } from '@/features/orders/useTurnstile.ts';
 import { navigate } from '@/shared/routing/router.ts';
 import { COPIED_EMAIL_RESET_MS } from '@/shared/core/config.ts';
 import { buildFavoritesOrderMessage } from '@/data/favorites/favorites.ts';
+import type { SiteCurrency } from '@/shared/lib/price.ts';
 import {
   EMPTY_ORDER,
   buildSimilarOrderMessage,
@@ -48,11 +49,13 @@ type OrderT = {
 export function useOrderForm({
   t,
   lang,
+  currency,
   works,
   active,
 }: {
   t: OrderT;
   lang: Lang;
+  currency: SiteCurrency;
   works: Work[];
   active: boolean;
 }) {
@@ -78,6 +81,7 @@ export function useOrderForm({
       const nextMsg = buildFavoritesOrderMessage({
         works: favs,
         lang,
+        currency,
         header: t.favoritesOrderHeader,
         availableLabel: t.available,
         soldLabel: t.sold,

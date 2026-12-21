@@ -11,7 +11,7 @@ function makeWork(overrides: Partial<Work> = {}): Work {
     description_ru: '',
     description_en: '',
     category: 'paintings',
-    price: '',
+    price: null,
     status: 'available',
     width_cm: null,
     height_cm: null,

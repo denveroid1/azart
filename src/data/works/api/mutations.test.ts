@@ -32,6 +32,7 @@ test('saveWork: RPC includes sort_order and photos, dimensions use parseDimensio
   assert.equal(error, null);
   assert.equal(f.rpcCalls.length, 1);
   assert.equal(f.rpcCalls[0].p_sort_order, 110);
+  assert.equal(f.rpcCalls[0].p_price, 250);
   assert.equal(f.rpcCalls[0].p_width_cm, 10.5);
   assert.equal(f.rpcCalls[0].p_style_key, 'abstract');
   assert.deepEqual(f.rpcCalls[0].p_tag_keys, ['flowers']);

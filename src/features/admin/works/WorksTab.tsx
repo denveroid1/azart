@@ -5,6 +5,7 @@ import type { WorkEditorState } from '@/features/admin/works/useWorkEditor.ts';
 import { CATS, catName, workTitle } from '@/shared/i18n/i18n.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import { sortedByOrder } from '@/data/works/sort.ts';
+import { formatPrice, type SiteCurrency } from '@/shared/lib/price.ts';
 import {
   IcoArrowDown,
   IcoArrowUp,
@@ -19,10 +20,11 @@ import {
 export interface WorksTabProps {
   t: Texts;
   lang: Lang;
+  currency: SiteCurrency;
   worksApi: WorksState;
   editor: WorkEditorState;
 }
-export default function WorksTab({ t, lang, worksApi, editor }: WorksTabProps) {
+export default function WorksTab({ t, lang, currency, worksApi, editor }: WorksTabProps) {
   const { works } = worksApi;
   const [adminSearch, setAdminSearch] = useState('');
   type AdminStatusFilter = 'all' | WorkStatus;
@@ -182,7 +184,7 @@ export default function WorksTab({ t, lang, worksApi, editor }: WorksTabProps) {
         {adminList.map((w, idx) => {
           const sold = w.status === 'sold';
           const hidden = w.status === 'hidden';
-          const priceText = w.price?.trim() || '';
+          const priceText = formatPrice(w.price, currency, lang);
           const categoryLabel = catName(CATS.find((c) => c.id === w.category) || CATS[0], lang);
           return (
             <div

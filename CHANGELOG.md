@@ -2,6 +2,13 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.2.0 — Integer artwork price & site-wide currency setting
+
+- **Integer price storage (`supabase.sql`, `src/shared/core/types.ts`, `src/shared/lib/price.ts`):** changed `gallery.price` from `text` to `integer` (`NULL` = Price on request, `check (price is null or price > 0)`), updated `save_work_with_images` RPC signature to `p_price integer`, and added `parsePrice` / `formatPrice` helpers using `Intl.NumberFormat`.
+- **Site currency & unified Settings card (`src/data/settings/settings.ts`, `SettingsTab.tsx`, `AdminPanel.css`, `i18n.ts`):** added a site-wide `currency` setting (`USD` / `EUR` / `ILS`, defaulting to `USD`) with a compact select, grouped About video + currency into a single **General settings** card with one Save button, and replaced the floating status text with an inline auto-clearing badge beside the button.
+- **UI & form integration (`PublishSection.tsx`, `WorksTab.tsx`, `GalleryPage.tsx`, `WorkDetailModal.tsx`, `FavoritesModal.tsx`, `OrderPage.tsx`, `useOrderForm.ts`, `favorites.ts`):** switched the admin price input to a positive integer field labeled with the active currency symbol and formatted prices across catalog, detail, similar works, favorites, order picker, and inquiry messages.
+- **Worker SEO (`workerSeo.ts`, `worker.ts`):** replaced text `parsePriceOffer` with `buildPriceOffer(price, currency)`, loaded `currency` from `site_settings` (cached), and bumped OG cache keys to `v3`.
+
 ## 14.1.3 — Card keyboard guard, shared Back/Forward, honest email copy & URL search
 
 - **Card keyboard navigation (`HomePage.tsx`, `GalleryPage.tsx`):** ignored bubbled `Enter`/`Space` events from nested interactive controls (`e.target !== e.currentTarget`), so keyboard activation of the favorite button no longer opens the artwork modal or blocks button clicks.

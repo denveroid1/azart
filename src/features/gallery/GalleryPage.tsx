@@ -19,10 +19,12 @@ import {
 import { formatWorkAttrLine } from '@/features/gallery/workMetaLine.ts';
 import { dimensionParts } from '@/features/gallery/dims.ts';
 import DimsLine from '@/features/gallery/DimsLine.tsx';
+import { formatPrice, type SiteCurrency } from '@/shared/lib/price.ts';
 
 type GalleryPageProps = {
   t: (typeof T)[Lang];
   lang: Lang;
+  currency: SiteCurrency;
   page: PageId;
   filtered: Work[];
   onGoTo: (p: PageId) => void;
@@ -39,6 +41,7 @@ type GalleryPageProps = {
 export default function GalleryPage({
   t,
   lang,
+  currency,
   page,
   filtered,
   onGoTo,
@@ -452,15 +455,19 @@ export default function GalleryPage({
                     </div>
                     <div className="catCardFooter">
                       <span className="catCardPriceSlot">
-                        {w.status === 'sold' ? (
-                          w.price ? (
-                            <span className="catCardPriceMuted">{w.price}</span>
-                          ) : null
-                        ) : w.price ? (
-                          <span className="catCardPrice">{w.price}</span>
-                        ) : (
-                          <span className="catCardPriceReq">{t.priceRequest}</span>
-                        )}
+                        {(() => {
+                          const priceText = formatPrice(w.price, currency, lang);
+                          if (w.status === 'sold') {
+                            return priceText ? (
+                              <span className="catCardPriceMuted">{priceText}</span>
+                            ) : null;
+                          }
+                          return priceText ? (
+                            <span className="catCardPrice">{priceText}</span>
+                          ) : (
+                            <span className="catCardPriceReq">{t.priceRequest}</span>
+                          );
+                        })()}
                       </span>
                       {w.status === 'sold' && (
                         <span className="catCardStatus sold">

@@ -3,6 +3,7 @@
 // only values, setters, and callbacks.
 import { useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import { CATS, T, workTitle } from '@/shared/i18n/i18n.ts';
+import { formatPrice, type SiteCurrency } from '@/shared/lib/price.ts';
 import type { Lang, OrderFormState, Work } from '@/shared/core/types.ts';
 import { TURNSTILE_SITE_KEY } from '@/features/orders/turnstile.ts';
 import type { OrderStatus } from '@/features/orders/useOrderForm.ts';
@@ -11,6 +12,7 @@ import { IcoCheck, IcoFB, IcoHeart, IcoTG, IcoYT } from '@/shared/ui/icons.tsx';
 type OrderPageProps = {
   t: (typeof T)[Lang];
   lang: Lang;
+  currency: SiteCurrency;
   publicWorks: Work[];
   favoriteIds: string[];
   order: OrderFormState;
@@ -36,6 +38,7 @@ type OrderPageProps = {
 export default function OrderPage({
   t,
   lang,
+  currency,
   publicWorks,
   favoriteIds,
   order,
@@ -214,17 +217,19 @@ export default function OrderPage({
                         <div className="orderSelectedWorkMeta">
                           {selectedWork.status === 'sold' ? (
                             <>
-                              {selectedWork.price?.trim() && (
-                                <span className="orderPriceMuted">{selectedWork.price.trim()}</span>
+                              {formatPrice(selectedWork.price, currency, lang) && (
+                                <span className="orderPriceMuted">
+                                  {formatPrice(selectedWork.price, currency, lang)}
+                                </span>
                               )}
                               <span className="orderSoldBadge">
                                 <span className="catStatusDot" aria-hidden="true"></span>
                                 {t.sold}
                               </span>
                             </>
-                          ) : selectedWork.price?.trim() ? (
+                          ) : formatPrice(selectedWork.price, currency, lang) ? (
                             <span className="orderSelectedWorkPrice">
-                              {selectedWork.price.trim()}
+                              {formatPrice(selectedWork.price, currency, lang)}
                             </span>
                           ) : (
                             <span className="orderPriceReq">{t.priceRequest}</span>
@@ -335,16 +340,20 @@ export default function OrderPage({
                           <span className="orderPickerCardMeta">
                             {work.status === 'sold' ? (
                               <>
-                                {work.price?.trim() && (
-                                  <span className="orderPriceMuted">{work.price.trim()}</span>
+                                {formatPrice(work.price, currency, lang) && (
+                                  <span className="orderPriceMuted">
+                                    {formatPrice(work.price, currency, lang)}
+                                  </span>
                                 )}
                                 <span className="orderSoldBadge">
                                   <span className="catStatusDot" aria-hidden="true"></span>
                                   {t.sold}
                                 </span>
                               </>
-                            ) : work.price?.trim() ? (
-                              <span className="orderPickerPrice">{work.price.trim()}</span>
+                            ) : formatPrice(work.price, currency, lang) ? (
+                              <span className="orderPickerPrice">
+                                {formatPrice(work.price, currency, lang)}
+                              </span>
                             ) : (
                               <span className="orderPriceReq">{t.priceRequest}</span>
                             )}

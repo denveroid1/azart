@@ -38,7 +38,7 @@ create table if not exists gallery (
   -- paintings = Paintings, stones = Painted stones, various = Various (vases, bottles)
   description_ru text,
   description_en text,
-  price text, -- optional; empty means Price on request
+  price integer check (price is null or price > 0), -- optional whole amount in site currency; NULL means Price on request
   status text not null default 'available'
     check (status in ('available','sold','hidden')),
   -- available = Available
@@ -163,10 +163,11 @@ where image_url is not null
 -- create or replace with different arguments creates a SECOND function,
 -- so drop the old signature first.
 drop function if exists save_work_with_images(uuid, text, text, text, text, text, text, text, text, int, numeric, numeric, numeric, boolean, boolean, jsonb);
+drop function if exists save_work_with_images(uuid, text, text, text, text, text, text, text, text, int, numeric, numeric, numeric, boolean, boolean, text, text[], jsonb);
 create or replace function save_work_with_images(
   p_id uuid,
   p_title_ru text, p_title_en text, p_category text,
-  p_description_ru text, p_description_en text, p_price text,
+  p_description_ru text, p_description_en text, p_price integer,
   p_status text, p_youtube_url text,
   p_sort_order int,
   p_width_cm numeric, p_height_cm numeric, p_depth_cm numeric,
@@ -219,8 +220,8 @@ begin
   from jsonb_array_elements(p_images) with ordinality as t(x, ord);
   return v_id;
 end; $$;
-revoke execute on function save_work_with_images(uuid, text, text, text, text, text, text, text, text, int, numeric, numeric, numeric, boolean, boolean, text, text[], jsonb) from public;
-grant execute on function save_work_with_images(uuid, text, text, text, text, text, text, text, text, int, numeric, numeric, numeric, boolean, boolean, text, text[], jsonb) to authenticated;
+revoke execute on function save_work_with_images(uuid, text, text, text, text, text, integer, text, text, int, numeric, numeric, numeric, boolean, boolean, text, text[], jsonb) from public;
+grant execute on function save_work_with_images(uuid, text, text, text, text, text, integer, text, text, int, numeric, numeric, numeric, boolean, boolean, text, text[], jsonb) to authenticated;
 
 -- ============ 1c. SITE SETTINGS ============
 -- Key-value storage: one row = one setting. New settings (About text, etc.)

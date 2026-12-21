@@ -9,6 +9,7 @@ import {
   SITE_ORIGIN,
   type OgWork,
 } from './workerSeo.ts';
+import { DEFAULT_CURRENCY, normalizeCurrency, type SiteCurrency } from '@/shared/lib/price.ts';
 
 export { buildSitemapXml, renderArtworkHtml, renderStaticPageHtml, resolveArtwork };
 export type { OgWork };
@@ -33,7 +34,7 @@ function edgeCache(): Cache {
 
 async function loadPublicWorks(env: Env): Promise<OgWork[]> {
   const cache = edgeCache();
-  const cacheKey = new Request(`${SITE_ORIGIN}/__azart-og-data-v2`);
+  const cacheKey = new Request(`${SITE_ORIGIN}/__azart-og-data-v3`);
   const cached = await cache.match(cacheKey);
   if (cached) return (await cached.json()) as OgWork[];
 
@@ -75,6 +76,39 @@ async function loadPublicWorks(env: Env): Promise<OgWork[]> {
     }
   }
   throw new Error('Gallery exceeds the OG lookup safety limit of ' + MAX_WORKS + ' works');
+}
+
+async function loadSiteCurrency(env: Env): Promise<SiteCurrency> {
+  const cache = edgeCache();
+  const cacheKey = new Request(`${SITE_ORIGIN}/__azart-site-currency-v1`);
+  const cached = await cache.match(cacheKey);
+  if (cached) return normalizeCurrency(await cached.text());
+
+  const apiUrl = (env.SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/$/, '');
+  const apiKey = env.SUPABASE_ANON_KEY;
+  if (!apiKey) return DEFAULT_CURRENCY;
+
+  const url = new URL(apiUrl + '/rest/v1/site_settings');
+  url.searchParams.set('select', 'value');
+  url.searchParams.set('key', 'eq.currency');
+  url.searchParams.set('limit', '1');
+  const response = await fetch(url, {
+    headers: {
+      apikey: apiKey,
+      Authorization: 'Bearer ' + apiKey,
+      Accept: 'application/json',
+    },
+  });
+  if (!response.ok) return DEFAULT_CURRENCY;
+  const rows = (await response.json()) as Array<{ value?: string | null }>;
+  const currency = normalizeCurrency(rows[0]?.value);
+  await cache.put(
+    cacheKey,
+    new Response(currency, {
+      headers: { 'Cache-Control': 'public, max-age=300' },
+    }),
+  );
+  return currency;
 }
 
 function artworkRoute(pathname: string): { category: string; key: string } | null {
@@ -145,19 +179,27 @@ export default {
     const route = artworkRoute(url.pathname);
     if (route) {
       const cache = edgeCache();
-      const pageCacheKey = new Request(`${SITE_ORIGIN}/__azart-og-page-v2` + url.pathname);
+      const pageCacheKey = new Request(`${SITE_ORIGIN}/__azart-og-page-v3` + url.pathname);
       const cached = await cache.match(pageCacheKey);
       if (cached) return cached;
 
       try {
-        const works = await loadPublicWorks(env);
+        const [works, currency] = await Promise.all([
+          loadPublicWorks(env),
+          loadSiteCurrency(env).catch(() => DEFAULT_CURRENCY),
+        ]);
         const resolved = resolveArtwork(works, route.key, route.category);
         if (!resolved) return env.ASSETS.fetch(request);
 
         const asset = await env.ASSETS.fetch(new URL('/', request.url));
         if (!asset.ok) return env.ASSETS.fetch(request);
 
-        const html = renderArtworkHtml(await asset.text(), resolved.work, resolved.canonicalPath);
+        const html = renderArtworkHtml(
+          await asset.text(),
+          resolved.work,
+          resolved.canonicalPath,
+          currency,
+        );
         const response = htmlResponse(
           asset,
           html,

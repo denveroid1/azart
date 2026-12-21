@@ -20,7 +20,7 @@ export interface Work {
   category: CategoryId;
   description_ru?: string;
   description_en?: string;
-  price?: string;
+  price?: number | null;
   status: WorkStatus;
   youtube_url?: string;
   image_url?: string;

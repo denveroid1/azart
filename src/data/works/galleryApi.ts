@@ -30,6 +30,7 @@ import {
 } from '@/data/works/storageCleanup.ts';
 import type { PendingStore } from '@/shared/lib/localStorage.ts';
 import { parseDimension } from '@/data/works/form.ts';
+import { parsePrice } from '@/shared/lib/price.ts';
 
 // Minimal structural type: only the methods actually called below.
 // supabase-js Postgrest builders are thenable, so queries are typed
@@ -223,7 +224,7 @@ export async function saveWork(
     p_category: form.category,
     p_description_ru: form.description_ru,
     p_description_en: form.description_en,
-    p_price: form.price,
+    p_price: parsePrice(form.price),
     p_status: form.status,
     p_youtube_url: form.youtube_url,
     p_sort_order: computeSortOrder(works, form, editing),

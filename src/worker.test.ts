@@ -7,7 +7,7 @@ import {
   resolveArtwork,
   type OgWork,
 } from './worker.ts';
-import { buildArtworkJsonLd, parsePriceOffer } from './workerSeo.ts';
+import { buildArtworkJsonLd, buildPriceOffer } from './workerSeo.ts';
 
 const painting: OgWork = {
   id: 'abc-123',
@@ -15,7 +15,7 @@ const painting: OgWork = {
   title_en: 'Sea Breeze',
   category: 'paintings',
   description_en: 'Blue and white fluid art',
-  price: '€240',
+  price: 240,
   status: 'available',
   image_url: 'https://images.example.test/sea.jpg',
   width_cm: 60,
@@ -77,6 +77,7 @@ test('artwork HTML receives escaped per-work OG, Twitter, canonical, and VisualA
       description_en: 'A "blue" </script><script>alert(1)</script> painting',
     },
     '/paintings/sea-breeze',
+    'EUR',
   );
 
   assert.ok(result.includes('<title>Sea &amp; &lt;Breeze&gt; — AZart</title>'));
@@ -115,7 +116,7 @@ test('VisualArtwork JSON-LD handles sold status, dimensions and unparseable pric
     title_en: 'Amber Stone',
     category: 'stones',
     status: 'sold',
-    price: 'Price on request',
+    price: null,
     width_cm: 12,
     height_cm: 9,
     depth_cm: null,
@@ -139,12 +140,15 @@ test('VisualArtwork JSON-LD handles sold status, dimensions and unparseable pric
   });
 });
 
-test('parsePriceOffer extracts clean numeric amounts and supported currencies', () => {
-  assert.deepEqual(parsePriceOffer('€250'), { price: '250', priceCurrency: 'EUR' });
-  assert.deepEqual(parsePriceOffer('1 200 USD'), { price: '1200', priceCurrency: 'USD' });
-  assert.deepEqual(parsePriceOffer('15,500 ₽'), { price: '15500', priceCurrency: 'RUB' });
-  assert.equal(parsePriceOffer('Price on request'), null);
-  assert.equal(parsePriceOffer(''), null);
+test('buildPriceOffer validates positive integer prices with site currency', () => {
+  assert.deepEqual(buildPriceOffer(250, 'EUR'), { price: '250', priceCurrency: 'EUR' });
+  assert.deepEqual(buildPriceOffer(1200, 'USD'), { price: '1200', priceCurrency: 'USD' });
+  assert.deepEqual(buildPriceOffer(900, 'ILS'), { price: '900', priceCurrency: 'ILS' });
+  assert.deepEqual(buildPriceOffer(400), { price: '400', priceCurrency: 'USD' });
+  assert.equal(buildPriceOffer(0, 'USD'), null);
+  assert.equal(buildPriceOffer(-10, 'EUR'), null);
+  assert.equal(buildPriceOffer(12.5, 'USD'), null);
+  assert.equal(buildPriceOffer(null, 'USD'), null);
 });
 
 test('renderStaticPageHtml customizes canonical, metadata, and Schema.org per public route', () => {

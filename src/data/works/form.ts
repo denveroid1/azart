@@ -34,7 +34,7 @@ export function workToForm(w: Work): WorkForm {
     category: w.category,
     description_ru: w.description_ru || '',
     description_en: w.description_en || '',
-    price: w.price || '',
+    price: w.price != null ? String(w.price) : '',
     status: w.status,
     youtube_url: w.youtube_url || '',
     width_cm: w.width_cm != null ? String(w.width_cm) : '',

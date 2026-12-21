@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { workTitle, workDesc } from '@/shared/i18n/i18n.ts';
 import { youtubeIdFromUrl } from '@/shared/lib/youtube.ts';
+import { formatPrice, type SiteCurrency } from '@/shared/lib/price.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import type { Lang, Work, WorkAttribute } from '@/shared/core/types.ts';
 import { SHARE_COPIED_RESET_MS } from '@/shared/core/config.ts';
@@ -30,6 +31,7 @@ export interface WorkDetailModalProps {
   publicWorks: Work[];
   t: Texts;
   lang: Lang;
+  currency: SiteCurrency;
   index: number;
   total: number;
   onPrev: () => void;
@@ -70,6 +72,7 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
     publicWorks,
     t,
     lang,
+    currency,
     index,
     total,
     onPrev,
@@ -371,14 +374,18 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
           <div className="workDetailPriceRow">
             {sold ? (
               <>
-                {work.price && <span className="workDetailPriceMuted">{work.price}</span>}
+                {formatPrice(work.price, currency, lang) && (
+                  <span className="workDetailPriceMuted">
+                    {formatPrice(work.price, currency, lang)}
+                  </span>
+                )}
                 <span className="workDetailSoldBadge">
                   <span className="catStatusDot" aria-hidden="true"></span>
                   {t.sold}
                 </span>
               </>
-            ) : work.price ? (
-              <span className="workDetailPrice">{work.price}</span>
+            ) : formatPrice(work.price, currency, lang) ? (
+              <span className="workDetailPrice">{formatPrice(work.price, currency, lang)}</span>
             ) : (
               <span className="workDetailPriceReq">{t.priceRequest}</span>
             )}
@@ -502,12 +509,12 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
                         <div className="workDetailSimilarName">{altTitle}</div>
                         <div
                           className={
-                            alt.price
+                            formatPrice(alt.price, currency, lang)
                               ? 'workDetailSimilarPrice'
                               : 'workDetailSimilarPrice workDetailSimilarPriceReq'
                           }
                         >
-                          {alt.price || t.priceRequest}
+                          {formatPrice(alt.price, currency, lang) || t.priceRequest}
                         </div>
                       </div>
                     </button>

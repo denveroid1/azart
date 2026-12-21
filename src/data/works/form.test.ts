@@ -30,7 +30,7 @@ const WORK: Work = {
   category: 'stones',
   description_ru: 'Д',
   description_en: 'D',
-  price: '100',
+  price: 100,
   status: 'sold',
   youtube_url: 'https://youtu.be/abcdefghijk',
   width_cm: 12.5,

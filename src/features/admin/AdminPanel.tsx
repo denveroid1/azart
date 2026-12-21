@@ -163,7 +163,13 @@ export default function AdminPanel({
             <SettingsTab t={t} settingsApi={settingsApi} vocabularyApi={vocabularyApi} />
           )}
           {adminSection === 'works' && (
-            <WorksTab t={t} lang={lang} worksApi={worksApi} editor={editor} />
+            <WorksTab
+              t={t}
+              lang={lang}
+              currency={settingsApi.settings.currency}
+              worksApi={worksApi}
+              editor={editor}
+            />
           )}
           {adminSection === 'orders' && <OrdersTab t={t} lang={lang} auth={auth} />}
         </>
