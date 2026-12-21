@@ -117,15 +117,6 @@ header {
   justify-content: space-between;
   flex-wrap: wrap;
 }
-header::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--brand) 0 32%, var(--dot) 32% 100%);
-}
 .logo {
   font-family: 'Playfair Display', Georgia, serif;
   font-size: 38px;
