@@ -1080,6 +1080,7 @@ nav button.active {
   width: 100%;
   padding: 24px;
   max-height: 90vh;
+  max-height: 90dvh;
   overflow: auto;
   position: relative;
 }

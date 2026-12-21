@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.4.1 — Fix mobile artwork modal top/bottom clipping
+
+- **Dynamic viewport height (`global.css`, `WorkDetailModal.css`):** added `dvh` `max-height` rules alongside `vh` fallbacks so Android Chrome's address bar and navigation bar never push the top or bottom edges of tall modals off-screen.
+- **Prevent vertical flex crushing (`WorkDetailModal.css`):** set `flex: 0 0 auto` on `.workDetailGrid`, `.workDetailFooter`, and mobile `.workDetailMedia` so works with longer descriptions or similar-work sections scroll cleanly instead of clipping the artwork and top buttons.
+
 ## 14.4.0 — Configurable gallery “Load more” pagination
 
 - **Site setting (`settings.ts`, `settings.test.ts`, `SettingsTab.tsx`, `i18n.ts`):** added `gallery_page_size` to **General settings** with presets `12` / `24` / `36` / `48` / `Show all` (default `24`). No database migration required.
