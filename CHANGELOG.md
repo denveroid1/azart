@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.2.3 — Mobile Studio edge-to-edge bars & order row fix
+
+- **Mobile Studio full-width bars (`AdminPanel.css`):** aligned `.modalBox.adminWide` mobile padding (`16px 16px 20px`) with the negative margins of `.adminSectionTabs` and `.adminBulkDock`, so both navy bars sit flush edge-to-edge instead of leaving cream side gutters. Added matching `border-radius: 0 0 20px 20px` to `.adminBulkDock`.
+- **Mobile order row divider (`AdminPanel.css`):** removed the inherited `border-top` and `padding-top` from `.adminRow.adminOrderRow .adminRowBtns` so no stray line appears above the trash icon.
+
 ## 14.2.2 — Remove unused galleryApi & dead i18n keys
 
 - **Removed legacy `galleryApi.ts` and `galleryApi.test.ts`:** superseded earlier by `src/data/works/api/` (`client.ts`, `load.ts`, `mutations.ts`, `files.ts`).
