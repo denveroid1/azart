@@ -25,6 +25,7 @@ type GalleryPageProps = {
   t: (typeof T)[Lang];
   lang: Lang;
   currency: SiteCurrency;
+  pageSize: number;
   page: PageId;
   filtered: Work[];
   onGoTo: (p: PageId) => void;
@@ -42,6 +43,7 @@ export default function GalleryPage({
   t,
   lang,
   currency,
+  pageSize,
   page,
   filtered,
   onGoTo,
@@ -128,6 +130,17 @@ export default function GalleryPage({
     () => filterWorks(filtered, filters, vocabularyLabels),
     [filtered, filters, vocabularyLabels],
   );
+
+  const orderedVisible = useMemo(() => sortedByOrder(visible), [visible]);
+  const pageStep = pageSize > 0 ? pageSize : 0;
+  const [shownCount, setShownCount] = useState(pageStep || orderedVisible.length);
+  const tagsKey = selectedTags.join(',');
+  useEffect(() => {
+    setShownCount(pageStep || orderedVisible.length);
+  }, [page, pageStep, status, size, query, style, tagsKey, orderedVisible.length]);
+  const displayed = pageStep > 0 ? orderedVisible.slice(0, shownCount) : orderedVisible;
+  const remaining = orderedVisible.length - displayed.length;
+  const nextBatch = pageStep > 0 ? Math.min(pageStep, remaining) : 0;
 
   const activeStyles = useMemo(
     () => entries.filter((e) => e.kind === 'style' && e.is_active !== false),
@@ -407,80 +420,96 @@ export default function GalleryPage({
         </div>
 
         {visible.length > 0 && (
-          <main className="grid gridCats">
-            {sortedByOrder(visible).map((w) => {
-              const attrs = formatWorkAttrLine(w, entries, lang);
-              const hasDims = dimensionParts(w).length > 0;
-              return (
-                <article
-                  key={w.id}
-                  className="card catWorkCard"
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.target !== e.currentTarget) return;
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      onOpenWork(w);
-                    }
-                  }}
-                  onClick={() => onOpenWork(w)}
-                >
-                  <div className="cardMedia">
-                    {w.thumb_url || w.image_url ? (
-                      <LoadImg alt={workTitle(w, lang)} src={w.thumb_url || w.image_url} />
-                    ) : (
-                      <div className="noimg">{workTitle(w, lang)}</div>
-                    )}
-                    <button
-                      type="button"
-                      className={`cardFavBtn${isFavorite(w.id) ? ' active' : ''}`}
-                      aria-label={isFavorite(w.id) ? t.favoritesRemove : t.favoritesAdd}
-                      aria-pressed={isFavorite(w.id)}
-                      title={isFavorite(w.id) ? t.favoritesRemove : t.favoritesAdd}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleFavorite(w.id);
-                      }}
-                    >
-                      <IcoHeart filled={isFavorite(w.id)} />
-                    </button>
-                  </div>
-                  <div className="cardBody catCardBody">
-                    <h3>{workTitle(w, lang)}</h3>
-                    <div className="catCardMeta">
-                      {attrs}
-                      {attrs && hasDims && ' · '}
-                      {hasDims && <DimsLine work={w} t={t} />}
-                    </div>
-                    <div className="catCardFooter">
-                      <span className="catCardPriceSlot">
-                        {(() => {
-                          const priceText = formatPrice(w.price, currency, lang);
-                          if (w.status === 'sold') {
-                            return priceText ? (
-                              <span className="catCardPriceMuted">{priceText}</span>
-                            ) : null;
-                          }
-                          return priceText ? (
-                            <span className="catCardPrice">{priceText}</span>
-                          ) : (
-                            <span className="catCardPriceReq">{t.priceRequest}</span>
-                          );
-                        })()}
-                      </span>
-                      {w.status === 'sold' && (
-                        <span className="catCardStatus sold">
-                          <span className="catStatusDot" aria-hidden="true"></span>
-                          {t.sold}
-                        </span>
+          <>
+            <main className="grid gridCats">
+              {displayed.map((w) => {
+                const attrs = formatWorkAttrLine(w, entries, lang);
+                const hasDims = dimensionParts(w).length > 0;
+                return (
+                  <article
+                    key={w.id}
+                    className="card catWorkCard"
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.target !== e.currentTarget) return;
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onOpenWork(w);
+                      }
+                    }}
+                    onClick={() => onOpenWork(w)}
+                  >
+                    <div className="cardMedia">
+                      {w.thumb_url || w.image_url ? (
+                        <LoadImg alt={workTitle(w, lang)} src={w.thumb_url || w.image_url} />
+                      ) : (
+                        <div className="noimg">{workTitle(w, lang)}</div>
                       )}
+                      <button
+                        type="button"
+                        className={`cardFavBtn${isFavorite(w.id) ? ' active' : ''}`}
+                        aria-label={isFavorite(w.id) ? t.favoritesRemove : t.favoritesAdd}
+                        aria-pressed={isFavorite(w.id)}
+                        title={isFavorite(w.id) ? t.favoritesRemove : t.favoritesAdd}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleFavorite(w.id);
+                        }}
+                      >
+                        <IcoHeart filled={isFavorite(w.id)} />
+                      </button>
                     </div>
-                  </div>
-                </article>
-              );
-            })}
-          </main>
+                    <div className="cardBody catCardBody">
+                      <h3>{workTitle(w, lang)}</h3>
+                      <div className="catCardMeta">
+                        {attrs}
+                        {attrs && hasDims && ' · '}
+                        {hasDims && <DimsLine work={w} t={t} />}
+                      </div>
+                      <div className="catCardFooter">
+                        <span className="catCardPriceSlot">
+                          {(() => {
+                            const priceText = formatPrice(w.price, currency, lang);
+                            if (w.status === 'sold') {
+                              return priceText ? (
+                                <span className="catCardPriceMuted">{priceText}</span>
+                              ) : null;
+                            }
+                            return priceText ? (
+                              <span className="catCardPrice">{priceText}</span>
+                            ) : (
+                              <span className="catCardPriceReq">{t.priceRequest}</span>
+                            );
+                          })()}
+                        </span>
+                        {w.status === 'sold' && (
+                          <span className="catCardStatus sold">
+                            <span className="catStatusDot" aria-hidden="true"></span>
+                            {t.sold}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </main>
+            {remaining > 0 && (
+              <div className="catLoadMore">
+                <p className="catLoadMoreCount">
+                  {t.galleryShownCount(displayed.length, orderedVisible.length)}
+                </p>
+                <button
+                  type="button"
+                  className="btnLight catLoadMoreBtn"
+                  onClick={() => setShownCount((prev) => prev + pageStep)}
+                >
+                  {t.galleryLoadMore(nextBatch)}
+                </button>
+              </div>
+            )}
+          </>
         )}
 
         {filtered.length === 0 && (

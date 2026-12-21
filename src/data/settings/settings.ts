@@ -1,17 +1,32 @@
-// Site settings: key-value entries from the site_settings table.
-// A new field requires one entry in SETTINGS_FIELDS and one key in DEFAULT_SETTINGS.
-// No migrations are needed: the key is created on the first save.
-// kind 'url' is a validated YouTube link; kind 'currency' selects USD/EUR/ILS;
-// kind 'text' is a text block (textarea).
+// Pure site settings parsing and field definitions. Extracted from useWorks (12.9).
+// Adding a new setting = one line in SETTINGS_FIELDS + a default value + parseSettings.
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import { DEFAULT_CURRENCY, normalizeCurrency, type SiteCurrency } from '@/shared/lib/price.ts';
 
-export type SiteSettings = { about_video_url: string; currency: SiteCurrency };
+export const GALLERY_PAGE_SIZE_OPTIONS = ['12', '24', '36', '48', '0'] as const;
+export type GalleryPageSize = (typeof GALLERY_PAGE_SIZE_OPTIONS)[number];
+export const DEFAULT_GALLERY_PAGE_SIZE: GalleryPageSize = '24';
+
+export function normalizeGalleryPageSize(raw?: string | null): GalleryPageSize {
+  const trimmed = (raw || '').trim();
+  return (GALLERY_PAGE_SIZE_OPTIONS as readonly string[]).includes(trimmed)
+    ? (trimmed as GalleryPageSize)
+    : DEFAULT_GALLERY_PAGE_SIZE;
+}
+
+export type SiteSettings = {
+  about_video_url: string;
+  currency: SiteCurrency;
+  gallery_page_size: GalleryPageSize;
+};
+
 export const DEFAULT_SETTINGS: SiteSettings = {
   about_video_url: '',
   currency: DEFAULT_CURRENCY,
+  gallery_page_size: DEFAULT_GALLERY_PAGE_SIZE,
 };
-type SettingKind = 'url' | 'currency' | 'text';
+
+type SettingKind = 'url' | 'currency' | 'pageSize' | 'text';
 // Only string translation keys: Texts also contains functions (selectedCount),
 // and t[functionKey] is neither a string nor a ReactNode. Typecheck fails without this narrowing.
 type TextKey = { [K in keyof Texts]: Texts[K] extends string ? K : never }[keyof Texts];
@@ -23,6 +38,7 @@ export interface SettingFieldDef {
   invalidKey?: TextKey;
   placeholder: string;
 }
+
 export const SETTINGS_FIELDS: SettingFieldDef[] = [
   {
     key: 'about_video_url',
@@ -39,7 +55,15 @@ export const SETTINGS_FIELDS: SettingFieldDef[] = [
     hintKey: 'settingsCurrencyHint',
     placeholder: '',
   },
+  {
+    key: 'gallery_page_size',
+    kind: 'pageSize',
+    labelKey: 'settingsPageSizeLabel',
+    hintKey: 'settingsPageSizeHint',
+    placeholder: '',
+  },
 ];
+
 export function parseSettings(
   rows: { key: string; value: string }[] | null | undefined,
 ): SiteSettings {
@@ -47,6 +71,7 @@ export function parseSettings(
   for (const r of rows || []) {
     if (r.key === 'about_video_url') s.about_video_url = r.value || '';
     else if (r.key === 'currency') s.currency = normalizeCurrency(r.value);
+    else if (r.key === 'gallery_page_size') s.gallery_page_size = normalizeGalleryPageSize(r.value);
   }
   return s;
 }

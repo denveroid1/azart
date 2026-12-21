@@ -243,6 +243,7 @@ export default function App() {
             t={t}
             lang={lang}
             currency={settingsApi.settings.currency}
+            pageSize={Number(settingsApi.settings.gallery_page_size)}
             page={deep.page}
             filtered={filtered}
             onGoTo={goTo}

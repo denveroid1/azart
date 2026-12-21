@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SiteSettingsState } from '@/data/settings/useSiteSettings.ts';
-import { SETTINGS_FIELDS } from '@/data/settings/settings.ts';
+import { GALLERY_PAGE_SIZE_OPTIONS, SETTINGS_FIELDS } from '@/data/settings/settings.ts';
 import { SITE_CURRENCIES, type SiteCurrency } from '@/shared/lib/price.ts';
 import { youtubeIdFromUrl } from '@/shared/lib/youtube.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
@@ -114,6 +114,19 @@ export default function SettingsTab({ t, settingsApi, vocabularyApi }: SettingsT
                   {SITE_CURRENCIES.map((code) => (
                     <option key={code} value={code}>
                       {t[CURRENCY_LABEL_KEY[code]]}
+                    </option>
+                  ))}
+                </select>
+              ) : f.kind === 'pageSize' ? (
+                <select
+                  id={`setting-${f.key}`}
+                  className="settingsCurrencySelect"
+                  value={settingsDraft[f.key] || '24'}
+                  onChange={(e) => updateField(f.key, e.target.value)}
+                >
+                  {GALLERY_PAGE_SIZE_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt === '0' ? t.settingsPageSizeAll : opt}
                     </option>
                   ))}
                 </select>

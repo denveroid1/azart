@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.4.0 — Configurable gallery “Load more” pagination
+
+- **Site setting (`settings.ts`, `settings.test.ts`, `SettingsTab.tsx`, `i18n.ts`):** added `gallery_page_size` to **General settings** with presets `12` / `24` / `36` / `48` / `Show all` (default `24`). No database migration required.
+- **Gallery “Load more” (`GalleryPage.tsx`, `App.tsx`, `global.css`):** slices ordered catalog/category results to the configured step, shows a quiet **Showing X of Y** counter with a **Load more (N)** button when more works remain, and resets cleanly when switching categories or filters. Previous/next navigation inside the artwork modal continues to browse all public works.
+
 ## 14.3.0 — Smart similarity ranking for sold artwork alternatives
 
 - **Similarity scoring (`similarWorks.ts`, `similarWorks.test.ts`):** replaced plain gallery-order alternatives for sold works with a deterministic score inside the same category: `+3` per shared tag (case-insensitive, deduplicated), `+2` for matching style, and `+1` for comparable surface area (within `1.8×`), keeping gallery order as a stable tie-breaker and fallback. Added unit tests covering ranking, deduplication, and empty-attribute fallback.
