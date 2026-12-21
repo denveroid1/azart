@@ -222,7 +222,7 @@
   border-bottom: 1px solid var(--line);
 }
 .workDetailMetaGrid dt {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -340,7 +340,7 @@
   transform: translateX(-50%);
   background: var(--ink);
   color: var(--white);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.2;
   padding: 4px 8px;
@@ -644,7 +644,7 @@
   pointer-events: none;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .workDetailRoomBtn {
     top: 10px;
     left: 10px;

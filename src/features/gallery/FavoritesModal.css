@@ -19,7 +19,7 @@
 }
 .favModalCount {
   margin: 4px 0 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text-soft);
 }
 .favModalClose {
@@ -131,7 +131,7 @@
   flex-wrap: wrap;
   gap: 6px 10px;
   margin-top: 4px;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text-soft);
 }
 .favRowPrice {
@@ -191,7 +191,7 @@
   width: 100%;
   padding: 13px 20px;
   border-radius: 999px;
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 600;
 }
 .favModalSecondary {
@@ -211,7 +211,7 @@
   background: var(--white);
   color: var(--navy);
   font: inherit;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.14s;
@@ -234,7 +234,7 @@
   padding: 6px 4px;
   color: var(--text-soft);
   font: inherit;
-  font-size: 13.5px;
+  font-size: 14px;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -252,7 +252,7 @@
   background: var(--brand-alpha-08);
   color: var(--brand-text);
   font: inherit;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -260,7 +260,7 @@
   background: var(--brand);
   color: var(--white);
 }
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .favModalHead {
     padding: 20px 18px 14px;
   }

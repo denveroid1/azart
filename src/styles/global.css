@@ -365,7 +365,7 @@ nav button.active {
 }
 .heroCardInfo .heroMetaLine {
   color: var(--text-soft);
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.45;
   white-space: normal;
 }
@@ -467,13 +467,13 @@ nav button.active {
 }
 .catCount {
   color: var(--text-soft);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   margin: 4px 0 10px;
 }
 .catBody p {
   color: var(--text-soft);
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.5;
   margin: 0;
   display: -webkit-box;
@@ -498,7 +498,7 @@ nav button.active {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 19px;
+  font-size: 20px;
   opacity: 0;
   transform: translateY(4px);
   transition:
@@ -591,7 +591,7 @@ nav button.active {
   margin: 0 auto 28px;
 }
 .emptyState h2 {
-  font-size: 40px;
+  font-size: 38px;
   margin: 0 0 16px;
 }
 .emptyState p {
@@ -757,7 +757,7 @@ nav button.active {
 }
 .orderSentText p {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--text-soft);
 }
@@ -786,7 +786,7 @@ nav button.active {
 }
 .orderPrivacyNote {
   color: var(--text-soft);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.5;
   margin: 12px 0 0;
   text-align: center;
@@ -990,7 +990,7 @@ nav button.active {
   max-width: 300px;
 }
 .brandLogo--compact .logo {
-  font-size: 34px;
+  font-size: 36px;
   line-height: 1;
 }
 .brandLogo--compact .logo .art::after {
@@ -1162,7 +1162,7 @@ nav button.active {
   flex-wrap: wrap;
 }
 .catHead .catSub {
-  font-size: 14.5px;
+  font-size: 14px;
   color: var(--text-soft);
   margin: 0;
 }
@@ -1253,7 +1253,7 @@ nav button.active {
   border-radius: 999px;
   background: var(--ink);
   color: var(--white);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
 }
@@ -1296,7 +1296,7 @@ nav button.active {
   border-radius: 999px;
   padding: 6px 13px;
   font: inherit;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--ink);
   cursor: pointer;
   transition:
@@ -1445,7 +1445,7 @@ nav button.active {
 }
 .catCardPriceMuted {
   color: var(--text-soft);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   text-decoration: line-through;
   white-space: nowrap;
@@ -1459,7 +1459,7 @@ nav button.active {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
   flex-shrink: 0;
@@ -1509,7 +1509,7 @@ nav button.active {
 .cardBody p {
   margin: 0;
   color: var(--text-soft);
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.6;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -1530,7 +1530,7 @@ nav button.active {
   cursor: pointer;
 }
 .logoBlock .logo {
-  font-size: 46px;
+  font-size: 48px;
   line-height: 0.95;
 }
 .logoSub {
@@ -1594,7 +1594,7 @@ nav button.active {
 }
 .aboutPortraitName {
   font-family: 'Playfair Display', serif;
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--ink);
   line-height: 1.25;
@@ -1617,7 +1617,7 @@ nav button.active {
 }
 .aboutHeroBio {
   color: var(--text-soft);
-  font-size: 17.5px;
+  font-size: 18px;
   line-height: 1.72;
   margin: 0;
   max-width: 72ch;
@@ -1861,7 +1861,7 @@ nav button.active {
     grid-template-columns: repeat(2, 1fr);
   }
   .heroDemo h1 {
-    font-size: 42px;
+    font-size: 44px;
   }
   .orderLeft {
     padding: 28px 24px;
@@ -1889,7 +1889,7 @@ nav button.active {
   }
   .orderRight {
     min-width: 0;
-    padding: 24px;
+    padding: 20px clamp(12px, 4vw, 24px) 24px;
   }
   .col {
     padding-left: 16px;
@@ -1925,7 +1925,7 @@ nav button.active {
     min-width: 0;
   }
   .logoBlock .logo {
-    font-size: 34px;
+    font-size: 36px;
   }
   .logoName {
     font-size: 12px;
@@ -2029,7 +2029,7 @@ nav button.active {
     gap: 24px;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 640px) {
   .aboutHero {
     flex-direction: column;
     text-align: center;
@@ -2096,7 +2096,7 @@ nav button.active {
 }
 
 /* Gallery toolbar & collapsible filter panel on mobile */
-@media (max-width: 760px) {
+@media (max-width: 640px) {
   .catToolbar {
     flex-direction: column;
     align-items: stretch;
@@ -2308,7 +2308,7 @@ nav button.active {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px 10px;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 .orderPickerCardMeta {
   display: flex;
@@ -2316,7 +2316,7 @@ nav button.active {
   flex-wrap: wrap;
   gap: 4px 8px;
   color: var(--text-soft);
-  font-size: 12.5px;
+  font-size: 12px;
 }
 .orderSelectedWorkPrice,
 .orderPickerPrice {
@@ -2527,7 +2527,7 @@ nav button.active {
   font-weight: 400;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 640px) {
   .orderFaq {
     padding: 22px 20px;
   }
@@ -2589,14 +2589,14 @@ nav button.active {
 }
 .privacySection h2 {
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 600;
   color: var(--navy);
   margin: 0 0 8px;
 }
 .privacySection p {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.65;
   color: var(--text-soft);
 }
@@ -2606,7 +2606,7 @@ nav button.active {
   flex-wrap: wrap;
   gap: 12px;
 }
-@media (max-width: 720px) {
+@media (max-width: 640px) {
   .privacyPage .catTitle {
     font-size: clamp(23px, 6.8vw, 38px);
     overflow-wrap: anywhere;
@@ -2615,12 +2615,7 @@ nav button.active {
     padding: 24px 20px;
   }
   .privacySection h2 {
-    font-size: 19px;
-  }
-}
-@media (max-width: 420px) {
-  .orderRight {
-    padding: 20px 12px 24px;
+    font-size: 20px;
   }
 }
 
@@ -2786,7 +2781,7 @@ nav button.active {
     system-ui,
     -apple-system,
     sans-serif;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: 0;

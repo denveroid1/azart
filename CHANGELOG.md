@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.2.1 — Unified breakpoints & normalized integer type scale
+
+- **Breakpoints unified to 3 tiers (`global.css`, `WorkDetailModal.css`, `FavoritesModal.css`, `AdminPanel.css`):** collapsed `420px`, `480px`, `600px`, `720px`, and `760px` into `640px` (leaving `640px` / `900px` / `1024px`). Replaced the `420px` `.orderRight` padding rule with fluid `clamp(12px, 4vw, 24px)`. Moving `.aboutHero` from `760px` to `640px` also keeps the two-column layout on ~760px tablets instead of stretching the portrait full-width.
+- **Type scale cleanup (all 4 CSS files):** eliminated every fractional `.5px` size (`11.5`, `12.5`, `13.5`, `14.5`, `15.5`, `17.5`) and folded stray near-duplicate sizes (`19/21 -> 20`, `34 -> 36`, `40 -> 38`, `42 -> 44`, `46 -> 48`). True micro-badges and uppercase labels stay at `12px`; readable body, hints, buttons, and metadata move up to `13–14px`.
+
 ## 14.2.0 — Integer artwork price & site-wide currency setting
 
 - **Integer price storage (`supabase.sql`, `src/shared/core/types.ts`, `src/shared/lib/price.ts`):** changed `gallery.price` from `text` to `integer` (`NULL` = Price on request, `check (price is null or price > 0)`), updated `save_work_with_images` RPC signature to `p_price integer`, and added `parsePrice` / `formatPrice` helpers using `Intl.NumberFormat`.
