@@ -49,6 +49,9 @@
 .workDetailMedia.workDetailMediaRoom {
   padding: 0;
 }
+.workDetailMedia:has(+ .photoThumbs) {
+  padding-bottom: 0;
+}
 .workDetailMedia img.workDetailMediaImg {
   width: auto;
   height: auto;
@@ -72,7 +75,7 @@
   display: flex;
   gap: 10px;
   justify-content: center;
-  padding: 4px 16px 16px;
+  padding: 16px;
   background: var(--bg);
   flex: 0 0 auto;
 }
@@ -773,8 +776,16 @@
   }
   .workDetailMedia.workDetailMediaRoom {
     padding: 0;
-    height: clamp(230px, 60vw, 360px);
-    min-height: 230px;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1376 / 768;
+  }
+  .workDetailMediaRoom .roomPreview {
+    height: auto;
+    container-type: normal;
+  }
+  .workDetailMediaRoom .roomStage {
+    width: 100%;
   }
   .workDetailInfo {
     padding: 22px 20px 20px;
@@ -821,6 +832,9 @@
 @media (max-width: 640px) {
   .workDetailMedia {
     padding: 12px;
+  }
+  .photoThumbs {
+    padding: 12px 16px;
   }
   .carouselArrow {
     display: none;
