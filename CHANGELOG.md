@@ -2,6 +2,12 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.5.4 — Open catalog filter panel & cleaner count copy
+
+- **Open filter panel (`global.css`):** removed the white rounded box, shadow, and redundant inner divider around `.catFilterPanel`, framing it directly on the cream canvas with thin top/bottom hairline rules (and flush horizontal padding on mobile).
+- **Lighter filter controls (`global.css`):** made resting filter and active-filter chips transparent with `--sand-border` outlines so they sit softly on the cream background while keeping `999px` pills for selection chips, and unified `.catSearch` and `.catFilterToggle` to `12px` radius.
+- **Cleaner filtered count copy (`i18n.ts`):** shortened `15 работ из 21 работы` / `15 works of 21 works` to `15 из 21 работы` / `15 of 21 works`.
+
 ## 14.5.3 — Open editorial About page & clickable YouTube handle
 
 - **Open About biography & process steps (`global.css`):** kept the framed portrait card, removed the white box around `.aboutHeroText` (widened gap to `44px`, tightened reading measure to `62ch`, zeroed mobile padding), and opened the three `How a work is born` columns directly on the cream canvas with a top hairline rule and terracotta serif numerals.

@@ -1215,7 +1215,7 @@ nav button.active {
   gap: 8px;
   height: 38px;
   padding: 0 13px;
-  border-radius: 999px;
+  border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--white);
   color: var(--text-soft);
@@ -1259,7 +1259,7 @@ nav button.active {
   gap: 8px;
   height: 38px;
   padding: 0 16px;
-  border-radius: 999px;
+  border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--white);
   color: var(--ink);
@@ -1297,12 +1297,14 @@ nav button.active {
 }
 /* Collapsible filter panel */
 .catFilterPanel {
-  margin-top: 14px;
-  padding: 20px 22px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  box-shadow: 0 12px 30px var(--black-alpha-08);
+  margin-top: 16px;
+  padding: 22px 0 18px;
+  background: none;
+  border: none;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
 }
 .catFilterGrid {
   display: grid;
@@ -1329,8 +1331,8 @@ nav button.active {
   flex-wrap: wrap;
 }
 .catFilterBtn {
-  background: var(--white);
-  border: 1px solid var(--line);
+  background: transparent;
+  border: 1px solid var(--sand-border);
   border-radius: 999px;
   padding: 6px 13px;
   font: inherit;
@@ -1352,8 +1354,8 @@ nav button.active {
 }
 .catFilterPanelFoot {
   margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
+  padding-top: 0;
+  border-top: none;
   display: flex;
   justify-content: flex-end;
 }
@@ -1371,8 +1373,8 @@ nav button.active {
   gap: 6px;
   padding: 5px 11px;
   border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--white);
+  border: 1px solid var(--sand-border);
+  background: transparent;
   color: var(--ink);
   font: inherit;
   font-size: 13px;
@@ -2226,7 +2228,7 @@ nav button.active {
     gap: 16px;
   }
   .catFilterPanel {
-    padding: 16px;
+    padding: 18px 0 16px;
   }
 }
 
