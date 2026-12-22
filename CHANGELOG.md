@@ -2,6 +2,43 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.5.5 — Studio stability, 12px toolbar controls & bulk vocabulary delete
+
+- **Stable Studio window height (`AdminPanel.css`):** gave `.modalBox.adminWide` a fixed `92vh` / `92dvh` height so switching tabs or filtering categories with fewer works never jumps the modal vertically.
+- **12px Studio toolbar controls (`AdminPanel.css`):** updated `.adminSearchWrap input` and `.adminFilterRow select` from `999px` capsules to `12px` radius to match the public catalog search and filter controls.
+- **No-jump add form for styles & tags (`VocabularySection.tsx`, `AdminPanel.css`):** moved the inline add form directly beneath the section header (above the list), styled it as a bordered `14px` row (`.vocabularyRowAdd`), autofocused the Russian label field, and added `Enter` to save and `Escape` to cancel.
+- **Bulk delete for styles & tags (`useVocabulary.ts`, `VocabularySection.tsx`, `AdminPanel.css`):** added row checkboxes, per-group select-all header row inside each list (keeping the Add button close to the table and checkboxes aligned), and the shared sticky navy bulk-action bar with inline confirmation. Deletes strip keys from every work via `strip_work_attribute` before removing rows, then reload once.
+
+## 14.5.4 — Open catalog filter panel & cleaner count copy
+
+- **Open filter panel (`global.css`):** removed the white rounded box, shadow, and redundant inner divider around `.catFilterPanel`, framing it directly on the cream canvas with thin top/bottom hairline rules (and flush horizontal padding on mobile).
+- **Lighter filter controls (`global.css`):** made resting filter and active-filter chips transparent with `--sand-border` outlines so they sit softly on the cream background while keeping `999px` pills for selection chips, and unified `.catSearch` and `.catFilterToggle` to `12px` radius.
+- **Cleaner filtered count copy (`i18n.ts`):** shortened `15 работ из 21 работы` / `15 works of 21 works` to `15 из 21 работы` / `15 of 21 works`.
+
+## 14.5.3 — Open editorial About page & clickable YouTube handle
+
+- **Open About biography & process steps (`global.css`):** kept the framed portrait card, removed the white box around `.aboutHeroText` (widened gap to `44px`, tightened reading measure to `62ch`, zeroed mobile padding), and opened the three `How a work is born` columns directly on the cream canvas with a top hairline rule and terracotta serif numerals.
+- **Clickable `@AnnaZubarart` links (`AboutPage.tsx`, `global.css`):** linked `@AnnaZubarart` in both the biography and video description directly to the YouTube channel with a subtle editorial `.inlineLink` underline.
+
+## 14.5.2 — Refined mobile footer layout
+
+- **Two-tier mobile footer (`global.css`):** on viewports `<= 640px`, aligned `AZart.` and `Art works` on one baseline, turned social/contact links into a balanced 2×2 grid (eliminating the lone `Write to Anna` wrap), and separated the legal/admin row with a subtle top hairline border (`© 2026 AZart` paired with `Studio`, `Privacy Policy` tucked neatly below at `13px`).
+
+## 14.5.1 — Editorial typography polish & open hero copy
+
+- **Open hero lead & kicker (`global.css`):** turned `.heroBadge` from a bordered pill into a quiet tracked uppercase kicker and removed the redundant white card box around `.heroIntroCard` so the intro copy breathes directly on the warm cream canvas.
+- **Refined typography hierarchy (`global.css`, `WorkDetailModal.css`):** switched `.heroStats` labels and `.catCount` to tracked uppercase captions, tightened display tracking on `Playfair Display` headings (`-0.02em` / `-0.025em`), and gave artwork titles slightly stronger presence (`20px` on catalog cards, `22px` on hero card, `32px` in detail view with `-0.015em` tracking).
+
+## 14.5.0 — 12px CTA buttons (site & Studio) & editorial language switcher
+
+- **12px button radius (`global.css`, `FavoritesModal.css`, `AdminPanel.css`):** updated primary/secondary CTA buttons (`.btnDark`, `.btnLight`, `.emptyActions button`, `.orderChooseWork`, favorites modal actions, and Studio action buttons) from `999px` pills to `12px`. Badges, chips, search inputs, segmented tabs, and circular icon buttons stay unchanged.
+- **Editorial `EN | RU` switcher (`global.css`):** removed the outer pill capsule from `.langSwitch`, added a subtle `|` divider, and highlighted the active language with brand text color and a `2px` underline matching the active navigation link.
+
+## 14.4.1 — Fix mobile artwork modal top/bottom clipping
+
+- **Dynamic viewport height (`global.css`, `WorkDetailModal.css`):** added `dvh` `max-height` rules alongside `vh` fallbacks so Android Chrome's address bar and navigation bar never push the top or bottom edges of tall modals off-screen.
+- **Prevent vertical flex crushing (`WorkDetailModal.css`):** set `flex: 0 0 auto` on `.workDetailGrid`, `.workDetailFooter`, and mobile `.workDetailMedia` so works with longer descriptions or similar-work sections scroll cleanly instead of clipping the artwork and top buttons.
+
 ## 14.4.0 — Configurable gallery “Load more” pagination
 
 - **Site setting (`settings.ts`, `settings.test.ts`, `SettingsTab.tsx`, `i18n.ts`):** added `gallery_page_size` to **General settings** with presets `12` / `24` / `36` / `48` / `Show all` (default `24`). No database migration required.

@@ -134,7 +134,7 @@ export const T = {
     galleryTitle: 'Галерея',
     worksCount: (n: number) => `${n} ${ruWorkNoun(n)}`,
     worksCountFiltered: (filtered: number, total: number) =>
-      `${filtered} ${ruWorkNoun(filtered)} из ${total} ${ruWorkGenitive(total)}`,
+      `${filtered} из ${total} ${ruWorkGenitive(total)}`,
     filters: 'Фильтры',
     clearAllFilters: 'Сбросить всё',
     removeFilter: 'Убрать фильтр',
@@ -513,7 +513,7 @@ export const T = {
     galleryTitle: 'Gallery',
     worksCount: (n: number) => `${n} ${n === 1 ? 'work' : 'works'}`,
     worksCountFiltered: (filtered: number, total: number) =>
-      `${filtered} ${filtered === 1 ? 'work' : 'works'} of ${total} ${total === 1 ? 'work' : 'works'}`,
+      `${filtered} of ${total} ${total === 1 ? 'work' : 'works'}`,
     filters: 'Filters',
     clearAllFilters: 'Clear all',
     removeFilter: 'Remove filter',

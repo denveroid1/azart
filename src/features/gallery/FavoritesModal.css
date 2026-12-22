@@ -190,7 +190,7 @@
 .favDiscussBtn {
   width: 100%;
   padding: 13px 20px;
-  border-radius: 999px;
+  border-radius: 12px;
   font-size: 16px;
   font-weight: 600;
 }
@@ -206,7 +206,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 15px;
-  border-radius: 999px;
+  border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--white);
   color: var(--navy);
@@ -247,7 +247,7 @@
   align-items: center;
   gap: 7px;
   padding: 8px 15px;
-  border-radius: 999px;
+  border-radius: 12px;
   border: 1px solid var(--brand);
   background: var(--brand-alpha-08);
   color: var(--brand-text);

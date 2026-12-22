@@ -12,6 +12,7 @@
   border-radius: 26px;
   height: auto;
   max-height: min(94vh, calc(100vh - 32px));
+  max-height: min(94dvh, calc(100dvh - 32px));
 }
 .workDetailClose {
   z-index: 4;
@@ -22,6 +23,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(350px, 0.85fr);
   align-items: stretch;
+  flex: 0 0 auto;
   min-width: 0;
 }
 .workDetailMediaCol {
@@ -168,9 +170,10 @@
   background: var(--white);
 }
 .workDetailTitle {
-  font-size: 30px;
+  font-size: 32px;
+  letter-spacing: -0.015em;
   margin: 0;
-  line-height: 1.15;
+  line-height: 1.12;
   padding-right: 38px;
 }
 .workDetailPriceRow {
@@ -356,6 +359,7 @@
 
 /* Full-width bottom section: similar available works + prev/next navigation */
 .workDetailFooter {
+  flex: 0 0 auto;
   border-top: 1px solid var(--line);
   padding: 18px 36px 20px;
   display: flex;
@@ -748,6 +752,7 @@
   .modalBox.workDetailBox {
     height: auto;
     max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 24px);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
@@ -759,8 +764,10 @@
     border-bottom: 1px solid var(--line);
   }
   .workDetailMedia {
+    flex: 0 0 auto;
     min-height: 260px;
     height: min(50vh, 420px);
+    height: min(50dvh, 420px);
     padding: 16px;
     width: 100%;
   }
