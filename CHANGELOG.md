@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.5.7 — Full-bleed mobile room preview & even thumbnail spacing
+
+- **No bands around mobile room preview (`WorkDetailModal.css`):** switched mobile `.workDetailMedia.workDetailMediaRoom` from a fixed `clamp(230px, 60vw, 360px)` box to exact `aspect-ratio: 1376 / 768` with `height: auto; min-height: 0` (and `container-type: normal` on `.roomPreview`) so the room wall fills edge-to-edge without cream strips or sofa cropping.
+- **Symmetric thumbnail spacing (`WorkDetailModal.css`):** removed bottom padding from `.workDetailMedia` whenever `.photoThumbs` follows (`:has(+ .photoThumbs)`) and gave `.photoThumbs` even vertical padding (`16px` on desktop, `12px` on mobile) in both regular photo and room-preview modes.
+
 ## 14.5.6 — Prevent Studio reset on browser tab switch
 
 - **Keep Studio mounted across tab refocus & token refresh (`useAuth.ts`):** keyed the `admins` membership check on `sessionUserId` (`session?.user?.id ?? null`) instead of the `Session` object reference, and skipped redundant `setSession` updates when the user ID and access token are unchanged. Switching browser tabs no longer closes open orders, clears checkboxes, or discards unsaved Settings/vocabulary edits.
