@@ -267,18 +267,20 @@ nav button.active {
 }
 .heroBadge {
   display: inline-block;
-  border: 1px solid var(--line);
-  background: var(--white);
-  border-radius: 999px;
-  padding: 7px 14px;
+  border: none;
+  background: none;
+  padding: 0;
   font-size: 12px;
   letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--brand-text);
   font-weight: 700;
 }
 .heroDemo h1 {
   font-size: 64px;
-  margin: 22px 0 18px;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  margin: 18px 0 18px;
 }
 .heroDemo h1 em {
   font-style: italic;
@@ -292,11 +294,10 @@ nav button.active {
   border-radius: 2px;
 }
 .heroIntroCard {
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 20px 24px;
-  max-width: 560px;
+  background: none;
+  border: none;
+  padding: 0;
+  max-width: 520px;
 }
 .heroSub {
   font-size: 18px;
@@ -333,7 +334,11 @@ nav button.active {
 }
 .heroStats span {
   color: var(--text-soft);
-  font-size: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 4px;
 }
 .heroStats > div + div {
   border-left: 1px solid var(--line);
@@ -371,8 +376,9 @@ nav button.active {
 }
 .heroCardInfo b {
   font-family: 'Playfair Display', serif;
-  font-size: 20px;
-  line-height: 1.25;
+  font-size: 22px;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
 }
 .heroCardInfo .heroMetaLine {
   color: var(--text-soft);
@@ -425,6 +431,7 @@ nav button.active {
   font-family: 'Playfair Display', Georgia, serif;
   font-size: 52px;
   line-height: 1.04;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 .catsHead .catRule {
@@ -475,11 +482,14 @@ nav button.active {
   font-size: 26px;
   margin: 0;
   line-height: 1.15;
+  letter-spacing: -0.015em;
 }
 .catCount {
-  color: var(--text-soft);
-  font-size: 14px;
-  font-weight: 500;
+  color: var(--terracotta);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   margin: 4px 0 10px;
 }
 .catBody p {
@@ -529,6 +539,7 @@ nav button.active {
   font-family: 'Playfair Display', Georgia, serif;
   font-size: 52px;
   line-height: 1.04;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 .featuredHead .catRule {
@@ -1432,11 +1443,12 @@ nav button.active {
   gap: 5px;
 }
 .catCardBody h3 {
-  font-size: 18px;
-  line-height: 1.25;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
   margin: 0;
   /* Reserve two title lines so metadata starts at the same height. */
-  min-height: 2.5em;
+  min-height: 2.4em;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -1531,6 +1543,8 @@ nav button.active {
 }
 .cardBody h3 {
   font-size: 24px;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
   margin: 0 0 8px;
 }
 .cardBody p {
@@ -2072,10 +2086,6 @@ nav button.active {
   .aboutHeroText {
     padding: 24px 20px;
     text-align: left;
-  }
-  .heroIntroCard {
-    padding: 18px 20px;
-    border-radius: 18px;
   }
   .aboutStepsGrid {
     grid-template-columns: 1fr;

@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.5.1 — Editorial typography polish & open hero copy
+
+- **Open hero lead & kicker (`global.css`):** turned `.heroBadge` from a bordered pill into a quiet tracked uppercase kicker and removed the redundant white card box around `.heroIntroCard` so the intro copy breathes directly on the warm cream canvas.
+- **Refined typography hierarchy (`global.css`, `WorkDetailModal.css`):** switched `.heroStats` labels and `.catCount` to tracked uppercase captions, tightened display tracking on `Playfair Display` headings (`-0.02em` / `-0.025em`), and gave artwork titles slightly stronger presence (`20px` on catalog cards, `22px` on hero card, `32px` in detail view with `-0.015em` tracking).
+
 ## 14.5.0 — 12px CTA buttons (site & Studio) & editorial language switcher
 
 - **12px button radius (`global.css`, `FavoritesModal.css`, `AdminPanel.css`):** updated primary/secondary CTA buttons (`.btnDark`, `.btnLight`, `.emptyActions button`, `.orderChooseWork`, favorites modal actions, and Studio action buttons) from `999px` pills to `12px`. Badges, chips, search inputs, segmented tabs, and circular icon buttons stay unchanged.
