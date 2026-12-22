@@ -2,6 +2,10 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.5.2 — Refined mobile footer layout
+
+- **Two-tier mobile footer (`global.css`):** on viewports `<= 640px`, aligned `AZart.` and `Art works` on one baseline, turned social/contact links into a balanced 2×2 grid (eliminating the lone `Write to Anna` wrap), and separated the legal/admin row with a subtle top hairline border (`© 2026 AZart` paired with `Studio`, `Privacy Policy` tucked neatly below at `13px`).
+
 ## 14.5.1 — Editorial typography polish & open hero copy
 
 - **Open hero lead & kicker (`global.css`):** turned `.heroBadge` from a bordered pill into a quiet tracked uppercase kicker and removed the redundant white card box around `.heroIntroCard` so the intro copy breathes directly on the warm cream canvas.

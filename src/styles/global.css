@@ -2125,8 +2125,60 @@ nav button.active {
   .catTitle {
     font-size: 38px;
   }
+  .siteFooter {
+    margin-top: 48px;
+  }
+  .footerInner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+    padding-top: 26px;
+    padding-bottom: 24px;
+  }
+  .footerBrand {
+    max-width: none;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .brandLogo--compact .logo {
+    font-size: 30px;
+  }
+  .brandLogo--compact .logo .art::after {
+    width: 7px;
+    height: 7px;
+  }
+  .footerTagline {
+    margin-top: 0;
+    font-size: 13px;
+  }
+  .footerLinks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 20px;
+  }
+  .footerLinks a,
+  .footerLinks .writeAnnaBtn {
+    font-size: 14px;
+    line-height: 1.3;
+    justify-content: flex-start;
+    gap: 8px;
+    min-width: 0;
+  }
   .footerRight {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
     text-align: left;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .footerRight .manageLink {
+    font-size: 13px;
   }
 }
 @media (min-width: 1024px) {
