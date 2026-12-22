@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.5.3 — Open editorial About page & clickable YouTube handle
+
+- **Open About biography & process steps (`global.css`):** kept the framed portrait card, removed the white box around `.aboutHeroText` (widened gap to `44px`, tightened reading measure to `62ch`, zeroed mobile padding), and opened the three `How a work is born` columns directly on the cream canvas with a top hairline rule and terracotta serif numerals.
+- **Clickable `@AnnaZubarart` links (`AboutPage.tsx`, `global.css`):** linked `@AnnaZubarart` in both the biography and video description directly to the YouTube channel with a subtle editorial `.inlineLink` underline.
+
 ## 14.5.2 — Refined mobile footer layout
 
 - **Two-tier mobile footer (`global.css`):** on viewports `<= 640px`, aligned `AZart.` and `Art works` on one baseline, turned social/contact links into a balanced 2×2 grid (eliminating the lone `Write to Anna` wrap), and separated the legal/admin row with a subtle top hairline border (`© 2026 AZart` paired with `Studio`, `Privacy Policy` tucked neatly below at `13px`).

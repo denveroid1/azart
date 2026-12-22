@@ -4,6 +4,23 @@
 import { T } from '@/shared/i18n/i18n.ts';
 import type { Lang, PageId } from '@/shared/core/types.ts';
 
+const YOUTUBE_HANDLE = '@AnnaZubarart';
+const YOUTUBE_URL = 'https://www.youtube.com/@AnnaZubarart';
+
+function renderWithYouTubeHandle(text: string) {
+  const idx = text.indexOf(YOUTUBE_HANDLE);
+  if (idx === -1) return text;
+  return (
+    <>
+      {text.slice(0, idx)}
+      <a className="inlineLink" href={YOUTUBE_URL} target="_blank" rel="noreferrer">
+        {YOUTUBE_HANDLE}
+      </a>
+      {text.slice(idx + YOUTUBE_HANDLE.length)}
+    </>
+  );
+}
+
 type AboutPageProps = {
   t: (typeof T)[Lang];
   aboutVideoEmbed: string | null | undefined;
@@ -46,7 +63,7 @@ export default function AboutPage({ t, aboutVideoEmbed, onGoTo }: AboutPageProps
         <div className="aboutHeroText">
           <p className="aboutHeroBio">{t.aboutText}</p>
           <p className="aboutHeroBio">{t.aboutText2}</p>
-          <p className="aboutHeroBio">{t.aboutText3}</p>
+          <p className="aboutHeroBio">{renderWithYouTubeHandle(t.aboutText3)}</p>
         </div>
       </div>
       <div className="aboutSteps">
@@ -86,13 +103,8 @@ export default function AboutPage({ t, aboutVideoEmbed, onGoTo }: AboutPageProps
           <div className="aboutVideoInfo">
             <h2>{t.aboutVideoT}</h2>
             <div className="catRule"></div>
-            <p className="aboutVideoNote">{t.aboutVideoNote}</p>
-            <a
-              className="aboutVideoLink"
-              href="https://www.youtube.com/@AnnaZubarart"
-              target="_blank"
-              rel="noreferrer"
-            >
+            <p className="aboutVideoNote">{renderWithYouTubeHandle(t.aboutVideoNote)}</p>
+            <a className="aboutVideoLink" href={YOUTUBE_URL} target="_blank" rel="noreferrer">
               {t.aboutVideoChannel}
             </a>
             {ctas}

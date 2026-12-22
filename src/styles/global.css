@@ -1599,7 +1599,7 @@ nav button.active {
 }
 .aboutHero {
   display: flex;
-  gap: 32px;
+  gap: 44px;
   align-items: stretch;
   margin: 8px 0 64px;
   min-width: 0;
@@ -1648,10 +1648,10 @@ nav button.active {
 .aboutHeroText {
   min-width: 0;
   flex: 1;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  padding: 36px 44px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 4px 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1661,10 +1661,24 @@ nav button.active {
   font-size: 18px;
   line-height: 1.72;
   margin: 0;
-  max-width: 72ch;
+  max-width: 62ch;
 }
 .aboutHeroBio + .aboutHeroBio {
   margin-top: 14px;
+}
+.inlineLink {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--sand-border);
+  text-underline-offset: 3px;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
+.inlineLink:hover {
+  color: var(--brand-text);
+  text-decoration-color: var(--brand-text);
 }
 .aboutSectionHead {
   margin-bottom: 24px;
@@ -1682,18 +1696,19 @@ nav button.active {
 .aboutStepsGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: 32px;
 }
 .aboutStep {
-  background: var(--white);
+  background: none;
   border: none;
-  border-radius: 24px;
-  padding: 28px;
-  box-shadow: 0 12px 30px var(--navy-alpha-007);
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 20px 0 0;
+  box-shadow: none;
 }
 .aboutStep b {
   display: inline-block;
-  color: var(--text-soft);
+  color: var(--terracotta);
   font-size: 28px;
   font-weight: 600;
   line-height: 1;
@@ -2084,11 +2099,12 @@ nav button.active {
     width: 100%;
   }
   .aboutHeroText {
-    padding: 24px 20px;
+    padding: 0;
     text-align: left;
   }
   .aboutStepsGrid {
     grid-template-columns: 1fr;
+    gap: 24px;
   }
   .heroStats {
     gap: 24px;
