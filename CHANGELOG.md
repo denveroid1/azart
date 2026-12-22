@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.5.0 — 12px CTA buttons (site & Studio) & editorial language switcher
+
+- **12px button radius (`global.css`, `FavoritesModal.css`, `AdminPanel.css`):** updated primary/secondary CTA buttons (`.btnDark`, `.btnLight`, `.emptyActions button`, `.orderChooseWork`, favorites modal actions, and Studio action buttons) from `999px` pills to `12px`. Badges, chips, search inputs, segmented tabs, and circular icon buttons stay unchanged.
+- **Editorial `EN | RU` switcher (`global.css`):** removed the outer pill capsule from `.langSwitch`, added a subtle `|` divider, and highlighted the active language with brand text color and a `2px` underline matching the active navigation link.
+
 ## 14.4.1 — Fix mobile artwork modal top/bottom clipping
 
 - **Dynamic viewport height (`global.css`, `WorkDetailModal.css`):** added `dvh` `max-height` rules alongside `vh` fallbacks so Android Chrome's address bar and navigation bar never push the top or bottom edges of tall modals off-screen.

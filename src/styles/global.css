@@ -181,38 +181,58 @@ nav button.active {
 }
 .headerRight {
   display: flex;
-  gap: 12px;
+  gap: 20px;
   align-items: center;
 }
 .langSwitch {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  box-sizing: border-box;
   height: 37px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 3px;
+  background: none;
+  border: none;
+  padding: 0;
+  gap: 16px;
 }
 .langSwitch button {
+  position: relative;
   border: none;
   background: none;
-  padding: 4px 12px;
-  border-radius: 999px;
+  padding: 4px 2px;
+  border-radius: 0;
   font-size: 14px;
+  font-weight: 500;
   color: var(--text-soft);
+  border-bottom: 2px solid transparent;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+.langSwitch button + button::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  width: 1px;
+  height: 12px;
+  background: var(--sand-border);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.langSwitch button:hover {
+  color: var(--ink);
 }
 .langSwitch button.active {
-  background: var(--brand-alpha-08);
+  background: none;
   color: var(--brand-text);
   font-weight: 600;
+  border-bottom-color: var(--brand);
 }
 .btnDark {
   background: var(--brand);
   color: var(--white);
   border: none;
   padding: 15px 26px;
-  border-radius: 999px;
+  border-radius: 12px;
   font-size: 17px;
   font-weight: 600;
 }
@@ -223,7 +243,7 @@ nav button.active {
   background: var(--white);
   border: 1px solid var(--ink);
   padding: 15px 26px;
-  border-radius: 999px;
+  border-radius: 12px;
   font-size: 17px;
   font-weight: 500;
   color: var(--ink);
@@ -615,7 +635,7 @@ nav button.active {
 }
 .emptyActions button {
   padding: 14px 28px;
-  border-radius: 999px;
+  border-radius: 12px;
   font-size: 16px;
   font-weight: 600;
 }
@@ -2023,8 +2043,11 @@ nav button.active {
     display: inline-flex;
   }
   nav.open .navLang button {
-    padding: 8px 15px !important;
-    border-bottom: none !important;
+    padding: 4px 2px !important;
+    border-bottom: 2px solid transparent !important;
+  }
+  nav.open .navLang button.active {
+    border-bottom-color: var(--brand) !important;
   }
   .featuredHead p {
     white-space: normal;
@@ -2186,7 +2209,7 @@ nav button.active {
 .orderChangeWork,
 .orderChooseWork {
   border: 1px solid var(--brand);
-  border-radius: 999px;
+  border-radius: 12px;
   background: transparent;
   color: var(--brand-text);
   padding: 9px 14px;

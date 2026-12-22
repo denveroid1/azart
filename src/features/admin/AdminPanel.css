@@ -418,7 +418,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: 999px;
+  border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--white);
   color: var(--ink);
@@ -527,7 +527,7 @@
   background: var(--white);
   border: 1px solid var(--danger-border);
   color: var(--danger);
-  border-radius: 999px;
+  border-radius: 12px;
   padding: 11px 18px;
   font-weight: 600;
 }
@@ -560,7 +560,7 @@
 }
 .adminConfirm button {
   padding: 9px 16px;
-  border-radius: 999px;
+  border-radius: 12px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -1011,7 +1011,7 @@
   justify-content: center;
   gap: 7px;
   padding: 0 16px;
-  border-radius: 999px;
+  border-radius: 12px;
   border: 1px solid var(--navy);
   background: var(--white);
   color: var(--navy);
@@ -1144,7 +1144,7 @@
   gap: 7px;
   height: 38px;
   padding: 0 22px;
-  border-radius: 999px;
+  border-radius: 12px;
   font-size: 14px;
   font-weight: 600;
   line-height: 1;
@@ -1342,7 +1342,7 @@
   height: 34px;
   border: 1px solid var(--line);
   background: var(--white);
-  border-radius: 999px;
+  border-radius: 12px;
   padding: 0 14px;
   font-size: 13px;
   font-weight: 600;
@@ -1514,7 +1514,7 @@
   flex: none;
   height: 38px;
   padding: 0 22px;
-  border-radius: 999px;
+  border-radius: 12px;
   border: none;
   background: var(--brand);
   color: var(--white);
@@ -1671,7 +1671,7 @@
 .vocabularyConfirmBtn {
   height: 36px;
   padding: 0 16px;
-  border-radius: 999px;
+  border-radius: 12px;
   font-size: 14px;
   font-weight: 600;
   line-height: 1;
