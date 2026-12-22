@@ -2,6 +2,10 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.5.6 — Prevent Studio reset on browser tab switch
+
+- **Keep Studio mounted across tab refocus & token refresh (`useAuth.ts`):** keyed the `admins` membership check on `sessionUserId` (`session?.user?.id ?? null`) instead of the `Session` object reference, and skipped redundant `setSession` updates when the user ID and access token are unchanged. Switching browser tabs no longer closes open orders, clears checkboxes, or discards unsaved Settings/vocabulary edits.
+
 ## 14.5.5 — Studio stability, 12px toolbar controls & bulk vocabulary delete
 
 - **Stable Studio window height (`AdminPanel.css`):** gave `.modalBox.adminWide` a fixed `92vh` / `92dvh` height so switching tabs or filtering categories with fewer works never jumps the modal vertically.

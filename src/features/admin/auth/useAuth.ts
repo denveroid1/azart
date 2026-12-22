@@ -25,6 +25,7 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
   const [adminPass, setAdminPass] = useState('');
   const [loginError, setLoginError] = useState('');
   const [session, setSession] = useState<Session | null>(null);
+  const sessionUserId = session?.user?.id ?? null;
   const [authLoading, setAuthLoading] = useState(true);
   const [isAdminUser, setIsAdminUser] = useState(false);
   const [adminCheckDone, setAdminCheckDone] = useState(false);
@@ -122,7 +123,9 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
     const { data: listener } = supabase.auth.onAuthStateChange((_e, s) => {
       authEventReceived = true;
       if (!alive) return;
-      setSession(s);
+      setSession((prev) =>
+        prev?.user?.id === s?.user?.id && prev?.access_token === s?.access_token ? prev : s,
+      );
       setAuthLoading(false);
     });
     void supabase.auth
@@ -148,8 +151,12 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
     };
   }, []);
 
+  // Key the admin membership check on user ID rather than the Session object
+  // reference: Supabase fires onAuthStateChange (new object) on tab focus and
+  // token refresh, which otherwise resets adminCheckDone and unmounts the whole
+  // Studio (closing open orders, clearing checkboxes, and losing unsaved edits).
   useEffect(() => {
-    if (!supabase || !session) {
+    if (!supabase || !sessionUserId) {
       setIsAdminUser(false);
       setAdminCheckDone(true);
       return;
@@ -162,7 +169,7 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
         const { data, error } = await supabase
           .from('admins')
           .select('user_id')
-          .eq('user_id', session.user.id)
+          .eq('user_id', sessionUserId)
           .maybeSingle();
         if (!alive) return;
         if (error) {
@@ -180,7 +187,7 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
     return () => {
       alive = false;
     };
-  }, [session]);
+  }, [sessionUserId]);
 
   // Login errors appear inline in the card (loginError), not in an alert.
   async function adminLogin(e: React.FormEvent) {
