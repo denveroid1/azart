@@ -1,7 +1,10 @@
 .modalBox.adminWide {
   max-width: 1240px;
   width: min(1240px, calc(100vw - 32px));
+  height: 92vh;
+  height: 92dvh;
   max-height: 92vh;
+  max-height: 92dvh;
   border-radius: 20px;
   overflow-y: auto;
   overflow-x: hidden;
@@ -250,7 +253,7 @@
   min-width: 0;
   padding: 10px 12px 10px 34px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 12px;
   background: var(--white);
   font-size: 14px;
 }
@@ -258,7 +261,7 @@
   flex: 0 0 154px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 12px;
   background: var(--white);
   font-size: 14px;
   color: var(--ink);
@@ -1577,7 +1580,7 @@
 }
 .vocabularyGroupHead {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
@@ -1635,6 +1638,40 @@
   flex-wrap: wrap;
   gap: 10px;
   background: var(--bg);
+}
+.vocabularyRowAdd {
+  border: 1px solid var(--sand-border);
+  border-radius: 14px;
+}
+.vocabularyRowAdd:last-child {
+  border-bottom: 1px solid var(--sand-border);
+}
+.settingsBlock input.adminCheck {
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  border-radius: 4px;
+  flex: none;
+}
+.vocabularySelectAll {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--text-soft);
+}
+.vocabularySelectAll label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.settingsSection .adminBulkDock {
+  margin: 0 -24px -32px;
 }
 .vocabularyRowEdit input {
   flex: 1 1 180px;
@@ -1763,6 +1800,9 @@
     margin: 14px -16px -20px;
     padding: 10px 16px 14px;
     bottom: -20px;
+  }
+  .settingsSection .adminBulkDock {
+    margin: 0 -16px -28px;
   }
   .adminBulkBar button {
     flex: 1 1 auto;

@@ -105,6 +105,27 @@ export function useVocabulary({
     return true;
   }
 
+  async function deleteEntries(ids: string[]): Promise<{ deleted: number; failed: number }> {
+    if (demo || !gallery || ids.length === 0) return { deleted: 0, failed: 0 };
+    setVocabularyBusy(true);
+    setVocabularyError(null);
+    let deleted = 0;
+    let failed = 0;
+    for (const id of ids) {
+      const { error } = await deleteVocabularyEntry(gallery, id);
+      if (error) {
+        failed += 1;
+        setVocabularyError(error);
+      } else {
+        deleted += 1;
+      }
+    }
+    setVocabularyBusy(false);
+    await reload();
+    if (deleted > 0) onChanged?.();
+    return { deleted, failed };
+  }
+
   async function moveEntry(id: string, dir: -1 | 1): Promise<boolean> {
     if (demo || !gallery) return false;
     const entry = entries.find((e) => String(e.id) === String(id));
@@ -171,6 +192,7 @@ export function useVocabulary({
     addEntry,
     updateEntry,
     deleteEntry,
+    deleteEntries,
     moveEntry,
     dropEntry,
   };

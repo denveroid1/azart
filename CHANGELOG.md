@@ -2,6 +2,13 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.5.5 — Studio stability, 12px toolbar controls & bulk vocabulary delete
+
+- **Stable Studio window height (`AdminPanel.css`):** gave `.modalBox.adminWide` a fixed `92vh` / `92dvh` height so switching tabs or filtering categories with fewer works never jumps the modal vertically.
+- **12px Studio toolbar controls (`AdminPanel.css`):** updated `.adminSearchWrap input` and `.adminFilterRow select` from `999px` capsules to `12px` radius to match the public catalog search and filter controls.
+- **No-jump add form for styles & tags (`VocabularySection.tsx`, `AdminPanel.css`):** moved the inline add form directly beneath the section header (above the list), styled it as a bordered `14px` row (`.vocabularyRowAdd`), autofocused the Russian label field, and added `Enter` to save and `Escape` to cancel.
+- **Bulk delete for styles & tags (`useVocabulary.ts`, `VocabularySection.tsx`, `AdminPanel.css`):** added row checkboxes, per-group select-all header row inside each list (keeping the Add button close to the table and checkboxes aligned), and the shared sticky navy bulk-action bar with inline confirmation. Deletes strip keys from every work via `strip_work_attribute` before removing rows, then reload once.
+
 ## 14.5.4 — Open catalog filter panel & cleaner count copy
 
 - **Open filter panel (`global.css`):** removed the white rounded box, shadow, and redundant inner divider around `.catFilterPanel`, framing it directly on the cream canvas with thin top/bottom hairline rules (and flush horizontal padding on mobile).
