@@ -371,7 +371,7 @@ export default function OrderPage({
               <label>
                 {t.wishes}
                 <textarea
-                  placeholder={t.wishesPh}
+                  placeholder={order.workId === 'custom' ? t.wishesPh : t.wishesPhWork}
                   value={order.message}
                   onChange={(e) => setOrder({ ...order, message: e.target.value })}
                 />
