@@ -98,6 +98,20 @@ test('artwork HTML receives escaped per-work OG, Twitter, canonical, and VisualA
     '@graph': Array<Record<string, unknown>>;
   };
   assert.equal(parsed['@graph'][0]['@type'], 'VisualArtwork');
+
+  const withThumb = renderArtworkHtml(
+    BASE_HTML,
+    { ...painting, thumb_url: 'https://images.example.test/sea-thumb.jpg' },
+    '/paintings/sea-breeze',
+    'USD',
+  );
+  assert.ok(
+    withThumb.includes('property="og:image" content="https://images.example.test/sea-thumb.jpg"'),
+  );
+  assert.ok(
+    withThumb.includes('name="twitter:image" content="https://images.example.test/sea-thumb.jpg"'),
+  );
+  assert.ok(withThumb.includes('"image":"https://images.example.test/sea.jpg"'));
   assert.equal(parsed['@graph'][0].artform, 'Painting');
   assert.deepEqual(parsed['@graph'][0].offers, {
     '@type': 'Offer',

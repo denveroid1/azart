@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.5.11 — Compact mobile Styles & Tags rows & lighter artwork OG previews
+
+- **Vocabulary rows on mobile (`AdminPanel.css`):** switched `.vocabularyRow` under `<= 900px` from a 3-row stacked flex column (where the bulk-select checkbox sat alone above the label) to a compact 2-row CSS Grid placing the checkbox inline with the label on row 1 and the move/edit/delete buttons on row 2. Preserved stacked flex layout for edit/confirm forms and aligned `.vocabularySelectAll` padding/checkbox margin with the row column.
+- **Artwork Open Graph previews (`src/workerSeo.ts`, `src/worker.ts`, `src/worker.test.ts`):** switched `og:image` / `twitter:image` on artwork pages to prefer `thumb_url` (~800px, ~76–216 KB) instead of full 1600px JPEGs (670–875 KB), which exceeded WhatsApp’s ~600 KB preview limit and fell back to the favicon. Kept full `image_url` inside Schema.org `VisualArtwork` JSON-LD and bumped the Worker HTML cache key to `v5`.
+
 ## 14.5.10 — Crisp AZ. favicon, gallery OG card & social metadata
 
 - **Favicon & Apple touch icon (`public/favicon.svg`, `favicon.ico`, `favicon.png`, `apple-touch-icon.png`):** replaced the colliding stacked `AZ`/`art.` mark with a clean, breathable `AZ.` monogram on `#faf6ef` so it stays crisp down to 16×16 in browser tabs and WhatsApp link previews.

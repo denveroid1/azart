@@ -179,7 +179,7 @@ export default {
     const route = artworkRoute(url.pathname);
     if (route) {
       const cache = edgeCache();
-      const pageCacheKey = new Request(`${SITE_ORIGIN}/__azart-og-page-v4` + url.pathname);
+      const pageCacheKey = new Request(`${SITE_ORIGIN}/__azart-og-page-v5` + url.pathname);
       const cached = await cache.match(pageCacheKey);
       if (cached) return cached;
 

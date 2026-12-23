@@ -472,7 +472,8 @@ export function renderArtworkHtml(
     .trim()
     .slice(0, 300);
   const canonicalUrl = SITE_ORIGIN + canonicalPath;
-  const imageUrl = safeImageUrl(work.image_url || work.thumb_url);
+  // Prefer thumb_url (~800px, <250 KB) so WhatsApp/messengers do not drop full photos over ~600 KB.
+  const imageUrl = safeImageUrl(work.thumb_url || work.image_url);
 
   let result = setTitleAndCanonical(html, `${title} — AZart`, canonicalUrl);
   result = setMeta(result, 'name', 'description', description);

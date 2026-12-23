@@ -1649,6 +1649,7 @@
 .settingsBlock input.adminCheck {
   width: 17px;
   height: 17px;
+  margin: 0;
   padding: 0;
   border-radius: 4px;
   flex: none;
@@ -1998,18 +1999,40 @@
   .settingsBlock {
     padding: 16px 14px;
   }
+  .vocabularySelectAll {
+    padding: 9px 12px;
+  }
+  .vocabularySelectAll label {
+    gap: 10px;
+  }
   .vocabularyRow {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 10px;
     padding: 10px 12px;
   }
+  .vocabularyRow .adminCheck {
+    grid-column: 1;
+    grid-row: 1;
+  }
   .vocabularyRowLabels {
+    grid-column: 2;
+    grid-row: 1;
     width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;
   }
+  .vocabularyRow.vocabularyRowEdit,
+  .vocabularyRow.vocabularyRowConfirm {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
   .vocabularyRow .adminRowBtns {
+    grid-column: 1 / -1;
+    grid-row: 2;
     display: flex;
     width: 100%;
     justify-content: space-between;
