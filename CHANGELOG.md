@@ -2,6 +2,16 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.5.9 — Move mobile "All works" CTA below Latest works
+
+- **Mobile Home “Latest works” (`HomePage.tsx`, `global.css`):** on screens `<= 640px`, hid the header-row “All works →” button (which wrapped between the heading and its red rule) and placed it full-width beneath the 8-work grid with `24px` top spacing.
+
+## 14.5.8 — Unified card hover, warmer secondary text & contextual order hint
+
+- **Unified card lift & subtle image zoom (`global.css`):** brought `.card` (Home “Latest works”) in line with Gallery and category cards (`translateY(-3px)` + soft shadow over `0.2s`), and added a delicate `scale(1.035)` hover zoom on artwork/category photos (guarded by `hover: hover` and `prefers-reduced-motion: no-preference`).
+- **Warmer secondary text (`global.css`):** shifted `--text-soft` from neutral `#666666` (`5.33:1`) to warm graphite `#5b5750` (`6.67:1` on the cream canvas).
+- **Contextual order wishes placeholder (`OrderPage.tsx`, `i18n.ts`):** switches between shipping/packaging questions when ordering an existing work and size/palette/deadline prompts for custom commissions.
+
 ## 14.5.7 — Full-bleed mobile room preview & even thumbnail spacing
 
 - **No bands around mobile room preview (`WorkDetailModal.css`):** switched mobile `.workDetailMedia.workDetailMediaRoom` from a fixed `clamp(230px, 60vw, 360px)` box to exact `aspect-ratio: 1376 / 768` with `height: auto; min-height: 0` (and `container-type: normal` on `.roomPreview`) so the room wall fills edge-to-edge without cream strips or sofa cropping.
