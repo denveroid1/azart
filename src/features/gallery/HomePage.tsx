@@ -224,7 +224,7 @@ export default function HomePage({
         <div className="featuredHead">
           <div className="featuredTitleRow">
             <h2>{t.featuredTitle}</h2>
-            <button className="btnLight" onClick={() => onGoTo('catalog')}>
+            <button className="btnLight featuredDesktopBtn" onClick={() => onGoTo('catalog')}>
               {t.allWorks} →
             </button>
           </div>
@@ -282,6 +282,11 @@ export default function HomePage({
             );
           })}
         </main>
+        <div className="featuredMobileBtnWrap">
+          <button className="btnLight" onClick={() => onGoTo('catalog')}>
+            {t.allWorks} →
+          </button>
+        </div>
       </div>
     </>
   );

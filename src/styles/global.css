@@ -552,6 +552,9 @@ nav button.active {
   gap: 16px;
   flex-wrap: wrap;
 }
+.featuredMobileBtnWrap {
+  display: none;
+}
 .grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -2156,6 +2159,18 @@ nav button.active {
   }
   .featuredHead p {
     font-size: 13px;
+  }
+  .featuredDesktopBtn {
+    display: none;
+  }
+  .featuredMobileBtnWrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+  }
+  .featuredMobileBtnWrap .btnLight {
+    width: 100%;
+    text-align: center;
   }
   .gridCats {
     grid-template-columns: 1fr;
