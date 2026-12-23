@@ -156,6 +156,9 @@ test('renderStaticPageHtml customizes canonical, metadata, and Schema.org per pu
   assert.ok(home);
   assert.ok(home.includes('rel="canonical" href="https://annazubar.com/"'));
   assert.ok(home.includes('"@type":"ArtGallery"'));
+  assert.ok(home.includes('property="og:site_name" content="AZart"'));
+  assert.ok(home.includes('property="og:image:alt" content="AZart — Anna Zubar Gallery"'));
+  assert.ok(home.includes('name="twitter:image:alt" content="AZart — Anna Zubar Gallery"'));
 
   const paintings = renderStaticPageHtml(BASE_HTML, '/paintings/');
   assert.ok(paintings);
@@ -166,6 +169,7 @@ test('renderStaticPageHtml customizes canonical, metadata, and Schema.org per pu
   const about = renderStaticPageHtml(BASE_HTML, '/about');
   assert.ok(about);
   assert.ok(about.includes('property="og:image" content="https://annazubar.com/about-anna.jpg"'));
+  assert.ok(about.includes('property="og:image:alt" content="Anna Zubar — artist portrait"'));
   assert.ok(about.includes('"@type":"ProfilePage"'));
 
   const privacy = renderStaticPageHtml(BASE_HTML, '/privacy');

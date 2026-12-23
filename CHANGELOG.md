@@ -2,6 +2,12 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.5.10 — Crisp AZ. favicon, gallery OG card & social metadata
+
+- **Favicon & Apple touch icon (`public/favicon.svg`, `favicon.ico`, `favicon.png`, `apple-touch-icon.png`):** replaced the colliding stacked `AZ`/`art.` mark with a clean, breathable `AZ.` monogram on `#faf6ef` so it stays crisp down to 16×16 in browser tabs and WhatsApp link previews.
+- **Default Open Graph card (`public/og.jpg`):** upgraded the shared 1200×630 preview for Home, Catalog, and section pages from a plain wordmark to an editorial lockup featuring `AZart.`, darker `Art works` contrast (`#5b5750`), and the framed painting *Sunset Over Raging Elements*.
+- **Social metadata & cache (`index.html`, `src/workerSeo.ts`, `src/worker.ts`, `src/worker.test.ts`):** added `og:site_name="AZart"`, `og:image:alt`, and `twitter:image:alt` on static/artwork HTML, fixed `favicon.ico` `sizes="16x16 32x32 48x48"`, and bumped the Worker edge HTML cache key to `v4`.
+
 ## 14.5.9 — Move mobile "All works" CTA below Latest works
 
 - **Mobile Home “Latest works” (`HomePage.tsx`, `global.css`):** on screens `<= 640px`, hid the header-row “All works →” button (which wrapped between the heading and its red rule) and placed it full-width beneath the 8-work grid with `24px` top spacing.
