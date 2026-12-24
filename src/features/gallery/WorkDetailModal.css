@@ -187,10 +187,10 @@
   margin-top: -2px;
 }
 .workDetailPrice {
-  font-size: 26px;
-  font-weight: 700;
+  font-size: 22px;
+  font-weight: 600;
   letter-spacing: -0.01em;
-  color: var(--brand-text);
+  color: var(--ink);
   white-space: nowrap;
 }
 .workDetailPriceMuted {
@@ -281,8 +281,8 @@
 
 /* Clean 2-level action hierarchy: CTA + icon buttons, then quiet video link */
 .workDetailActionsBlock {
-  margin-top: auto;
-  padding-top: 12px;
+  margin-top: 8px;
+  padding-top: 4px;
   display: flex;
   flex-direction: column;
   gap: 12px;

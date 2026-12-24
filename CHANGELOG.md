@@ -2,6 +2,12 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.6.1 — Gallery card rhythm, quieter accents & filter pill clarity
+
+- **Card copy rhythm & modal spacing (`global.css`, `WorkDetailModal.css`, `GalleryPage.tsx`, `HomePage.tsx`):** removed reserved empty height under single-line titles (`min-height`) and in `homeLatestBody`, tightened title-to-meta spacing (`gap: 4px`, `13.5px` meta), omitted empty meta rows, and replaced `margin-top: auto` on `.workDetailActionsBlock` with a tight `8px` offset so the CTA sits directly beneath the description.
+- **Quieter gallery hierarchy (`global.css`, `WorkDetailModal.css`):** muted category counters (`.catCount`) from terracotta to `var(--text-soft)`, switched modal prices (`.workDetailPrice`) from bright red to calm `var(--ink)` (`22px`, `600`), and matched card/hero media container backgrounds (`.heroCardMedia`, `.catImg`, `.cardMedia`, `.homeLatestMedia`) to `var(--white)`.
+- **Filter pill clarity (`GalleryPage.tsx`, `global.css`):** styled unselected "All" pills with a soft sand highlight (`.isDefaultActive`) so only real active filters use the solid dark `.active` state.
+
 ## 14.6.0 — Per-photo room-preview visibility
 
 - **Database migration (`supabase/migrations/20261224_work_images_show_in_room.sql`, `supabase.sql`):** added `show_in_room boolean not null default true` to `work_images` and updated `save_work_with_images` (same signature) to persist `coalesce((x->>'show_in_room')::boolean, true)` for each photo. Run the migration SQL in Supabase before deploying the frontend.
