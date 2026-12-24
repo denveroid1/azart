@@ -2,6 +2,12 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.5.13 — Three square 1:1 interiors with swatch switcher
+
+- **Square room previews (`public/room-wall-light.jpg`, `room-wall-navy.jpg`, `room-wall-console.jpg`):** replaced the landscape `1376×768` room photo (`435 KB`) with three distinct `1024×1024` progressive JPEGs (`95 KB`, `125 KB`, `73 KB` — `293 KB` total): light Scandinavian cream living room (`230 cm` sofa), deep slate-navy living room (`230 cm` cognac leather sofa), and warm blush plaster wall with walnut sideboard (`180 cm` console).
+- **Per-room scale geometry (`src/features/gallery/roomScale.ts`, `roomScale.test.ts`):** calibrated `ROOM_PRESETS` against each interior’s measured furniture width and top height, centering paintings at gallery eye level (`targetCenterPct`) so small works hang naturally above the sofa and sideboard vase while tall works still keep generous headroom and exact real-world ratios.
+- **Interior switcher (`WorkRoomPreview.tsx`, `WorkDetailModal.tsx`, `WorkDetailModal.css`, `i18n.ts`):** changed `.roomStage` to full-width `1:1` anchored at the bottom (eliminating side cream bars while preserving exact scale and keeping the sofa/rug intact), fixed the mobile `<= 900px` media rule from `1376 / 768` to `1 / 1`, anchored the scale badge bottom-left inside the room frame, added a compact 3-thumbnail switcher bottom-right (localized RU/EN), and enabled horizontal swipe/drag (ignoring vertical scroll gestures) to cycle between the three interiors.
+
 ## 14.5.12 — Catalog footer alignment, cleaner About links & Order nav copy
 
 - **Catalog card footer (`src/styles/global.css`):** left-aligned the `• Продана` status badge (matching the Work Picker and Favorites modals), removed `margin-left: auto`, and hid empty `.catCardPriceSlot` containers so sold works without a price sit flush left.

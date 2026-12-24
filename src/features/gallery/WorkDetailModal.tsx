@@ -13,7 +13,7 @@ import {
   buildWorkShareUrl,
   shareWorkLink,
 } from '@/features/gallery/shareWork.ts';
-import { computeRoomPlacement } from '@/features/gallery/roomScale.ts';
+import { ROOM_PRESETS, computeRoomPlacement, getRoomPreset, type RoomId } from '@/features/gallery/roomScale.ts';
 import { pickSimilarAvailableWorks } from '@/features/gallery/similarWorks.ts';
 import WorkLightbox from '@/features/gallery/WorkLightbox.tsx';
 import WorkRoomPreview from '@/features/gallery/WorkRoomPreview.tsx';
@@ -100,6 +100,7 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
   const [photoIdx, setPhotoIdx] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [roomView, setRoomView] = useState(false);
+  const [roomId, setRoomId] = useState<RoomId>('light');
   const [shareFeedback, setShareFeedback] = useState<ShareFeedback>('idle');
   const shareTimerRef = useRef<number | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -177,15 +178,33 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
   // Swipe / mouse drag threshold: 40px. Ignore arrow buttons —
   // clicking them must not start a drag (closest('button') in onMouseDown).
   // Mirrors plain keyboard arrows: seamless across photos and into adjacent works.
+  const stepRoom = useCallback((d: 1 | -1) => {
+    setRoomId((curId) => {
+      const idx = ROOM_PRESETS.findIndex((r) => r.id === curId);
+      const next = (idx + d + ROOM_PRESETS.length) % ROOM_PRESETS.length;
+      return ROOM_PRESETS[next].id;
+    });
+  }, []);
+
   const dragX = useRef<number | null>(null);
+  const dragY = useRef<number | null>(null);
   const suppressClickRef = useRef(false);
-  const swipeEnd = (x: number) => {
+  const swipeEnd = (x: number, y?: number) => {
     if (dragX.current === null) return;
     const dx = x - dragX.current;
+    const dy = y !== undefined && dragY.current !== null ? y - dragY.current : 0;
     dragX.current = null;
-    if (Math.abs(dx) >= 10) suppressClickRef.current = true;
-    if (dx <= -40) stepSeamless(1);
-    else if (dx >= 40) stepSeamless(-1);
+    dragY.current = null;
+    if (Math.abs(dx) >= 10 && Math.abs(dx) >= Math.abs(dy)) suppressClickRef.current = true;
+    // Ignore mostly-vertical gestures so scrolling inside the modal never flips photos or rooms.
+    if (Math.abs(dy) > Math.abs(dx)) return;
+    if (dx <= -40) {
+      if (showingRoom) stepRoom(1);
+      else stepSeamless(1);
+    } else if (dx >= 40) {
+      if (showingRoom) stepRoom(-1);
+      else stepSeamless(-1);
+    }
   };
   if (!work) return null;
   const title = workTitle(work, lang);
@@ -198,7 +217,8 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
     return e ? (lang === 'ru' ? e.label_ru : e.label_en) : key;
   };
   const cur = photos[photoIdx];
-  const roomPlacement = computeRoomPlacement(work);
+  const activeRoom = getRoomPreset(roomId);
+  const roomPlacement = computeRoomPlacement(work, activeRoom);
   const showingRoom = roomView && Boolean(roomPlacement) && Boolean(cur?.image_url);
   const { items: similarWorks, hasAttributeMatch } = pickSimilarAvailableWorks(work, publicWorks);
   const fav = isFavorite(work.id);
@@ -253,24 +273,25 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
           <div
             className={`workDetailMedia${showingRoom ? ' workDetailMediaRoom' : ''}`}
             onTouchStart={(e) => {
-              if (showingRoom) return;
+              if ((e.target as HTMLElement).closest('button')) return;
               dragX.current = e.touches[0].clientX;
+              dragY.current = e.touches[0].clientY;
             }}
             onTouchEnd={(e) => {
-              if (showingRoom) return;
-              swipeEnd(e.changedTouches[0].clientX);
+              swipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
             }}
             onMouseDown={(e) => {
               suppressClickRef.current = false;
-              if (showingRoom || (e.target as HTMLElement).closest('button')) return;
+              if ((e.target as HTMLElement).closest('button')) return;
               dragX.current = e.clientX;
+              dragY.current = e.clientY;
             }}
             onMouseUp={(e) => {
-              if (showingRoom) return;
-              swipeEnd(e.clientX);
+              swipeEnd(e.clientX, e.clientY);
             }}
             onMouseLeave={() => {
               dragX.current = null;
+              dragY.current = null;
             }}
           >
             {cur?.image_url ? (
@@ -278,6 +299,8 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
                 <WorkRoomPreview
                   imageUrl={cur.image_url}
                   title={title}
+                  room={activeRoom}
+                  onSelectRoom={setRoomId}
                   placement={roomPlacement}
                   t={t}
                 />
