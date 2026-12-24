@@ -1,9 +1,12 @@
 import type { Work, WorkForm, WorkImage } from '@/shared/core/types.ts';
 
 export type DraftPhoto =
-  { kind: 'kept'; uid: string; image: WorkImage } | { kind: 'new'; uid: string; file: File };
+  | { kind: 'kept'; uid: string; image: WorkImage; showInRoom: boolean }
+  | { kind: 'new'; uid: string; file: File; showInRoom: boolean };
 
-export type UploadPhotoOrderItem = { kind: 'kept'; id: string } | { kind: 'new'; newIndex: number };
+export type UploadPhotoOrderItem =
+  | { kind: 'kept'; id: string; showInRoom: boolean }
+  | { kind: 'new'; newIndex: number; showInRoom: boolean };
 
 let uidSeq = 0;
 
@@ -18,6 +21,7 @@ export function createInitialDraftPhotos(work: Work | null): DraftPhoto[] {
     kind: 'kept',
     uid: `kept:${String(image.id)}`,
     image,
+    showInRoom: image.show_in_room !== false,
   }));
 }
 
@@ -33,6 +37,7 @@ export function appendDraftFiles(
     kind: 'new',
     uid: makeUid(),
     file,
+    showInRoom: true,
   }));
   return [...current, ...added];
 }
@@ -72,6 +77,10 @@ export function removeDraftPhoto(items: DraftPhoto[], uid: string): DraftPhoto[]
   return items.filter((item) => item.uid !== uid);
 }
 
+export function toggleDraftPhotoRoom(items: DraftPhoto[], uid: string): DraftPhoto[] {
+  return items.map((item) => (item.uid === uid ? { ...item, showInRoom: !item.showInRoom } : item));
+}
+
 export function splitDraftPhotos(items: DraftPhoto[]): {
   keptImages: WorkImage[];
   keptIds: string[];
@@ -88,11 +97,11 @@ export function splitDraftPhotos(items: DraftPhoto[]): {
       const id = String(item.image.id);
       keptImages.push(item.image);
       keptIds.push(id);
-      photoOrder.push({ kind: 'kept', id });
+      photoOrder.push({ kind: 'kept', id, showInRoom: item.showInRoom });
     } else {
       const newIndex = files.length;
       files.push(item.file);
-      photoOrder.push({ kind: 'new', newIndex });
+      photoOrder.push({ kind: 'new', newIndex, showInRoom: item.showInRoom });
     }
   }
 
@@ -111,8 +120,9 @@ export function hasWorkFormChanges(args: {
   initialForm: WorkForm;
   draftPhotos: DraftPhoto[];
   initialKeptIds: string[];
+  initialShowInRoom?: Record<string, boolean>;
 }): boolean {
-  const { form, initialForm, draftPhotos, initialKeptIds } = args;
+  const { form, initialForm, draftPhotos, initialKeptIds, initialShowInRoom } = args;
 
   const textFieldsChanged =
     form.title_ru !== initialForm.title_ru ||
@@ -135,10 +145,17 @@ export function hasWorkFormChanges(args: {
 
   if (draftPhotos.some((item) => item.kind === 'new')) return true;
 
-  const currentKeptIds = draftPhotos
-    .filter((item): item is Extract<DraftPhoto, { kind: 'kept' }> => item.kind === 'kept')
-    .map((item) => String(item.image.id));
+  const currentKept = draftPhotos.filter(
+    (item): item is Extract<DraftPhoto, { kind: 'kept' }> => item.kind === 'kept',
+  );
 
-  if (currentKeptIds.length !== initialKeptIds.length) return true;
-  return currentKeptIds.some((id, idx) => id !== initialKeptIds[idx]);
+  if (currentKept.length !== initialKeptIds.length) return true;
+  if (currentKept.some((item, idx) => String(item.image.id) !== initialKeptIds[idx])) return true;
+  if (initialShowInRoom) {
+    return currentKept.some((item) => {
+      const id = String(item.image.id);
+      return item.showInRoom !== (initialShowInRoom[id] ?? true);
+    });
+  }
+  return false;
 }

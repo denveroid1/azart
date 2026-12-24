@@ -358,6 +358,7 @@ export default function App() {
                 onMovePhoto={editor.movePhoto}
                 onMovePhotoByUid={editor.movePhotoByUid}
                 onRemovePhoto={editor.removePhoto}
+                onTogglePhotoRoom={editor.togglePhotoRoom}
                 hasChanges={editor.hasChanges}
                 uploading={editor.uploading}
                 msg={editor.msg}

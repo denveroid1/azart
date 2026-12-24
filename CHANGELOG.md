@@ -2,6 +2,13 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.6.0 — Per-photo room-preview visibility
+
+- **Database migration (`supabase/migrations/20261224_work_images_show_in_room.sql`, `supabase.sql`):** added `show_in_room boolean not null default true` to `work_images` and updated `save_work_with_images` (same signature) to persist `coalesce((x->>'show_in_room')::boolean, true)` for each photo. Run the migration SQL in Supabase before deploying the frontend.
+- **Data layer (`types.ts`, `load.ts`, `mutations.ts`, `photoDraft.ts`, `workUpload.ts`, `useWorkEditor.ts`):** loaded and saved `show_in_room` per photo, defaulted new uploads and legacy rows to `true`, and tracked per-photo toggle changes in form dirty detection (`hasWorkFormChanges`).
+- **Studio per-photo toggle (`WorkFormModal.tsx`, `PhotosSection.tsx`, `AdminPanel.css`, `i18n.ts`):** added a compact "In room" / «Интерьер» toggle pill on each photo slot for paintings (reusing `IcoRoom`, hidden for non-painting categories).
+- **Gallery detail modal (`WorkDetailModal.tsx`):** hid the room-preview button when the active photo has `show_in_room === false`, cleared `roomView` when navigating to such a photo (arrows, thumbnails, or swipe), split button icons (`IcoRoom` for "In room" vs `IcoImage` for "Artwork photo"), and memoized `photos` to satisfy `react-hooks/exhaustive-deps`.
+
 ## 14.5.13 — Three square 1:1 interiors with swatch switcher
 
 - **Square room previews (`public/room-wall-light.jpg`, `room-wall-navy.jpg`, `room-wall-console.jpg`):** replaced the landscape `1376×768` room photo (`435 KB`) with three distinct `1024×1024` progressive JPEGs (`95 KB`, `125 KB`, `73 KB` — `293 KB` total): light Scandinavian cream living room (`230 cm` sofa), deep slate-navy living room (`230 cm` cognac leather sofa), and warm blush plaster wall with walnut sideboard (`180 cm` console).

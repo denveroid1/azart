@@ -10,6 +10,7 @@ import {
   moveDraftPhotoByUid,
   removeDraftPhoto,
   splitDraftPhotos,
+  toggleDraftPhotoRoom,
 } from './photoDraft.ts';
 
 const img = (id: string): WorkImage => ({
@@ -60,10 +61,13 @@ test('photoDraft: initializes kept photos, appends up to max, reorders, and remo
   assert.equal(split.files.length, 1);
   assert.equal(split.files[0].name, 'c.jpg');
   assert.deepEqual(split.photoOrder, [
-    { kind: 'new', newIndex: 0 },
-    { kind: 'kept', id: 'b' },
-    { kind: 'kept', id: 'a' },
+    { kind: 'new', newIndex: 0, showInRoom: true },
+    { kind: 'kept', id: 'b', showInRoom: true },
+    { kind: 'kept', id: 'a', showInRoom: true },
   ]);
+  draft = toggleDraftPhotoRoom(draft, 'kept:b');
+  assert.equal(draft[1].showInRoom, false);
+  assert.equal(draft[2].showInRoom, true);
 
   draft = removeDraftPhoto(draft, 'kept:b');
   assert.deepEqual(
@@ -154,6 +158,30 @@ test('hasWorkFormChanges: detects untouched forms, text edits, tag resets, and p
       initialKeptIds,
     }),
     true,
+  );
+
+  // Toggling per-photo room visibility marks dirty; toggling back clears dirty.
+  const initialShowInRoom = { a: true, b: true };
+  const toggled = toggleDraftPhotoRoom(initialDraft, 'kept:b');
+  assert.equal(
+    hasWorkFormChanges({
+      form: initialForm,
+      initialForm,
+      draftPhotos: toggled,
+      initialKeptIds,
+      initialShowInRoom,
+    }),
+    true,
+  );
+  assert.equal(
+    hasWorkFormChanges({
+      form: initialForm,
+      initialForm,
+      draftPhotos: toggleDraftPhotoRoom(toggled, 'kept:b'),
+      initialKeptIds,
+      initialShowInRoom,
+    }),
+    false,
   );
 
   // Empty new-work form has no changes until touched.

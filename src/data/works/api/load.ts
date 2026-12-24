@@ -38,7 +38,7 @@ export async function loadWorkImages(
   for (let from = 0; ; from += GALLERY_IMAGES_PAGE_SIZE) {
     const { data, error } = await client
       .from('work_images')
-      .select('id,work_id,image_url,thumb_url,sort_order')
+      .select('id,work_id,image_url,thumb_url,sort_order,show_in_room')
       .order('sort_order', { ascending: true })
       .order('created_at', { ascending: true })
       .order('id', { ascending: true })

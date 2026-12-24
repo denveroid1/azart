@@ -111,19 +111,31 @@ export async function uploadWorkPhotos(input: WorkUploadInput): Promise<WorkUplo
     }
     // The cover is the first photo (kept photos come first, followed by new ones).
     // The server takes the cover from finalImages[0] inside save_work_with_images.
-    const finalImages = photoOrder
+    type FinalImage = { image_url: string; thumb_url: string; show_in_room: boolean };
+    const finalImages: FinalImage[] = photoOrder
       ? photoOrder
-          .map((slot) => {
+          .map((slot): FinalImage | null => {
             if (slot.kind === 'kept') {
               const im = imagesById.get(slot.id);
-              return im ? { image_url: im.image_url, thumb_url: im.thumb_url || '' } : null;
+              return im
+                ? {
+                    image_url: im.image_url,
+                    thumb_url: im.thumb_url || '',
+                    show_in_room: slot.showInRoom,
+                  }
+                : null;
             }
-            return newImages[slot.newIndex] ?? null;
+            const uploaded = newImages[slot.newIndex];
+            return uploaded ? { ...uploaded, show_in_room: slot.showInRoom } : null;
           })
-          .filter((im): im is { image_url: string; thumb_url: string } => Boolean(im))
+          .filter((im): im is FinalImage => Boolean(im))
       : [
-          ...kept.map((im) => ({ image_url: im.image_url, thumb_url: im.thumb_url || '' })),
-          ...newImages,
+          ...kept.map((im) => ({
+            image_url: im.image_url,
+            thumb_url: im.thumb_url || '',
+            show_in_room: im.show_in_room !== false,
+          })),
+          ...newImages.map((im) => ({ ...im, show_in_room: true })),
         ];
     // ONE save_work_with_images transaction — see api/mutations.ts saveWork:
     // gallery + flags + photos; if the RPC fails, nothing changes in the database.

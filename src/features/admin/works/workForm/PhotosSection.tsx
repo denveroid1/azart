@@ -6,6 +6,7 @@ import {
   IcoArrowLeft,
   IcoArrowRight,
   IcoImage,
+  IcoRoom,
   IcoSparkles,
   IcoTrash,
   IcoUpload,
@@ -22,6 +23,8 @@ interface Props {
   onMovePhoto: (fromIndex: number, toIndex: number) => void;
   onMovePhotoByUid: (sourceUid: string, targetUid: string) => void;
   onRemovePhoto: (uid: string) => void;
+  onTogglePhotoRoom: (uid: string) => void;
+  showRoomToggle: boolean;
   hasPreview: boolean;
   describing: boolean;
   describeMessage: string;
@@ -36,6 +39,8 @@ export default function PhotosSection({
   onMovePhoto,
   onMovePhotoByUid,
   onRemovePhoto,
+  onTogglePhotoRoom,
+  showRoomToggle,
   hasPreview,
   describing,
   describeMessage,
@@ -102,6 +107,18 @@ export default function PhotosSection({
                   )}
                 </div>
                 <img src={src} alt="" draggable={false} />
+                {showRoomToggle && (
+                  <button
+                    type="button"
+                    className={`workFormPhotoRoomToggle${slot.showInRoom ? ' active' : ''}`}
+                    aria-pressed={slot.showInRoom}
+                    title={t.photoShowInRoomTitle}
+                    onClick={() => onTogglePhotoRoom(slot.uid)}
+                  >
+                    <IcoRoom />
+                    <span>{t.photoShowInRoom}</span>
+                  </button>
+                )}
                 <div className="workFormPhotoActions">
                   {totalPhotos > 1 ? (
                     <div className="workFormPhotoArrows">

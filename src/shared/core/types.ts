@@ -11,6 +11,7 @@ export interface WorkImage {
   image_url: string;
   thumb_url?: string;
   sort_order?: number;
+  show_in_room?: boolean;
 }
 
 export interface Work {

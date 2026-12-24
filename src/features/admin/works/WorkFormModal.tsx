@@ -28,6 +28,7 @@ export interface WorkFormModalProps {
   onMovePhoto: (fromIndex: number, toIndex: number) => void;
   onMovePhotoByUid: (sourceUid: string, targetUid: string) => void;
   onRemovePhoto: (uid: string) => void;
+  onTogglePhotoRoom: (uid: string) => void;
   uploading: boolean;
   hasChanges: boolean;
   msg: string;
@@ -50,6 +51,7 @@ export default function WorkFormModal(props: WorkFormModalProps) {
     onMovePhoto,
     onMovePhotoByUid,
     onRemovePhoto,
+    onTogglePhotoRoom,
     uploading,
     hasChanges,
     msg,
@@ -123,6 +125,8 @@ export default function WorkFormModal(props: WorkFormModalProps) {
             onMovePhoto={onMovePhoto}
             onMovePhotoByUid={onMovePhotoByUid}
             onRemovePhoto={onRemovePhoto}
+            onTogglePhotoRoom={onTogglePhotoRoom}
+            showRoomToggle={form.category === 'paintings'}
             hasPreview={Boolean(previewSrc)}
             describing={ai.describing}
             describeMessage={ai.message}
