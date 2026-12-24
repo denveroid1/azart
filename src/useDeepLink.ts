@@ -27,18 +27,26 @@ export function useDeepLink({
   // Opening the admin panel does not reset the site page. The router maps /admin to page 'home',
   // so store the page before opening the panel and display it behind the panel.
   // On a direct /admin load, the previous page is unknown, so use home as before.
+  // Opening a work from inside the app updates the URL to /<category>/<slug> for sharing,
+  // but should keep the originating page visible behind the modal instead of flashing to
+  // the category gallery (and losing /catalog filters or scroll position).
+  // Direct deep-link entries leave pageBeforeWork null so the category renders behind the card.
+  const [pageBeforeWork, setPageBeforeWork] = useState<PageId | null>(null);
   const [pageBeforeAdmin, setPageBeforeAdmin] = useState<PageId>('home');
   useEffect(() => {
-    if (!adminOpen) setPageBeforeAdmin(route.page);
-  }, [adminOpen, route.page]);
-  const page = adminOpen ? pageBeforeAdmin : route.page;
+    if (!adminOpen && !pageBeforeWork) setPageBeforeAdmin(route.page);
+  }, [adminOpen, pageBeforeWork, route.page]);
+  const page = adminOpen ? pageBeforeAdmin : (pageBeforeWork ?? route.page);
   const [selected, setSelected] = useState<Work | null>(null);
   const publicWorks = useMemo(() => works.filter((w) => w.status !== 'hidden'), [works]);
 
   const openedFromAppRef = useRef(false);
   const openedFromCatalogRef = useRef(false);
   function openWork(w: Work, opts?: { replace?: boolean }) {
-    if (!opts?.replace) openedFromCatalogRef.current = route.page === 'catalog';
+    if (!opts?.replace) {
+      openedFromCatalogRef.current = page === 'catalog';
+      setPageBeforeWork(page);
+    }
     setSelected(w);
     if (opts?.replace) navigate(workPath(w, works), { replace: true });
     else {
@@ -98,12 +106,15 @@ export function useDeepLink({
     } else if (res.kind === 'notFound') {
       if (window.location.pathname !== res.fallbackPath)
         navigate(res.fallbackPath, { replace: true });
-    } else if (res.clearSelected) {
-      // Browser Back while a card is open: reset the flag so
-      // the close button does not call history.back() a second time.
-      setSelected(null);
-      openedFromAppRef.current = false;
-      openedFromCatalogRef.current = false;
+    } else if (res.kind === 'noWork') {
+      if (res.clearSelected) {
+        // Browser Back while a card is open: reset the flag so
+        // the close button does not call history.back() a second time.
+        setSelected(null);
+        openedFromAppRef.current = false;
+        openedFromCatalogRef.current = false;
+      }
+      setPageBeforeWork(null);
     }
   }, [works, route.work, route.page]);
   /* eslint-enable react-hooks/exhaustive-deps */

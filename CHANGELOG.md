@@ -2,6 +2,15 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.5.12 — Catalog footer alignment, cleaner About links & Order nav copy
+
+- **Catalog card footer (`src/styles/global.css`):** left-aligned the `• Продана` status badge (matching the Work Picker and Favorites modals), removed `margin-left: auto`, and hid empty `.catCardPriceSlot` containers so sold works without a price sit flush left.
+- **Catalog filtered counter (`src/shared/i18n/i18n.ts`):** changed the filtered count wording from `8 из 21 работы` / `8 of 21 works` to `Показано 8 из 21` / `Showing 8 of 21`, and removed the unused `ruWorkGenitive` helper.
+- **Header navigation label (`src/shared/i18n/i18n.ts`):** renamed the `/order` nav item from `Контакты` / `Contacts` to `Заказать` / `Order` so it matches the page heading, tab title, and CTAs.
+- **About page YouTube links (`src/features/gallery/AboutPage.tsx`, `src/shared/i18n/i18n.ts`, `src/styles/global.css`):** removed the redundant standalone `YouTube-канал →` line and the duplicate `@AnnaZubarart` handle from the bio, keeping one clickable `@AnnaZubarart` link inside the video block with matching bottom spacing (`28px`).
+- **Custom order placeholder (`src/shared/i18n/i18n.ts`):** replaced the repetitive `wishesPh` prompt with a concrete example while keeping the beige hint strip to preserve two-column height balance on desktop.
+- **Stable background behind artwork modal (`src/useDeepLink.ts`, `src/App.tsx`):** preserved the originating page behind the detail modal when opening a work from inside the app (matching `pageBeforeAdmin`), preventing the background jump to the category gallery and keeping scroll/filters intact on Home, Catalog, and other pages; direct deep links still render the category behind the card, and clicking a style/tag chip from non-gallery pages routes to the work’s category.
+
 ## 14.5.11 — Compact mobile Styles & Tags rows & lighter artwork OG previews
 
 - **Vocabulary rows on mobile (`AdminPanel.css`):** switched `.vocabularyRow` under `<= 900px` from a 3-row stacked flex column (where the bulk-select checkbox sat alone above the label) to a compact 2-row CSS Grid placing the checkbox inline with the label on row 1 and the move/edit/delete buttons on row 2. Preserved stacked flex layout for edit/confirm forms and aligned `.vocabularySelectAll` padding/checkbox margin with the row column.

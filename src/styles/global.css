@@ -1478,12 +1478,15 @@ nav button.active {
   border-top: 1px solid var(--line);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   flex-wrap: wrap;
-  gap: 4px 8px;
+  gap: 4px 10px;
 }
 .catCardPriceSlot {
   min-width: 0;
+}
+.catCardPriceSlot:empty {
+  display: none;
 }
 .catCardPrice {
   color: var(--ink);
@@ -1511,7 +1514,6 @@ nav button.active {
   font-weight: 500;
   white-space: nowrap;
   flex-shrink: 0;
-  margin-left: auto;
 }
 .catStatusDot {
   width: 6px;
@@ -1779,22 +1781,7 @@ nav button.active {
   color: var(--text-soft);
   font-size: 16px;
   line-height: 1.65;
-  margin: 0 0 16px;
-}
-.aboutVideoLink {
-  display: inline-flex;
-  align-items: center;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 600;
-  text-decoration: none;
-  margin-bottom: 28px;
-  transition: color 0.15s ease;
-}
-.aboutVideoLink:hover {
-  color: var(--brand-text);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  margin: 0 0 28px;
 }
 .adminProgress {
   margin: 12px 0 0;
