@@ -146,9 +146,9 @@ export default function App() {
     setGalleryFilterRequest({ ...req, nonce: Date.now() });
     const target = deep.openedFromCatalog
       ? 'catalog'
-      : deep.page === 'home'
-        ? w.category
-        : deep.page;
+      : CATS.some((c) => c.id === deep.page)
+        ? deep.page
+        : w.category;
     navigate(pathFor(target, false) + attrFilterToQuery(req), { replace: true });
     window.scrollTo(0, 0);
   };
@@ -358,6 +358,7 @@ export default function App() {
                 onMovePhoto={editor.movePhoto}
                 onMovePhotoByUid={editor.movePhotoByUid}
                 onRemovePhoto={editor.removePhoto}
+                onTogglePhotoRoom={editor.togglePhotoRoom}
                 hasChanges={editor.hasChanges}
                 uploading={editor.uploading}
                 msg={editor.msg}

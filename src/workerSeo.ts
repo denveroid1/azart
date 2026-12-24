@@ -472,10 +472,12 @@ export function renderArtworkHtml(
     .trim()
     .slice(0, 300);
   const canonicalUrl = SITE_ORIGIN + canonicalPath;
-  const imageUrl = safeImageUrl(work.image_url || work.thumb_url);
+  // Prefer thumb_url (~800px, <250 KB) so WhatsApp/messengers do not drop full photos over ~600 KB.
+  const imageUrl = safeImageUrl(work.thumb_url || work.image_url);
 
   let result = setTitleAndCanonical(html, `${title} — AZart`, canonicalUrl);
   result = setMeta(result, 'name', 'description', description);
+  result = setMeta(result, 'property', 'og:site_name', 'AZart');
   result = setMeta(result, 'property', 'og:type', 'article');
   result = setMeta(result, 'property', 'og:url', canonicalUrl);
   result = setMeta(result, 'property', 'og:title', `${title} — AZart`);
@@ -499,15 +501,22 @@ export function renderStaticPageHtml(html: string, pathname: string): string | n
   const canonicalUrl = SITE_ORIGIN + meta.canonicalPath;
   let result = setTitleAndCanonical(html, meta.title, canonicalUrl);
   result = setMeta(result, 'name', 'description', meta.description);
+  result = setMeta(result, 'property', 'og:site_name', 'AZart');
   result = setMeta(result, 'property', 'og:type', meta.ogType);
   result = setMeta(result, 'property', 'og:url', canonicalUrl);
   result = setMeta(result, 'property', 'og:title', meta.title);
   result = setMeta(result, 'property', 'og:description', meta.description);
+  const imageAlt =
+    meta.image === `${SITE_ORIGIN}/about-anna.jpg`
+      ? 'Anna Zubar — artist portrait'
+      : 'AZart — Anna Zubar Gallery';
   result = setMeta(result, 'property', 'og:image', meta.image);
+  result = setMeta(result, 'property', 'og:image:alt', imageAlt);
   result = setMeta(result, 'name', 'twitter:card', 'summary_large_image');
   result = setMeta(result, 'name', 'twitter:title', meta.title);
   result = setMeta(result, 'name', 'twitter:description', meta.description);
   result = setMeta(result, 'name', 'twitter:image', meta.image);
+  result = setMeta(result, 'name', 'twitter:image:alt', imageAlt);
   if (meta.image !== `${SITE_ORIGIN}/og.jpg`) {
     result = removeMeta(result, 'og:image:width');
     result = removeMeta(result, 'og:image:height');

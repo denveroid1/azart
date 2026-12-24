@@ -2,6 +2,45 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.6.1 — Gallery card rhythm, quieter accents & filter pill clarity
+
+- **Card copy rhythm & modal spacing (`global.css`, `WorkDetailModal.css`, `GalleryPage.tsx`, `HomePage.tsx`):** removed reserved empty height under single-line titles (`min-height`) and in `homeLatestBody`, tightened title-to-meta spacing (`gap: 4px`, `13.5px` meta), omitted empty meta rows, and replaced `margin-top: auto` on `.workDetailActionsBlock` with a tight `8px` offset so the CTA sits directly beneath the description.
+- **Quieter gallery hierarchy (`global.css`, `WorkDetailModal.css`):** muted category counters (`.catCount`) from terracotta to `var(--text-soft)`, switched modal prices (`.workDetailPrice`) from bright red to calm `var(--ink)` (`22px`, `600`), and matched card/hero media container backgrounds (`.heroCardMedia`, `.catImg`, `.cardMedia`, `.homeLatestMedia`) to `var(--white)`.
+- **Filter pill clarity (`GalleryPage.tsx`, `global.css`):** styled unselected "All" pills with a soft sand highlight (`.isDefaultActive`) so only real active filters use the solid dark `.active` state.
+
+## 14.6.0 — Per-photo room-preview visibility
+
+- **Database migration (`supabase/migrations/20261224_work_images_show_in_room.sql`, `supabase.sql`):** added `show_in_room boolean not null default true` to `work_images` and updated `save_work_with_images` (same signature) to persist `coalesce((x->>'show_in_room')::boolean, true)` for each photo. Run the migration SQL in Supabase before deploying the frontend.
+- **Data layer (`types.ts`, `load.ts`, `mutations.ts`, `photoDraft.ts`, `workUpload.ts`, `useWorkEditor.ts`):** loaded and saved `show_in_room` per photo, defaulted new uploads and legacy rows to `true`, and tracked per-photo toggle changes in form dirty detection (`hasWorkFormChanges`).
+- **Studio per-photo toggle (`WorkFormModal.tsx`, `PhotosSection.tsx`, `AdminPanel.css`, `i18n.ts`):** added a compact "In room" / «Интерьер» toggle pill on each photo slot for paintings (reusing `IcoRoom`, hidden for non-painting categories).
+- **Gallery detail modal (`WorkDetailModal.tsx`):** hid the room-preview button when the active photo has `show_in_room === false`, cleared `roomView` when navigating to such a photo (arrows, thumbnails, or swipe), split button icons (`IcoRoom` for "In room" vs `IcoImage` for "Artwork photo"), and memoized `photos` to satisfy `react-hooks/exhaustive-deps`.
+
+## 14.5.13 — Three square 1:1 interiors with swatch switcher
+
+- **Square room previews (`public/room-wall-light.jpg`, `room-wall-navy.jpg`, `room-wall-console.jpg`):** replaced the landscape `1376×768` room photo (`435 KB`) with three distinct `1024×1024` progressive JPEGs (`95 KB`, `125 KB`, `73 KB` — `293 KB` total): light Scandinavian cream living room (`230 cm` sofa), deep slate-navy living room (`230 cm` cognac leather sofa), and warm blush plaster wall with walnut sideboard (`180 cm` console).
+- **Per-room scale geometry (`src/features/gallery/roomScale.ts`, `roomScale.test.ts`):** calibrated `ROOM_PRESETS` against each interior’s measured furniture width and top height, centering paintings at gallery eye level (`targetCenterPct`) so small works hang naturally above the sofa and sideboard vase while tall works still keep generous headroom and exact real-world ratios.
+- **Interior switcher (`WorkRoomPreview.tsx`, `WorkDetailModal.tsx`, `WorkDetailModal.css`, `i18n.ts`):** changed `.roomStage` to full-width `1:1` anchored at the bottom (eliminating side cream bars while preserving exact scale and keeping the sofa/rug intact), fixed the mobile `<= 900px` media rule from `1376 / 768` to `1 / 1`, anchored the scale badge bottom-left inside the room frame, added a compact 3-thumbnail switcher bottom-right (localized RU/EN), and enabled horizontal swipe/drag (ignoring vertical scroll gestures) to cycle between the three interiors.
+
+## 14.5.12 — Catalog footer alignment, cleaner About links & Order nav copy
+
+- **Catalog card footer (`src/styles/global.css`):** left-aligned the `• Продана` status badge (matching the Work Picker and Favorites modals), removed `margin-left: auto`, and hid empty `.catCardPriceSlot` containers so sold works without a price sit flush left.
+- **Catalog filtered counter (`src/shared/i18n/i18n.ts`):** changed the filtered count wording from `8 из 21 работы` / `8 of 21 works` to `Показано 8 из 21` / `Showing 8 of 21`, and removed the unused `ruWorkGenitive` helper.
+- **Header navigation label (`src/shared/i18n/i18n.ts`):** renamed the `/order` nav item from `Контакты` / `Contacts` to `Заказать` / `Order` so it matches the page heading, tab title, and CTAs.
+- **About page YouTube links (`src/features/gallery/AboutPage.tsx`, `src/shared/i18n/i18n.ts`, `src/styles/global.css`):** removed the redundant standalone `YouTube-канал →` line and the duplicate `@AnnaZubarart` handle from the bio, keeping one clickable `@AnnaZubarart` link inside the video block with matching bottom spacing (`28px`).
+- **Custom order placeholder (`src/shared/i18n/i18n.ts`):** replaced the repetitive `wishesPh` prompt with a concrete example while keeping the beige hint strip to preserve two-column height balance on desktop.
+- **Stable background behind artwork modal (`src/useDeepLink.ts`, `src/App.tsx`):** preserved the originating page behind the detail modal when opening a work from inside the app (matching `pageBeforeAdmin`), preventing the background jump to the category gallery and keeping scroll/filters intact on Home, Catalog, and other pages; direct deep links still render the category behind the card, and clicking a style/tag chip from non-gallery pages routes to the work’s category.
+
+## 14.5.11 — Compact mobile Styles & Tags rows & lighter artwork OG previews
+
+- **Vocabulary rows on mobile (`AdminPanel.css`):** switched `.vocabularyRow` under `<= 900px` from a 3-row stacked flex column (where the bulk-select checkbox sat alone above the label) to a compact 2-row CSS Grid placing the checkbox inline with the label on row 1 and the move/edit/delete buttons on row 2. Preserved stacked flex layout for edit/confirm forms and aligned `.vocabularySelectAll` padding/checkbox margin with the row column.
+- **Artwork Open Graph previews (`src/workerSeo.ts`, `src/worker.ts`, `src/worker.test.ts`):** switched `og:image` / `twitter:image` on artwork pages to prefer `thumb_url` (~800px, ~76–216 KB) instead of full 1600px JPEGs (670–875 KB), which exceeded WhatsApp’s ~600 KB preview limit and fell back to the favicon. Kept full `image_url` inside Schema.org `VisualArtwork` JSON-LD and bumped the Worker HTML cache key to `v5`.
+
+## 14.5.10 — Crisp AZ. favicon, gallery OG card & social metadata
+
+- **Favicon & Apple touch icon (`public/favicon.svg`, `favicon.ico`, `favicon.png`, `apple-touch-icon.png`):** replaced the colliding stacked `AZ`/`art.` mark with a clean, breathable `AZ.` monogram on `#faf6ef` so it stays crisp down to 16×16 in browser tabs and WhatsApp link previews.
+- **Default Open Graph card (`public/og.jpg`):** upgraded the shared 1200×630 preview for Home, Catalog, and section pages from a plain wordmark to an editorial lockup featuring `AZart.`, darker `Art works` contrast (`#5b5750`), and the framed painting _Sunset Over Raging Elements_.
+- **Social metadata & cache (`index.html`, `src/workerSeo.ts`, `src/worker.ts`, `src/worker.test.ts`):** added `og:site_name="AZart"`, `og:image:alt`, and `twitter:image:alt` on static/artwork HTML, fixed `favicon.ico` `sizes="16x16 32x32 48x48"`, and bumped the Worker edge HTML cache key to `v4`.
+
 ## 14.5.9 — Move mobile "All works" CTA below Latest works
 
 - **Mobile Home “Latest works” (`HomePage.tsx`, `global.css`):** on screens `<= 640px`, hid the header-row “All works →” button (which wrapped between the heading and its red rule) and placed it full-width beneath the 8-work grid with `24px` top spacing.

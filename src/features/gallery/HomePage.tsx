@@ -272,11 +272,13 @@ export default function HomePage({
                 </div>
                 <div className="cardBody homeLatestBody">
                   <h3>{workTitle(w, lang)}</h3>
-                  <div className="homeLatestMeta">
-                    {attrs}
-                    {attrs && hasDims && ' · '}
-                    {hasDims && <DimsLine work={w} t={t} />}
-                  </div>
+                  {(attrs || hasDims) && (
+                    <div className="homeLatestMeta">
+                      {attrs}
+                      {attrs && hasDims && ' · '}
+                      {hasDims && <DimsLine work={w} t={t} />}
+                    </div>
+                  )}
                 </div>
               </article>
             );

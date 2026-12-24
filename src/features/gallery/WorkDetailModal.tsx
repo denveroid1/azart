@@ -1,11 +1,19 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { workTitle, workDesc } from '@/shared/i18n/i18n.ts';
 import { youtubeIdFromUrl } from '@/shared/lib/youtube.ts';
 import { formatPrice, type SiteCurrency } from '@/shared/lib/price.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import type { Lang, Work, WorkAttribute } from '@/shared/core/types.ts';
 import { SHARE_COPIED_RESET_MS } from '@/shared/core/config.ts';
-import { IcoCheck, IcoHeart, IcoRoom, IcoShare, IcoYT, IcoZoomIn } from '@/shared/ui/icons.tsx';
+import {
+  IcoCheck,
+  IcoHeart,
+  IcoImage,
+  IcoRoom,
+  IcoShare,
+  IcoYT,
+  IcoZoomIn,
+} from '@/shared/ui/icons.tsx';
 import { dimensionParts } from '@/features/gallery/dims.ts';
 import DimsLine from '@/features/gallery/DimsLine.tsx';
 import {
@@ -13,7 +21,12 @@ import {
   buildWorkShareUrl,
   shareWorkLink,
 } from '@/features/gallery/shareWork.ts';
-import { computeRoomPlacement } from '@/features/gallery/roomScale.ts';
+import {
+  ROOM_PRESETS,
+  computeRoomPlacement,
+  getRoomPreset,
+  type RoomId,
+} from '@/features/gallery/roomScale.ts';
 import { pickSimilarAvailableWorks } from '@/features/gallery/similarWorks.ts';
 import WorkLightbox from '@/features/gallery/WorkLightbox.tsx';
 import WorkRoomPreview from '@/features/gallery/WorkRoomPreview.tsx';
@@ -46,7 +59,7 @@ export interface WorkDetailModalProps {
   isFavorite: (id: string | number) => boolean;
   onToggleFavorite: (id: string | number) => void;
 }
-type Photo = { image_url?: string; thumb_url?: string };
+type Photo = { image_url?: string; thumb_url?: string; show_in_room?: boolean };
 type ShareFeedback = 'idle' | 'copied' | 'failed';
 
 function legacyCopy(text: string): boolean {
@@ -92,14 +105,19 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
   // invalid input means the link is not rendered at all.
   const ytId = youtubeIdFromUrl(work?.youtube_url || '');
   // Photos come from work_images; older works (before backfill) use the cover image.
-  const photos: Photo[] = work?.images?.length
-    ? work.images
-    : work?.image_url
-      ? [{ image_url: work.image_url, thumb_url: work.thumb_url }]
-      : [];
+  const photos: Photo[] = useMemo(
+    () =>
+      work?.images?.length
+        ? work.images
+        : work?.image_url
+          ? [{ image_url: work.image_url, thumb_url: work.thumb_url }]
+          : [],
+    [work?.images, work?.image_url, work?.thumb_url],
+  );
   const [photoIdx, setPhotoIdx] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [roomView, setRoomView] = useState(false);
+  const [roomId, setRoomId] = useState<RoomId>('light');
   const [shareFeedback, setShareFeedback] = useState<ShareFeedback>('idle');
   const shareTimerRef = useRef<number | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -135,29 +153,37 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
   const goPhoto = useCallback(
     (d: number) => {
       if (photos.length < 2) return;
-      setPhotoIdx((i) => (i + d + photos.length) % photos.length);
+      setPhotoIdx((i) => {
+        const nextIdx = (i + d + photos.length) % photos.length;
+        if (photos[nextIdx]?.show_in_room === false) setRoomView(false);
+        return nextIdx;
+      });
     },
-    [photos.length],
+    [photos],
   );
   // Seamless step: walks through photos of the current work and crosses into the
   // next work (first photo) or previous work (last photo) at the boundary.
   const stepSeamless = useCallback(
     (d: 1 | -1) => {
+      const selectPhoto = (nextIdx: number) => {
+        if (photos[nextIdx]?.show_in_room === false) setRoomView(false);
+        setPhotoIdx(nextIdx);
+      };
       if (d === 1) {
-        if (photoIdx < photos.length - 1) setPhotoIdx(photoIdx + 1);
+        if (photoIdx < photos.length - 1) selectPhoto(photoIdx + 1);
         else if (total > 1) {
           pendingLastPhotoRef.current = false;
           onNext();
-        } else if (photos.length > 1) setPhotoIdx(0);
+        } else if (photos.length > 1) selectPhoto(0);
       } else {
-        if (photoIdx > 0) setPhotoIdx(photoIdx - 1);
+        if (photoIdx > 0) selectPhoto(photoIdx - 1);
         else if (total > 1) {
           pendingLastPhotoRef.current = true;
           onPrev();
-        } else if (photos.length > 1) setPhotoIdx(photos.length - 1);
+        } else if (photos.length > 1) selectPhoto(photos.length - 1);
       }
     },
-    [photoIdx, photos.length, total, onNext, onPrev],
+    [photoIdx, photos, total, onNext, onPrev],
   );
   useEffect(() => {
     if (!work || zoomOpen) return;
@@ -177,15 +203,33 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
   // Swipe / mouse drag threshold: 40px. Ignore arrow buttons —
   // clicking them must not start a drag (closest('button') in onMouseDown).
   // Mirrors plain keyboard arrows: seamless across photos and into adjacent works.
+  const stepRoom = useCallback((d: 1 | -1) => {
+    setRoomId((curId) => {
+      const idx = ROOM_PRESETS.findIndex((r) => r.id === curId);
+      const next = (idx + d + ROOM_PRESETS.length) % ROOM_PRESETS.length;
+      return ROOM_PRESETS[next].id;
+    });
+  }, []);
+
   const dragX = useRef<number | null>(null);
+  const dragY = useRef<number | null>(null);
   const suppressClickRef = useRef(false);
-  const swipeEnd = (x: number) => {
+  const swipeEnd = (x: number, y?: number) => {
     if (dragX.current === null) return;
     const dx = x - dragX.current;
+    const dy = y !== undefined && dragY.current !== null ? y - dragY.current : 0;
     dragX.current = null;
-    if (Math.abs(dx) >= 10) suppressClickRef.current = true;
-    if (dx <= -40) stepSeamless(1);
-    else if (dx >= 40) stepSeamless(-1);
+    dragY.current = null;
+    if (Math.abs(dx) >= 10 && Math.abs(dx) >= Math.abs(dy)) suppressClickRef.current = true;
+    // Ignore mostly-vertical gestures so scrolling inside the modal never flips photos or rooms.
+    if (Math.abs(dy) > Math.abs(dx)) return;
+    if (dx <= -40) {
+      if (showingRoom) stepRoom(1);
+      else stepSeamless(1);
+    } else if (dx >= 40) {
+      if (showingRoom) stepRoom(-1);
+      else stepSeamless(-1);
+    }
   };
   if (!work) return null;
   const title = workTitle(work, lang);
@@ -198,7 +242,8 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
     return e ? (lang === 'ru' ? e.label_ru : e.label_en) : key;
   };
   const cur = photos[photoIdx];
-  const roomPlacement = computeRoomPlacement(work);
+  const activeRoom = getRoomPreset(roomId);
+  const roomPlacement = cur?.show_in_room === false ? null : computeRoomPlacement(work, activeRoom);
   const showingRoom = roomView && Boolean(roomPlacement) && Boolean(cur?.image_url);
   const { items: similarWorks, hasAttributeMatch } = pickSimilarAvailableWorks(work, publicWorks);
   const fav = isFavorite(work.id);
@@ -253,24 +298,25 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
           <div
             className={`workDetailMedia${showingRoom ? ' workDetailMediaRoom' : ''}`}
             onTouchStart={(e) => {
-              if (showingRoom) return;
+              if ((e.target as HTMLElement).closest('button')) return;
               dragX.current = e.touches[0].clientX;
+              dragY.current = e.touches[0].clientY;
             }}
             onTouchEnd={(e) => {
-              if (showingRoom) return;
-              swipeEnd(e.changedTouches[0].clientX);
+              swipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
             }}
             onMouseDown={(e) => {
               suppressClickRef.current = false;
-              if (showingRoom || (e.target as HTMLElement).closest('button')) return;
+              if ((e.target as HTMLElement).closest('button')) return;
               dragX.current = e.clientX;
+              dragY.current = e.clientY;
             }}
             onMouseUp={(e) => {
-              if (showingRoom) return;
-              swipeEnd(e.clientX);
+              swipeEnd(e.clientX, e.clientY);
             }}
             onMouseLeave={() => {
               dragX.current = null;
+              dragY.current = null;
             }}
           >
             {cur?.image_url ? (
@@ -278,6 +324,8 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
                 <WorkRoomPreview
                   imageUrl={cur.image_url}
                   title={title}
+                  room={activeRoom}
+                  onSelectRoom={setRoomId}
                   placement={roomPlacement}
                   t={t}
                 />
@@ -323,7 +371,7 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
                   setRoomView((v) => !v);
                 }}
               >
-                <IcoRoom />
+                {showingRoom ? <IcoImage /> : <IcoRoom />}
                 <span>{showingRoom ? t.viewPhoto : t.viewInRoom}</span>
               </button>
             )}
@@ -359,7 +407,10 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
                   key={i}
                   className={i === photoIdx ? 'photoThumb active' : 'photoThumb'}
                   aria-label={t.photoThumb.replace('{n}', String(i + 1))}
-                  onClick={() => setPhotoIdx(i)}
+                  onClick={() => {
+                    if (p.show_in_room === false) setRoomView(false);
+                    setPhotoIdx(i);
+                  }}
                 >
                   <img alt="" src={p.thumb_url || p.image_url} draggable={false} />
                 </button>

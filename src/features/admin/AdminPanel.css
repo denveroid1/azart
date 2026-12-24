@@ -892,6 +892,44 @@
   display: block;
   user-select: none;
 }
+.workFormPhotoRoomToggle {
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--text-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s;
+}
+.workFormPhotoRoomToggle svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+.workFormPhotoRoomToggle:hover {
+  border-color: var(--navy);
+  color: var(--navy);
+}
+.workFormPhotoRoomToggle.active {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: var(--white);
+}
 .workFormPhotoActions {
   display: flex;
   align-items: center;
@@ -1649,6 +1687,7 @@
 .settingsBlock input.adminCheck {
   width: 17px;
   height: 17px;
+  margin: 0;
   padding: 0;
   border-radius: 4px;
   flex: none;
@@ -1944,6 +1983,16 @@
   .workFormPhotoItem {
     padding: 5px;
   }
+  .workFormPhotoRoomToggle {
+    min-height: 26px;
+    padding: 3px 4px;
+    gap: 3px;
+    font-size: 10px;
+  }
+  .workFormPhotoRoomToggle svg {
+    width: 11px;
+    height: 11px;
+  }
   .workFormPhotoMoveBtn,
   .workFormPhotoRemoveBtn {
     width: 24px;
@@ -1998,18 +2047,40 @@
   .settingsBlock {
     padding: 16px 14px;
   }
+  .vocabularySelectAll {
+    padding: 9px 12px;
+  }
+  .vocabularySelectAll label {
+    gap: 10px;
+  }
   .vocabularyRow {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 10px;
     padding: 10px 12px;
   }
+  .vocabularyRow .adminCheck {
+    grid-column: 1;
+    grid-row: 1;
+  }
   .vocabularyRowLabels {
+    grid-column: 2;
+    grid-row: 1;
     width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;
   }
+  .vocabularyRow.vocabularyRowEdit,
+  .vocabularyRow.vocabularyRowConfirm {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
   .vocabularyRow .adminRowBtns {
+    grid-column: 1 / -1;
+    grid-row: 2;
     display: flex;
     width: 100%;
     justify-content: space-between;

@@ -119,8 +119,10 @@ create table if not exists work_images (
   image_url text not null, -- full, 1600px
   thumb_url text, -- thumbnail, 800px
   sort_order int not null default 0, -- photo order within a work; higher values come first
+  show_in_room boolean not null default true, -- whether this photo can be shown in room preview
   created_at timestamptz not null default now()
 );
+alter table work_images add column if not exists show_in_room boolean not null default true;
 alter table work_images enable row level security;
 drop policy if exists "work_images_select_public" on work_images;
 drop policy if exists "work_images_insert_admin" on work_images;
@@ -215,8 +217,13 @@ begin
     if v_id is null then raise exception 'work not found'; end if;
   end if;
   delete from work_images where work_id = v_id;
-  insert into work_images (work_id, image_url, thumb_url, sort_order)
-  select v_id, (x->>'image_url')::text, nullif(x->>'thumb_url', ''), (ord - 1) * 10
+  insert into work_images (work_id, image_url, thumb_url, sort_order, show_in_room)
+  select
+    v_id,
+    (x->>'image_url')::text,
+    nullif(x->>'thumb_url', ''),
+    (ord - 1) * 10,
+    coalesce((x->>'show_in_room')::boolean, true)
   from jsonb_array_elements(p_images) with ordinality as t(x, ord);
   return v_id;
 end; $$;

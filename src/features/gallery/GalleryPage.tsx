@@ -167,6 +167,8 @@ export default function GalleryPage({
     { value: 'available', label: t.available },
     { value: 'sold', label: t.sold },
   ];
+  const filterBtnClass = (selected: boolean, isAll = false) =>
+    `catFilterBtn${selected ? (isAll ? ' isDefaultActive' : ' active') : ''}`;
   const sizeButtons: Array<{ value: SizeFilter; label: string }> = [
     { value: 'all', label: t.all },
     { value: 'small', label: t.sizeSmall },
@@ -288,7 +290,7 @@ export default function GalleryPage({
                           <button
                             key={b.value}
                             type="button"
-                            className={`catFilterBtn${status === b.value ? ' active' : ''}`}
+                            className={filterBtnClass(status === b.value, b.value === 'all')}
                             aria-pressed={status === b.value}
                             onClick={() =>
                               setStatus(status === b.value && b.value !== 'all' ? 'all' : b.value)
@@ -307,7 +309,7 @@ export default function GalleryPage({
                           <button
                             key={b.value}
                             type="button"
-                            className={`catFilterBtn${size === b.value ? ' active' : ''}`}
+                            className={filterBtnClass(size === b.value, b.value === 'all')}
                             aria-pressed={size === b.value}
                             onClick={() =>
                               setSize(size === b.value && b.value !== 'all' ? 'all' : b.value)
@@ -325,7 +327,7 @@ export default function GalleryPage({
                         <div className="catFilterPills">
                           <button
                             type="button"
-                            className={`catFilterBtn${style === 'all' ? ' active' : ''}`}
+                            className={filterBtnClass(style === 'all', true)}
                             aria-pressed={style === 'all'}
                             onClick={() => setStyle('all')}
                           >
@@ -462,11 +464,13 @@ export default function GalleryPage({
                     </div>
                     <div className="cardBody catCardBody">
                       <h3>{workTitle(w, lang)}</h3>
-                      <div className="catCardMeta">
-                        {attrs}
-                        {attrs && hasDims && ' · '}
-                        {hasDims && <DimsLine work={w} t={t} />}
-                      </div>
+                      {(attrs || hasDims) && (
+                        <div className="catCardMeta">
+                          {attrs}
+                          {attrs && hasDims && ' · '}
+                          {hasDims && <DimsLine work={w} t={t} />}
+                        </div>
+                      )}
                       <div className="catCardFooter">
                         <span className="catCardPriceSlot">
                           {(() => {

@@ -33,11 +33,6 @@ function ruWorkNoun(n: number): string {
   return 'работ';
 }
 
-function ruWorkGenitive(n: number): string {
-  const mod100 = Math.abs(n) % 100;
-  return mod100 % 10 === 1 && mod100 !== 11 ? 'работы' : 'работ';
-}
-
 export const T = {
   ru: {
     home: 'Главная',
@@ -47,7 +42,6 @@ export const T = {
     adminLoadFailed: 'Не удалось загрузить админ-панель. Обновите страницу и попробуйте ещё раз.',
     about: 'О художнице',
     aboutVideoT: 'Процесс на видео',
-    aboutVideoChannel: 'YouTube-канал →',
     aboutVideoNote:
       'Полный процесс — от первого мазка до готовой работы. Больше роликов — на канале @AnnaZubarart.',
     aboutArtistName: 'Анна Зубарь',
@@ -96,7 +90,7 @@ export const T = {
     vocabularyMoveDown: 'Ниже',
     vocabularyDragHint: 'Перетащите, чтобы изменить порядок',
     aboutNav: 'О художнице',
-    contacts: 'Контакты',
+    contacts: 'Заказать',
     order: 'Заказать работу',
     orderWork: 'Хочу работу',
     heroBadge: 'Акрил · Флюид-арт · Камни · DIY',
@@ -133,8 +127,7 @@ export const T = {
 
     galleryTitle: 'Галерея',
     worksCount: (n: number) => `${n} ${ruWorkNoun(n)}`,
-    worksCountFiltered: (filtered: number, total: number) =>
-      `${filtered} из ${total} ${ruWorkGenitive(total)}`,
+    worksCountFiltered: (filtered: number, total: number) => `Показано ${filtered} из ${total}`,
     filters: 'Фильтры',
     clearAllFilters: 'Сбросить всё',
     removeFilter: 'Убрать фильтр',
@@ -159,7 +152,7 @@ export const T = {
     aboutText2:
       'Меня вдохновляет сам цвет: зелень весенних листьев, золото осени, глубокая синева моря. Большинство работ начинается без эскиза — с настроения, воспоминания или одного оттенка, который задаёт всю картину.',
     aboutText3:
-      'Кроме картин я расписываю камни, вазы и бутылки — небольшие вещи, которые становятся подарками и акцентами интерьера. Ещё я пишу работы на заказ: для вашего дома и в ваших цветах. Как всё рождается, можно посмотреть на моём YouTube-канале @AnnaZubarart.',
+      'Кроме картин я расписываю камни, вазы и бутылки — небольшие вещи, которые становятся подарками и акцентами интерьера. Ещё я пишу работы на заказ: для вашего дома и в ваших цветах. Как всё рождается, можно посмотреть на моём YouTube-канале.',
     aboutStepsTitle: 'Как рождается работа',
     aboutStep1T: 'Краска растекается',
     aboutStep1D: 'Акрил льётся и смешивается, создавая непредсказуемые узоры.',
@@ -203,7 +196,7 @@ export const T = {
     changeWork: 'Изменить выбор',
     customOrderHint: 'Расскажите, что вы задумали: сюжет, цвета, размер или настроение.',
     wishes: 'Пожелания',
-    wishesPh: 'Размер, цвета, сроки...',
+    wishesPh: 'Например: сине-золотые тона, 50×70 см, подарок к марту...',
     wishesPhWork: 'Вопрос по работе, доставке или упаковке...',
     budget: 'Бюджет (необязательно)',
     budgetPh: 'Например: до 200 €',
@@ -337,6 +330,8 @@ export const T = {
     coverPhoto: 'Обложка',
     movePhotoLeft: 'Переместить фото левее',
     movePhotoRight: 'Переместить фото правее',
+    photoShowInRoom: 'Интерьер',
+    photoShowInRoomTitle: 'Показывать это фото в режиме «В интерьере»',
     photosMax: 'Максимум 3 фото',
     photoThumb: 'Фото {n}',
     photoDrop: 'Перетащите фото сюда или выберите файл',
@@ -357,6 +352,10 @@ export const T = {
     viewInRoom: 'В интерьере',
     viewPhoto: 'Фото работы',
     roomSofaRef: 'диван {sofa} см',
+    roomConsoleRef: 'консоль {size} см',
+    roomLightLabel: 'Светлая гостиная',
+    roomNavyLabel: 'Тёмно-синяя гостиная',
+    roomConsoleLabel: 'Ореховая консоль',
     orderSimilar: 'Заказать похожую',
     orderSimilarMsg: 'Понравилась работа «{title}», хочу похожую',
     orderSimilarMsgUntitled: 'Понравилась проданная работа, хочу похожую',
@@ -426,7 +425,6 @@ export const T = {
     adminLoadFailed: 'Could not load the admin panel. Reload the page and try again.',
     about: 'About the artist',
     aboutVideoT: 'The process on video',
-    aboutVideoChannel: 'YouTube channel →',
     aboutVideoNote:
       'The full process — from the first brushstroke to the finished work. More videos on the @AnnaZubarart channel.',
     aboutArtistName: 'Anna Zubar',
@@ -475,7 +473,7 @@ export const T = {
     vocabularyMoveDown: 'Move down',
     vocabularyDragHint: 'Drag to reorder',
     aboutNav: 'About',
-    contacts: 'Contacts',
+    contacts: 'Order',
     order: 'Order a work',
     orderWork: 'Order a work',
     heroBadge: 'Acrylic · Fluid art · Stones · DIY',
@@ -513,8 +511,7 @@ export const T = {
 
     galleryTitle: 'Gallery',
     worksCount: (n: number) => `${n} ${n === 1 ? 'work' : 'works'}`,
-    worksCountFiltered: (filtered: number, total: number) =>
-      `${filtered} of ${total} ${total === 1 ? 'work' : 'works'}`,
+    worksCountFiltered: (filtered: number, total: number) => `Showing ${filtered} of ${total}`,
     filters: 'Filters',
     clearAllFilters: 'Clear all',
     removeFilter: 'Remove filter',
@@ -539,7 +536,7 @@ export const T = {
     aboutText2:
       'What inspires me most is colour itself: the green of spring leaves, the gold of autumn, the deep blue of the sea. Most works start without a sketch — with a mood, a memory, or a single shade that sets the whole painting.',
     aboutText3:
-      'Alongside paintings, I hand-paint stones, vases and bottles — small pieces that make thoughtful gifts and interior accents. I also take custom commissions tailored to your space and palette. You can watch how the works come to life on my YouTube channel @AnnaZubarart.',
+      'Alongside paintings, I hand-paint stones, vases and bottles — small pieces that make thoughtful gifts and interior accents. I also take custom commissions tailored to your space and palette. You can watch how the works come to life on my YouTube channel.',
     aboutStepsTitle: 'How a work is born',
     aboutStep1T: 'The paint flows',
     aboutStep1D: 'Acrylic pours and mixes, creating unpredictable patterns.',
@@ -583,7 +580,7 @@ export const T = {
     changeWork: 'Change selection',
     customOrderHint: 'Tell us what you have in mind: subject, colours, size or mood.',
     wishes: 'Wishes',
-    wishesPh: 'Size, colours, deadlines...',
+    wishesPh: 'E.g. blue and gold tones, 50×70 cm, a gift for March...',
     wishesPhWork: 'Question about the work, shipping or packaging...',
     budget: 'Budget (optional)',
     budgetPh: 'E.g. up to 200 €',
@@ -714,6 +711,8 @@ export const T = {
     coverPhoto: 'Cover',
     movePhotoLeft: 'Move photo left',
     movePhotoRight: 'Move photo right',
+    photoShowInRoom: 'In room',
+    photoShowInRoomTitle: 'Show this photo in room preview',
     photosMax: 'Max 3 photos',
     photoThumb: 'Photo {n}',
     photoDrop: 'Drag a photo here or choose a file',
@@ -734,6 +733,10 @@ export const T = {
     viewInRoom: 'In room',
     viewPhoto: 'Artwork photo',
     roomSofaRef: '{sofa} cm sofa',
+    roomConsoleRef: '{size} cm console',
+    roomLightLabel: 'Light living room',
+    roomNavyLabel: 'Navy living room',
+    roomConsoleLabel: 'Walnut console',
     orderSimilar: 'Order similar',
     orderSimilarMsg: 'I liked "{title}", I would like a similar artwork',
     orderSimilarMsgUntitled: 'I liked a sold artwork, I would like a similar one',

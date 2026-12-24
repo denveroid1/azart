@@ -18,7 +18,7 @@ export type SaveWorkInput = {
   form: WorkForm;
   editing: Work | null;
   works: Work[];
-  images: Array<{ image_url: string; thumb_url: string }>;
+  images: Array<{ image_url: string; thumb_url: string; show_in_room?: boolean }>;
 };
 
 // ONE save_work_with_images transaction: gallery + flags + photos.

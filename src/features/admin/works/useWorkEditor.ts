@@ -15,6 +15,7 @@ import {
   moveDraftPhotoByUid,
   removeDraftPhoto,
   splitDraftPhotos,
+  toggleDraftPhotoRoom,
   type DraftPhoto,
 } from '@/features/admin/works/photoDraft.ts';
 import { FORM_DRAFT_STORAGE_KEY, MAX_PHOTOS_PER_WORK } from '@/shared/core/config.ts';
@@ -49,6 +50,7 @@ export function useWorkEditor({
   const [initialForm, setInitialForm] = useState<WorkForm>({ ...EMPTY_FORM });
   const [draftPhotos, setDraftPhotos] = useState<DraftPhoto[]>([]);
   const [initialKeptIds, setInitialKeptIds] = useState<string[]>([]);
+  const [initialShowInRoom, setInitialShowInRoom] = useState<Record<string, boolean>>({});
   const [uploading, setUploading] = useState(false);
   const [msg, setMsg] = useState('');
   const [showForm, setShowForm] = useState(false);
@@ -65,8 +67,9 @@ export function useWorkEditor({
         initialForm,
         draftPhotos,
         initialKeptIds,
+        initialShowInRoom,
       }),
-    [form, initialForm, draftPhotos, initialKeptIds],
+    [form, initialForm, draftPhotos, initialKeptIds, initialShowInRoom],
   );
 
   function addFiles(incoming: File[]) {
@@ -83,6 +86,9 @@ export function useWorkEditor({
 
   function removePhoto(uid: string) {
     setDraftPhotos((prev) => removeDraftPhoto(prev, uid));
+  }
+  function togglePhotoRoom(uid: string) {
+    setDraftPhotos((prev) => toggleDraftPhotoRoom(prev, uid));
   }
 
   async function handleUpload(e: React.FormEvent) {
@@ -129,6 +135,7 @@ export function useWorkEditor({
       setEditing(null);
       setDraftPhotos([]);
       setInitialKeptIds([]);
+      setInitialShowInRoom({});
       setShowForm(false);
       setForm({ ...EMPTY_FORM });
       setInitialForm({ ...EMPTY_FORM });
@@ -149,6 +156,7 @@ export function useWorkEditor({
     setMsg('');
     setDraftPhotos([]);
     setInitialKeptIds([]);
+    setInitialShowInRoom({});
     setShowForm(true);
   }
 
@@ -166,6 +174,11 @@ export function useWorkEditor({
     setInitialKeptIds(
       initialDraft.map((item) => (item.kind === 'kept' ? String(item.image.id) : '')),
     );
+    const roomMap: Record<string, boolean> = {};
+    for (const item of initialDraft) {
+      if (item.kind === 'kept') roomMap[String(item.image.id)] = item.showInRoom;
+    }
+    setInitialShowInRoom(roomMap);
     setForm(nextForm);
     setInitialForm({ ...nextForm, tag_keys: [...nextForm.tag_keys] });
     setMsg('');
@@ -178,6 +191,7 @@ export function useWorkEditor({
     setMsg('');
     setDraftPhotos([]);
     setInitialKeptIds([]);
+    setInitialShowInRoom({});
   }
 
   return {
@@ -189,6 +203,7 @@ export function useWorkEditor({
     movePhoto,
     movePhotoByUid,
     removePhoto,
+    togglePhotoRoom,
     hasChanges,
     uploading,
     msg,

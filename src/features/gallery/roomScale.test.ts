@@ -1,6 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ROOM_WALL, computeRoomPlacement } from '@/features/gallery/roomScale.ts';
+import {
+  ROOM_PRESETS,
+  ROOM_WALL,
+  computeRoomPlacement,
+  getRoomPreset,
+} from '@/features/gallery/roomScale.ts';
 
 test('roomScale: only returns placement for paintings with valid positive dimensions', () => {
   assert.equal(
@@ -21,46 +26,48 @@ test('roomScale: only returns placement for paintings with valid positive dimens
   );
 });
 
-test('roomScale: preserves real aspect ratio and places standard paintings above the sofa', () => {
-  const p = computeRoomPlacement({
-    category: 'paintings',
-    width_cm: 60,
-    height_cm: 40,
-    depth_cm: 4,
-  });
-  assert.ok(p);
-  assert.equal(p.clamped, false);
-  assert.equal(p.bottomPct, ROOM_WALL.defaultBottomPct);
-  assert.equal(p.depthShadowPx, 6);
-
-  const renderedRatio = (p.widthPct * ROOM_WALL.widthCm) / (p.heightPct * ROOM_WALL.heightCm);
-  assert.ok(Math.abs(renderedRatio - 60 / 40) < 1e-6);
+test('roomScale: preserves real aspect ratio and hangs standard works at eye-level center across all rooms', () => {
+  for (const room of ROOM_PRESETS) {
+    assert.equal(room.widthCm, room.heightCm);
+    const p = computeRoomPlacement(
+      { category: 'paintings', width_cm: 60, height_cm: 40, depth_cm: 4 },
+      room,
+    );
+    assert.ok(p);
+    assert.equal(p.clamped, false);
+    assert.ok(Math.abs(p.bottomPct + p.heightPct / 2 - room.targetCenterPct) < 1e-6);
+    assert.equal(p.depthShadowPx, 6);
+    const renderedRatio = (p.widthPct * room.widthCm) / (p.heightPct * room.heightCm);
+    assert.ok(Math.abs(renderedRatio - 60 / 40) < 1e-6);
+  }
 });
 
-test('roomScale: lowers bottom for tall paintings and uniformly scales oversized works', () => {
-  const tall = computeRoomPlacement({
-    category: 'paintings',
-    width_cm: 60,
-    height_cm: 75,
-    depth_cm: null,
-  });
-  assert.ok(tall);
+test('roomScale: hangs small works higher than tall ones and uniformly scales oversized works', () => {
+  const consoleRoom = getRoomPreset('console');
+  const small = computeRoomPlacement(
+    { category: 'paintings', width_cm: 30, height_cm: 30, depth_cm: 2 },
+    consoleRoom,
+  );
+  const tall = computeRoomPlacement(
+    { category: 'paintings', width_cm: 60, height_cm: 100, depth_cm: null },
+    consoleRoom,
+  );
+  assert.ok(small && tall);
+  assert.equal(small.clamped, false);
   assert.equal(tall.clamped, false);
-  assert.ok(tall.bottomPct < ROOM_WALL.defaultBottomPct);
-  assert.ok(tall.bottomPct >= ROOM_WALL.minBottomPct);
-  assert.ok(tall.bottomPct + tall.heightPct <= ROOM_WALL.maxTopPct + 1e-6);
+  assert.ok(small.bottomPct > tall.bottomPct);
+  assert.ok(tall.bottomPct >= consoleRoom.minBottomPct);
+  assert.ok(tall.bottomPct + tall.heightPct <= consoleRoom.maxTopPct + 1e-6);
 
-  const huge = computeRoomPlacement({
-    category: 'paintings',
-    width_cm: 200,
-    height_cm: 120,
-    depth_cm: 6,
-  });
+  const huge = computeRoomPlacement(
+    { category: 'paintings', width_cm: 200, height_cm: 120, depth_cm: 6 },
+    consoleRoom,
+  );
   assert.ok(huge);
   assert.equal(huge.clamped, true);
-  assert.ok(huge.widthPct <= ROOM_WALL.maxWidthPct + 1e-6);
-  assert.ok(huge.bottomPct + huge.heightPct <= ROOM_WALL.maxTopPct + 1e-6);
-
-  const hugeRatio = (huge.widthPct * ROOM_WALL.widthCm) / (huge.heightPct * ROOM_WALL.heightCm);
+  assert.ok(huge.widthPct <= consoleRoom.maxWidthPct + 1e-6);
+  assert.ok(huge.bottomPct + huge.heightPct <= consoleRoom.maxTopPct + 1e-6);
+  const hugeRatio = (huge.widthPct * consoleRoom.widthCm) / (huge.heightPct * consoleRoom.heightCm);
   assert.ok(Math.abs(hugeRatio - 200 / 120) < 1e-6);
+  assert.equal(getRoomPreset('light'), ROOM_WALL);
 });

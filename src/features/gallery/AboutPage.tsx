@@ -63,7 +63,7 @@ export default function AboutPage({ t, aboutVideoEmbed, onGoTo }: AboutPageProps
         <div className="aboutHeroText">
           <p className="aboutHeroBio">{t.aboutText}</p>
           <p className="aboutHeroBio">{t.aboutText2}</p>
-          <p className="aboutHeroBio">{renderWithYouTubeHandle(t.aboutText3)}</p>
+          <p className="aboutHeroBio">{t.aboutText3}</p>
         </div>
       </div>
       <div className="aboutSteps">
@@ -104,9 +104,6 @@ export default function AboutPage({ t, aboutVideoEmbed, onGoTo }: AboutPageProps
             <h2>{t.aboutVideoT}</h2>
             <div className="catRule"></div>
             <p className="aboutVideoNote">{renderWithYouTubeHandle(t.aboutVideoNote)}</p>
-            <a className="aboutVideoLink" href={YOUTUBE_URL} target="_blank" rel="noreferrer">
-              {t.aboutVideoChannel}
-            </a>
             {ctas}
           </div>
         </div>
