@@ -1304,8 +1304,8 @@ nav button.active {
 }
 /* Collapsible filter panel */
 .catFilterPanel {
-  margin-top: 16px;
-  padding: 22px 0 18px;
+  margin-top: 12px;
+  padding: 14px 0 12px;
   background: none;
   border: none;
   border-top: 1px solid var(--line);
@@ -1316,12 +1316,12 @@ nav button.active {
 .catFilterGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px 28px;
+  gap: 12px 28px;
 }
 .catFilterSection {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 6px;
   min-width: 0;
 }
 .catFilterLabel {
@@ -1334,16 +1334,16 @@ nav button.active {
 .catFilterPills {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 .catFilterBtn {
   background: transparent;
   border: 1px solid var(--sand-border);
   border-radius: 999px;
-  padding: 6px 13px;
+  padding: 4px 11px;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--ink);
   cursor: pointer;
   transition:
@@ -1365,7 +1365,7 @@ nav button.active {
   color: var(--white);
 }
 .catFilterPanelFoot {
-  margin-top: 16px;
+  margin-top: 8px;
   padding-top: 0;
   border-top: none;
   display: flex;
@@ -1492,7 +1492,8 @@ nav button.active {
 .catCardPrice {
   color: var(--ink);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .catCardPriceMuted {
@@ -2248,10 +2249,10 @@ nav button.active {
   }
   .catFilterGrid {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 12px;
   }
   .catFilterPanel {
-    padding: 18px 0 16px;
+    padding: 14px 0 12px;
   }
 }
 

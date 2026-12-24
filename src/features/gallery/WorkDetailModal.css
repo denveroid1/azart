@@ -187,8 +187,10 @@
   margin-top: -2px;
 }
 .workDetailPrice {
-  font-size: 22px;
-  font-weight: 600;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 24px;
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -0.01em;
   color: var(--ink);
   white-space: nowrap;

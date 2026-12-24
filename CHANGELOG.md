@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.6.2 — Editorial price typography & compact filter panel
+
+- **Price typography (`global.css`, `WorkDetailModal.css`):** softened catalog card prices to `Inter` `600` with `tabular-nums`, and styled modal prices in `Playfair Display` `24px` / `500` with `lining-nums tabular-nums` so digits sit on a clean gallery baseline.
+- **Compact filter panel (`global.css`):** tightened filter panel padding, grid/section gaps, footer offset, and pill sizing (`4px 11px`, `13px`) on both desktop and mobile to reduce height before the first row of artworks.
+
 ## 14.6.1 — Gallery card rhythm, quieter accents & filter pill clarity
 
 - **Card copy rhythm & modal spacing (`global.css`, `WorkDetailModal.css`, `GalleryPage.tsx`, `HomePage.tsx`):** removed reserved empty height under single-line titles (`min-height`) and in `homeLatestBody`, tightened title-to-meta spacing (`gap: 4px`, `13.5px` meta), omitted empty meta rows, and replaced `margin-top: auto` on `.workDetailActionsBlock` with a tight `8px` offset so the CTA sits directly beneath the description.
