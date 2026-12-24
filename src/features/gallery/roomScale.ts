@@ -96,11 +96,7 @@ export function computeRoomPlacement(
   const rawHeightPct = (heightCm / room.heightCm) * 100;
   const maxAvailHeightPct = room.maxTopPct - room.minBottomPct;
 
-  const fitScale = Math.min(
-    1,
-    room.maxWidthPct / rawWidthPct,
-    maxAvailHeightPct / rawHeightPct,
-  );
+  const fitScale = Math.min(1, room.maxWidthPct / rawWidthPct, maxAvailHeightPct / rawHeightPct);
 
   const clamped = fitScale < 1;
   const widthPct = rawWidthPct * fitScale;

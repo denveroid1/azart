@@ -38,12 +38,7 @@ export default function WorkRoomPreview({
   return (
     <div className="roomPreview" aria-label={`${title} — ${t.viewInRoom}`}>
       <div className="roomStage">
-        <img
-          className="roomBgImg"
-          src={room.src}
-          alt={roomLabel(room.id, t)}
-          draggable={false}
-        />
+        <img className="roomBgImg" src={room.src} alt={roomLabel(room.id, t)} draggable={false} />
         <div
           className="roomArtwork"
           style={{

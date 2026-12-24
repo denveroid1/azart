@@ -13,7 +13,12 @@ import {
   buildWorkShareUrl,
   shareWorkLink,
 } from '@/features/gallery/shareWork.ts';
-import { ROOM_PRESETS, computeRoomPlacement, getRoomPreset, type RoomId } from '@/features/gallery/roomScale.ts';
+import {
+  ROOM_PRESETS,
+  computeRoomPlacement,
+  getRoomPreset,
+  type RoomId,
+} from '@/features/gallery/roomScale.ts';
 import { pickSimilarAvailableWorks } from '@/features/gallery/similarWorks.ts';
 import WorkLightbox from '@/features/gallery/WorkLightbox.tsx';
 import WorkRoomPreview from '@/features/gallery/WorkRoomPreview.tsx';
