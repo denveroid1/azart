@@ -247,12 +247,7 @@ export function useAuth({
     };
 
     schedule();
-    const events: Array<keyof WindowEventMap> = [
-      'pointerdown',
-      'keydown',
-      'scroll',
-      'touchstart',
-    ];
+    const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
     for (const ev of events) window.addEventListener(ev, onActivity, { passive: true });
     document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {

@@ -452,8 +452,7 @@ export const T = {
       'How many works to show in the catalog and categories before the “Load more” button.',
     settingsPageSizeAll: 'Show all',
     settingsIdleTimeoutLabel: 'Studio auto sign-out',
-    settingsIdleTimeoutHint:
-      'Minutes of inactivity before signing out of Studio automatically.',
+    settingsIdleTimeoutHint: 'Minutes of inactivity before signing out of Studio automatically.',
     settingsIdleTimeoutOff: 'Disabled',
     settingsIdleTimeoutMinutes: (n: string) => `${n} min`,
     sessionTimedOut: 'Signed out of Studio due to inactivity.',

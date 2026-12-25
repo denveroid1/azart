@@ -143,9 +143,7 @@ export default function SettingsTab({ t, settingsApi, vocabularyApi }: SettingsT
                 >
                   {SESSION_IDLE_TIMEOUT_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>
-                      {opt === '0'
-                        ? t.settingsIdleTimeoutOff
-                        : t.settingsIdleTimeoutMinutes(opt)}
+                      {opt === '0' ? t.settingsIdleTimeoutOff : t.settingsIdleTimeoutMinutes(opt)}
                     </option>
                   ))}
                 </select>
