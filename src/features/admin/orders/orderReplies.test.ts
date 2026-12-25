@@ -38,6 +38,7 @@ test('buildOrderReply: builds localized RU/EN replies with client name and title
   assert.match(ru.body, /Здравствуйте, Мария!/);
   assert.match(ru.body, /«Закат»/);
   assert.match(ru.body, /в наличии/);
+  assert.match(ru.body, /Анна Зубарь, AZart/);
 
   const en = buildOrderReply({ name: 'Alex', work_title: '', message: '' }, 'custom', 'en');
   assert.equal(en.subject, 'Re: AZart — custom work');

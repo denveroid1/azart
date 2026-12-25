@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.8.1 — Mobile Orders filter layout & signature spelling
+
+- **Mobile Orders filter (`AdminPanel.css`):** reset `.adminOrderFilterRow .adminSearchWrap` to `flex: 0 0 auto; width: 100%` inside the mobile media query (fixing the 260px vertical gap caused by `flex-basis` becoming height in column layout) and matched `.adminOrderFilterRow .orderStatusSelect` specificity so the custom chevron and height stay consistent.
+- **Signature spelling (`orderReplies.ts`, `orderReplies.test.ts`):** corrected Russian sign-off to **«Анна Зубарь, AZart»**.
+
 ## 14.8.0 — Order statuses & RU/EN reply templates
 
 - **Order statuses (`types.ts`, `useAuth.ts`, `OrdersTab.tsx`, `OrderDetailModal.tsx`):** wired up the existing `order_requests.status` column (`new` / `replied` / `done`) with a status badge, status filter in the Orders tab, and a status selector in the order detail modal — no SQL migration required.

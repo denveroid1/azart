@@ -36,7 +36,7 @@ export function buildOrderReply(
     : name
       ? `Здравствуйте, ${name}!`
       : 'Здравствуйте!';
-  const signOff = isEn ? 'Best regards,\nAnna Zubar, AZart' : 'С уважением,\nАнна Зубар, AZart';
+  const signOff = isEn ? 'Best regards,\nAnna Zubar, AZart' : 'С уважением,\nАнна Зубарь, AZart';
   const quotedTitleRu = title ? `«${title}»` : 'эту работу';
   const quotedTitleEn = title ? `"${title}"` : 'this artwork';
 
