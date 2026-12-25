@@ -1250,8 +1250,18 @@
   gap: 9px;
   color: var(--ink);
 }
+.adminOrderFilterRow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
 .adminOrderFilterRow .adminSearchWrap {
-  flex: 1 1 100%;
+  flex: 1 1 260px;
+}
+.adminOrderStatusFilter {
+  flex: 0 0 auto;
+  min-width: 150px;
 }
 .adminOrderRow {
   cursor: pointer;
@@ -1288,6 +1298,189 @@
   background: var(--white);
   border: 1px solid var(--line);
   color: var(--text-soft);
+}
+.adminOrderStatus.status-new {
+  background: var(--sand);
+  color: var(--text-soft);
+}
+.adminOrderStatus.status-replied {
+  background: var(--blue-pale);
+  color: var(--navy);
+}
+.adminOrderStatus.status-done {
+  background: var(--green-pale);
+  color: var(--green);
+}
+.orderStatusSelect {
+  appearance: none;
+  height: 36px;
+  padding: 0 34px 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--sand-border);
+  background-color: var(--white);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%235b5750' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.orderStatusSelect:hover,
+.orderStatusSelect:focus-visible {
+  border-color: var(--navy);
+  outline: none;
+}
+.orderDetailStatusRow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.orderStatusSegment {
+  display: inline-flex;
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.orderStatusSegment.isSaving {
+  opacity: 0.65;
+}
+.orderStatusSegment button {
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-soft);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
+}
+.orderStatusSegment button:hover:not(.isActive):not(:disabled) {
+  color: var(--ink);
+  background: var(--white-alpha-65);
+}
+.orderStatusSegment button.isActive {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 1px 3px var(--black-alpha-08);
+}
+.orderStatusSegment button.isActive.is-replied {
+  background: var(--blue-pale);
+  color: var(--navy);
+  box-shadow: none;
+}
+.orderStatusSegment button.isActive.is-done {
+  background: var(--green-pale);
+  color: var(--green);
+  box-shadow: none;
+}
+.orderDetailReplyBox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.orderDetailReplyControls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.orderDetailReplyControls .orderStatusSelect {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.orderDetailReplyLang {
+  display: inline-flex;
+  align-items: stretch;
+  height: 36px;
+  box-sizing: border-box;
+  border: 1px solid var(--sand-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--white);
+  flex: none;
+}
+.orderDetailReplyLang button {
+  min-width: 40px;
+  padding: 0 11px;
+  border: 0;
+  background: transparent;
+  color: var(--text-soft);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.orderDetailReplyLang button + button {
+  border-left: 1px solid var(--line);
+}
+.orderDetailReplyLang button.isActive {
+  background: var(--navy);
+  color: var(--white);
+}
+.btnCopyReply {
+  flex: none;
+  height: 36px;
+  min-width: 152px;
+  box-sizing: border-box;
+  border: 1px solid var(--sand-border);
+  background: var(--white);
+  border-radius: 10px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.btnCopyReply:hover {
+  border-color: var(--navy);
+  background: var(--bg);
+}
+.orderDetailReplyTextarea {
+  width: 100%;
+  min-height: 168px;
+  box-sizing: border-box;
+  border: 1px solid var(--sand-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--bg);
+  resize: vertical;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.orderDetailReplyTextarea:focus {
+  border-color: var(--navy);
+  background: var(--white);
+  outline: none;
 }
 .modal.orderDetailModal {
   z-index: 300;
@@ -1346,10 +1539,10 @@
   border: 1px solid var(--line);
 }
 .orderDetailBody {
-  padding: 20px 24px;
+  padding: 22px 26px 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
   overflow-y: auto;
 }
 .orderDetailContact {
@@ -1380,14 +1573,17 @@
 }
 .btnCopyContact {
   flex: none;
-  height: 34px;
-  border: 1px solid var(--line);
+  height: 36px;
+  min-width: 118px;
+  border: 1px solid var(--sand-border);
   background: var(--white);
-  border-radius: 12px;
+  border-radius: 10px;
   padding: 0 14px;
+  font-family: inherit;
   font-size: 13px;
   font-weight: 600;
   color: var(--navy);
+  white-space: nowrap;
   cursor: pointer;
   transition:
     border-color 0.15s,
@@ -1412,6 +1608,9 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px 20px;
+}
+.orderDetailMeta.isThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .orderDetailMeta > div {
   display: flex;
@@ -1438,6 +1637,9 @@
 .orderDetailDeleteBtn:hover {
   border-color: var(--danger-border);
   background: var(--white-alpha-12);
+}
+.orderDetailReplyBtn {
+  min-width: 120px;
 }
 .orderDetailCloseBtn {
   margin-left: auto;
@@ -2116,8 +2318,22 @@
   .vocabularyRowEdit input {
     flex: 1 1 100%;
   }
-  .orderDetailMeta {
+  .orderDetailMeta,
+  .orderDetailMeta.isThree {
     grid-template-columns: 1fr;
+  }
+  .orderDetailBody {
+    padding: 18px 20px 20px;
+  }
+  .orderStatusSegment {
+    width: 100%;
+  }
+  .orderStatusSegment button {
+    flex: 1 1 0;
+    padding: 0 8px;
+  }
+  .btnCopyReply {
+    width: 100%;
   }
   .orderDetailCloseBtn {
     margin-left: 0;

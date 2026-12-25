@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.8.0 — Order statuses & RU/EN reply templates
+
+- **Order statuses (`types.ts`, `useAuth.ts`, `OrdersTab.tsx`, `OrderDetailModal.tsx`):** wired up the existing `order_requests.status` column (`new` / `replied` / `done`) with a status badge, status filter in the Orders tab, and a status selector in the order detail modal — no SQL migration required.
+- **Reply templates (`orderReplies.ts`, `orderReplies.test.ts`, `OrderDetailModal.tsx`, `i18n.ts`):** added 5 editable RU/EN reply templates (_received_, _available_, _sold → similar/repeat_, _custom commission_, _ready/shipped_) auto-selecting language from `order.lang`, with client name/artwork insertion, copy-text button for messengers, and automatic `new` → `replied` transition when clicking Reply.
+
 ## 14.7.2 — Consistent manual & idle sign-out error handling
 
 - **Manual logout (`useAuth.ts`, `i18n.ts`):** extracted shared `signOutSafely` helper so both `adminLogout` and the inactivity timer check `client.auth.signOut()` errors and catch thrown exceptions consistently. On failure, Studio still closes and warns the user that the server session may remain active.

@@ -7,7 +7,7 @@
 // SQL not applied), the user is NOT an admin.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import type { OrderRequest, PageId } from '@/shared/core/types.ts';
+import type { OrderRequest, OrderStatus, PageId } from '@/shared/core/types.ts';
 import { supabase, isSupabaseConfigured } from '@/data/supabase/supabaseClient.ts';
 import { pathFor, navigate } from '@/shared/routing/router.ts';
 import { errorMessage, reportError, reportWarning, notifyUser } from '@/shared/core/errors.ts';
@@ -18,6 +18,7 @@ type AuthT = {
   loginFailed: string;
   orderDeleteFailed: string;
   orderMarkReadFailed: string;
+  orderStatusUpdateFailed: string;
   sessionTimedOut: string;
   sessionTimeoutSignOutFailed: string;
   signOutFailed: string;
@@ -103,6 +104,23 @@ export function useAuth({
     setOrders((prev) =>
       prev.map((o) => (String(o.id) === String(id) ? { ...o, is_read: true } : o)),
     );
+    return true;
+  }
+
+  async function handleUpdateOrderStatus(id: string, status: OrderStatus): Promise<boolean> {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { error } = await supabase.from('order_requests').update({ status }).eq('id', id);
+        if (error) {
+          notifyUser(t.orderStatusUpdateFailed + error.message);
+          return false;
+        }
+      } catch (error) {
+        notifyUser(t.orderStatusUpdateFailed + errorMessage(error));
+        return false;
+      }
+    }
+    setOrders((prev) => prev.map((o) => (String(o.id) === String(id) ? { ...o, status } : o)));
     return true;
   }
 
@@ -318,6 +336,7 @@ export function useAuth({
     orders,
     loadOrders,
     handleMarkOrderRead,
+    handleUpdateOrderStatus,
     handleBulkDeleteOrders,
     handleBulkMarkOrdersRead,
     handleDeleteOrder,

@@ -1,10 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Lang, OrderRequest } from '@/shared/core/types.ts';
+import {
+  ORDER_STATUSES,
+  type Lang,
+  type OrderRequest,
+  type OrderStatus,
+} from '@/shared/core/types.ts';
 import type { AuthState } from '@/features/admin/auth/useAuth.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import { IcoMail, IcoSearch, IcoTrash } from '@/shared/ui/icons.tsx';
 import OrderDetailModal from '@/features/admin/orders/OrderDetailModal.tsx';
 import OrderBulkBar from '@/features/admin/orders/OrderBulkBar.tsx';
+import { normalizeOrderStatus } from '@/features/admin/orders/orderReplies.ts';
 
 // Orders tab: matches the Works tab language (search icon, quiet unread-only badge,
 // date metadata, circular icon trash, and navy sticky bulk dock when selected).
@@ -27,10 +33,17 @@ function formatShortDate(iso: string | undefined, lang: Lang): string {
   }
 }
 
+function orderStatusText(t: Texts, status: OrderStatus): string {
+  if (status === 'replied') return t.orderStatusReplied;
+  if (status === 'done') return t.orderStatusDone;
+  return t.orderStatusNew;
+}
+
 export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
   const { orders } = auth;
   const [pendingOrder, setPendingOrder] = useState<OrderRequest | null>(null);
   const [orderSearch, setOrderSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | OrderStatus>('all');
   const [selectedOrderIds, setSelectedOrderIds] = useState<Set<string>>(() => new Set<string>());
   const [openOrder, setOpenOrder] = useState<OrderRequest | null>(null);
   const [singleOrderDeleting, setSingleOrderDeleting] = useState(false);
@@ -63,15 +76,16 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
 
   const orderList = useMemo(() => {
     const q = orderSearch.trim().toLowerCase();
-    if (!q) return orders;
-    return orders.filter((o) =>
-      [o.name, o.contact, o.work_title, o.message]
+    return orders.filter((o) => {
+      if (statusFilter !== 'all' && normalizeOrderStatus(o.status) !== statusFilter) return false;
+      if (!q) return true;
+      return [o.name, o.contact, o.work_title, o.message]
         .filter(Boolean)
         .join(' ')
         .toLowerCase()
-        .includes(q),
-    );
-  }, [orders, orderSearch]);
+        .includes(q);
+    });
+  }, [orders, orderSearch, statusFilter]);
 
   const unreadSelectedOrderIds = useMemo(
     () =>
@@ -115,6 +129,19 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
             onChange={(e) => setOrderSearch(e.target.value)}
           />
         </div>
+        <select
+          className="orderStatusSelect adminOrderStatusFilter"
+          value={statusFilter}
+          aria-label={t.orderStatusLabel}
+          onChange={(e) => setStatusFilter(e.target.value as 'all' | OrderStatus)}
+        >
+          <option value="all">{t.orderStatusAll}</option>
+          {ORDER_STATUSES.map((st) => (
+            <option key={st} value={st}>
+              {orderStatusText(t, st)}
+            </option>
+          ))}
+        </select>
       </div>
       <div className="adminSelectAll">
         <label>
@@ -175,6 +202,7 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
         )}
         {orderList.map((o) => {
           const shortDate = formatShortDate(o.created_at, lang);
+          const status = normalizeOrderStatus(o.status);
           return (
             <div
               key={o.id}
@@ -197,11 +225,17 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
               <span className="adminRowTitle">
                 <span className="adminRowHeading">
                   <b>{o.name}</b>
-                  {!o.is_read && (
+                  {!o.is_read ? (
                     <span className="adminOrderNewLabel">
                       <span className="adminStatusDot" aria-hidden="true" />
                       {t.orderNew}
                     </span>
+                  ) : (
+                    status !== 'new' && (
+                      <span className={`adminOrderStatus status-${status}`}>
+                        {orderStatusText(t, status)}
+                      </span>
+                    )
                   )}
                 </span>
                 <small className="adminRowMeta">
@@ -256,6 +290,7 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
           order={liveOpenOrder}
           onClose={() => setOpenOrder(null)}
           onDeleteOrder={async (id) => auth.handleDeleteOrder(id)}
+          onUpdateOrderStatus={(id, status) => auth.handleUpdateOrderStatus(id, status)}
         />
       )}
     </>

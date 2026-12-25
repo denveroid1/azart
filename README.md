@@ -1,4 +1,4 @@
-# AZart (v14.7.2)
+# AZart (v14.8.0)
 
 Anna Zubar's gallery: fluid art and acrylic — paintings, painted stones, art objects, and commissioned works. RU/EN.
 
@@ -73,7 +73,7 @@ Without step 3, admin access is denied: only users listed in the `admins` table 
 
 ## Orders and email
 
-- Orders are stored in `order_requests` and appear in Studio: Footer → **Studio** / **Мастерская** → **Orders** tab.
+- Orders are stored in `order_requests` (using the existing `status`: `new` / `replied` / `done` and `lang`: `ru` / `en` columns — no extra SQL migration) and appear in Studio: Footer → **Studio** / **Мастерская** → **Orders** tab, with status filtering and 5 editable RU/EN reply templates.
 - The Edge Function sends email to Anna (see the header of `supabase/functions/send-order-email/index.ts`):
   `supabase functions deploy send-order-email`, then `supabase secrets set RESEND_API_KEY=... ADMIN_EMAIL=azartannazubar@gmail.com RESEND_FROM="AZart <orders@annazubar.com>" TURNSTILE_SECRET=... TURNSTILE_REQUIRED=true` (when a buyer enters an email in the contact field, they also receive a localized confirmation auto-reply once `RESEND_FROM` uses a verified domain).
 - The function is the ONLY order submission path: direct INSERT into `order_requests` is blocked by RLS; there is no frontend fallback insert (which would create duplicates).
