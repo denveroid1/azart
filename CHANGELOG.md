@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.6.3 — Home "Latest works" follows global catalog order
+
+- **Latest works ordering (`src/App.tsx`):** switched `latestWorks` from sorting by `created_at` to using the global `sortedByOrder` catalog order (memoizing `sortedPublic`). Newly added works still appear at the top automatically (`max sort_order + step`), while reordering in the admin panel now updates Home, Catalog, and Categories consistently. Sold works remain included.
+- **README refresh (`README.md`):** documented all current routes (including `/privacy`), `favorites`/`vocabulary` data modules, `supabase/migrations/`, room-preview assets, global drag-and-drop ordering, the **Studio** / «Мастерская» entry point, **Mark as read (N)**, and moved `describe-artwork` diagnostics out of Orders into Studio.
+
 ## 14.6.2 — Editorial price typography & compact filter panel
 
 - **Price typography (`global.css`, `WorkDetailModal.css`):** softened catalog card prices to `Inter` `600` with `tabular-nums`, and styled modal prices in `Playfair Display` `24px` / `500` with `lining-nums tabular-nums` so digits sit on a clean gallery baseline.
