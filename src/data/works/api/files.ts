@@ -1,7 +1,7 @@
 // Storage files of works: upload a photo pair, verified removal, cleanup after a failed save,
 // and retry of the deferred cleanup queue (helpers: data/works/storageCleanup.ts, storagePaths.ts).
 import { STORAGE_BUCKET } from '@/shared/core/config.ts';
-import { reportWarning } from '@/shared/core/errors.ts';
+import { errorMessage, reportWarning } from '@/shared/core/errors.ts';
 import { unsafeCast } from '@/data/supabase/cast.ts';
 import type { PendingStore } from '@/shared/lib/localStorage.ts';
 import {
@@ -62,9 +62,15 @@ export async function removePaintingFiles(
   opts: { store?: PendingStore | null } = {},
 ): Promise<boolean> {
   if (!paths.length) return true;
-  const { error } = await client.storage.from(STORAGE_BUCKET).remove(paths);
-  if (error) {
-    reportWarning('Storage remove failed, queued for retry', { paths, message: error?.message });
+  let removeError: string | null = null;
+  try {
+    const { error } = await client.storage.from(STORAGE_BUCKET).remove(paths);
+    if (error) removeError = error.message;
+  } catch (error) {
+    removeError = errorMessage(error);
+  }
+  if (removeError) {
+    reportWarning('Storage remove failed, queued for retry', { paths, message: removeError });
     queuePendingStorageCleanup(paths, opts.store);
     return false;
   }
@@ -124,10 +130,16 @@ export async function flushPendingStorageCleanup(
   const { gone, alive } = splitGoneAlive(pending, preExists);
   if (gone.length) clearPendingStorageCleanup(gone, opts.store);
   if (!alive.length) return;
-  const { error } = await client.storage.from(STORAGE_BUCKET).remove(alive);
-  if (error) {
+  let removeError: string | null = null;
+  try {
+    const { error } = await client.storage.from(STORAGE_BUCKET).remove(alive);
+    if (error) removeError = error.message;
+  } catch (error) {
+    removeError = errorMessage(error);
+  }
+  if (removeError) {
     reportWarning('Pending storage cleanup incomplete, will retry next load', {
-      message: error?.message,
+      message: removeError,
     });
     return;
   }

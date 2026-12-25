@@ -2,6 +2,13 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.7.1 — Resilient loading, Storage cleanup & idle sign-out handling
+
+- **Catalog loading (`load.ts`, `useWorks.ts`):** wrapped `loadWorkImages`, `site_settings` (`loadSiteSettings`), and `useWorks.load` in `try/catch` so unexpected exceptions never reject `Promise.all` or leave loading unhandled (while keeping `worksLoaded` false on gallery failure so saved favorites are not pruned). Caught background rejections from `flushPendingStorageCleanup`.
+- **Deletion & Storage cleanup (`files.ts`, `useWorks.ts`):** wrapped `storage.remove()` calls in `removePaintingFiles` and `flushPendingStorageCleanup` in `try/catch` so thrown Storage errors queue files for retry instead of turning a completed DB deletion into a failure. Wrapped `deleteWork` / `deleteWorks` calls in `useWorks` in `try/catch`.
+- **Honest idle sign-out (`useAuth.ts`, `i18n.ts`):** checked the result of `client.auth.signOut()` (and caught throws) when the inactivity timer fires, logging warnings and showing a clear failure message if the server session could not be terminated while still closing Studio. Clarified in `README.md` that RLS remains the security boundary.
+- **Tests (`fakeClient.ts`, `load.test.ts`, `files.test.ts`, `mutations.test.ts`):** added tests for thrown `work_images`/`site_settings` queries and thrown `storage.remove()` during file cleanup and work deletion.
+
 ## 14.7.0 — Configurable Studio auto sign-out (inactivity timeout)
 
 - **Settings (`settings.ts`, `SettingsTab.tsx`, `i18n.ts`, `settings.test.ts`):** added `session_idle_timeout_minutes` (`0` / `15` / `30` / `60` / `120`, default `30` min) stored in `site_settings` — no SQL migration required.

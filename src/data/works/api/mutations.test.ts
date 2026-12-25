@@ -125,3 +125,34 @@ test('reorderWorks: ordered_ids sent in one RPC; RPC error is returned', async (
   const bad = await reorderWorks(f.client, ['1', '2']);
   assert.equal(bad.error?.message, 'rpc boom');
 });
+test('deleteWork and deleteWorks: thrown Storage remove() does not fail after DB delete', async () => {
+  const f = makeFake();
+  f.flags.removeThrow = true;
+  f.db.gallery.push({ id: '1', title_ru: 'А', category: 'paintings', status: 'available' });
+  f.bucket.set('full_1.jpg', 'x');
+  const single = await deleteWork(f.client, {
+    id: '1',
+    title_ru: 'А',
+    category: 'paintings',
+    status: 'available',
+    image_url: 'https://fake/paintings/full_1.jpg',
+  });
+  assert.equal(single.error, null);
+  assert.equal(f.db.gallery.length, 0);
+  assert.equal(f.bucket.has('full_1.jpg'), true);
+
+  f.db.gallery.push({ id: '2', title_ru: 'Б', category: 'paintings', status: 'available' });
+  f.bucket.set('full_2.jpg', 'x');
+  const bulk = await deleteWorks(f.client, [
+    {
+      id: '2',
+      title_ru: 'Б',
+      category: 'paintings',
+      status: 'available',
+      image_url: 'https://fake/paintings/full_2.jpg',
+    },
+  ]);
+  assert.equal(bulk.error, null);
+  assert.equal(f.db.gallery.length, 0);
+  assert.equal(f.bucket.has('full_2.jpg'), true);
+});

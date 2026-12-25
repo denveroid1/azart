@@ -19,6 +19,7 @@ type AuthT = {
   orderDeleteFailed: string;
   orderMarkReadFailed: string;
   sessionTimedOut: string;
+  sessionTimeoutSignOutFailed: string;
 };
 
 export function useAuth({
@@ -47,6 +48,8 @@ export function useAuth({
   pageBeforeAdminRef.current = pageBeforeAdmin;
   const timeoutMsgRef = useRef(t.sessionTimedOut);
   timeoutMsgRef.current = t.sessionTimedOut;
+  const timeoutFailedMsgRef = useRef(t.sessionTimeoutSignOutFailed);
+  timeoutFailedMsgRef.current = t.sessionTimeoutSignOutFailed;
 
   const loadOrders = useCallback(async () => {
     if (!isSupabaseConfigured || !supabase) return;
@@ -217,13 +220,21 @@ export function useAuth({
     let timerId: number | null = null;
     let fired = false;
 
-    const signOutOnIdle = () => {
+    const signOutOnIdle = async () => {
       if (fired) return;
       fired = true;
-      void client.auth.signOut();
-      if (adminOpenRef.current) {
+      const wasAdminOpen = adminOpenRef.current;
+      let signOutErr: string | null = null;
+      try {
+        const { error } = await client.auth.signOut();
+        if (error) signOutErr = error.message;
+      } catch (error) {
+        signOutErr = errorMessage(error);
+      }
+      if (signOutErr) reportWarning('idle signOut failed', signOutErr);
+      if (wasAdminOpen) {
         navigate(pathFor(pageBeforeAdminRef.current, false));
-        notifyUser(timeoutMsgRef.current);
+        notifyUser(signOutErr ? timeoutFailedMsgRef.current + signOutErr : timeoutMsgRef.current);
       }
     };
 
@@ -242,7 +253,7 @@ export function useAuth({
 
     const onVisibilityChange = () => {
       if (document.visibilityState !== 'visible') return;
-      if (Date.now() - lastActivity >= timeoutMs) signOutOnIdle();
+      if (Date.now() - lastActivity >= timeoutMs) void signOutOnIdle();
       else schedule();
     };
 

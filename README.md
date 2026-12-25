@@ -1,4 +1,4 @@
-# AZart (v14.7.0)
+# AZart (v14.7.1)
 
 Anna Zubar's gallery: fluid art and acrylic — paintings, painted stones, art objects, and commissioned works. RU/EN.
 
@@ -68,7 +68,7 @@ Without step 3, admin access is denied: only users listed in the `admins` table 
 
 ## Security: inactivity timeout
 
-- **Built-in client auto sign-out (free plan):** Studio → **Settings** → **Studio auto sign-out** (`session_idle_timeout_minutes`, default `30` min; options: `Disabled`, `15`, `30`, `60`, `120`). Automatically signs out after inactivity (including when waking a sleeping laptop / refocusing the tab) to protect a forgotten open Studio screen.
+- **Built-in client auto sign-out (free plan):** Studio → **Settings** → **Studio auto sign-out** (`session_idle_timeout_minutes`, default `30` min; options: `Disabled`, `15`, `30`, `60`, `120`). Automatically signs out after inactivity (including when waking a sleeping laptop / refocusing the tab) to protect a forgotten open Studio screen. Note: this client-side timer is a UI convenience (RLS remains the real security boundary); if the sign-out request fails, Studio closes and warns the user.
 - **Server-side session timeout (Supabase Pro+ only):** Dashboard → Authentication → Sessions / Sign-in → **Session timeout** enforces inactivity limits at the token level.
 
 ## Orders and email

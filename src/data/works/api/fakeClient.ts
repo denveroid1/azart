@@ -12,17 +12,20 @@ class FakeQuery {
   private action: 'select' | 'delete' | 'update';
   private pending: Record<string, unknown> | null;
   private forcedError: { message: string } | null;
+  private forcedThrow: Error | null;
   constructor(
     table: DbRow[],
     action: 'select' | 'delete' | 'update',
     pending: Record<string, unknown> | null = null,
     forcedError: { message: string } | null = null,
+    forcedThrow: Error | null = null,
   ) {
     this.table = table;
     this.rows = [...table];
     this.action = action;
     this.pending = pending;
     this.forcedError = forcedError;
+    this.forcedThrow = forcedThrow;
   }
   select(_cols: string): FakeQuery {
     return this;
@@ -63,6 +66,7 @@ class FakeQuery {
       | null,
     onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
   ): PromiseLike<TResult1 | TResult2> {
+    if (this.forcedThrow) return Promise.reject(this.forcedThrow).then(onfulfilled, onrejected);
     if (!this.forcedError) {
       if (this.action === 'delete')
         for (const r of [...this.rows]) {
@@ -92,7 +96,10 @@ export function makeFake() {
     deleteError: false,
     galleryError: false,
     imagesQueryError: false,
+    imagesQueryThrow: false,
+    settingsQueryThrow: false,
     removeError: false,
+    removeThrow: false,
     removeNoop: false,
     uploadError: false,
     uploadErrorThumb: false,
@@ -110,6 +117,10 @@ export function makeFake() {
             (table === 'gallery' && flags.galleryError) ||
               (table === 'work_images' && flags.imagesQueryError)
               ? { message: table + ' boom' }
+              : null,
+            (table === 'work_images' && flags.imagesQueryThrow) ||
+              (table === 'site_settings' && flags.settingsQueryThrow)
+              ? new Error(table + ' threw')
               : null,
           ),
         update: (vals: Record<string, unknown>) => new FakeQuery(rows, 'update', vals),
@@ -204,6 +215,7 @@ export function makeFake() {
     storage: {
       from: (_bucket: string) => ({
         remove: async (paths: string[]) => {
+          if (flags.removeThrow) throw new Error('remove threw');
           if (flags.removeError) return { error: { message: 'remove boom' } };
           if (!flags.removeNoop) for (const p of paths) bucket.delete(p);
           return { error: null };

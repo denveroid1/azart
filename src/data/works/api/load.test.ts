@@ -74,3 +74,28 @@ test('loadWorkImages: pagination by 1,000 loads all 1,001 photos', async () => {
   assert.equal(res.failed, false);
   assert.equal(res.images.length, 1001);
 });
+test('loadWorkImages: thrown exception returns failed=true and empty list', async () => {
+  const f = makeFake();
+  f.flags.imagesQueryThrow = true;
+  const res = await loadWorkImages(f.client);
+  assert.equal(res.failed, true);
+  assert.deepEqual(res.images, []);
+});
+test('loadWorks: thrown work_images or site_settings exception still returns gallery works', async () => {
+  const f = makeFake();
+  f.db.gallery.push({
+    id: '1',
+    title_ru: 'А',
+    category: 'paintings',
+    status: 'available',
+    sort_order: 100,
+  });
+  f.flags.imagesQueryThrow = true;
+  f.flags.settingsQueryThrow = true;
+  const res = await loadWorks(f.client);
+  assert.equal(res.galleryError, null);
+  assert.equal(res.works.length, 1);
+  assert.equal(res.imagesFailed, true);
+  assert.equal(res.works[0].images, undefined);
+  assert.equal(res.settingsError, 'site_settings threw');
+});

@@ -98,3 +98,13 @@ test('flushPendingStorageCleanup: missing files leave the queue without remove; 
   await flushPendingStorageCleanup(f.client, { store });
   assert.deepEqual(readPendingStorageCleanup(store), []);
 });
+test('removePaintingFiles and flushPendingStorageCleanup: thrown remove() queues without throwing', async () => {
+  const f = makeFake();
+  const { store } = fakeStore();
+  f.bucket.set('full_throw.jpg', 'x');
+  f.flags.removeThrow = true;
+  assert.equal(await removePaintingFiles(f.client, ['full_throw.jpg'], { store }), false);
+  assert.deepEqual(readPendingStorageCleanup(store), ['full_throw.jpg']);
+  await flushPendingStorageCleanup(f.client, { store });
+  assert.deepEqual(readPendingStorageCleanup(store), ['full_throw.jpg']);
+});
