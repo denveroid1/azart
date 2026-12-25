@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.7.0 — Configurable Studio auto sign-out (inactivity timeout)
+
+- **Settings (`settings.ts`, `SettingsTab.tsx`, `i18n.ts`, `settings.test.ts`):** added `session_idle_timeout_minutes` (`0` / `15` / `30` / `60` / `120`, default `30` min) stored in `site_settings` — no SQL migration required.
+- **Client-side inactivity timer (`useAuth.ts`, `App.tsx`):** monitors pointer, keyboard, scroll, touch, and tab visibility while signed in, signs out automatically when idle (works on the Supabase free plan), closes Studio with a localized notice if it was open, and updated `README.md` to clarify client-side vs Pro-only server timeouts.
+
 ## 14.6.3 — Home "Latest works" follows global catalog order
 
 - **Latest works ordering (`src/App.tsx`):** switched `latestWorks` from sorting by `created_at` to using the global `sortedByOrder` catalog order (memoizing `sortedPublic`). Newly added works still appear at the top automatically (`max sort_order + step`), while reordering in the admin panel now updates Home, Catalog, and Categories consistently. Sold works remain included.

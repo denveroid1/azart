@@ -62,6 +62,12 @@ export const T = {
     settingsPageSizeHint:
       'Сколько работ показывать сразу в каталоге и категориях до кнопки «Показать ещё».',
     settingsPageSizeAll: 'Показывать все',
+    settingsIdleTimeoutLabel: 'Автовыход из Мастерской',
+    settingsIdleTimeoutHint:
+      'Через сколько минут бездействия автоматически выходить из Мастерской.',
+    settingsIdleTimeoutOff: 'Выключено',
+    settingsIdleTimeoutMinutes: (n: string) => `${n} мин`,
+    sessionTimedOut: 'Вы вышли из Мастерской из-за неактивности.',
     galleryShownCount: (shown: number, total: number) => `Показано ${shown} из ${total}`,
     galleryLoadMore: (n: number) => `Показать ещё ${n}`,
     settingsSave: 'Сохранить',
@@ -445,6 +451,12 @@ export const T = {
     settingsPageSizeHint:
       'How many works to show in the catalog and categories before the “Load more” button.',
     settingsPageSizeAll: 'Show all',
+    settingsIdleTimeoutLabel: 'Studio auto sign-out',
+    settingsIdleTimeoutHint:
+      'Minutes of inactivity before signing out of Studio automatically.',
+    settingsIdleTimeoutOff: 'Disabled',
+    settingsIdleTimeoutMinutes: (n: string) => `${n} min`,
+    sessionTimedOut: 'Signed out of Studio due to inactivity.',
     galleryShownCount: (shown: number, total: number) => `Showing ${shown} of ${total}`,
     galleryLoadMore: (n: number) => `Load more (${n})`,
     settingsSave: 'Save',

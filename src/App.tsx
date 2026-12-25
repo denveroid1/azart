@@ -81,7 +81,12 @@ export default function App() {
   });
   const { works } = worksApi;
   const deep = useDeepLink({ works, menuOpen, setMenuOpen });
-  const auth = useAuth({ t, adminOpen: deep.adminOpen });
+  const auth = useAuth({
+    t,
+    adminOpen: deep.adminOpen,
+    pageBeforeAdmin: deep.pageBeforeAdmin,
+    idleTimeoutMinutes: Number(settingsApi.settings.session_idle_timeout_minutes),
+  });
   // The vocabulary is loaded once, when the admin area opens, and shared by
   // the Settings tab and the work form — so the picker never shows a stale list.
   const vocabularyApi = useVocabulary({

@@ -5,7 +5,7 @@
 // registered user. RLS provides actual security; this is only a UI gate.
 // Fail CLOSED: on any error (no network, missing admins table,
 // SQL not applied), the user is NOT an admin.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { OrderRequest, PageId } from '@/shared/core/types.ts';
 import { supabase, isSupabaseConfigured } from '@/data/supabase/supabaseClient.ts';
@@ -18,9 +18,20 @@ type AuthT = {
   loginFailed: string;
   orderDeleteFailed: string;
   orderMarkReadFailed: string;
+  sessionTimedOut: string;
 };
 
-export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
+export function useAuth({
+  t,
+  adminOpen,
+  pageBeforeAdmin,
+  idleTimeoutMinutes,
+}: {
+  t: AuthT;
+  adminOpen: boolean;
+  pageBeforeAdmin: PageId;
+  idleTimeoutMinutes: number;
+}) {
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPass, setAdminPass] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -30,6 +41,12 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
   const [isAdminUser, setIsAdminUser] = useState(false);
   const [adminCheckDone, setAdminCheckDone] = useState(false);
   const [orders, setOrders] = useState<OrderRequest[]>([]);
+  const adminOpenRef = useRef(adminOpen);
+  adminOpenRef.current = adminOpen;
+  const pageBeforeAdminRef = useRef(pageBeforeAdmin);
+  pageBeforeAdminRef.current = pageBeforeAdmin;
+  const timeoutMsgRef = useRef(t.sessionTimedOut);
+  timeoutMsgRef.current = t.sessionTimedOut;
 
   const loadOrders = useCallback(async () => {
     if (!isSupabaseConfigured || !supabase) return;
@@ -188,6 +205,62 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
       alive = false;
     };
   }, [sessionUserId]);
+
+  // Client-side inactivity auto sign-out (works on the Supabase free plan).
+  // Tracks user input and also checks elapsed idle time when the tab becomes visible again
+  // so waking a sleeping laptop signs out immediately instead of waiting for a new timer.
+  useEffect(() => {
+    if (!supabase || !sessionUserId || !(idleTimeoutMinutes > 0)) return;
+    const client = supabase;
+    const timeoutMs = idleTimeoutMinutes * 60_000;
+    let lastActivity = Date.now();
+    let timerId: number | null = null;
+    let fired = false;
+
+    const signOutOnIdle = () => {
+      if (fired) return;
+      fired = true;
+      void client.auth.signOut();
+      if (adminOpenRef.current) {
+        navigate(pathFor(pageBeforeAdminRef.current, false));
+        notifyUser(timeoutMsgRef.current);
+      }
+    };
+
+    const schedule = () => {
+      if (timerId !== null) window.clearTimeout(timerId);
+      const remaining = Math.max(0, timeoutMs - (Date.now() - lastActivity));
+      timerId = window.setTimeout(signOutOnIdle, remaining);
+    };
+
+    const onActivity = () => {
+      const now = Date.now();
+      if (now - lastActivity < 1000) return;
+      lastActivity = now;
+      schedule();
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (Date.now() - lastActivity >= timeoutMs) signOutOnIdle();
+      else schedule();
+    };
+
+    schedule();
+    const events: Array<keyof WindowEventMap> = [
+      'pointerdown',
+      'keydown',
+      'scroll',
+      'touchstart',
+    ];
+    for (const ev of events) window.addEventListener(ev, onActivity, { passive: true });
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      if (timerId !== null) window.clearTimeout(timerId);
+      for (const ev of events) window.removeEventListener(ev, onActivity);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [sessionUserId, idleTimeoutMinutes]);
 
   // Login errors appear inline in the card (loginError), not in an alert.
   async function adminLogin(e: React.FormEvent) {
