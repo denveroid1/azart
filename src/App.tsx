@@ -81,7 +81,12 @@ export default function App() {
   });
   const { works } = worksApi;
   const deep = useDeepLink({ works, menuOpen, setMenuOpen });
-  const auth = useAuth({ t, adminOpen: deep.adminOpen });
+  const auth = useAuth({
+    t,
+    adminOpen: deep.adminOpen,
+    pageBeforeAdmin: deep.pageBeforeAdmin,
+    idleTimeoutMinutes: Number(settingsApi.settings.session_idle_timeout_minutes),
+  });
   // The vocabulary is loaded once, when the admin area opens, and shared by
   // the Settings tab and the work form — so the picker never shows a stale list.
   const vocabularyApi = useVocabulary({
@@ -159,23 +164,14 @@ export default function App() {
       : publicWorks.filter((w) => w.category === deep.page);
   // Always use sortedByOrder: publicWorks comes from the database unsorted,
   // so aboutWork could pick an arbitrary publicWorks[0] (while heroWork was sorted).
-  const sortedPublic = sortedByOrder(publicWorks);
+  const sortedPublic = useMemo(() => sortedByOrder(publicWorks), [publicWorks]);
   const heroWork = sortedPublic.find((w) => w.is_on_main_page) ?? sortedPublic[0];
   const heroWorkId = heroWork?.id;
-  // "Latest works": the LATEST_WORKS_COUNT newest items by created_at, regardless of category,
-  // excluding the hero work so it never appears twice on the home page.
+  // "Latest works": follow the global catalog order (new works append to the top via
+  // max sort_order + step), excluding the hero work so it never appears twice on Home.
   const latestWorks = useMemo(
-    () =>
-      publicWorks
-        .filter((w) => w.id !== heroWorkId)
-        .sort(
-          (a, b) =>
-            String(b.created_at || '').localeCompare(String(a.created_at || '')) ||
-            (b.sort_order || 0) - (a.sort_order || 0) ||
-            String(a.id).localeCompare(String(b.id)),
-        )
-        .slice(0, LATEST_WORKS_COUNT),
-    [publicWorks, heroWorkId],
+    () => sortedPublic.filter((w) => w.id !== heroWorkId).slice(0, LATEST_WORKS_COUNT),
+    [sortedPublic, heroWorkId],
   );
   const aboutVideoEmbed = youtubeEmbedUrl(settingsApi.settings.about_video_url);
 

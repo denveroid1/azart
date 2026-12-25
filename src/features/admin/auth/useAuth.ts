@@ -5,9 +5,9 @@
 // registered user. RLS provides actual security; this is only a UI gate.
 // Fail CLOSED: on any error (no network, missing admins table,
 // SQL not applied), the user is NOT an admin.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import type { OrderRequest, PageId } from '@/shared/core/types.ts';
+import type { OrderRequest, OrderStatus, PageId } from '@/shared/core/types.ts';
 import { supabase, isSupabaseConfigured } from '@/data/supabase/supabaseClient.ts';
 import { pathFor, navigate } from '@/shared/routing/router.ts';
 import { errorMessage, reportError, reportWarning, notifyUser } from '@/shared/core/errors.ts';
@@ -18,9 +18,38 @@ type AuthT = {
   loginFailed: string;
   orderDeleteFailed: string;
   orderMarkReadFailed: string;
+  orderStatusUpdateFailed: string;
+  sessionTimedOut: string;
+  sessionTimeoutSignOutFailed: string;
+  signOutFailed: string;
 };
 
-export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
+async function signOutSafely(
+  client: NonNullable<typeof supabase>,
+  context: string,
+): Promise<string | null> {
+  let signOutErr: string | null = null;
+  try {
+    const { error } = await client.auth.signOut();
+    if (error) signOutErr = error.message;
+  } catch (error) {
+    signOutErr = errorMessage(error);
+  }
+  if (signOutErr) reportWarning(`${context} signOut failed`, signOutErr);
+  return signOutErr;
+}
+
+export function useAuth({
+  t,
+  adminOpen,
+  pageBeforeAdmin,
+  idleTimeoutMinutes,
+}: {
+  t: AuthT;
+  adminOpen: boolean;
+  pageBeforeAdmin: PageId;
+  idleTimeoutMinutes: number;
+}) {
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPass, setAdminPass] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -30,6 +59,14 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
   const [isAdminUser, setIsAdminUser] = useState(false);
   const [adminCheckDone, setAdminCheckDone] = useState(false);
   const [orders, setOrders] = useState<OrderRequest[]>([]);
+  const adminOpenRef = useRef(adminOpen);
+  adminOpenRef.current = adminOpen;
+  const pageBeforeAdminRef = useRef(pageBeforeAdmin);
+  pageBeforeAdminRef.current = pageBeforeAdmin;
+  const timeoutMsgRef = useRef(t.sessionTimedOut);
+  timeoutMsgRef.current = t.sessionTimedOut;
+  const timeoutFailedMsgRef = useRef(t.sessionTimeoutSignOutFailed);
+  timeoutFailedMsgRef.current = t.sessionTimeoutSignOutFailed;
 
   const loadOrders = useCallback(async () => {
     if (!isSupabaseConfigured || !supabase) return;
@@ -67,6 +104,23 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
     setOrders((prev) =>
       prev.map((o) => (String(o.id) === String(id) ? { ...o, is_read: true } : o)),
     );
+    return true;
+  }
+
+  async function handleUpdateOrderStatus(id: string, status: OrderStatus): Promise<boolean> {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { error } = await supabase.from('order_requests').update({ status }).eq('id', id);
+        if (error) {
+          notifyUser(t.orderStatusUpdateFailed + error.message);
+          return false;
+        }
+      } catch (error) {
+        notifyUser(t.orderStatusUpdateFailed + errorMessage(error));
+        return false;
+      }
+    }
+    setOrders((prev) => prev.map((o) => (String(o.id) === String(id) ? { ...o, status } : o)));
     return true;
   }
 
@@ -189,6 +243,58 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
     };
   }, [sessionUserId]);
 
+  // Client-side inactivity auto sign-out (works on the Supabase free plan).
+  // Tracks user input and also checks elapsed idle time when the tab becomes visible again
+  // so waking a sleeping laptop signs out immediately instead of waiting for a new timer.
+  useEffect(() => {
+    if (!supabase || !sessionUserId || !(idleTimeoutMinutes > 0)) return;
+    const client = supabase;
+    const timeoutMs = idleTimeoutMinutes * 60_000;
+    let lastActivity = Date.now();
+    let timerId: number | null = null;
+    let fired = false;
+
+    const signOutOnIdle = async () => {
+      if (fired) return;
+      fired = true;
+      const wasAdminOpen = adminOpenRef.current;
+      const signOutErr = await signOutSafely(client, 'idle');
+      if (wasAdminOpen) {
+        navigate(pathFor(pageBeforeAdminRef.current, false));
+        notifyUser(signOutErr ? timeoutFailedMsgRef.current + signOutErr : timeoutMsgRef.current);
+      }
+    };
+
+    const schedule = () => {
+      if (timerId !== null) window.clearTimeout(timerId);
+      const remaining = Math.max(0, timeoutMs - (Date.now() - lastActivity));
+      timerId = window.setTimeout(signOutOnIdle, remaining);
+    };
+
+    const onActivity = () => {
+      const now = Date.now();
+      if (now - lastActivity < 1000) return;
+      lastActivity = now;
+      schedule();
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (Date.now() - lastActivity >= timeoutMs) void signOutOnIdle();
+      else schedule();
+    };
+
+    schedule();
+    const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+    for (const ev of events) window.addEventListener(ev, onActivity, { passive: true });
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      if (timerId !== null) window.clearTimeout(timerId);
+      for (const ev of events) window.removeEventListener(ev, onActivity);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [sessionUserId, idleTimeoutMinutes]);
+
   // Login errors appear inline in the card (loginError), not in an alert.
   async function adminLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -212,8 +318,9 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
   // Logging out does not redirect to the home page — it simply closes the admin panel and stays
   // on the page that was open before it (pageBeforeAdmin).
   async function adminLogout(pageBeforeAdmin: PageId) {
-    if (supabase) await supabase.auth.signOut();
+    const signOutErr = supabase ? await signOutSafely(supabase, 'adminLogout') : null;
     navigate(pathFor(pageBeforeAdmin, false));
+    if (signOutErr) notifyUser(t.signOutFailed + signOutErr);
   }
 
   return {
@@ -229,6 +336,7 @@ export function useAuth({ t, adminOpen }: { t: AuthT; adminOpen: boolean }) {
     orders,
     loadOrders,
     handleMarkOrderRead,
+    handleUpdateOrderStatus,
     handleBulkDeleteOrders,
     handleBulkMarkOrdersRead,
     handleDeleteOrder,

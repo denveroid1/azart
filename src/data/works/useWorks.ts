@@ -19,7 +19,7 @@ import { workTitle } from '@/shared/i18n/i18n.ts';
 import { loadWorks } from '@/data/works/api/load.ts';
 import { deleteWork, deleteWorks, reorderWorks } from '@/data/works/api/mutations.ts';
 import { flushPendingStorageCleanup } from '@/data/works/api/files.ts';
-import { notifyUser, reportError } from '@/shared/core/errors.ts';
+import { errorMessage, notifyUser, reportError, reportWarning } from '@/shared/core/errors.ts';
 import type { SiteSettings } from '@/data/settings/settings.ts';
 
 type WorksT = {
@@ -83,7 +83,16 @@ export function useWorks({
       setWorksLoaded(true);
       return;
     }
-    const res = await loadWorks(gallery);
+    let res: Awaited<ReturnType<typeof loadWorks>>;
+    try {
+      res = await loadWorks(gallery);
+    } catch (error) {
+      const message = errorMessage(error);
+      reportError(error, 'loadWorks');
+      setLoadError(message);
+      setWorks([]);
+      return;
+    }
     if (res.galleryError) {
       reportError(res.galleryError, 'loadWorks');
       setLoadError(res.galleryError);
@@ -96,7 +105,9 @@ export function useWorks({
     setWorksLoaded(true);
     persistedOrder.current = res.works.map((work) => work.id);
     onSettingsLoaded(res.settings, res.settingsError);
-    void flushPendingStorageCleanup(gallery);
+    void flushPendingStorageCleanup(gallery).catch((error: unknown) => {
+      reportWarning('Pending storage cleanup threw', error);
+    });
   }, [onSettingsLoaded]);
   useEffect(() => {
     load();
@@ -105,7 +116,12 @@ export function useWorks({
   async function handleDelete(w: Work) {
     // Confirmation is shown by AdminPanel (visible bar). No confirm() here - no double prompt.
     if (isSupabaseConfigured && supabase && gallery) {
-      const { error } = await deleteWork(gallery, w);
+      let error: Error | null = null;
+      try {
+        ({ error } = await deleteWork(gallery, w));
+      } catch (cause) {
+        error = cause instanceof Error ? cause : new Error(String(cause));
+      }
       if (error) {
         notifyUser(t.deleteFailed + error.message);
         return false;
@@ -122,7 +138,12 @@ export function useWorks({
     if (isSupabaseConfigured && supabase && gallery) {
       // One .in() query instead of N sequential deletes — see api/mutations.ts deleteWorks.
       // On a database error, nothing was deleted, so Storage is left untouched.
-      const { error } = await deleteWorks(gallery, toDelete);
+      let error: Error | null = null;
+      try {
+        ({ error } = await deleteWorks(gallery, toDelete));
+      } catch (cause) {
+        error = cause instanceof Error ? cause : new Error(String(cause));
+      }
       if (error) {
         notifyUser(t.deleteFailed + toDelete.map((w) => workTitle(w, lang)).join(', '));
         return false;

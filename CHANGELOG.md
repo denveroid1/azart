@@ -2,6 +2,43 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.8.1 — Mobile Orders filter layout & signature spelling
+
+- **Mobile Orders filter (`AdminPanel.css`):** reset `.adminOrderFilterRow .adminSearchWrap` to `flex: 0 0 auto; width: 100%` inside the mobile media query (fixing the 260px vertical gap caused by `flex-basis` becoming height in column layout) and matched `.adminOrderFilterRow .orderStatusSelect` specificity so the custom chevron and height stay consistent.
+- **Signature spelling (`orderReplies.ts`, `orderReplies.test.ts`):** corrected Russian sign-off to **«Анна Зубарь, AZart»**.
+
+## 14.8.0 — Order statuses & RU/EN reply templates
+
+- **Order statuses (`types.ts`, `useAuth.ts`, `OrdersTab.tsx`, `OrderDetailModal.tsx`):** wired up the existing `order_requests.status` column (`new` / `replied` / `done`) with a status badge, status filter in the Orders tab, and a status selector in the order detail modal — no SQL migration required.
+- **Reply templates (`orderReplies.ts`, `orderReplies.test.ts`, `OrderDetailModal.tsx`, `i18n.ts`):** added 5 editable RU/EN reply templates (_received_, _available_, _sold → similar/repeat_, _custom commission_, _ready/shipped_) auto-selecting language from `order.lang`, with client name/artwork insertion, copy-text button for messengers, and automatic `new` → `replied` transition when clicking Reply.
+
+## 14.7.2 — Consistent manual & idle sign-out error handling
+
+- **Manual logout (`useAuth.ts`, `i18n.ts`):** extracted shared `signOutSafely` helper so both `adminLogout` and the inactivity timer check `client.auth.signOut()` errors and catch thrown exceptions consistently. On failure, Studio still closes and warns the user that the server session may remain active.
+- **Storage retry test (`files.test.ts`):** extended the thrown `remove()` test to cover the full recovery cycle: exception → queued → retry fails → retry succeeds → file removed and queue cleared.
+
+## 14.7.1 — Resilient loading, Storage cleanup & idle sign-out handling
+
+- **Catalog loading (`load.ts`, `useWorks.ts`):** wrapped `loadWorkImages`, `site_settings` (`loadSiteSettings`), and `useWorks.load` in `try/catch` so unexpected exceptions never reject `Promise.all` or leave loading unhandled (while keeping `worksLoaded` false on gallery failure so saved favorites are not pruned). Caught background rejections from `flushPendingStorageCleanup`.
+- **Deletion & Storage cleanup (`files.ts`, `useWorks.ts`):** wrapped `storage.remove()` calls in `removePaintingFiles` and `flushPendingStorageCleanup` in `try/catch` so thrown Storage errors queue files for retry instead of turning a completed DB deletion into a failure. Wrapped `deleteWork` / `deleteWorks` calls in `useWorks` in `try/catch`.
+- **Honest idle sign-out (`useAuth.ts`, `i18n.ts`):** checked the result of `client.auth.signOut()` (and caught throws) when the inactivity timer fires, logging warnings and showing a clear failure message if the server session could not be terminated while still closing Studio. Clarified in `README.md` that RLS remains the security boundary.
+- **Tests (`fakeClient.ts`, `load.test.ts`, `files.test.ts`, `mutations.test.ts`):** added tests for thrown `work_images`/`site_settings` queries and thrown `storage.remove()` during file cleanup and work deletion.
+
+## 14.7.0 — Configurable Studio auto sign-out (inactivity timeout)
+
+- **Settings (`settings.ts`, `SettingsTab.tsx`, `i18n.ts`, `settings.test.ts`):** added `session_idle_timeout_minutes` (`0` / `15` / `30` / `60` / `120`, default `30` min) stored in `site_settings` — no SQL migration required.
+- **Client-side inactivity timer (`useAuth.ts`, `App.tsx`):** monitors pointer, keyboard, scroll, touch, and tab visibility while signed in, signs out automatically when idle (works on the Supabase free plan), closes Studio with a localized notice if it was open, and updated `README.md` to clarify client-side vs Pro-only server timeouts.
+
+## 14.6.3 — Home "Latest works" follows global catalog order
+
+- **Latest works ordering (`src/App.tsx`):** switched `latestWorks` from sorting by `created_at` to using the global `sortedByOrder` catalog order (memoizing `sortedPublic`). Newly added works still appear at the top automatically (`max sort_order + step`), while reordering in the admin panel now updates Home, Catalog, and Categories consistently. Sold works remain included.
+- **README refresh (`README.md`):** documented all current routes (including `/privacy`), `favorites`/`vocabulary` data modules, `supabase/migrations/`, room-preview assets, global drag-and-drop ordering, the **Studio** / «Мастерская» entry point, **Mark as read (N)**, and moved `describe-artwork` diagnostics out of Orders into Studio.
+
+## 14.6.2 — Editorial price typography & compact filter panel
+
+- **Price typography (`global.css`, `WorkDetailModal.css`):** softened catalog card prices to `Inter` `600` with `tabular-nums`, and styled modal prices in `Playfair Display` `24px` / `500` with `lining-nums tabular-nums` so digits sit on a clean gallery baseline.
+- **Compact filter panel (`global.css`):** tightened filter panel padding, grid/section gaps, footer offset, and pill sizing (`4px 11px`, `13px`) on both desktop and mobile to reduce height before the first row of artworks.
+
 ## 14.6.1 — Gallery card rhythm, quieter accents & filter pill clarity
 
 - **Card copy rhythm & modal spacing (`global.css`, `WorkDetailModal.css`, `GalleryPage.tsx`, `HomePage.tsx`):** removed reserved empty height under single-line titles (`min-height`) and in `homeLatestBody`, tightened title-to-meta spacing (`gap: 4px`, `13.5px` meta), omitted empty meta rows, and replaced `margin-top: auto` on `.workDetailActionsBlock` with a tight `8px` offset so the CTA sits directly beneath the description.

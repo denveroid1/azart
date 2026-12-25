@@ -69,6 +69,9 @@ export interface OrderFormState {
 }
 
 /** One row of order_requests (admin Orders section). */
+export const ORDER_STATUSES = ['new', 'replied', 'done'] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
 export interface OrderRequest {
   id: string;
   name: string;
@@ -78,7 +81,7 @@ export interface OrderRequest {
   message?: string;
   budget?: string;
   lang?: string;
-  status?: string;
+  status?: OrderStatus | string;
   is_read?: boolean; // true = admin opened the order detail window
   created_at?: string;
 }

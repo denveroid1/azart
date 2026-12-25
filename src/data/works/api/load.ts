@@ -1,6 +1,6 @@
 // Reading works: gallery rows, their photos (work_images) and site settings.
 import { DB_PAGE_SIZE, GALLERY_IMAGES_PAGE_SIZE } from '@/shared/core/config.ts';
-import { reportError } from '@/shared/core/errors.ts';
+import { errorMessage, reportError } from '@/shared/core/errors.ts';
 import { unsafeCast } from '@/data/supabase/cast.ts';
 import { parseSettings, type SiteSettings } from '@/data/settings/settings.ts';
 import type { Work, WorkImage } from '@/shared/core/types.ts';
@@ -36,22 +36,43 @@ export async function loadWorkImages(
 ): Promise<{ images: WorkImage[]; failed: boolean }> {
   const out: WorkImage[] = [];
   for (let from = 0; ; from += GALLERY_IMAGES_PAGE_SIZE) {
-    const { data, error } = await client
-      .from('work_images')
-      .select('id,work_id,image_url,thumb_url,sort_order,show_in_room')
-      .order('sort_order', { ascending: true })
-      .order('created_at', { ascending: true })
-      .order('id', { ascending: true })
-      .range(from, from + GALLERY_IMAGES_PAGE_SIZE - 1);
-    if (error) {
+    try {
+      const { data, error } = await client
+        .from('work_images')
+        .select('id,work_id,image_url,thumb_url,sort_order,show_in_room')
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, from + GALLERY_IMAGES_PAGE_SIZE - 1);
+      if (error) {
+        reportError(error, 'loadWorkImages');
+        return { images: [], failed: true };
+      }
+      const page = unsafeCast<WorkImage[] | null>(data);
+      if (page) out.push(...page);
+      if (!page || page.length < GALLERY_IMAGES_PAGE_SIZE) break;
+    } catch (error) {
       reportError(error, 'loadWorkImages');
       return { images: [], failed: true };
     }
-    const page = unsafeCast<WorkImage[] | null>(data);
-    if (page) out.push(...page);
-    if (!page || page.length < GALLERY_IMAGES_PAGE_SIZE) break;
   }
   return { images: out, failed: false };
+}
+
+async function loadSiteSettings(
+  client: GalleryClient,
+): Promise<{ data: unknown | null; error: string | null }> {
+  try {
+    const { data, error } = await client.from('site_settings').select('key,value');
+    if (error) {
+      reportError(error, 'loadWorks settings');
+      return { data: null, error: error.message };
+    }
+    return { data, error: null };
+  } catch (error) {
+    reportError(error, 'loadWorks settings');
+    return { data: null, error: errorMessage(error) };
+  }
 }
 
 export type LoadWorksResult = {
@@ -79,7 +100,7 @@ export async function loadWorks(client: GalleryClient): Promise<LoadWorksResult>
         .range(from, to),
     ),
     loadWorkImages(client),
-    client.from('site_settings').select('key,value'),
+    loadSiteSettings(client),
   ]);
   if (gRes.error) {
     reportError(gRes.error, 'loadWorks');
@@ -105,15 +126,13 @@ export async function loadWorks(client: GalleryClient): Promise<LoadWorksResult>
     }
     for (const w of worksArr) w.images = byWork.get(String(w.id)) || [];
   }
-  const settingsError = sRes.error ? sRes.error.message : null;
-  if (sRes.error) reportError(sRes.error, 'loadWorks settings');
   return {
     works: worksArr,
     imagesFailed: imgsRes.failed,
     settings: sRes.error
       ? parseSettings(null)
       : parseSettings(unsafeCast<Array<{ key: string; value: string }>>(sRes.data)),
-    settingsError,
+    settingsError: sRes.error,
     galleryError: null,
   };
 }
