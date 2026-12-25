@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.7.2 — Consistent manual & idle sign-out error handling
+
+- **Manual logout (`useAuth.ts`, `i18n.ts`):** extracted shared `signOutSafely` helper so both `adminLogout` and the inactivity timer check `client.auth.signOut()` errors and catch thrown exceptions consistently. On failure, Studio still closes and warns the user that the server session may remain active.
+- **Storage retry test (`files.test.ts`):** extended the thrown `remove()` test to cover the full recovery cycle: exception → queued → retry fails → retry succeeds → file removed and queue cleared.
+
 ## 14.7.1 — Resilient loading, Storage cleanup & idle sign-out handling
 
 - **Catalog loading (`load.ts`, `useWorks.ts`):** wrapped `loadWorkImages`, `site_settings` (`loadSiteSettings`), and `useWorks.load` in `try/catch` so unexpected exceptions never reject `Promise.all` or leave loading unhandled (while keeping `worksLoaded` false on gallery failure so saved favorites are not pruned). Caught background rejections from `flushPendingStorageCleanup`.

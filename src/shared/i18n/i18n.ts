@@ -70,6 +70,7 @@ export const T = {
     sessionTimedOut: 'Вы вышли из Мастерской из-за неактивности.',
     sessionTimeoutSignOutFailed:
       'Мастерская закрыта из-за неактивности, но завершить сессию на сервере не удалось: ',
+    signOutFailed: 'Мастерская закрыта, но завершить сессию на сервере не удалось: ',
     galleryShownCount: (shown: number, total: number) => `Показано ${shown} из ${total}`,
     galleryLoadMore: (n: number) => `Показать ещё ${n}`,
     settingsSave: 'Сохранить',
@@ -460,6 +461,7 @@ export const T = {
     sessionTimedOut: 'Signed out of Studio due to inactivity.',
     sessionTimeoutSignOutFailed:
       'Studio closed due to inactivity, but signing out on the server failed: ',
+    signOutFailed: 'Studio closed, but signing out on the server failed: ',
     galleryShownCount: (shown: number, total: number) => `Showing ${shown} of ${total}`,
     galleryLoadMore: (n: number) => `Load more (${n})`,
     settingsSave: 'Save',

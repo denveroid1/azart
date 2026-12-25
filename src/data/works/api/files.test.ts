@@ -107,4 +107,8 @@ test('removePaintingFiles and flushPendingStorageCleanup: thrown remove() queues
   assert.deepEqual(readPendingStorageCleanup(store), ['full_throw.jpg']);
   await flushPendingStorageCleanup(f.client, { store });
   assert.deepEqual(readPendingStorageCleanup(store), ['full_throw.jpg']);
+  f.flags.removeThrow = false;
+  await flushPendingStorageCleanup(f.client, { store });
+  assert.equal(f.bucket.has('full_throw.jpg'), false);
+  assert.deepEqual(readPendingStorageCleanup(store), []);
 });

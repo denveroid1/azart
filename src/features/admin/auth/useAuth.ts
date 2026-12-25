@@ -20,7 +20,23 @@ type AuthT = {
   orderMarkReadFailed: string;
   sessionTimedOut: string;
   sessionTimeoutSignOutFailed: string;
+  signOutFailed: string;
 };
+
+async function signOutSafely(
+  client: NonNullable<typeof supabase>,
+  context: string,
+): Promise<string | null> {
+  let signOutErr: string | null = null;
+  try {
+    const { error } = await client.auth.signOut();
+    if (error) signOutErr = error.message;
+  } catch (error) {
+    signOutErr = errorMessage(error);
+  }
+  if (signOutErr) reportWarning(`${context} signOut failed`, signOutErr);
+  return signOutErr;
+}
 
 export function useAuth({
   t,
@@ -224,14 +240,7 @@ export function useAuth({
       if (fired) return;
       fired = true;
       const wasAdminOpen = adminOpenRef.current;
-      let signOutErr: string | null = null;
-      try {
-        const { error } = await client.auth.signOut();
-        if (error) signOutErr = error.message;
-      } catch (error) {
-        signOutErr = errorMessage(error);
-      }
-      if (signOutErr) reportWarning('idle signOut failed', signOutErr);
+      const signOutErr = await signOutSafely(client, 'idle');
       if (wasAdminOpen) {
         navigate(pathFor(pageBeforeAdminRef.current, false));
         notifyUser(signOutErr ? timeoutFailedMsgRef.current + signOutErr : timeoutMsgRef.current);
@@ -291,8 +300,9 @@ export function useAuth({
   // Logging out does not redirect to the home page — it simply closes the admin panel and stays
   // on the page that was open before it (pageBeforeAdmin).
   async function adminLogout(pageBeforeAdmin: PageId) {
-    if (supabase) await supabase.auth.signOut();
+    const signOutErr = supabase ? await signOutSafely(supabase, 'adminLogout') : null;
     navigate(pathFor(pageBeforeAdmin, false));
+    if (signOutErr) notifyUser(t.signOutFailed + signOutErr);
   }
 
   return {
