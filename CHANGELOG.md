@@ -2,6 +2,10 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.10.1 — Persist admin idle timeout across browser restarts
+
+- **Persisted idle timeout (`src/shared/core/config.ts`, `src/features/admin/auth/idleSession.ts`, `idleSession.test.ts`, `useAuth.ts`):** stored `lastActivity` in `localStorage` (`azart-admin-last-activity`) instead of tab-only memory so the configured inactivity timeout still triggers after closing the browser or restarting the device, even while Supabase keeps a `refresh_token` stored. Added immediate expiration check on session restore, throttled writes (5s), cross-tab sync via the `storage` event, reset on login/logout, and 4 new unit tests.
+
 ## 14.10.0 — Printable Certificate of Authenticity (admin)
 
 - **Certificate modal & A4 print layout (`src/features/admin/works/CertificateModal.tsx`, `certificate.ts`, `certificate.test.ts`, `src/features/admin/styles/certificate.css`):** added a printable Certificate of Authenticity ("Сертификат подлинности") with EN/RU language toggle, optional collector name, medium/materials, year, issue date, artwork photo, dimensions, canonical `annazubar.com` link, certificate code (`AZ-...`), and signature lines. Prints cleanly on a single A4 page via `window.print()` and `@media print` with zero external dependencies or CSP changes.

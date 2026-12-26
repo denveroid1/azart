@@ -17,6 +17,15 @@ import {
 import { pathFor, navigate } from '@/shared/routing/router.ts';
 import { errorMessage, reportError, reportWarning, notifyUser } from '@/shared/core/errors.ts';
 import { loadAllPages } from '@/data/works/api/load.ts';
+import { ADMIN_LAST_ACTIVITY_STORAGE_KEY } from '@/shared/core/config.ts';
+import {
+  IDLE_PERSIST_THROTTLE_MS,
+  clearLastActivity,
+  isIdleExpired,
+  readLastActivity,
+  remainingIdleMs,
+  writeLastActivity,
+} from '@/features/admin/auth/idleSession.ts';
 
 type AuthT = {
   noSupabase: string;
@@ -282,14 +291,17 @@ export function useAuth({
     const supabase = getLoadedSupabaseSync()?.supabase ?? null;
     if (!supabase || !sessionUserId || !(idleTimeoutMinutes > 0)) return;
     const client = supabase;
-    const timeoutMs = idleTimeoutMinutes * 60_000;
-    let lastActivity = Date.now();
+    const nowInit = Date.now();
+    const storedInit = readLastActivity();
+    let lastActivity = storedInit ?? nowInit;
+    let lastPersisted = storedInit ?? nowInit;
     let timerId: number | null = null;
     let fired = false;
 
     const signOutOnIdle = async () => {
       if (fired) return;
       fired = true;
+      clearLastActivity();
       const wasAdminOpen = adminOpenRef.current;
       const signOutErr = await signOutSafely(client, 'idle');
       if (wasAdminOpen) {
@@ -298,9 +310,17 @@ export function useAuth({
       }
     };
 
+    if (isIdleExpired(storedInit, nowInit, idleTimeoutMinutes)) {
+      void signOutOnIdle();
+      return;
+    }
+    if (storedInit === null) {
+      writeLastActivity(nowInit);
+    }
+
     const schedule = () => {
       if (timerId !== null) window.clearTimeout(timerId);
-      const remaining = Math.max(0, timeoutMs - (Date.now() - lastActivity));
+      const remaining = remainingIdleMs(lastActivity, Date.now(), idleTimeoutMinutes);
       timerId = window.setTimeout(signOutOnIdle, remaining);
     };
 
@@ -308,23 +328,44 @@ export function useAuth({
       const now = Date.now();
       if (now - lastActivity < 1000) return;
       lastActivity = now;
+      if (now - lastPersisted >= IDLE_PERSIST_THROTTLE_MS) {
+        lastPersisted = now;
+        writeLastActivity(now);
+      }
       schedule();
+    };
+
+    const syncFromStorage = () => {
+      const stored = readLastActivity();
+      if (stored !== null && stored > lastActivity) {
+        lastActivity = stored;
+        lastPersisted = stored;
+      }
     };
 
     const onVisibilityChange = () => {
       if (document.visibilityState !== 'visible') return;
-      if (Date.now() - lastActivity >= timeoutMs) void signOutOnIdle();
+      syncFromStorage();
+      if (isIdleExpired(lastActivity, Date.now(), idleTimeoutMinutes)) void signOutOnIdle();
       else schedule();
+    };
+
+    const onStorage = (ev: StorageEvent) => {
+      if (ev.key !== ADMIN_LAST_ACTIVITY_STORAGE_KEY) return;
+      syncFromStorage();
+      schedule();
     };
 
     schedule();
     const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
     for (const ev of events) window.addEventListener(ev, onActivity, { passive: true });
     document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('storage', onStorage);
     return () => {
       if (timerId !== null) window.clearTimeout(timerId);
       for (const ev of events) window.removeEventListener(ev, onActivity);
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('storage', onStorage);
     };
   }, [sessionUserId, idleTimeoutMinutes]);
 
@@ -347,6 +388,7 @@ export function useAuth({
         password: adminPass,
       });
       if (error) setLoginError(t.loginFailed + error.message);
+      else writeLastActivity(Date.now());
     } catch (error) {
       reportError(error, 'adminLogin');
       setLoginError(t.loginFailed + errorMessage(error));
@@ -356,6 +398,7 @@ export function useAuth({
   // Logging out does not redirect to the home page — it simply closes the admin panel and stays
   // on the page that was open before it (pageBeforeAdmin).
   async function adminLogout(pageBeforeAdmin: PageId) {
+    clearLastActivity();
     const supabase = getLoadedSupabaseSync()?.supabase ?? null;
     const signOutErr = supabase ? await signOutSafely(supabase, 'adminLogout') : null;
     navigate(pathFor(pageBeforeAdmin, false));
