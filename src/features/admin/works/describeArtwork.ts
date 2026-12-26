@@ -40,7 +40,7 @@ export type DescribeResult =
 export type DescribeInvoke = (
   name: string,
   opts: { body: Record<string, unknown> },
-) => Promise<{ data: unknown; error: { message?: string } | null }>;
+) => Promise<{ data: unknown; error: { message?: string; context?: unknown } | null }>;
 
 export interface DescribeDeps {
   invoke: DescribeInvoke | null; // null: Supabase is not configured
@@ -78,6 +78,17 @@ export function workPhotoSourceUrl(keptImages: WorkImage[], editing: Work | null
 }
 
 // User-facing text for an answer that is not { ok: true }.
+async function readErrorBody(error: unknown): Promise<unknown> {
+  if (typeof error !== 'object' || error === null || !('context' in error)) return null;
+  const { context } = error;
+  if (!(context instanceof Response)) return null;
+  try {
+    return await context.clone().json();
+  } catch {
+    return null;
+  }
+}
+
 export function describeFailureMessage(data: unknown, t: DescribeMessages): string {
   const d = isRecord(data) ? data : null;
   if (d?.detail) return 'Gemini: ' + String(d.detail);
@@ -129,7 +140,13 @@ export async function requestDescription(
         excludeId: input.editing ? input.editing.id : null,
       },
     });
-    if (error) return { kind: 'error', message: error.message || t.describeError };
+    if (error) {
+      const errBody = await readErrorBody(error);
+      if (isRecord(errBody) && (errBody.detail || errBody.error)) {
+        return { kind: 'error', message: describeFailureMessage(errBody, t) };
+      }
+      return { kind: 'error', message: error.message || t.describeError };
+    }
     if (!isRecord(data) || !data.ok) {
       return { kind: 'error', message: describeFailureMessage(data, t) };
     }

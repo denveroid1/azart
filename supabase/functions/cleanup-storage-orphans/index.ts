@@ -26,24 +26,26 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { pathFromUrl } from './path-from-url.ts';
 import { createCorsHeaders } from '../_shared/cors.ts';
 import { removeInBatches } from './remove-in-batches.ts';
-const cors = createCorsHeaders('POST, OPTIONS', ['x-cron-secret']);
+
 // Mirror of ORPHAN_MIN_AGE_HOURS from src/config.ts: this function is deployed separately,
 // so do not import src/config.ts here. Update both locations if the value changes.
 const ORPHAN_MIN_AGE_HOURS = 6;
 const MIN_AGE_MS = ORPHAN_MIN_AGE_HOURS * 3600 * 1000; // Do not touch files younger than 6 hours: between upload
 // and the save_work_with_images write, they are not referenced yet, and cron during this window
 // could delete an image belonging to a work that was just uploaded.
-function json(status: number, body: unknown) {
+function json(status: number, body: unknown, cors: Record<string, string>) {
   return new Response(JSON.stringify(body), {
     status,
     headers: { ...cors, 'Content-Type': 'application/json' },
   });
 }
 serve(async (req) => {
+  const cors = createCorsHeaders('POST, OPTIONS', ['x-cron-secret'], req.headers.get('origin'));
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  const reply = (status: number, body: unknown) => json(status, body, cors);
   const secret = Deno.env.get('CRON_SECRET') || '';
   if (!secret || req.headers.get('x-cron-secret') !== secret)
-    return json(401, { ok: false, error: 'unauthorized' });
+    return reply(401, { ok: false, error: 'unauthorized' });
   const db = createClient(
     Deno.env.get('SUPABASE_URL')!,
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
@@ -59,7 +61,7 @@ serve(async (req) => {
       .from('gallery')
       .select('image_url, thumb_url')
       .range(from, from + PAGE - 1);
-    if (rowsErr) return json(200, { ok: false, error: 'gallery', detail: rowsErr.message });
+    if (rowsErr) return reply(200, { ok: false, error: 'gallery', detail: rowsErr.message });
     if (!rows || !rows.length) break;
     for (const r of rows) {
       for (const u of [r.image_url, r.thumb_url]) {
@@ -78,7 +80,7 @@ serve(async (req) => {
       .from('work_images')
       .select('image_url, thumb_url')
       .range(imgFrom, imgFrom + PAGE - 1);
-    if (imgsErr) return json(200, { ok: false, error: 'work_images', detail: imgsErr.message });
+    if (imgsErr) return reply(200, { ok: false, error: 'work_images', detail: imgsErr.message });
     if (!imgs || !imgs.length) break;
     for (const r of imgs) {
       for (const u of [r.image_url, r.thumb_url]) {
@@ -97,7 +99,7 @@ serve(async (req) => {
     const { data: objs, error } = await db.storage
       .from('paintings')
       .list('', { limit: PAGE, offset });
-    if (error) return json(200, { ok: false, error: 'list', detail: error.message });
+    if (error) return reply(200, { ok: false, error: 'list', detail: error.message });
     if (!objs || !objs.length) break;
     for (const o of objs) {
       // Delete only files using our naming convention (full_/thumb_); leave folders and unrelated files untouched.
@@ -116,7 +118,7 @@ serve(async (req) => {
   // Safety guard against incomplete queries and other disasters: if the orphan count exceeds
   // half of all files, delete nothing, return an error, and investigate manually.
   if (orphans.length > totalCandidates / 2) {
-    return json(200, {
+    return reply(200, {
       ok: false,
       error: 'too_many_orphans',
       orphans,
@@ -131,7 +133,7 @@ serve(async (req) => {
     /* empty body — dry run */
   }
   if (body.confirm !== true)
-    return json(200, {
+    return reply(200, {
       ok: true,
       dry_run: true,
       orphans,
@@ -139,7 +141,7 @@ serve(async (req) => {
       skipped_young: skippedYoung,
     });
   if (!orphans.length)
-    return json(200, {
+    return reply(200, {
       ok: true,
       deleted: [],
       total: totalCandidates,
@@ -148,8 +150,8 @@ serve(async (req) => {
   const delErr = await removeInBatches(orphans, (batch) =>
     db.storage.from('paintings').remove(batch),
   );
-  if (delErr) return json(200, { ok: false, error: 'remove', detail: delErr.message });
-  return json(200, {
+  if (delErr) return reply(200, { ok: false, error: 'remove', detail: delErr.message });
+  return reply(200, {
     ok: true,
     deleted: orphans,
     total: totalCandidates,

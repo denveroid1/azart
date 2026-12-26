@@ -1,0 +1,333 @@
+/* Order form: visual single-work picker */
+.orderWorkChoice {
+  margin: 18px 0 8px;
+}
+.orderWorkChoiceLabel {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.orderSelectedWork {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border: 1px solid var(--input-border);
+  border-radius: 16px;
+  background: var(--white);
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.orderSelectedWork:hover {
+  border-color: var(--navy);
+}
+.orderSelectedWork:hover .orderChangeWork {
+  background: var(--sand);
+}
+.orderSelectedWork:focus-visible {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 2px var(--navy-alpha-025);
+}
+.orderSelectedWork img,
+.orderWorkPlaceholder {
+  width: 76px;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex: 0 0 auto;
+}
+.orderWorkPlaceholder {
+  display: grid;
+  place-items: center;
+  background: var(--sand);
+  color: var(--brand-text);
+  font-size: 26px;
+}
+.orderSelectedWorkInfo {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+.orderSelectedWorkInfo strong {
+  overflow-wrap: anywhere;
+}
+.orderSelectedWorkInfo span,
+.orderCustomHint {
+  color: var(--text-soft);
+  font-size: 13px;
+}
+.orderChangeWork,
+.orderChooseWork {
+  border: 1px solid var(--brand);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--brand-text);
+  padding: 9px 14px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+.orderChooseWork {
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+}
+.orderCustomHint {
+  padding: 12px 14px;
+  margin-top: 14px;
+  border-radius: 12px;
+  background: var(--sand);
+  line-height: 1.5;
+}
+.orderPickerBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(20, 18, 16, 0.58);
+}
+.orderPicker {
+  width: min(900px, 100%);
+  max-height: min(86vh, 900px);
+  overflow: auto;
+  padding: 26px;
+  border-radius: 22px;
+  background: var(--white);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.24);
+}
+.orderPickerHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.orderPickerHead span {
+  color: var(--brand-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.orderPickerHead h3 {
+  margin: 6px 0 0;
+  font-size: 26px;
+}
+.orderPickerClose {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+.orderFormDemo .orderPickerSearch {
+  margin: 0 0 14px;
+}
+.orderPickerCategories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.orderPickerCategories button {
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+}
+.orderPickerCategories button:hover {
+  border-color: var(--ink);
+}
+.orderPickerCategories button.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+.orderPickerGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.orderPickerCard {
+  min-width: 0;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+}
+.orderPickerCard.selected {
+  border: 2px solid var(--brand);
+  padding: 7px;
+}
+.orderPickerCard img,
+.orderPickerCard > .orderWorkPlaceholder {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.orderPickerCardTitle {
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.orderSelectedWorkMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 14px;
+}
+.orderPickerCardMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  color: var(--text-soft);
+  font-size: 12px;
+}
+.orderSelectedWorkPrice,
+.orderPickerPrice {
+  color: var(--ink);
+  font-weight: 700;
+}
+.orderPriceMuted {
+  color: var(--text-soft);
+  font-weight: 500;
+  text-decoration: line-through;
+}
+.orderPriceReq {
+  color: var(--text-soft);
+  font-weight: 400;
+}
+.orderSoldBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-soft);
+  font-weight: 500;
+}
+.orderSoldBadge .catStatusDot {
+  background: var(--brand);
+}
+.orderPickerEmpty {
+  grid-column: 1 / -1;
+  color: var(--text-soft);
+  text-align: center;
+  padding: 28px;
+}
+@media (max-width: 640px) {
+  .orderPicker {
+    padding: 18px;
+  }
+  .orderPickerGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .orderPickerCard img,
+  .orderPickerCard > .orderWorkPlaceholder {
+    height: 125px;
+  }
+  .orderSelectedWork {
+    flex-wrap: wrap;
+  }
+  .orderChangeWork {
+    margin-left: 90px;
+  }
+}
+
+/* Favorites header badge, card heart buttons, and OrderPicker favorites bar */
+.favNavBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 58px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 13px;
+  color: var(--brand-text);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.favNavBtn--empty {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.favNavBtn:hover {
+  border-color: var(--brand);
+  background: var(--brand-alpha-08);
+}
+
+.cardFavBtn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 4px 12px var(--black-alpha-12);
+  transition:
+    transform 0.15s,
+    color 0.15s,
+    background 0.15s;
+}
+
+.cardFavBtn:hover {
+  transform: scale(1.07);
+  color: var(--brand-text);
+  background: var(--white);
+}
+
+.cardFavBtn.active {
+  color: var(--brand-text);
+  background: var(--white);
+}
+
+.orderPickerFavDot {
+  display: inline-flex;
+  align-items: center;
+  color: var(--brand-text);
+  margin-right: 5px;
+  vertical-align: -2px;
+}
+
+.orderPickerFavDot svg {
+  width: 13px;
+  height: 13px;
+}

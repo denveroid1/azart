@@ -2,6 +2,52 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.10.1 — Persist admin idle timeout across browser restarts
+
+- **Persisted idle timeout (`src/shared/core/config.ts`, `src/features/admin/auth/idleSession.ts`, `idleSession.test.ts`, `useAuth.ts`):** stored `lastActivity` in `localStorage` (`azart-admin-last-activity`) instead of tab-only memory so the configured inactivity timeout still triggers after closing the browser or restarting the device, even while Supabase keeps a `refresh_token` stored. Added immediate expiration check on session restore, throttled writes (5s), cross-tab sync via the `storage` event, reset on login/logout, and 4 new unit tests.
+
+## 14.10.0 — Printable Certificate of Authenticity (admin)
+
+- **Certificate modal & A4 print layout (`src/features/admin/works/CertificateModal.tsx`, `certificate.ts`, `certificate.test.ts`, `src/features/admin/styles/certificate.css`):** added a printable Certificate of Authenticity ("Сертификат подлинности") with EN/RU language toggle, optional collector name, medium/materials, year, issue date, artwork photo, dimensions, canonical `annazubar.com` link, certificate code (`AZ-...`), and signature lines. Prints cleanly on a single A4 page via `window.print()` and `@media print` with zero external dependencies or CSP changes.
+- **Quick access buttons (`WorksTab.tsx`, `WorkFormModal.tsx`, `AdminPanel.tsx`, `App.tsx`, `icons.tsx`):** added an `IcoCertificate` action button in each works list row and a "Certificate / Сертификат" button in the edit form footer (for saved works), with `Escape` key priority closing the certificate modal first.
+- **Localization (`src/shared/i18n/i18n.ts`):** added matching RU/EN `coa*` strings.
+
+## 14.9.4 — Order inline validation, font cleanup & modular CSS
+
+- **Inline order-form validation (`src/features/orders/OrderPage.tsx`, `src/shared/i18n/i18n.ts`, `src/styles/parts/order.css`):** replaced native HTML5 `required` bubbles with `noValidate`, localized RU/EN inline error messages (`orderNameRequired`, `orderContactRequired`), `aria-required`/`aria-invalid`/`aria-describedby` attributes, focus management to the first empty field, and soft error styling (`.orderFieldInvalid`, `.orderFieldError`).
+- **Font cleanup (`src/main.tsx`, `src/styles/parts/order.css`):** removed 4 unused Playfair Display italic imports (`cyrillic-500-italic`, `cyrillic-700-italic`, `latin-500-italic`, `latin-700-italic`) while keeping the actively used `600-italic` weights, and removed synthetic `font-style: italic` from Inter placeholders in the order form.
+- **Modular CSS (`src/styles/global.css`, `src/styles/parts/*.css`, `src/features/admin/AdminPanel.css`, `src/features/admin/styles/*.css`, `src/styles/layout.test.ts`):** split both large stylesheets into cohesive section partials imported in exact original cascade order via `@import`, with no visual or rule-order changes. Updated `layout.test.ts` to expand `@import` entries when reading `global.css`.
+- **Production headers check:** verified live responses for `/`, `/paintings/`, and SSR `/paintings/fragile-breath-of-night` preserve `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `Permissions-Policy`.
+
+## 14.9.3 — Hardening, tests, LCP polish & in-app toast notifications
+
+- **Public client tests & hardening (`src/data/supabase/publicClient.ts`, `publicClient.test.ts`):** exported testable factories (`createPublicGallery`, `invokePublicFunctionWith`), added a 15s `AbortSignal.timeout`, switched read-only `update`/`delete` stubs to return explicit `'Admin client required'` errors, and added unit tests covering PostgREST query building, `maybeSingle`, error handling, write guards, and Edge Function invocations.
+- **Edge Functions resilience (`describe-artwork/index.ts`, `send-order-email/index.ts`):** validated `image` before RAG/vocabulary database queries, added `AbortSignal.timeout` on Gemini (25s), Turnstile (10s), and Resend (10s) calls (returning `504` on Gemini timeout), switched Resend failure logs to `console.error`, and logged a warning when `ADMIN_EMAIL` falls back to default.
+- **In-app toasts (`src/shared/core/errors.ts`, `src/shared/ui/ToastHost.tsx`, `src/App.tsx`, `src/styles/global.css`):** replaced blocking `window.alert()` popups with non-blocking accessible toast notifications when `ToastHost` is mounted (retaining safe no-op behavior in Node tests).
+- **LCP & UI polish (`src/shared/ui/LoadImg.tsx`, `src/shared/ui/icons.tsx`, `src/features/orders/OrderPage.tsx`, `src/styles/global.css`):** rendered `priority` hero images immediately without hiding them behind a spinner, replaced the `🖼️` fallback emoji with a stroke `IcoImageOff` SVG icon, added `autoComplete`/`enterKeyHint` to order-form inputs, and softened inactive `.orderTypePills button` borders to `--sand-border`.
+
+## 14.9.2 — Split supabase-js out of main bundle, CORS allowlist & describe-artwork HTTP codes
+
+- **Lazy Supabase client (`src/data/supabase/publicClient.ts`, `src/App.tsx`, `useWorks.ts`, `useSiteSettings.ts`, `useVocabulary.ts`, `useOrderForm.ts`, `useWorkEditor.ts`, `useAuth.ts`):** added a lightweight native-`fetch` public PostgREST read adapter and `invokePublicFunction` helper with zero new dependencies. `@supabase/supabase-js` is now dynamically imported only when `/admin` opens or an existing `sb-*-auth-token` session is present in `localStorage`, removing it from the main public bundle. When `auth.isAdminUser` becomes true, `App.tsx` reloads works through the authenticated client.
+- **CORS allowlist (`supabase/functions/_shared/cors.ts`, `cors.test.ts`, all 3 Edge Functions):** replaced wildcard `Access-Control-Allow-Origin: *` with per-request origin allowlisting (`ALLOWED_ORIGINS` secret override, defaulting to `annazubar.com`, `www.annazubar.com`, and `localhost:5173`/`127.0.0.1:5173`) plus `Vary: Origin`.
+- **`describe-artwork` HTTP status codes (`supabase/functions/describe-artwork/index.ts`, `src/features/admin/works/describeArtwork.ts`, `describeArtwork.test.ts`):** returned proper status codes (`401`, `403`, `500`, `413`, `400`, `429`, `502`) instead of HTTP `200` on errors, and updated `requestDescription` to parse JSON bodies from `error.context` (`Response`) so the admin UI keeps showing localized error messages.
+
+## 14.9.1 — Balanced catalog toolbar borders & clickable selected-work card
+
+- **Catalog toolbar borders (`src/styles/global.css`):** switched both `.catSearch` and `.catFilterToggle` from `--line` to `--sand-border` so the search input and Filters button share the same soft visual weight on the cream background while keeping the native subtle `--navy` focus shadow on `.catSearch:focus-within`.
+- **Selected-work card (`src/features/orders/OrderPage.tsx`, `src/styles/global.css`):** applied `--input-border` to `.orderSelectedWork` to match the other order-form fields and converted the whole card into a single semantic `<button type="button">` (replacing the inner `<button className="orderChangeWork">` with a `<span>`, plus `<span>` wrappers for phrasing content) with soft `:hover` and `:focus-visible` states.
+
+## 14.9.0 — Self-hosted fonts & accessible order-form input borders
+
+- **Self-hosted fonts (`package.json`, `package-lock.json`, `src/main.tsx`, `index.html`, `public/_headers`):** bundled `@fontsource/inter` (400–700) and `@fontsource/playfair-display` (500–700 normal & italic) for `cyrillic` and `latin` subsets only. Removed Google Fonts links and tightened CSP (`style-src 'self' 'unsafe-inline'`, `font-src 'self'`) so visitor IPs are no longer sent to Google.
+- **Input border contrast (`src/styles/global.css`):** added `--input-border: #948776` (3.51:1 vs white, 3.26:1 vs cream — passes WCAG 1.4.11) and applied it to order-form inputs/selects/textareas with a clear `--navy` `:focus-visible` ring.
+
+## 14.8.2 — Worker SEO replacement fix, auto-reply spam hardening & headers
+
+- **Worker SEO (`workerSeo.ts`, `worker.test.ts`):** switched `String.prototype.replace` calls in `setMeta`, `setTitleAndCanonical`, and `setJsonLd` to callback replacers `() => ...` so `$&`, `$'`, `$\``, and `$$` in artwork titles/descriptions never corrupt HTML tags or JSON-LD. Added regression test.
+- **Auto-reply anti-spam (`client-email.ts`, `client-email.test.ts`):** omitted free-text `message` and raw `contact` from buyer confirmation emails so the verified sender domain cannot be abused to relay arbitrary text to third parties (Anna still receives the full details).
+- **Security headers & cleanup (`public/_headers`, `global.css`, `package.json`):** added `Permissions-Policy: camera=(), microphone=(), geolocation=()`, removed unused `.orderSentNote` CSS rule, and synced `package.json` version to `14.8.2`.
+
 ## 14.8.1 — Mobile Orders filter layout & signature spelling
 
 - **Mobile Orders filter (`AdminPanel.css`):** reset `.adminOrderFilterRow .adminSearchWrap` to `flex: 0 0 auto; width: 100%` inside the mobile media query (fixing the 260px vertical gap caused by `flex-basis` becoming height in column layout) and matched `.adminOrderFilterRow .orderStatusSelect` specificity so the custom chevron and height stay consistent.

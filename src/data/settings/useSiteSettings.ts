@@ -4,7 +4,7 @@
 // no separate settings request is made; the load result
 // is passed here by useWorks through applyLoaded.
 import { useCallback, useState } from 'react';
-import { supabase, isSupabaseConfigured } from '../supabase/supabaseClient.ts';
+import { isSupabaseConfigured, loadFullSupabase } from '../supabase/publicClient.ts';
 import {
   DEFAULT_SETTINGS,
   SETTINGS_FIELDS,
@@ -30,7 +30,9 @@ export function useSiteSettings() {
   }, []);
 
   async function handleSaveSettings(values: Record<string, string>): Promise<boolean> {
-    if (!isSupabaseConfigured || !supabase) return false;
+    if (!isSupabaseConfigured) return false;
+    const { supabase } = await loadFullSupabase();
+    if (!supabase) return false;
     const rows = SETTINGS_FIELDS.map((f) => ({ key: f.key, value: values[f.key] || '' }));
     const { error } = await supabase.from('site_settings').upsert(rows, { onConflict: 'key' });
     if (error) {

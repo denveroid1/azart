@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { CATS, catName, workTitle } from '@/shared/i18n/i18n.ts';
 import type { Texts } from '@/shared/i18n/i18n.ts';
 import type { Lang, Work, WorkForm } from '@/shared/core/types.ts';
@@ -13,6 +13,8 @@ import PreviewColumn from '@/features/admin/works/workForm/PreviewColumn.tsx';
 import PublishSection from '@/features/admin/works/workForm/PublishSection.tsx';
 import PhotosSection from '@/features/admin/works/workForm/PhotosSection.tsx';
 import { StyleField, TagsField } from '@/features/admin/works/workForm/AttributesSection.tsx';
+import { IcoCertificate } from '@/shared/ui/icons.tsx';
+import CertificateModal from '@/features/admin/works/CertificateModal.tsx';
 
 // WorkFormModal: add/edit artwork modal styled identically to AdminPanel (1240px, --bg, --navy footer).
 export interface WorkFormModalProps {
@@ -21,6 +23,7 @@ export interface WorkFormModalProps {
   lang: Lang;
   currency: SiteCurrency;
   editing: Work | null;
+  allWorks?: Work[];
   form: WorkForm;
   setForm: (f: WorkForm) => void;
   draftPhotos: DraftPhoto[];
@@ -44,6 +47,7 @@ export default function WorkFormModal(props: WorkFormModalProps) {
     lang,
     currency,
     editing,
+    allWorks = [],
     form,
     setForm,
     draftPhotos,
@@ -60,6 +64,7 @@ export default function WorkFormModal(props: WorkFormModalProps) {
     onClose,
   } = props;
 
+  const [certOpen, setCertOpen] = useState(false);
   const ai = useDescribeArtwork(t);
   // Keep the latest form state in a ref so async AI responses never overwrite edits typed meanwhile.
   const formRef = useRef(form);
@@ -95,7 +100,10 @@ export default function WorkFormModal(props: WorkFormModalProps) {
       label={editing ? t.editWork : t.addWork}
       className="formModal"
       boxClassName="workFormBox"
-      onEscape={onClose}
+      onEscape={() => {
+        if (document.querySelector('.coaModal')) return;
+        onClose();
+      }}
     >
       <form className="adminForm workForm workFormLayout" onSubmit={onSubmit}>
         <div className="workFormHead">
@@ -235,12 +243,25 @@ export default function WorkFormModal(props: WorkFormModalProps) {
             {uploading && <span className="btnSpinner" />}
             <span>{uploading ? t.adding : editing ? t.save : t.addWork}</span>
           </button>
+          {editing && (
+            <button type="button" className="workFormCoaBtn" onClick={() => setCertOpen(true)}>
+              <IcoCertificate />
+              <span>{t.coaBtn}</span>
+            </button>
+          )}
           <button type="button" className="workFormCancelBtn" onClick={onClose}>
             {t.cancelEdit}
           </button>
           {msg && <p className="workFormMsg">{msg}</p>}
         </footer>
       </form>
+      <CertificateModal
+        work={certOpen ? editing : null}
+        allWorks={allWorks.length ? allWorks : editing ? [editing] : []}
+        uiLang={lang}
+        t={t}
+        onClose={() => setCertOpen(false)}
+      />
     </Modal>
   );
 }

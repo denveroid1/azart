@@ -1,0 +1,343 @@
+.pageWrap {
+  flex: 1 0 auto;
+}
+.pageWrapHome {
+  width: 100%;
+}
+.logoBlock {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+}
+.logoBlock .logo {
+  font-size: 48px;
+  line-height: 0.95;
+}
+.logoSub {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.logoName {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+}
+.logoTag {
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.aboutText {
+  font-size: 18px;
+  line-height: 1.7;
+  color: var(--text-soft);
+  margin: 0;
+}
+.aboutHero {
+  display: flex;
+  gap: 44px;
+  align-items: stretch;
+  margin: 8px 0 64px;
+  min-width: 0;
+}
+.aboutPortraitCard {
+  margin: 0;
+  width: 276px;
+  flex: none;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 12px 12px 16px;
+  box-shadow: 0 12px 30px var(--navy-alpha-007);
+  display: flex;
+  flex-direction: column;
+}
+.aboutPortrait {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 16px;
+  display: block;
+  background: var(--white);
+}
+.aboutPortraitCap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 6px 0;
+  text-align: center;
+}
+.aboutPortraitName {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+.aboutPortraitRole {
+  font-size: 13px;
+  color: var(--text-soft);
+  line-height: 1.4;
+}
+.aboutHeroText {
+  min-width: 0;
+  flex: 1;
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.aboutHeroBio {
+  color: var(--text-soft);
+  font-size: 18px;
+  line-height: 1.72;
+  margin: 0;
+  max-width: 62ch;
+}
+.aboutHeroBio + .aboutHeroBio {
+  margin-top: 14px;
+}
+.inlineLink {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--sand-border);
+  text-underline-offset: 3px;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
+.inlineLink:hover {
+  color: var(--brand-text);
+  text-decoration-color: var(--brand-text);
+}
+.aboutSectionHead {
+  margin-bottom: 24px;
+}
+.aboutSectionHead h2 {
+  font-size: 28px;
+  margin: 0;
+}
+.aboutSectionHead .catRule {
+  margin: 14px 0 0;
+}
+.aboutSteps {
+  margin-bottom: 64px;
+}
+.aboutStepsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+}
+.aboutStep {
+  background: none;
+  border: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 20px 0 0;
+  box-shadow: none;
+}
+.aboutStep b {
+  display: inline-block;
+  color: var(--terracotta);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+  font-family: 'Playfair Display', serif;
+}
+.aboutStep h3 {
+  font-size: 20px;
+  margin: 14px 0 8px;
+}
+.aboutStep p {
+  color: var(--text-soft);
+  line-height: 1.6;
+  margin: 0;
+  font-size: 15px;
+}
+.aboutCtas {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.aboutCtas a {
+  text-decoration: none;
+}
+.aboutVideo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+  margin: 0;
+}
+.aboutVideoFrame {
+  aspect-ratio: 16/9;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--black);
+  box-shadow: 0 12px 30px var(--navy-alpha-007);
+}
+.aboutVideoFrame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.aboutVideoInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.aboutVideoInfo h2 {
+  font-size: 28px;
+  margin: 0;
+}
+.aboutVideoInfo .catRule {
+  margin: 14px 0 18px;
+}
+.aboutVideoNote {
+  color: var(--text-soft);
+  font-size: 16px;
+  line-height: 1.65;
+  margin: 0 0 28px;
+}
+.adminProgress {
+  margin: 12px 0 0;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+.adminProgressLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+.adminProgressTrack {
+  height: 8px;
+  background: var(--sand);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.adminProgressBar {
+  height: 100%;
+  width: 40%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--navy), var(--terracotta));
+  animation: adminProgressSlide 1.1s ease-in-out infinite;
+}
+@keyframes adminProgressSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+.adminConfirm .btnYes:disabled,
+.adminConfirm .btnNo:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.navLang {
+  display: none;
+}
+.burger {
+  display: none;
+}
+.menuBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--black-alpha-20);
+}
+.btnSpinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--white-alpha-35);
+  border-top-color: var(--white);
+  border-radius: 50%;
+  animation: btnSpin 0.7s linear infinite;
+  vertical-align: -2px;
+  margin-right: 8px;
+  flex: none;
+}
+.btnSpinnerDark {
+  border-color: var(--navy-alpha-025);
+  border-top-color: var(--navy);
+}
+@keyframes btnSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.imgLoadWrap {
+  display: block;
+  position: relative;
+  background: var(--sand);
+}
+.imgLoadWrap img {
+  display: block;
+  transition: opacity 0.25s;
+}
+.catImg .imgLoadWrap,
+.cardMedia .imgLoadWrap {
+  width: 100%;
+  height: 100%;
+}
+.imgLoadWrap img.imgLoading {
+  opacity: 0;
+}
+.imgLoadWrap img.imgLoaded {
+  opacity: 1;
+}
+.catImg img,
+.homeLatestMedia img,
+.cardMedia img,
+.heroCardMedia > img {
+  transition:
+    opacity 0.25s ease,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .catCard:hover .catImg img,
+  .homeLatestCard:hover .homeLatestMedia img,
+  .catWorkCard:hover .cardMedia img,
+  .heroCard:hover .heroCardMedia > img {
+    transform: scale(1.035);
+  }
+}
+.imgLoader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.imgLoader .btnSpinner {
+  margin-right: 0;
+  width: 22px;
+  height: 22px;
+}
+.imgLoadError {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: var(--text-soft);
+}

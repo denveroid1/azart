@@ -45,3 +45,4 @@ export const ZOOM_TOGGLE_SCALE = 2.2;
 export const LANG_STORAGE_KEY = 'azart-lang';
 export const FORM_DRAFT_STORAGE_KEY = 'azart-form-draft';
 export const PENDING_CLEANUP_STORAGE_KEY = 'azart-pending-storage-cleanup';
+export const ADMIN_LAST_ACTIVITY_STORAGE_KEY = 'azart-admin-last-activity';

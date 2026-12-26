@@ -7,7 +7,7 @@
 // the hook applies the submitOrderRequest result to status, CAPTCHA, and form state.
 import { useRef, useState } from 'react';
 import type { Lang, OrderFormState, Work } from '@/shared/core/types.ts';
-import { supabase, isSupabaseConfigured } from '@/data/supabase/supabaseClient.ts';
+import { invokePublicFunction, isSupabaseConfigured } from '@/data/supabase/publicClient.ts';
 import { workTitle } from '@/shared/i18n/i18n.ts';
 import { TURNSTILE_SITE_KEY } from '@/features/orders/turnstile.ts';
 import { useTurnstile } from '@/features/orders/useTurnstile.ts';
@@ -137,9 +137,8 @@ export function useOrderForm({
     try {
       // The Edge Function is the only order submission path (direct INSERT is blocked by RLS).
       // Without configured Supabase, invoke = null and only a mailto draft is available.
-      const sb = isSupabaseConfigured ? supabase : null;
-      const invoke: OrderInvoke | null = sb
-        ? (name, opts) => sb.functions.invoke(name, opts)
+      const invoke: OrderInvoke | null = isSupabaseConfigured
+        ? (name, opts) => invokePublicFunction(name, opts)
         : null;
       const res = await submitOrderRequest({
         order,

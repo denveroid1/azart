@@ -11,7 +11,7 @@ import { safeGetItem, safeSetItem } from '@/shared/lib/localStorage.ts';
 import { LANG_STORAGE_KEY, LATEST_WORKS_COUNT } from '@/shared/core/config.ts';
 import { APP_VERSION } from '@/version.ts';
 import { T, CATS } from '@/shared/i18n/i18n.ts';
-import { gallery, isSupabaseConfigured } from '@/data/supabase/supabaseClient.ts';
+import { publicGallery, isSupabaseConfigured } from '@/data/supabase/publicClient.ts';
 import { loadVocabulary } from '@/data/vocabulary/vocabulary.ts';
 import { youtubeEmbedUrl } from '@/shared/lib/youtube.ts';
 import { sortedByOrder } from '@/data/works/sort.ts';
@@ -30,6 +30,7 @@ import { useVocabulary } from '@/data/vocabulary/useVocabulary.ts';
 import { pageTitle } from '@/shared/routing/pageTitle.ts';
 import ChunkErrorBoundary from '@/shared/ui/ChunkErrorBoundary.tsx';
 import Header from '@/shared/ui/Header.tsx';
+import ToastHost from '@/shared/ui/ToastHost.tsx';
 import Logo from '@/shared/ui/Logo.tsx';
 import HomePage from '@/features/gallery/HomePage.tsx';
 import GalleryPage from '@/features/gallery/GalleryPage.tsx';
@@ -55,8 +56,8 @@ export default function App() {
   // Reloaded after every vocabulary change in the admin (see onChanged below),
   // so deactivating a tag hides it from the filters without a page reload.
   const reloadPublicVocabulary = useCallback(() => {
-    if (!gallery) return;
-    void loadVocabulary(gallery).then((res) => {
+    if (!publicGallery) return;
+    void loadVocabulary(publicGallery).then((res) => {
       if (!res.error) setPublicVocabulary(res.entries);
     });
   }, []);
@@ -87,6 +88,11 @@ export default function App() {
     pageBeforeAdmin: deep.pageBeforeAdmin,
     idleTimeoutMinutes: Number(settingsApi.settings.session_idle_timeout_minutes),
   });
+  // Reload works once the admin client is authenticated so hidden works appear.
+  const reloadWorks = worksApi.load;
+  useEffect(() => {
+    if (auth.isAdminUser) void reloadWorks();
+  }, [auth.isAdminUser, reloadWorks]);
   // The vocabulary is loaded once, when the admin area opens, and shared by
   // the Settings tab and the work form — so the picker never shows a stale list.
   const vocabularyApi = useVocabulary({
@@ -347,6 +353,7 @@ export default function App() {
                 lang={lang}
                 currency={settingsApi.settings.currency}
                 editing={editor.editing}
+                allWorks={worksApi.works}
                 form={editor.form}
                 setForm={editor.setForm}
                 draftPhotos={editor.draftPhotos}
@@ -410,6 +417,7 @@ export default function App() {
           </div>
         </div>
       </footer>
+      <ToastHost closeLabel={t.closeWindow} />
     </>
   );
 }

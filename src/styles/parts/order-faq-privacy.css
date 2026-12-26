@@ -1,0 +1,361 @@
+/* Order page FAQ accordion */
+.orderFaq {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  padding: 28px 32px;
+  margin: 0 0 28px;
+}
+
+.orderFaqHead {
+  margin-bottom: 18px;
+}
+
+.orderFaqHead h3 {
+  font-size: 28px;
+  margin: 6px 0 6px;
+}
+
+.orderFaqHead p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.orderFaqList {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+
+.orderFaqItem {
+  border-bottom: 1px solid var(--line);
+}
+
+.orderFaqTrigger {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  background: none;
+  border: none;
+  text-align: left;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.orderFaqTrigger:hover,
+.orderFaqItem.open .orderFaqTrigger {
+  color: var(--brand-text);
+}
+
+.orderFaqToggle {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--text-soft);
+}
+
+.orderFaqItem.open .orderFaqToggle {
+  border-color: var(--brand);
+  color: var(--brand-text);
+  background: var(--brand-alpha-08);
+}
+
+.orderFaqAnswer {
+  padding: 0 40px 18px 0;
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+@media (max-width: 640px) {
+  .orderFaq {
+    padding: 22px 20px;
+  }
+
+  .orderFaqHead h3 {
+    font-size: 24px;
+  }
+
+  .orderFaqAnswer {
+    padding-right: 0;
+  }
+}
+
+/* Header controls one height: 37px, matching the favorites button. */
+.favNavBtn {
+  box-sizing: border-box;
+  height: 37px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .favNavBtn {
+    height: 42px;
+  }
+}
+
+/* Privacy Policy page */
+.privacyCard {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 36px 40px;
+  margin-bottom: 40px;
+}
+.privacyMeta {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--brand-text);
+  margin-bottom: 14px;
+}
+.privacyIntro {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink);
+  margin: 0 0 28px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.privacySections {
+  display: grid;
+  gap: 24px;
+}
+.privacySection + .privacySection {
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.privacySection h2 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--navy);
+  margin: 0 0 8px;
+}
+.privacySection p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text-soft);
+}
+.privacyContactActions {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+@media (max-width: 640px) {
+  .privacyPage .catTitle {
+    font-size: clamp(23px, 6.8vw, 38px);
+    overflow-wrap: anywhere;
+  }
+  .privacyCard {
+    padding: 24px 20px;
+  }
+  .privacySection h2 {
+    font-size: 20px;
+  }
+}
+
+/* Home page: Latest works 8-item grid & hover-only controls on desktop */
+.homeLatestSection {
+  padding-top: 62px;
+}
+.homeLatestGrid {
+  align-items: stretch;
+  margin: 0;
+}
+.homeLatestCard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: visible;
+}
+.homeLatestMedia {
+  position: relative;
+  flex-shrink: 0;
+  aspect-ratio: 1 / 1;
+  background: var(--white);
+  border-radius: 19px 19px 0 0;
+  overflow: hidden;
+}
+.homeLatestMedia .imgLoadWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+.homeLatestMedia img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+.homeLatestMedia .noimg {
+  height: 100%;
+  aspect-ratio: 1 / 1;
+}
+.homeLatestCard .cardFavBtn {
+  top: 10px;
+  right: 10px;
+}
+.homeLatestBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 12px 15px 14px;
+  gap: 4px;
+}
+.homeLatestBody h3 {
+  font-size: 18px;
+  line-height: 1.25;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.homeLatestMeta {
+  color: var(--text-soft);
+  font-size: 13.5px;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+/* Desktop hover reveals arrow + heart; active hearts stay visible.
+   On touch/mobile devices the heart stays visible and the hover arrow is hidden. */
+@media (hover: hover) and (pointer: fine) {
+  .heroCard .cardFavBtn,
+  .homeLatestCard .cardFavBtn,
+  .catWorkCard .cardFavBtn {
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity 0.18s,
+      transform 0.18s,
+      color 0.15s,
+      background 0.15s;
+  }
+  .heroCard:hover .cardFavBtn,
+  .heroCard:focus-within .cardFavBtn,
+  .homeLatestCard:hover .cardFavBtn,
+  .homeLatestCard:focus-within .cardFavBtn,
+  .catWorkCard:hover .cardFavBtn,
+  .catWorkCard:focus-within .cardFavBtn,
+  .heroCard .cardFavBtn.active,
+  .homeLatestCard .cardFavBtn.active,
+  .catWorkCard .cardFavBtn.active {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (hover: none), (max-width: 900px) {
+  .heroCard .cardFavBtn,
+  .homeLatestCard .cardFavBtn,
+  .catWorkCard .cardFavBtn {
+    opacity: 1;
+    transform: none;
+  }
+  .favNavBtn {
+    min-width: 54px;
+  }
+  .homeGalleryBand {
+    margin-top: 0;
+    padding: 41px 0 48px;
+  }
+  .catsHead h2,
+  .featuredHead h2 {
+    font-size: 38px;
+  }
+  .homeLatestSection {
+    padding-top: 41px;
+  }
+}
+
+/* Shared dimension glyphs with instant hover tooltip above each arrow */
+.dimsLine {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 2px;
+}
+.dimPart,
+.dimUnit {
+  white-space: nowrap;
+}
+.dimGlyph {
+  position: relative;
+  display: inline-block;
+  font-size: 0.82em;
+  line-height: 1;
+  color: var(--text-soft);
+  vertical-align: 0.04em;
+  cursor: help;
+  transition: color 0.14s;
+}
+.dimGlyph:hover,
+.dimGlyph:focus-visible {
+  color: var(--text-soft);
+}
+.dimGlyph::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%) translateY(2px);
+  background: var(--ink);
+  color: var(--white);
+  font-family:
+    'Inter',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px var(--black-alpha-18);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.14s,
+    transform 0.14s;
+  z-index: 30;
+}
+.dimGlyph:hover::after,
+.dimGlyph:focus-visible::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Single-column cards on mobile don't need reserved title space. */
+@media (max-width: 640px) {
+  .catCardBody h3,
+  .homeLatestBody h3 {
+    min-height: 0;
+  }
+}

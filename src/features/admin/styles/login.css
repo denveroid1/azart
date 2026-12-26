@@ -1,0 +1,212 @@
+.modalBox.adminWide {
+  max-width: 1240px;
+  width: min(1240px, calc(100vw - 32px));
+  height: 92vh;
+  height: 92dvh;
+  max-height: 92vh;
+  max-height: 92dvh;
+  border-radius: 20px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  background: var(--bg);
+}
+.modalBox.adminWide * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.modalBox.adminWide .closeBtn {
+  position: static;
+  justify-self: end;
+  box-shadow: none;
+  border: 1px solid var(--line);
+}
+.modalBox.adminWide img.adminThumb {
+  width: 56px !important;
+  height: 56px !important;
+  flex: none;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+}
+.adminUser {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+  max-width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+}
+.adminUserEmail {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.adminAvatar {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+.adminLogoutBtn {
+  border: none;
+  background: none;
+  padding: 0 0 0 2px;
+  font-weight: 500;
+  color: var(--text-soft);
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.adminLogoutBtn:hover {
+  color: var(--navy);
+}
+.adminHeadRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.adminHeadRow .closeBtn {
+  grid-column: 3;
+}
+.adminHeadTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.adminHeadRow h2 {
+  margin: 0;
+  line-height: 1.1;
+}
+.adminVersion {
+  font-size: 12px;
+  color: var(--text-soft);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.loginWrap {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 4px;
+}
+.loginCard {
+  width: 100%;
+  max-width: 420px;
+  display: grid;
+  gap: 14px;
+  background: var(--bg);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 8px 32px var(--black-alpha-08);
+}
+.loginCard .logoBlock {
+  justify-content: center;
+  margin-bottom: 26px;
+}
+.modalBox.admin.loginModal {
+  max-width: 400px;
+  width: min(400px, calc(100vw - 32px));
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 28px;
+  background: var(--bg);
+  border-radius: 20px;
+}
+.modalBox.admin.loginModal .loginWrap {
+  padding: 0;
+}
+.modalBox.admin.loginModal .loginCard {
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  max-width: none;
+}
+.loginTitle {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+  margin: 0;
+  text-align: center;
+  color: var(--navy);
+}
+.loginSubtitle {
+  margin: 0 0 12px;
+  color: var(--text-soft);
+  font-size: 14px;
+  text-align: center;
+}
+.loginField {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.loginField input {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  width: 100%;
+}
+.loginField input:focus {
+  border-color: var(--navy);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--navy-alpha-025);
+}
+.loginPassWrap {
+  position: relative;
+  display: block;
+}
+.loginPassWrap input {
+  padding-right: 44px;
+}
+.loginEyeBtn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--navy);
+}
+.loginEyeIcon {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+.loginError {
+  background: var(--danger-bg);
+  color: var(--danger);
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  margin: 0;
+}
+.loginSubmit {
+  width: 100%;
+}
+.loginBack {
+  background: none;
+  border: none;
+  color: var(--navy);
+  cursor: pointer;
+  font-size: 14px;
+  text-decoration: underline;
+  justify-self: center;
+}

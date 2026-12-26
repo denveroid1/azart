@@ -64,7 +64,10 @@ Deno.test('buildClientConfirmationEmail: escapes untrusted HTML and localizes RU
   assertEquals(ru.html.includes('<script>'), false);
   assertEquals(ru.html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'), true);
   assertEquals(ru.html.includes('Закат &amp; Море'), true);
-  assertEquals(ru.html.includes('Первая строка<br />Вторая &lt;b&gt;строка&lt;/b&gt;'), true);
+  // Free-text message and raw contact are intentionally omitted to prevent spam relay abuse.
+  assertEquals(ru.text.includes('Первая строка'), false);
+  assertEquals(ru.html.includes('Первая строка'), false);
+  assertEquals(ru.text.includes('buyer@example.com'), false);
 
   const en = buildClientConfirmationEmail({
     name: 'Kate',

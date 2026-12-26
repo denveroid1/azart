@@ -232,3 +232,27 @@ test('buildSitemapXml outputs static pages, visible works with resolved slugs, a
   );
   assert.ok(xml.includes('<lastmod>2026-11-10</lastmod>'));
 });
+
+test("renderArtworkHtml preserves literal replacement sequences ($&, $', $`, $$)", () => {
+  const tricky: OgWork = {
+    id: 'dollar-1',
+    title_ru: 'Цена $$100 $& тест',
+    title_en: "Costs $& and $' plus $` and $$",
+    category: 'paintings',
+    description_en: "Check $& $' $` $$ carefully",
+    status: 'available',
+    image_url: 'https://example.com/dollar.jpg',
+  };
+  const baseHtml =
+    '<!doctype html><html><head><title>Base</title>' +
+    '<meta name="description" content="Old" />' +
+    '<meta property="og:description" content="Old OG" />' +
+    '</head><body></body></html>';
+  const html = renderArtworkHtml(baseHtml, tricky, 'paintings/dollar-1');
+  assert.ok(html.includes('<title>Costs $&amp; and $&#39; plus $` and $$ — AZart</title>'));
+  assert.ok(html.includes('content="Check $&amp; $&#39; $` $$ carefully"'));
+  const jsonLdMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(jsonLdMatch);
+  const parsed = JSON.parse(jsonLdMatch[1]) as { '@graph': Array<{ name?: string }> };
+  assert.equal(parsed['@graph'][0].name, "Costs $& and $' plus $` and $$");
+});

@@ -1,0 +1,511 @@
+.adminAddBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.adminFilterRow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  margin: 14px 0 4px;
+  flex-wrap: wrap;
+}
+.adminFilterRow .tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.adminFilterRow .tabs button.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+.adminSearchWrap {
+  position: relative;
+  flex: 1 1 180px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.adminSearchWrap svg {
+  position: absolute;
+  left: 12px;
+  color: var(--text-soft);
+  pointer-events: none;
+}
+.adminSearchWrap input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px 10px 34px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  font-size: 14px;
+}
+.adminFilterRow select {
+  flex: 0 0 154px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  font-size: 14px;
+  color: var(--ink);
+}
+.adminSelectAll {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 4px;
+  color: var(--text-soft);
+  font-size: 13px;
+}
+.adminSelectAll label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+}
+.adminListPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+.adminListFull {
+  margin-top: 10px;
+}
+.adminRow {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 14px;
+  width: 100%;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.adminRow:hover {
+  border-color: var(--sand-border);
+  box-shadow: 0 6px 18px var(--navy-alpha-007);
+}
+.adminCheck {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--ink);
+  cursor: pointer;
+  flex: none;
+}
+.dragHandle {
+  cursor: grab;
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: -1px;
+  user-select: none;
+  font-weight: 700;
+  flex: none;
+}
+.dragHandle:active {
+  cursor: grabbing;
+}
+.adminThumbEmpty {
+  display: grid;
+  place-items: center;
+  background: var(--sand);
+  color: var(--text-soft);
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  flex: none;
+}
+.adminRowTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.adminRowHeading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+}
+.adminRowHeading b {
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--ink);
+  font-weight: 600;
+}
+.adminRowNum {
+  color: var(--text-soft);
+  font-weight: 500;
+  font-size: 13px;
+}
+.adminRowMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.adminMetaDot {
+  color: var(--text-soft);
+}
+.adminPrice {
+  color: var(--ink);
+  font-weight: 600;
+}
+.adminPriceReq {
+  color: var(--text-soft);
+  font-weight: 400;
+}
+.adminPriceSold {
+  color: var(--text-soft);
+  text-decoration: line-through;
+}
+.adminStatusDot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand);
+  margin-right: 5px;
+  vertical-align: 1px;
+}
+.adminStatusHidden {
+  color: var(--text-soft);
+  font-weight: 500;
+}
+.adminRowBtns {
+  display: flex;
+  gap: 8px;
+  flex: none;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+}
+.adminRowMoveBtns,
+.adminRowActionBtns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.adminRowBtns button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+.adminRowBtns button:hover {
+  border-color: var(--sand-border);
+  background: var(--bg);
+}
+.adminIconBtn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+.adminEditBtn {
+  height: 34px;
+  padding: 0 13px;
+}
+.adminRowBtns button.danger {
+  color: var(--text-soft);
+  border-color: var(--line);
+}
+.adminRowBtns button.danger:hover {
+  color: var(--danger);
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+}
+.adminRowBtns button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.adminBulkDock {
+  position: sticky;
+  bottom: -24px;
+  z-index: 10;
+  margin: 16px -24px -24px;
+  padding: 14px 24px 18px;
+  background: var(--navy);
+  color: var(--white);
+  border-radius: 0 0 20px 20px;
+  border-top: 1px solid var(--white-alpha-12);
+  box-shadow: 0 -10px 28px var(--navy-alpha-025);
+}
+.adminBulkDock .adminConfirm {
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+.adminBulkDock .adminProgress {
+  margin: 0 0 10px;
+}
+.adminBulkDock .adminProgressLabel {
+  color: var(--white);
+}
+.adminBulkDock .adminProgressTrack {
+  background: var(--white-alpha-18);
+}
+.adminBulkBar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.adminBulkBar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 18px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+}
+.adminBulkDock .btnBulkDelete {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--white);
+}
+.adminBulkDock .btnBulkDelete:hover:not(:disabled) {
+  opacity: 0.92;
+}
+.adminBulkDock .adminBulkClear {
+  background: transparent;
+  border: 1px solid var(--white-alpha-35);
+  color: var(--white);
+  font-weight: 500;
+}
+.adminBulkDock .adminBulkClear:hover:not(:disabled) {
+  background: var(--white-alpha-12);
+}
+.adminBulkDock .adminBulkClear:disabled {
+  border-color: var(--white-alpha-18);
+  color: var(--white-alpha-65);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.btnBulkDelete {
+  background: var(--white);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+  border-radius: 12px;
+  padding: 11px 18px;
+  font-weight: 600;
+}
+.btnBulkDelete:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btnLight:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.adminConfirm {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin: 12px 0;
+  font-size: 15px;
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+  box-shadow: 0 10px 24px var(--black-alpha-08);
+}
+.adminConfirm b {
+  color: var(--danger);
+}
+.adminConfirm button {
+  padding: 9px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.adminConfirm .btnYes {
+  background: var(--danger);
+  color: var(--white);
+  border: none;
+}
+.adminConfirm .btnNo {
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+.adminConfirmBulk {
+  margin: 16px 0 0;
+}
+.adminStatusSold {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-soft);
+  font-weight: 500;
+}
+.adminFlag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  margin-left: 0;
+  white-space: nowrap;
+  vertical-align: 2px;
+}
+.adminFlag.catMain {
+  background: var(--flag-orange-bg);
+  color: var(--flag-orange);
+}
+.adminFlag.mainPage {
+  background: var(--blue-pale);
+  color: var(--navy);
+}
+.adminEmptyState {
+  text-align: center;
+  background: linear-gradient(180deg, var(--white) 0%, var(--bg) 100%);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 48px 24px 44px;
+}
+.adminEmptyIcon {
+  font-size: 44px;
+  line-height: 1;
+  margin-bottom: 16px;
+}
+.adminEmptyState h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 28px;
+  margin: 0 0 10px;
+  color: var(--navy);
+}
+.adminEmptyState p {
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0 auto;
+  max-width: 420px;
+}
+.adminSectionTabs {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-height: 60px;
+  margin: 14px -24px 0;
+  padding: 12px 24px 0;
+  background: var(--navy);
+}
+.adminSectionTabsGroup {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.adminSectionTabsGroup button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  background: transparent;
+  border: 0;
+  border-radius: 14px 14px 0 0;
+  padding: 0 20px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--white-alpha-92);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.adminSectionTabsGroup button:focus {
+  outline: none;
+}
+.adminSectionTabsGroup button:focus-visible {
+  box-shadow: 0 0 0 2px var(--white-alpha-65);
+}
+.adminSectionTabsGroup button:hover {
+  background: var(--white-alpha-12);
+  color: var(--white);
+}
+.adminSectionTabsGroup button.active {
+  background: var(--bg);
+  color: var(--navy);
+}
+.adminSectionTabs .adminAddBtn {
+  flex: none;
+  height: 38px;
+  padding: 0 18px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  background: var(--white);
+  color: var(--navy);
+  border-color: var(--white);
+}
+.adminTabIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.adminTabIcon svg {
+  width: 16px;
+  height: 16px;
+}
+.adminTabBadge {
+  min-width: 22px;
+  text-align: center;
+  background: var(--white-alpha-18);
+  color: var(--white);
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.adminSectionTabsGroup button.active .adminTabBadge {
+  background: var(--line);
+  color: var(--navy);
+}
+.adminTabBadgeUnread {
+  background: var(--terracotta) !important;
+  color: var(--white) !important;
+}

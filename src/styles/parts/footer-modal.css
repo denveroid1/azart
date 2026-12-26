@@ -1,0 +1,145 @@
+.footerInner {
+  padding-top: 22px;
+  padding-bottom: 24px;
+  display: flex;
+  gap: 18px 28px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.footerBrand {
+  max-width: 300px;
+}
+.brandLogo--compact .logo {
+  font-size: 36px;
+  line-height: 1;
+}
+.brandLogo--compact .logo .art::after {
+  width: 8px;
+  height: 8px;
+}
+.footerTagline {
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 1.45;
+  margin-top: 6px;
+}
+.footerLinks {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.footerLinks a,
+.footerLinks .writeAnnaBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 15px;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.footerLinks a:hover,
+.footerLinks .writeAnnaBtn:hover {
+  color: var(--navy);
+}
+.footerLinks svg {
+  flex: none;
+}
+.footerRight {
+  text-align: right;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 1.55;
+  padding-top: 0;
+}
+.footerRight .manageLink {
+  color: var(--text-soft);
+  font-size: 14px;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.footerRight .manageLink:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.footerPrivacyLink {
+  display: inline-block;
+  text-decoration: none;
+}
+.manageLink {
+  color: var(--text-soft) !important;
+  font-size: 13px;
+}
+.modal {
+  position: fixed;
+  inset: 0;
+  background: var(--black-alpha-60);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+.modalBox {
+  background: var(--white);
+  border-radius: 16px;
+  max-width: 680px;
+  width: 100%;
+  padding: 24px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow: auto;
+  position: relative;
+}
+.modalBox img {
+  width: 100%;
+  border-radius: 10px;
+}
+.closeBtn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  border: none;
+  background: var(--white);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  box-shadow: 0 2px 8px var(--black-alpha-12);
+}
+.tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tabs button {
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 999px;
+  padding: 8px 14px;
+}
+.tabs .active,
+.tabs button.active {
+  background: var(--ink);
+  color: var(--white);
+  border-color: var(--ink);
+}
+.quiet {
+  border: none;
+  background: none;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+.warn {
+  background: var(--yellow-pale);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+}

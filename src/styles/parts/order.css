@@ -1,0 +1,379 @@
+.orderDemo {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  overflow: hidden;
+  margin: 28px 0;
+}
+.orderLeft {
+  background: var(--sand);
+  padding: 44px 40px;
+}
+.orderEyebrow {
+  letter-spacing: 0.2em;
+  color: var(--brand-text);
+  font-weight: 700;
+  font-size: 12px;
+}
+.orderLeft h2 {
+  font-size: 48px;
+  margin: 16px 0;
+}
+.orderLeftText {
+  color: var(--text-soft);
+  line-height: 1.65;
+}
+.orderRight {
+  padding: 36px 36px 40px;
+}
+.orderFormDemo label {
+  display: block;
+  font-weight: 600;
+  margin: 18px 0 8px;
+  font-size: 14px;
+}
+.orderFormDemo textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+.orderFormDemo input,
+.orderFormDemo select,
+.orderFormDemo textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--input-border);
+  border-radius: 14px;
+  font-size: 15px;
+  background: var(--white);
+  font-family: inherit;
+  margin-top: 4px;
+}
+.orderFormDemo input:focus-visible,
+.orderFormDemo select:focus-visible,
+.orderFormDemo textarea:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 1px;
+  border-color: var(--navy);
+}
+
+.orderFormDemo input::placeholder,
+.orderFormDemo textarea::placeholder {
+  opacity: 1;
+  color: var(--text-soft);
+}
+.orderFormDemo input.orderFieldInvalid {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+.orderFormDemo input.orderFieldInvalid:focus-visible {
+  outline-color: var(--danger);
+  border-color: var(--danger);
+}
+.orderFieldError {
+  display: block;
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--danger);
+}
+.formRow2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.orderFormDemo .formRow2 > * {
+  min-width: 0;
+}
+
+.orderTypePills {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.orderTypePills button {
+  border: 1px solid var(--sand-border);
+  background: var(--white);
+  border-radius: 999px;
+  padding: 10px 16px;
+}
+.orderTypePills button.active {
+  background: var(--ink);
+  color: var(--white);
+  border-color: var(--ink);
+}
+.orderStatus {
+  padding: 12px 14px;
+  border-radius: 12px;
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.orderStatus.ok {
+  background: var(--green-pale);
+}
+.orderStatus.err {
+  background: var(--danger-bg);
+}
+.orderStatus.info {
+  background: var(--blue-pale);
+}
+.orderNote {
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.orderSent {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 18px 22px;
+  margin: 20px 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 8px 24px var(--navy-alpha-007);
+}
+.orderSentCheck {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--green-pale);
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.orderSentCheck svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.4;
+}
+.orderSentText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.orderSentText h2 {
+  margin: 0 0 3px;
+  font-size: 20px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.orderSentText p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+.orderSent .btnLight {
+  flex: 0 0 auto;
+  height: 40px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s;
+}
+.orderSent .btnLight:hover {
+  border-color: var(--navy);
+}
+.orderPrivacyNote {
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 12px 0 0;
+  text-align: center;
+}
+.orderPrivacyNote a {
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.orderPrivacyNote a:hover {
+  color: var(--brand-text);
+}
+.btnSubmit {
+  margin-top: 18px;
+}
+.btnSubmit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.orderFormDemo .btnSubmit {
+  width: 100%;
+  display: block;
+  text-align: center;
+}
+.orderRule {
+  width: 64px;
+  height: 3px;
+  background: var(--brand);
+  margin: 18px 0 20px;
+  border-radius: 2px;
+}
+.orderSteps {
+  display: grid;
+  gap: 32px;
+  margin-top: 36px;
+}
+.orderSteps > div {
+  display: flex;
+  gap: 22px;
+  align-items: flex-start;
+}
+.orderSteps > div > * {
+  min-width: 0;
+}
+.orderSteps h3 {
+  margin: 0 0 36px;
+}
+.orderSteps b {
+  display: block;
+  flex: none;
+  font-family: 'Playfair Display', serif;
+  color: var(--brand-text);
+  font-size: 36px;
+  line-height: 1;
+  margin: -2px 0 0;
+}
+.orderSteps h4 {
+  font-size: 17px;
+  color: var(--navy);
+  margin: 0 0 6px;
+  font-weight: 700;
+  overflow-wrap: break-word;
+}
+.orderSteps p {
+  color: var(--text-soft);
+  line-height: 1.5;
+  margin: 0;
+  font-size: 15px;
+  overflow-wrap: break-word;
+}
+.orderSteps span {
+  display: block;
+  color: var(--text-soft);
+  line-height: 1.5;
+}
+.orderDirect {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  background: var(--brand);
+  border: 1px solid var(--brand);
+  border-radius: 24px;
+  padding: 24px 28px;
+  margin: 0;
+}
+.orderDirect h3 {
+  font-size: 28px;
+  margin: 0 0 4px;
+  color: var(--white);
+}
+.orderDirect p {
+  color: var(--yellow-light);
+  margin: 0;
+  line-height: 1.5;
+}
+.orderDirectKicker {
+  color: var(--dot);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin: 0 0 8px;
+}
+.orderDirectBtns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.orderDirectBtns .btnLight {
+  border-color: var(--white);
+}
+.orderFormHead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 22px;
+}
+.orderFormHead h3 {
+  font-size: 28px;
+  margin: 0;
+}
+.orderFormSub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-soft);
+  line-height: 1.45;
+}
+.orderFormHead > * {
+  min-width: 0;
+}
+.orderIconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--white-alpha-65);
+  color: var(--white);
+  text-decoration: none;
+  flex: none;
+  white-space: nowrap;
+}
+.orderIconBtn:hover {
+  background: var(--white-alpha-12);
+}
+.orderIconBtn svg {
+  width: 20px;
+  height: 20px;
+}
+.orderLeftHow {
+  font-size: 18px;
+  margin: 28px 0 12px;
+}
+.orderHowList {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.orderHowList li {
+  display: flex;
+  gap: 10px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+.orderHowList li span {
+  color: var(--brand-text);
+}
+.turnstileWrap {
+  min-height: 65px;
+  display: flex;
+  align-items: center;
+  margin-top: 14px;
+}
+.turnstileWrap > div {
+  width: 100%;
+}
+
+.siteFooter {
+  margin-top: 72px;
+  border-top: 1px solid var(--line);
+  padding: 0;
+  background: var(--white);
+  align-items: flex-end;
+}

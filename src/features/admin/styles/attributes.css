@@ -1,0 +1,41 @@
+/* Style + tags picker in the work form (AttributesSection). */
+.attrTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.attrTag {
+  background: var(--white);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+.attrTag:hover {
+  border-color: var(--ink);
+}
+.attrTagOn {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+.attrTagStale {
+  border-style: dashed;
+}
+
+@media (max-width: 640px) {
+  .vocabularyRow .adminEditBtn {
+    width: 32px;
+    padding: 0;
+  }
+  .vocabularyRow .adminEditBtn span {
+    display: none;
+  }
+}

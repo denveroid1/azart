@@ -5,7 +5,7 @@
 // In DEMO mode (Supabase not configured) the vocabulary is unavailable:
 // demo is true and the section shows vocabularyDemo instead of the lists.
 import { useCallback, useEffect, useState } from 'react';
-import { supabase, isSupabaseConfigured, gallery } from '@/data/supabase/supabaseClient.ts';
+import { isSupabaseConfigured, loadFullSupabase } from '@/data/supabase/publicClient.ts';
 import type { WorkAttribute, WorkAttributeKind } from '@/shared/core/types.ts';
 import {
   loadVocabulary,
@@ -26,10 +26,12 @@ export function useVocabulary({
   const [vocabularyLoading, setVocabularyLoading] = useState(false);
   const [vocabularyError, setVocabularyError] = useState<string | null>(null);
   const [vocabularyBusy, setVocabularyBusy] = useState(false);
-  const demo = !isSupabaseConfigured || !supabase || !gallery;
+  const demo = !isSupabaseConfigured;
 
   const reload = useCallback(async () => {
-    if (demo || !gallery) return;
+    if (demo) return;
+    const { gallery } = await loadFullSupabase();
+    if (!gallery) return;
     setVocabularyLoading(true);
     const res = await loadVocabulary(gallery);
     setVocabularyLoading(false);
@@ -50,7 +52,9 @@ export function useVocabulary({
     labelRu: string,
     labelEn: string,
   ): Promise<boolean> {
-    if (demo || !gallery) return false;
+    if (demo) return false;
+    const { gallery } = await loadFullSupabase();
+    if (!gallery) return false;
     const key = vocabularyKeyFor(labelRu, labelEn, new Set(entries.map((e) => e.key)));
     const maxOrder = entries.reduce((order, e) => Math.max(order, e.sort_order ?? 0), 0);
     setVocabularyBusy(true);
@@ -76,7 +80,9 @@ export function useVocabulary({
     id: string,
     patch: { label_ru: string; label_en: string; is_active: boolean },
   ): Promise<boolean> {
-    if (demo || !gallery) return false;
+    if (demo) return false;
+    const { gallery } = await loadFullSupabase();
+    if (!gallery) return false;
     setVocabularyBusy(true);
     const { error } = await updateVocabularyEntry(gallery, id, patch);
     setVocabularyBusy(false);
@@ -90,7 +96,9 @@ export function useVocabulary({
   }
 
   async function deleteEntry(id: string): Promise<boolean> {
-    if (demo || !gallery) return false;
+    if (demo) return false;
+    const { gallery } = await loadFullSupabase();
+    if (!gallery) return false;
     setVocabularyBusy(true);
     const { error } = await deleteVocabularyEntry(gallery, id);
     setVocabularyBusy(false);
@@ -106,7 +114,9 @@ export function useVocabulary({
   }
 
   async function deleteEntries(ids: string[]): Promise<{ deleted: number; failed: number }> {
-    if (demo || !gallery || ids.length === 0) return { deleted: 0, failed: 0 };
+    if (demo || ids.length === 0) return { deleted: 0, failed: 0 };
+    const { gallery } = await loadFullSupabase();
+    if (!gallery) return { deleted: 0, failed: 0 };
     setVocabularyBusy(true);
     setVocabularyError(null);
     let deleted = 0;
@@ -127,7 +137,9 @@ export function useVocabulary({
   }
 
   async function moveEntry(id: string, dir: -1 | 1): Promise<boolean> {
-    if (demo || !gallery) return false;
+    if (demo) return false;
+    const { gallery } = await loadFullSupabase();
+    if (!gallery) return false;
     const entry = entries.find((e) => String(e.id) === String(id));
     if (!entry) return false;
     const siblings = entries
@@ -159,7 +171,9 @@ export function useVocabulary({
   // Drag-and-drop reorder, like works: dropping a row onto another row of
   // the same kind swaps their sort_order values.
   async function dropEntry(draggedId: string, targetId: string): Promise<boolean> {
-    if (demo || !gallery || draggedId === targetId) return false;
+    if (demo || draggedId === targetId) return false;
+    const { gallery } = await loadFullSupabase();
+    if (!gallery) return false;
     const dragged = entries.find((e) => String(e.id) === String(draggedId));
     const target = entries.find((e) => String(e.id) === String(targetId));
     if (!dragged || !target || dragged.kind !== target.kind) return false;
