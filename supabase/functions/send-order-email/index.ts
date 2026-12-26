@@ -27,10 +27,10 @@ import { createCorsHeaders } from '../_shared/cors.ts';
 import { isValidTurnstileResponse } from '../_shared/turnstile.ts';
 import { readJsonBody, RequestBodyTooLargeError } from '../_shared/request-body.ts';
 
-const cors = createCorsHeaders('POST, OPTIONS');
 const MAX_REQUEST_BODY_BYTES = 16 * 1024;
 
 serve(async (req) => {
+  const cors = createCorsHeaders('POST, OPTIONS', [], req.headers.get('origin'));
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
     let body: Record<string, unknown>;

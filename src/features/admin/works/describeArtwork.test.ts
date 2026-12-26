@@ -280,6 +280,30 @@ test('requestDescription: the Edge Function error is shown, with a generic text 
     kind: 'error',
     message: 'ERROR',
   });
+  const withQuotaBody = deps({
+    data: null,
+    error: {
+      message: 'Edge Function returned a non-2xx status code',
+      context: new Response(JSON.stringify({ ok: false, error: 'quota' }), { status: 429 }),
+    },
+  });
+  assert.deepEqual(await requestDescription(input({ files: [file()] }), withQuotaBody.d, T), {
+    kind: 'error',
+    message: 'QUOTA',
+  });
+  const withDetailBody = deps({
+    data: null,
+    error: {
+      message: 'Edge Function returned a non-2xx status code',
+      context: new Response(JSON.stringify({ ok: false, error: 'upstream', detail: 'bad key' }), {
+        status: 502,
+      }),
+    },
+  });
+  assert.deepEqual(await requestDescription(input({ files: [file()] }), withDetailBody.d, T), {
+    kind: 'error',
+    message: 'Gemini: bad key',
+  });
 });
 
 test('requestDescription: answers that are not ok map to the right message', async () => {

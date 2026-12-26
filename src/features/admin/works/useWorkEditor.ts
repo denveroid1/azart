@@ -2,7 +2,7 @@
 // editing, and saving. Extracted from useWorks (12.9).
 import { useMemo, useState } from 'react';
 import type { Work, WorkForm } from '@/shared/core/types.ts';
-import { supabase, isSupabaseConfigured, gallery } from '@/data/supabase/supabaseClient.ts';
+import { isSupabaseConfigured, loadFullSupabase } from '@/data/supabase/publicClient.ts';
 import { safeRemoveItem } from '@/shared/lib/localStorage.ts';
 import { compressImage } from '@/shared/lib/image.ts';
 import { EMPTY_FORM, workToForm } from '@/data/works/form.ts';
@@ -93,7 +93,12 @@ export function useWorkEditor({
 
   async function handleUpload(e: React.FormEvent) {
     e.preventDefault();
-    if (!isSupabaseConfigured || !supabase || !gallery) {
+    if (!isSupabaseConfigured) {
+      notifyUser(t.noSupabase);
+      return;
+    }
+    const { supabase, gallery } = await loadFullSupabase();
+    if (!supabase || !gallery) {
       notifyUser(t.noSupabase);
       return;
     }

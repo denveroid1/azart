@@ -7,7 +7,12 @@
 // not App decisions (App only renders).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Lang, Work } from '@/shared/core/types.ts';
-import { supabase, isSupabaseConfigured, gallery } from '@/data/supabase/supabaseClient.ts';
+import {
+  getLoadedSupabaseSync,
+  isSupabaseConfigured,
+  loadFullSupabase,
+  publicGallery,
+} from '@/data/supabase/publicClient.ts';
 import {
   sortedByOrder,
   swapOrder,
@@ -78,14 +83,16 @@ export function useWorks({
   // are retried after the gallery loads successfully.
   // Settings are not stored here; pass them to useSiteSettings through onSettingsLoaded.
   const load = useCallback(async () => {
-    if (!isSupabaseConfigured || !supabase || !gallery) {
+    const full = getLoadedSupabaseSync();
+    const activeGallery = full?.gallery ?? publicGallery;
+    if (!isSupabaseConfigured || !activeGallery) {
       setWorks(DEMO);
       setWorksLoaded(true);
       return;
     }
     let res: Awaited<ReturnType<typeof loadWorks>>;
     try {
-      res = await loadWorks(gallery);
+      res = await loadWorks(activeGallery);
     } catch (error) {
       const message = errorMessage(error);
       reportError(error, 'loadWorks');
@@ -105,9 +112,11 @@ export function useWorks({
     setWorksLoaded(true);
     persistedOrder.current = res.works.map((work) => work.id);
     onSettingsLoaded(res.settings, res.settingsError);
-    void flushPendingStorageCleanup(gallery).catch((error: unknown) => {
-      reportWarning('Pending storage cleanup threw', error);
-    });
+    if (full?.gallery) {
+      void flushPendingStorageCleanup(full.gallery).catch((error: unknown) => {
+        reportWarning('Pending storage cleanup threw', error);
+      });
+    }
   }, [onSettingsLoaded]);
   useEffect(() => {
     load();
@@ -115,7 +124,9 @@ export function useWorks({
 
   async function handleDelete(w: Work) {
     // Confirmation is shown by AdminPanel (visible bar). No confirm() here - no double prompt.
-    if (isSupabaseConfigured && supabase && gallery) {
+    if (isSupabaseConfigured) {
+      const { gallery } = await loadFullSupabase();
+      if (!gallery) return false;
       let error: Error | null = null;
       try {
         ({ error } = await deleteWork(gallery, w));
@@ -135,7 +146,9 @@ export function useWorks({
     if (!selectedIds || selectedIds.size === 0) return false;
     // Confirmation is shown by AdminPanel (visible bar). No confirm() here - no double prompt.
     const toDelete = works.filter((w) => selectedIds.has(String(w.id)));
-    if (isSupabaseConfigured && supabase && gallery) {
+    if (isSupabaseConfigured) {
+      const { gallery } = await loadFullSupabase();
+      if (!gallery) return false;
       // One .in() query instead of N sequential deletes — see api/mutations.ts deleteWorks.
       // On a database error, nothing was deleted, so Storage is left untouched.
       let error: Error | null = null;
@@ -158,7 +171,12 @@ export function useWorks({
     const seq = ++persistSeq.current;
     const orderedIds = sortedByOrder(renumbered).map((w) => w.id);
     setWorks(renumbered);
-    if (!isSupabaseConfigured || !supabase || !gallery) {
+    if (!isSupabaseConfigured) {
+      persistedOrder.current = orderedIds;
+      return;
+    }
+    const { gallery } = await loadFullSupabase();
+    if (!gallery) {
       persistedOrder.current = orderedIds;
       return;
     }

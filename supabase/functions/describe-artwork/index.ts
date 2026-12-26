@@ -25,29 +25,30 @@ import { extractJson } from './extract-json.ts';
 import { buildVocabularyBlock, sanitizeAttributes, type VocabularyEntry } from './vocabulary.ts';
 import { createCorsHeaders } from '../_shared/cors.ts';
 import { readJsonBody, RequestBodyTooLargeError } from '../_shared/request-body.ts';
-const cors = createCorsHeaders('POST, OPTIONS');
 const MAX_BODY_BYTES = 9000000; // base64 photo after resizing is up to ~8 MB, with some headroom
 const PROMPT =
   "You are a curator writing for an art gallery website. Look at this artwork and write a title and description that are true ONLY of this work. First, look carefully: name only objects, colors, shapes and composition that are actually visible in the image. Do NOT invent anything that is not there: no figures, animals, petals, silhouettes, seasons or stories unless they are clearly visible. Every sentence must say something that would be false about a different painting - no generic filler like 'shimmering', 'enveloping the space', 'an atmosphere of tranquility', 'fairytale coziness'. Title: 2 to 5 words, taken from what is actually in the work, evocative and artistic, like 'Танец под луной' - never a literal list of objects, never starting with 'Картина с' or 'Натюрморт с'. Description: 2 to 3 sentences. First sentence: what is actually depicted - the objects, the colors, the composition. Then: one sentence about the mood, but only through visible things - the colors, the light, the contrast. Never end with abstract words like 'atmosphere', 'solitude', 'fairytale coziness', 'tranquility'. If small details are ambiguous (dots could be leaves, sparks or stars), describe their shape and color - 'yellow dots' - instead of naming them petals, stars or snow. Do NOT write 'на картине изображено', 'мы видим', 'на фото'. Never start with 'На этой картине', 'На картине', 'изображена', 'изображено', 'изображён', 'depicts' or 'the painting shows'. Start directly with what is there. Do not invent an artist name, price or dimensions. Return ONLY a JSON object, no markdown, no code fences, with exactly these keys: title_ru, title_en, description_ru, description_en, style_key, tag_keys. The English title and description should be equally grounded and poetic, not a word-for-word translation.";
-function json(status: number, body: unknown) {
+function json(status: number, body: unknown, cors: Record<string, string>) {
   return new Response(JSON.stringify(body), {
     status,
     headers: { ...cors, 'Content-Type': 'application/json' },
   });
 }
 serve(async (req) => {
+  const cors = createCorsHeaders('POST, OPTIONS', [], req.headers.get('origin'));
+  const reply = (status: number, body: unknown) => json(status, body, cors);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
-  if (req.method !== 'POST') return json(405, { ok: false, error: 'method' });
+  if (req.method !== 'POST') return reply(405, { ok: false, error: 'method' });
   // 1. Authorization: JWT from header -> user -> check whether the user is in admins.
   // supabase.functions.invoke automatically attaches the session token on the frontend.
   const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '') || '';
-  if (!token) return json(200, { ok: false, error: 'unauthorized' });
+  if (!token) return reply(401, { ok: false, error: 'unauthorized' });
   const anon = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!);
   const {
     data: { user },
     error: userErr,
   } = await anon.auth.getUser(token);
-  if (userErr || !user) return json(200, { ok: false, error: 'unauthorized' });
+  if (userErr || !user) return reply(401, { ok: false, error: 'unauthorized' });
   const db = createClient(
     Deno.env.get('SUPABASE_URL')!,
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
@@ -57,21 +58,21 @@ serve(async (req) => {
     .select('user_id')
     .eq('user_id', user.id)
     .maybeSingle();
-  if (!admin) return json(200, { ok: false, error: 'forbidden' });
+  if (!admin) return reply(403, { ok: false, error: 'forbidden' });
   const key = Deno.env.get('GEMINI_API_KEY') || '';
-  if (!key) return json(200, { ok: false, error: 'no_key' });
+  if (!key) return reply(500, { ok: false, error: 'no_key' });
   // 2. Enforce the body limit while streaming, even when Content-Length is absent or incorrect.
   let body: { image?: string; mimeType?: string; medium?: string; excludeId?: string | null };
   try {
     body = await readJsonBody<typeof body>(req, MAX_BODY_BYTES);
   } catch (error) {
     if (error instanceof RequestBodyTooLargeError)
-      return json(200, { ok: false, error: 'too_large' });
-    if (error instanceof SyntaxError) return json(200, { ok: false, error: 'bad_image' });
+      return reply(413, { ok: false, error: 'too_large' });
+    if (error instanceof SyntaxError) return reply(400, { ok: false, error: 'bad_image' });
     throw error;
   }
   if (!body || typeof body !== 'object' || Array.isArray(body))
-    return json(200, { ok: false, error: 'bad_image' });
+    return reply(400, { ok: false, error: 'bad_image' });
   const image = body.image || '';
   // The medium is a FACT from the form's category selector, not a model guess:
   // previously, the prompt "if this is a stone, say so" made the model see stones in canvas textures.
@@ -126,7 +127,7 @@ serve(async (req) => {
   }
   const vocabularyBlock = buildVocabularyBlock(vocabulary);
   const mimeType = body.mimeType || 'image/jpeg';
-  if (!image || image.length > 8000000) return json(200, { ok: false, error: 'bad_image' });
+  if (!image || image.length > 8000000) return reply(400, { ok: false, error: 'bad_image' });
   // 3. The model comes from the GEMINI_MODEL secret (with the current model as fallback); the key is sent in the
   // x-goog-api-key header, not the URL, so it does not end up in logs.
   const model = Deno.env.get('GEMINI_MODEL') || 'gemini-3.5-flash-lite';
@@ -151,9 +152,9 @@ serve(async (req) => {
       },
     );
   } catch {
-    return json(200, { ok: false, error: 'upstream' });
+    return reply(502, { ok: false, error: 'upstream' });
   }
-  if (res.status === 429) return json(200, { ok: false, error: 'quota' });
+  if (res.status === 429) return reply(429, { ok: false, error: 'quota' });
   if (!res.ok) {
     // Diagnostics: the Google error text (without the key) is returned as-is for the frontend to display.
     let detail = 'Gemini HTTP ' + res.status;
@@ -163,13 +164,13 @@ serve(async (req) => {
     } catch {
       /* body is not JSON — preserve the HTTP status */
     }
-    return json(200, { ok: false, error: 'upstream', detail: detail.slice(0, 300) });
+    return reply(502, { ok: false, error: 'upstream', detail: detail.slice(0, 300) });
   }
   let data: Record<string, unknown>;
   try {
     data = await res.json();
   } catch {
-    return json(200, { ok: false, error: 'upstream', detail: 'Gemini returned non-JSON' });
+    return reply(502, { ok: false, error: 'upstream', detail: 'Gemini returned non-JSON' });
   }
   const candidates = data.candidates as
     Array<{ content?: { parts?: Array<{ text?: string }> } }> | undefined;
@@ -185,7 +186,7 @@ serve(async (req) => {
   try {
     parsed = JSON.parse(extractJson(rawText));
   } catch {
-    return json(200, {
+    return reply(502, {
       ok: false,
       error: 'bad_json',
       detail: 'Gemini returned non-JSON: ' + rawText.slice(0, 200),
@@ -199,7 +200,7 @@ serve(async (req) => {
     description_en: pick(parsed.description_en),
   };
   if (!out.title_ru && !out.title_en && !out.description_ru && !out.description_en)
-    return json(200, {
+    return reply(502, {
       ok: false,
       error: 'bad_json',
       detail: 'Gemini returned empty fields: ' + rawText.slice(0, 200),
@@ -207,5 +208,5 @@ serve(async (req) => {
   // Style and tags are validated against the vocabulary loaded above: an invented
   // key never reaches the form, which keeps its own values instead.
   const attributes = sanitizeAttributes(parsed, vocabulary);
-  return json(200, { ok: true, ...out, ...attributes });
+  return reply(200, { ok: true, ...out, ...attributes });
 });

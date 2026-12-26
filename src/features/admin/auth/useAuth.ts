@@ -6,9 +6,14 @@
 // Fail CLOSED: on any error (no network, missing admins table,
 // SQL not applied), the user is NOT an admin.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Session } from '@supabase/supabase-js';
+import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import type { OrderRequest, OrderStatus, PageId } from '@/shared/core/types.ts';
-import { supabase, isSupabaseConfigured } from '@/data/supabase/supabaseClient.ts';
+import {
+  getLoadedSupabaseSync,
+  hasStoredSupabaseSession,
+  isSupabaseConfigured,
+  loadFullSupabase,
+} from '@/data/supabase/publicClient.ts';
 import { pathFor, navigate } from '@/shared/routing/router.ts';
 import { errorMessage, reportError, reportWarning, notifyUser } from '@/shared/core/errors.ts';
 import { loadAllPages } from '@/data/works/api/load.ts';
@@ -24,10 +29,7 @@ type AuthT = {
   signOutFailed: string;
 };
 
-async function signOutSafely(
-  client: NonNullable<typeof supabase>,
-  context: string,
-): Promise<string | null> {
+async function signOutSafely(client: SupabaseClient, context: string): Promise<string | null> {
   let signOutErr: string | null = null;
   try {
     const { error } = await client.auth.signOut();
@@ -69,7 +71,9 @@ export function useAuth({
   timeoutFailedMsgRef.current = t.sessionTimeoutSignOutFailed;
 
   const loadOrders = useCallback(async () => {
-    if (!isSupabaseConfigured || !supabase) return;
+    if (!isSupabaseConfigured) return;
+    const { supabase } = await loadFullSupabase();
+    if (!supabase) return;
     const client = supabase;
     const result = await loadAllPages<OrderRequest>((from, to) =>
       client
@@ -91,7 +95,9 @@ export function useAuth({
 
   async function handleMarkOrderRead(id: string): Promise<boolean> {
     // Opening the detail window marks the order read only after the database confirms the update.
-    if (isSupabaseConfigured && supabase) {
+    if (isSupabaseConfigured) {
+      const { supabase } = await loadFullSupabase();
+      if (!supabase) return false;
       const { error } = await supabase
         .from('order_requests')
         .update({ is_read: true })
@@ -108,7 +114,9 @@ export function useAuth({
   }
 
   async function handleUpdateOrderStatus(id: string, status: OrderStatus): Promise<boolean> {
-    if (isSupabaseConfigured && supabase) {
+    if (isSupabaseConfigured) {
+      const { supabase } = await loadFullSupabase();
+      if (!supabase) return false;
       try {
         const { error } = await supabase.from('order_requests').update({ status }).eq('id', id);
         if (error) {
@@ -126,7 +134,9 @@ export function useAuth({
 
   async function handleBulkDeleteOrders(ids: Set<string>) {
     const list = [...ids].map(String);
-    if (isSupabaseConfigured && supabase) {
+    if (isSupabaseConfigured) {
+      const { supabase } = await loadFullSupabase();
+      if (!supabase) return false;
       const { error } = await supabase.from('order_requests').delete().in('id', list);
       if (error) {
         notifyUser(t.orderDeleteFailed + error.message);
@@ -139,7 +149,9 @@ export function useAuth({
 
   async function handleBulkMarkOrdersRead(ids: Set<string>) {
     const list = [...ids].map(String);
-    if (isSupabaseConfigured && supabase) {
+    if (isSupabaseConfigured) {
+      const { supabase } = await loadFullSupabase();
+      if (!supabase) return false;
       const { error } = await supabase
         .from('order_requests')
         .update({ is_read: true })
@@ -156,7 +168,9 @@ export function useAuth({
   }
 
   async function handleDeleteOrder(id: string) {
-    if (isSupabaseConfigured && supabase) {
+    if (isSupabaseConfigured) {
+      const { supabase } = await loadFullSupabase();
+      if (!supabase) return false;
       const { error } = await supabase.from('order_requests').delete().eq('id', id);
       if (error) {
         notifyUser(t.orderDeleteFailed + error.message);
@@ -167,49 +181,67 @@ export function useAuth({
     return true;
   }
 
+  const shouldLoadAuth = adminOpen || hasStoredSupabaseSession();
   useEffect(() => {
-    if (!supabase) {
+    if (!isSupabaseConfigured || !shouldLoadAuth) {
       setAuthLoading(false);
       return;
     }
     let alive = true;
     let authEventReceived = false;
-    const { data: listener } = supabase.auth.onAuthStateChange((_e, s) => {
-      authEventReceived = true;
-      if (!alive) return;
-      setSession((prev) =>
-        prev?.user?.id === s?.user?.id && prev?.access_token === s?.access_token ? prev : s,
-      );
-      setAuthLoading(false);
-    });
-    void supabase.auth
-      .getSession()
-      .then(({ data, error }) => {
-        if (!alive || authEventReceived) return;
-        if (error) {
-          reportWarning('session restore failed; treating as signed out', error.message);
-          setSession(null);
-        } else setSession(data.session);
+    let unsubscribe: (() => void) | null = null;
+    setAuthLoading(true);
+    void loadFullSupabase()
+      .then(({ supabase }) => {
+        if (!alive) return;
+        if (!supabase) {
+          setAuthLoading(false);
+          return;
+        }
+        const { data: listener } = supabase.auth.onAuthStateChange((_e, s) => {
+          authEventReceived = true;
+          if (!alive) return;
+          setSession((prev) =>
+            prev?.user?.id === s?.user?.id && prev?.access_token === s?.access_token ? prev : s,
+          );
+          setAuthLoading(false);
+        });
+        unsubscribe = () => listener.subscription.unsubscribe();
+        return supabase.auth
+          .getSession()
+          .then(({ data, error }) => {
+            if (!alive || authEventReceived) return;
+            if (error) {
+              reportWarning('session restore failed; treating as signed out', error.message);
+              setSession(null);
+            } else setSession(data.session);
+          })
+          .catch((error: unknown) => {
+            if (!alive || authEventReceived) return;
+            reportError(error, 'getSession');
+            setSession(null);
+          })
+          .finally(() => {
+            if (alive) setAuthLoading(false);
+          });
       })
       .catch((error: unknown) => {
-        if (!alive || authEventReceived) return;
-        reportError(error, 'getSession');
-        setSession(null);
-      })
-      .finally(() => {
-        if (alive) setAuthLoading(false);
+        if (!alive) return;
+        reportError(error, 'loadFullSupabase');
+        setAuthLoading(false);
       });
     return () => {
       alive = false;
-      listener.subscription.unsubscribe();
+      unsubscribe?.();
     };
-  }, []);
+  }, [shouldLoadAuth]);
 
   // Key the admin membership check on user ID rather than the Session object
   // reference: Supabase fires onAuthStateChange (new object) on tab focus and
   // token refresh, which otherwise resets adminCheckDone and unmounts the whole
   // Studio (closing open orders, clearing checkboxes, and losing unsaved edits).
   useEffect(() => {
+    const supabase = getLoadedSupabaseSync()?.supabase ?? null;
     if (!supabase || !sessionUserId) {
       setIsAdminUser(false);
       setAdminCheckDone(true);
@@ -247,6 +279,7 @@ export function useAuth({
   // Tracks user input and also checks elapsed idle time when the tab becomes visible again
   // so waking a sleeping laptop signs out immediately instead of waiting for a new timer.
   useEffect(() => {
+    const supabase = getLoadedSupabaseSync()?.supabase ?? null;
     if (!supabase || !sessionUserId || !(idleTimeoutMinutes > 0)) return;
     const client = supabase;
     const timeoutMs = idleTimeoutMinutes * 60_000;
@@ -299,6 +332,11 @@ export function useAuth({
   async function adminLogin(e: React.FormEvent) {
     e.preventDefault();
     setLoginError('');
+    if (!isSupabaseConfigured) {
+      setLoginError(t.noSupabase);
+      return;
+    }
+    const { supabase } = await loadFullSupabase();
     if (!supabase) {
       setLoginError(t.noSupabase);
       return;
@@ -318,6 +356,7 @@ export function useAuth({
   // Logging out does not redirect to the home page — it simply closes the admin panel and stays
   // on the page that was open before it (pageBeforeAdmin).
   async function adminLogout(pageBeforeAdmin: PageId) {
+    const supabase = getLoadedSupabaseSync()?.supabase ?? null;
     const signOutErr = supabase ? await signOutSafely(supabase, 'adminLogout') : null;
     navigate(pathFor(pageBeforeAdmin, false));
     if (signOutErr) notifyUser(t.signOutFailed + signOutErr);

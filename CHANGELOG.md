@@ -2,6 +2,12 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.9.2 — Split supabase-js out of main bundle, CORS allowlist & describe-artwork HTTP codes
+
+- **Lazy Supabase client (`src/data/supabase/publicClient.ts`, `src/App.tsx`, `useWorks.ts`, `useSiteSettings.ts`, `useVocabulary.ts`, `useOrderForm.ts`, `useWorkEditor.ts`, `useAuth.ts`):** added a lightweight native-`fetch` public PostgREST read adapter and `invokePublicFunction` helper with zero new dependencies. `@supabase/supabase-js` is now dynamically imported only when `/admin` opens or an existing `sb-*-auth-token` session is present in `localStorage`, removing it from the main public bundle. When `auth.isAdminUser` becomes true, `App.tsx` reloads works through the authenticated client.
+- **CORS allowlist (`supabase/functions/_shared/cors.ts`, `cors.test.ts`, all 3 Edge Functions):** replaced wildcard `Access-Control-Allow-Origin: *` with per-request origin allowlisting (`ALLOWED_ORIGINS` secret override, defaulting to `annazubar.com`, `www.annazubar.com`, and `localhost:5173`/`127.0.0.1:5173`) plus `Vary: Origin`.
+- **`describe-artwork` HTTP status codes (`supabase/functions/describe-artwork/index.ts`, `src/features/admin/works/describeArtwork.ts`, `describeArtwork.test.ts`):** returned proper status codes (`401`, `403`, `500`, `413`, `400`, `429`, `502`) instead of HTTP `200` on errors, and updated `requestDescription` to parse JSON bodies from `error.context` (`Response`) so the admin UI keeps showing localized error messages.
+
 ## 14.9.1 — Balanced catalog toolbar borders & clickable selected-work card
 
 - **Catalog toolbar borders (`src/styles/global.css`):** switched both `.catSearch` and `.catFilterToggle` from `--line` to `--sand-border` so the search input and Filters button share the same soft visual weight on the cream background while keeping the native subtle `--navy` focus shadow on `.catSearch:focus-within`.
