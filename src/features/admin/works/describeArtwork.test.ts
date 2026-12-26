@@ -32,7 +32,7 @@ const file = (name = 'a.jpg') => new File(['x'], name, { type: 'image/jpeg' });
 type Call = { name: string; body: Record<string, unknown> };
 
 function deps(
-  answer: { data: unknown; error: { message?: string } | null } | Error,
+  answer: { data: unknown; error: { message?: string; context?: unknown } | null } | Error,
   over: Partial<DescribeDeps> = {},
 ) {
   const calls: Call[] = [];
