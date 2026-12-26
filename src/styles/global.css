@@ -821,13 +821,6 @@ nav button.active {
 .orderSent .btnLight:hover {
   border-color: var(--navy);
 }
-.orderSentNote {
-  color: var(--text-soft);
-  font-size: 13px;
-  line-height: 1.5;
-  margin: 12px 0 0;
-  text-align: center;
-}
 .orderPrivacyNote {
   color: var(--text-soft);
   font-size: 13px;

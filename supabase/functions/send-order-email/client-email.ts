@@ -72,9 +72,6 @@ export function buildClientConfirmationEmail(input: ClientConfirmationInput): {
   const name = input.name.trim() || (isEn ? 'friend' : 'гость');
   const workLabel = input.workTitle.trim() || (isEn ? 'Custom artwork' : 'Заказная работа');
   const budget = input.budget.trim();
-  const message = input.message.trim();
-  const contact = input.contact.trim();
-
   const subject = isEn ? 'AZart — request received' : 'AZart — заявка принята';
   const greeting = isEn ? `Hello, ${name}!` : `Здравствуйте, ${name}!`;
   const lead = isEn
@@ -83,8 +80,6 @@ export function buildClientConfirmationEmail(input: ClientConfirmationInput): {
   const detailsHeading = isEn ? 'Request details' : 'Детали заявки';
   const workHeading = isEn ? 'Artwork' : 'Работа';
   const budgetHeading = isEn ? 'Budget' : 'Бюджет';
-  const contactHeading = isEn ? 'Contact' : 'Контакт';
-  const messageHeading = isEn ? 'Message' : 'Комментарий';
   const replyNote = isEn
     ? 'If you want to add anything, just reply to this email.'
     : 'Если захотите что-то добавить, просто ответьте на это письмо.';
@@ -97,8 +92,6 @@ export function buildClientConfirmationEmail(input: ClientConfirmationInput): {
     `${detailsHeading}:`,
     `${workHeading}: ${workLabel}`,
     ...(budget ? [`${budgetHeading}: ${budget}`] : []),
-    `${contactHeading}: ${contact}`,
-    ...(message ? [`${messageHeading}: ${message}`] : []),
     '',
     replyNote,
     'https://annazubar.com',
@@ -107,8 +100,6 @@ export function buildClientConfirmationEmail(input: ClientConfirmationInput): {
   const rows: Array<[string, string, boolean]> = [
     [workHeading, workLabel, false],
     ...(budget ? ([[budgetHeading, budget, false]] as Array<[string, string, boolean]>) : []),
-    [contactHeading, contact, false],
-    ...(message ? ([[messageHeading, message, true]] as Array<[string, string, boolean]>) : []),
   ];
 
   const htmlRows = rows

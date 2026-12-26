@@ -2,6 +2,12 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.8.2 — Worker SEO replacement fix, auto-reply spam hardening & headers
+
+- **Worker SEO (`workerSeo.ts`, `worker.test.ts`):** switched `String.prototype.replace` calls in `setMeta`, `setTitleAndCanonical`, and `setJsonLd` to callback replacers `() => ...` so `$&`, `$'`, `$\``, and `$$` in artwork titles/descriptions never corrupt HTML tags or JSON-LD. Added regression test.
+- **Auto-reply anti-spam (`client-email.ts`, `client-email.test.ts`):** omitted free-text `message` and raw `contact` from buyer confirmation emails so the verified sender domain cannot be abused to relay arbitrary text to third parties (Anna still receives the full details).
+- **Security headers & cleanup (`public/_headers`, `global.css`, `package.json`):** added `Permissions-Policy: camera=(), microphone=(), geolocation=()`, removed unused `.orderSentNote` CSS rule, and synced `package.json` version to `14.8.2`.
+
 ## 14.8.1 — Mobile Orders filter layout & signature spelling
 
 - **Mobile Orders filter (`AdminPanel.css`):** reset `.adminOrderFilterRow .adminSearchWrap` to `flex: 0 0 auto; width: 100%` inside the mobile media query (fixing the 260px vertical gap caused by `flex-basis` becoming height in column layout) and matched `.adminOrderFilterRow .orderStatusSelect` specificity so the custom chevron and height stay consistent.

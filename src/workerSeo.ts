@@ -341,8 +341,8 @@ function safeDirectImageUrl(value?: string | null): string | null {
 function setMeta(html: string, attribute: 'property' | 'name', key: string, value: string): string {
   const pattern = new RegExp('<meta\\s+' + attribute + '="' + key + '"[^>]*>', 'i');
   const tag = '<meta ' + attribute + '="' + key + '" content="' + escapeHtml(value) + '" />';
-  if (pattern.test(html)) return html.replace(pattern, tag);
-  return html.replace(/<\/head>/i, '  ' + tag + '\n</head>');
+  if (pattern.test(html)) return html.replace(pattern, () => tag);
+  return html.replace(/<\/head>/i, () => '  ' + tag + '\n</head>');
 }
 
 function removeMeta(html: string, key: string): string {
@@ -352,12 +352,12 @@ function removeMeta(html: string, key: string): string {
 function setTitleAndCanonical(html: string, title: string, canonicalUrl: string): string {
   let result = html.replace(
     new RegExp('<title>[\\s\\S]*?</title>', 'i'),
-    '<title>' + escapeHtml(title) + '</title>',
+    () => '<title>' + escapeHtml(title) + '</title>',
   );
   result = result.replace(new RegExp('<link\\s+rel="canonical"[^>]*>\\s*', 'gi'), '');
   return result.replace(
     /<\/head>/i,
-    '  <link rel="canonical" href="' + escapeHtml(canonicalUrl) + '" />\n</head>',
+    () => '  <link rel="canonical" href="' + escapeHtml(canonicalUrl) + '" />\n</head>',
   );
 }
 
@@ -367,7 +367,7 @@ function setJsonLd(html: string, jsonLd: Record<string, unknown>): string {
     '',
   );
   const tag = '<script type="application/ld+json">' + serializeJsonLd(jsonLd) + '</script>';
-  return withoutExisting.replace(/<\/head>/i, '  ' + tag + '\n</head>');
+  return withoutExisting.replace(/<\/head>/i, () => '  ' + tag + '\n</head>');
 }
 
 export function buildPriceOffer(
