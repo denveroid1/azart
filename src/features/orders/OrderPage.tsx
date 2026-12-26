@@ -1,7 +1,7 @@
 // Order page: form + direct contact. Extracted from App.tsx (12.8).
 // Form state and submission live in useOrderForm; this component receives
 // only values, setters, and callbacks.
-import { useMemo, useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { CATS, T, workTitle } from '@/shared/i18n/i18n.ts';
 import { formatPrice, type SiteCurrency } from '@/shared/lib/price.ts';
 import type { Lang, OrderFormState, Work } from '@/shared/core/types.ts';
@@ -60,7 +60,28 @@ export default function OrderPage({
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [workSearch, setWorkSearch] = useState('');
   const [workCategory, setWorkCategory] = useState('all');
+  const [fieldErrors, setFieldErrors] = useState<{ name?: boolean; contact?: boolean }>({});
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
+  const contactInputRef = useRef<HTMLInputElement | null>(null);
   const selectedWork = publicWorks.find((w) => String(w.id) === String(order.workId));
+
+  useEffect(() => {
+    if (orderSent) setFieldErrors({});
+  }, [orderSent]);
+
+  function handleSubmit(e: React.FormEvent) {
+    const missingName = !order.name.trim();
+    const missingContact = !order.contact.trim();
+    if (missingName || missingContact) {
+      e.preventDefault();
+      setFieldErrors({ name: missingName, contact: missingContact });
+      if (missingName) nameInputRef.current?.focus();
+      else contactInputRef.current?.focus();
+      return;
+    }
+    setFieldErrors({});
+    submitOrder(e);
+  }
   const faqItems = [
     { q: t.orderFaq1Q, a: t.orderFaq1A },
     { q: t.orderFaq2Q, a: t.orderFaq2A },
@@ -154,7 +175,7 @@ export default function OrderPage({
               <h3>{t.orderFormTitle}</h3>
               <p className="orderFormSub">{t.orderNoObligationSub}</p>
             </div>
-            <form className="orderFormDemo" onSubmit={submitOrder}>
+            <form className="orderFormDemo" onSubmit={handleSubmit} noValidate>
               <label>{t.orderType}</label>
               <div className="orderTypePills">
                 <button
@@ -183,24 +204,54 @@ export default function OrderPage({
                 <label>
                   {t.nameLabel}
                   <input
-                    required
+                    ref={nameInputRef}
+                    className={fieldErrors.name ? 'orderFieldInvalid' : undefined}
+                    aria-required="true"
+                    aria-invalid={fieldErrors.name ? 'true' : undefined}
+                    aria-describedby={fieldErrors.name ? 'order-name-err' : undefined}
                     autoComplete="name"
                     enterKeyHint="next"
                     placeholder={t.namePh}
                     value={order.name}
-                    onChange={(e) => setOrder({ ...order, name: e.target.value })}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setOrder({ ...order, name: next });
+                      if (fieldErrors.name && next.trim()) {
+                        setFieldErrors((prev) => ({ ...prev, name: false }));
+                      }
+                    }}
                   />
+                  {fieldErrors.name && (
+                    <span id="order-name-err" className="orderFieldError" role="alert">
+                      {t.orderNameRequired}
+                    </span>
+                  )}
                 </label>
                 <label>
                   {t.contactLabel}
                   <input
-                    required
+                    ref={contactInputRef}
+                    className={fieldErrors.contact ? 'orderFieldInvalid' : undefined}
+                    aria-required="true"
+                    aria-invalid={fieldErrors.contact ? 'true' : undefined}
+                    aria-describedby={fieldErrors.contact ? 'order-contact-err' : undefined}
                     autoComplete="on"
                     enterKeyHint="next"
                     placeholder={t.contactPh}
                     value={order.contact}
-                    onChange={(e) => setOrder({ ...order, contact: e.target.value })}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setOrder({ ...order, contact: next });
+                      if (fieldErrors.contact && next.trim()) {
+                        setFieldErrors((prev) => ({ ...prev, contact: false }));
+                      }
+                    }}
                   />
+                  {fieldErrors.contact && (
+                    <span id="order-contact-err" className="orderFieldError" role="alert">
+                      {t.orderContactRequired}
+                    </span>
+                  )}
                 </label>
               </div>
               {order.workId !== 'custom' && (

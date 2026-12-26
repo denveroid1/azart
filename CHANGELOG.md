@@ -2,6 +2,13 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.9.4 — Order inline validation, font cleanup & modular CSS
+
+- **Inline order-form validation (`src/features/orders/OrderPage.tsx`, `src/shared/i18n/i18n.ts`, `src/styles/parts/order.css`):** replaced native HTML5 `required` bubbles with `noValidate`, localized RU/EN inline error messages (`orderNameRequired`, `orderContactRequired`), `aria-required`/`aria-invalid`/`aria-describedby` attributes, focus management to the first empty field, and soft error styling (`.orderFieldInvalid`, `.orderFieldError`).
+- **Font cleanup (`src/main.tsx`, `src/styles/parts/order.css`):** removed 4 unused Playfair Display italic imports (`cyrillic-500-italic`, `cyrillic-700-italic`, `latin-500-italic`, `latin-700-italic`) while keeping the actively used `600-italic` weights, and removed synthetic `font-style: italic` from Inter placeholders in the order form.
+- **Modular CSS (`src/styles/global.css`, `src/styles/parts/*.css`, `src/features/admin/AdminPanel.css`, `src/features/admin/styles/*.css`, `src/styles/layout.test.ts`):** split both large stylesheets into cohesive section partials imported in exact original cascade order via `@import`, with no visual or rule-order changes. Updated `layout.test.ts` to expand `@import` entries when reading `global.css`.
+- **Production headers check:** verified live responses for `/`, `/paintings/`, and SSR `/paintings/fragile-breath-of-night` preserve `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `Permissions-Policy`.
+
 ## 14.9.3 — Hardening, tests, LCP polish & in-app toast notifications
 
 - **Public client tests & hardening (`src/data/supabase/publicClient.ts`, `publicClient.test.ts`):** exported testable factories (`createPublicGallery`, `invokePublicFunctionWith`), added a 15s `AbortSignal.timeout`, switched read-only `update`/`delete` stubs to return explicit `'Admin client required'` errors, and added unit tests covering PostgREST query building, `maybeSingle`, error handling, write guards, and Edge Function invocations.

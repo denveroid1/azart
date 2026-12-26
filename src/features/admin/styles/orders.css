@@ -1,0 +1,418 @@
+.adminOrderFilterRow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.adminOrderFilterRow .adminSearchWrap {
+  flex: 1 1 260px;
+}
+.adminOrderFilterRow .orderStatusSelect {
+  flex: 0 0 auto;
+  min-width: 164px;
+  height: 40px;
+  padding: 0 34px 0 12px;
+  border-radius: 12px;
+  border-color: var(--line);
+  font-size: 14px;
+}
+.adminOrderRow {
+  cursor: pointer;
+}
+.adminOrderRow.isUnread {
+  border-color: var(--sand-border);
+}
+.adminOrderNewLabel {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand-text);
+  white-space: nowrap;
+}
+.adminOrderDate {
+  color: var(--text-soft);
+}
+.adminOrderStatus {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.adminOrderStatus.new {
+  background: var(--brand-alpha-08);
+  color: var(--brand-text);
+}
+.adminOrderStatus.read {
+  background: var(--white);
+  border: 1px solid var(--line);
+  color: var(--text-soft);
+}
+.adminOrderStatus.status-new {
+  background: var(--sand);
+  color: var(--text-soft);
+}
+.adminOrderStatus.status-replied {
+  background: var(--blue-pale);
+  color: var(--navy);
+}
+.adminOrderStatus.status-done {
+  background: var(--green-pale);
+  color: var(--green);
+}
+.orderStatusSelect {
+  appearance: none;
+  height: 36px;
+  padding: 0 34px 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--sand-border);
+  background-color: var(--white);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%235b5750' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.orderStatusSelect:hover,
+.orderStatusSelect:focus-visible {
+  border-color: var(--navy);
+  outline: none;
+}
+.orderDetailStatusRow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.orderStatusSegment {
+  display: inline-flex;
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.orderStatusSegment.isSaving {
+  opacity: 0.65;
+}
+.orderStatusSegment button {
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-soft);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
+}
+.orderStatusSegment button:hover:not(.isActive):not(:disabled) {
+  color: var(--ink);
+  background: var(--white-alpha-65);
+}
+.orderStatusSegment button.isActive {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 1px 3px var(--black-alpha-08);
+}
+.orderStatusSegment button.isActive.is-replied {
+  background: var(--blue-pale);
+  color: var(--navy);
+  box-shadow: none;
+}
+.orderStatusSegment button.isActive.is-done {
+  background: var(--green-pale);
+  color: var(--green);
+  box-shadow: none;
+}
+.orderDetailReplyBox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.orderDetailReplyControls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.orderDetailReplyControls .orderStatusSelect {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.orderDetailReplyLang {
+  display: inline-flex;
+  align-items: stretch;
+  height: 36px;
+  box-sizing: border-box;
+  border: 1px solid var(--sand-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--white);
+  flex: none;
+}
+.orderDetailReplyLang button {
+  min-width: 40px;
+  padding: 0 11px;
+  border: 0;
+  background: transparent;
+  color: var(--text-soft);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.orderDetailReplyLang button + button {
+  border-left: 1px solid var(--line);
+}
+.orderDetailReplyLang button.isActive {
+  background: var(--navy);
+  color: var(--white);
+}
+.btnCopyReply {
+  flex: none;
+  height: 36px;
+  min-width: 152px;
+  box-sizing: border-box;
+  border: 1px solid var(--sand-border);
+  background: var(--white);
+  border-radius: 10px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.btnCopyReply:hover {
+  border-color: var(--navy);
+  background: var(--bg);
+}
+.orderDetailReplyTextarea {
+  width: 100%;
+  min-height: 168px;
+  box-sizing: border-box;
+  border: 1px solid var(--sand-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--bg);
+  resize: vertical;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.orderDetailReplyTextarea:focus {
+  border-color: var(--navy);
+  background: var(--white);
+  outline: none;
+}
+.modal.orderDetailModal {
+  z-index: 300;
+}
+.modalBox.orderDetailBox {
+  max-width: 680px;
+  width: min(680px, calc(100vw - 32px));
+  background: var(--white);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  max-height: 92vh;
+}
+.orderDetailHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 24px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+.orderDetailAvatar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+  display: grid;
+  place-items: center;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 20px;
+}
+.orderDetailHeadText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.orderDetailTitleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+.modalBox.orderDetailBox .orderDetailTitleRow h2 {
+  font-size: 22px;
+  margin: 0;
+  line-height: 1.15;
+}
+.orderDetailHead .closeBtn {
+  position: static;
+  flex: none;
+  box-shadow: none;
+  border: 1px solid var(--line);
+}
+.orderDetailBody {
+  padding: 22px 26px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+}
+.orderDetailContact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.orderDetailContactText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.orderDetailLabel {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  font-weight: 700;
+}
+.orderDetailContactText b {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.btnCopyContact {
+  flex: none;
+  height: 36px;
+  min-width: 118px;
+  border: 1px solid var(--sand-border);
+  background: var(--white);
+  border-radius: 10px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.btnCopyContact:hover {
+  border-color: var(--navy);
+  background: var(--bg);
+}
+.orderDetailMessage {
+  margin: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+.orderDetailMeta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+.orderDetailMeta.isThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.orderDetailMeta > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.orderDetailMeta b {
+  font-weight: 600;
+}
+.orderDetailBudget {
+  color: var(--terracotta);
+}
+.orderDetailActions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 24px;
+  background: var(--navy);
+  border-top: 1px solid var(--white-alpha-12);
+  flex-wrap: wrap;
+}
+.orderDetailDeleteBtn:hover {
+  border-color: var(--danger-border);
+  background: var(--white-alpha-12);
+}
+.orderDetailReplyBtn {
+  min-width: 120px;
+}
+.orderDetailCloseBtn {
+  margin-left: auto;
+}
+.orderDetailFooter {
+  padding: 14px 24px;
+  background: var(--navy);
+  border-top: 1px solid var(--white-alpha-12);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.orderDetailFooter .adminConfirm {
+  position: static;
+  margin: 0;
+  color: var(--ink);
+}
+.orderDetailFooter .adminProgressLabel {
+  color: var(--white);
+}
+.orderDetailFooter .adminProgressTrack {
+  background: var(--white-alpha-18);
+}

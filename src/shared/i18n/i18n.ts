@@ -215,6 +215,8 @@ export const T = {
     sentNote: 'Спасибо! Анна ответит на указанный контакт, чтобы обсудить детали.',
     newRequest: 'Новая заявка',
     fillNameContact: 'Заполни имя и контакт — иначе Анна не сможет ответить.',
+    orderNameRequired: 'Укажи имя, чтобы Анна знала, как к тебе обратиться.',
+    orderContactRequired: 'Укажи контакт для ответа (Telegram, WhatsApp, email или телефон).',
     mailDraft: 'Открылся почтовый клиент с черновиком. Нажми Отправить там.',
     orderFailed: 'Не удалось отправить. Ошибка: ',
     orderFunctionDown:
@@ -621,6 +623,8 @@ export const T = {
     sentNote: 'Thank you! Anna will reply to the contact you shared to discuss the details.',
     newRequest: 'New request',
     fillNameContact: 'Please fill name and contact — otherwise Anna cannot reply.',
+    orderNameRequired: 'Please enter your name so Anna knows how to address you.',
+    orderContactRequired: 'Please enter a contact (Telegram, WhatsApp, email, or phone).',
     mailDraft: 'Mail app opened with a draft. Press Send there.',
     orderFailed: 'Could not send. Error: ',
     orderFunctionDown:
