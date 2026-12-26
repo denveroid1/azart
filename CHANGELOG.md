@@ -2,6 +2,13 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.9.3 — Hardening, tests, LCP polish & in-app toast notifications
+
+- **Public client tests & hardening (`src/data/supabase/publicClient.ts`, `publicClient.test.ts`):** exported testable factories (`createPublicGallery`, `invokePublicFunctionWith`), added a 15s `AbortSignal.timeout`, switched read-only `update`/`delete` stubs to return explicit `'Admin client required'` errors, and added unit tests covering PostgREST query building, `maybeSingle`, error handling, write guards, and Edge Function invocations.
+- **Edge Functions resilience (`describe-artwork/index.ts`, `send-order-email/index.ts`):** validated `image` before RAG/vocabulary database queries, added `AbortSignal.timeout` on Gemini (25s), Turnstile (10s), and Resend (10s) calls (returning `504` on Gemini timeout), switched Resend failure logs to `console.error`, and logged a warning when `ADMIN_EMAIL` falls back to default.
+- **In-app toasts (`src/shared/core/errors.ts`, `src/shared/ui/ToastHost.tsx`, `src/App.tsx`, `src/styles/global.css`):** replaced blocking `window.alert()` popups with non-blocking accessible toast notifications when `ToastHost` is mounted (retaining safe no-op behavior in Node tests).
+- **LCP & UI polish (`src/shared/ui/LoadImg.tsx`, `src/shared/ui/icons.tsx`, `src/features/orders/OrderPage.tsx`, `src/styles/global.css`):** rendered `priority` hero images immediately without hiding them behind a spinner, replaced the `🖼️` fallback emoji with a stroke `IcoImageOff` SVG icon, added `autoComplete`/`enterKeyHint` to order-form inputs, and softened inactive `.orderTypePills button` borders to `--sand-border`.
+
 ## 14.9.2 — Split supabase-js out of main bundle, CORS allowlist & describe-artwork HTTP codes
 
 - **Lazy Supabase client (`src/data/supabase/publicClient.ts`, `src/App.tsx`, `useWorks.ts`, `useSiteSettings.ts`, `useVocabulary.ts`, `useOrderForm.ts`, `useWorkEditor.ts`, `useAuth.ts`):** added a lightweight native-`fetch` public PostgREST read adapter and `invokePublicFunction` helper with zero new dependencies. `@supabase/supabase-js` is now dynamically imported only when `/admin` opens or an existing `sb-*-auth-token` session is present in `localStorage`, removing it from the main public bundle. When `auth.isAdminUser` becomes true, `App.tsx` reloads works through the authenticated client.

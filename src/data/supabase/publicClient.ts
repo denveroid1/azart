@@ -4,6 +4,8 @@
 // when /admin opens or when an existing admin session is stored in localStorage.
 import type { DbResult, GalleryClient } from '@/data/works/api/client.ts';
 
+const REQUEST_TIMEOUT_MS = 15_000;
+
 const url =
   typeof import.meta.env === 'object'
     ? ((import.meta.env.VITE_SUPABASE_URL as string | undefined) || '').trim().replace(/\/+$/, '')
@@ -49,6 +51,12 @@ export function hasStoredSupabaseSession(): boolean {
   return false;
 }
 
+function timeoutSignal(ms: number): AbortSignal | undefined {
+  return typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+    ? AbortSignal.timeout(ms)
+    : undefined;
+}
+
 interface ReadQuery extends PromiseLike<DbResult<unknown>> {
   select: (columns: string) => ReadQuery;
   order: (column: string, opts: { ascending: boolean }) => ReadQuery;
@@ -58,7 +66,28 @@ interface ReadQuery extends PromiseLike<DbResult<unknown>> {
   maybeSingle: () => PromiseLike<DbResult<unknown>>;
 }
 
-function createPublicReadQuery(baseUrl: string, anonKey: string, table: string, columns: string) {
+function createAdminRequiredQuery(): ReadQuery {
+  const reject = (): Promise<DbResult<unknown>> =>
+    Promise.resolve({ data: null, error: { message: 'Admin client required' } });
+  const query: ReadQuery = {
+    select: () => query,
+    order: () => query,
+    range: () => query,
+    eq: () => query,
+    in: () => query,
+    maybeSingle: reject,
+    then: (onfulfilled, onrejected) => reject().then(onfulfilled, onrejected),
+  };
+  return query;
+}
+
+function createPublicReadQuery(
+  baseUrl: string,
+  anonKey: string,
+  table: string,
+  columns: string,
+  fetchImpl: typeof fetch,
+): ReadQuery {
   const orders: string[] = [];
   const filters: Array<[string, string]> = [];
   let offsetVal: number | null = null;
@@ -74,7 +103,7 @@ function createPublicReadQuery(baseUrl: string, anonKey: string, table: string, 
     if (limitVal !== null) params.set('limit', String(limitVal));
     else if (isSingle) params.set('limit', '1');
 
-    const res = await fetch(
+    const res = await fetchImpl(
       `${baseUrl}/rest/v1/${encodeURIComponent(table)}?${params.toString()}`,
       {
         method: 'GET',
@@ -82,6 +111,7 @@ function createPublicReadQuery(baseUrl: string, anonKey: string, table: string, 
           apikey: anonKey,
           Authorization: `Bearer ${anonKey}`,
         },
+        signal: timeoutSignal(REQUEST_TIMEOUT_MS),
       },
     );
     const text = await res.text();
@@ -153,19 +183,20 @@ const adminRequired = async (): Promise<DbResult<unknown>> => ({
   error: { message: 'Admin client required' },
 });
 
-function createPublicGallery(baseUrl: string, anonKey: string): GalleryClient {
+export function createPublicGallery(
+  baseUrl: string,
+  anonKey: string,
+  fetchImpl: typeof fetch = fetch,
+): GalleryClient {
+  const cleanUrl = baseUrl.replace(/\/+$/, '');
   return {
     from(table: string) {
       return {
         select(columns: string) {
-          return createPublicReadQuery(baseUrl, anonKey, table, columns);
+          return createPublicReadQuery(cleanUrl, anonKey, table, columns, fetchImpl);
         },
-        update() {
-          return createPublicReadQuery(baseUrl, anonKey, table, '*');
-        },
-        delete() {
-          return createPublicReadQuery(baseUrl, anonKey, table, '*');
-        },
+        update: createAdminRequiredQuery,
+        delete: createAdminRequiredQuery,
         upsert: adminRequired,
       };
     },
@@ -176,7 +207,7 @@ function createPublicGallery(baseUrl: string, anonKey: string): GalleryClient {
           upload: async () => ({ error: { message: 'Admin client required' } }),
           remove: async () => ({ error: { message: 'Admin client required' } }),
           getPublicUrl: (path: string) => ({
-            data: { publicUrl: `${baseUrl}/storage/v1/object/public/paintings/${path}` },
+            data: { publicUrl: `${cleanUrl}/storage/v1/object/public/paintings/${path}` },
           }),
           list: async () => ({ data: null, error: { message: 'Admin client required' } }),
         };
@@ -189,21 +220,23 @@ export const publicGallery: GalleryClient | null = isSupabaseConfigured
   ? createPublicGallery(url, key)
   : null;
 
-export async function invokePublicFunction(
+export async function invokePublicFunctionWith(
+  baseUrl: string,
+  anonKey: string,
   name: string,
   opts: { body: Record<string, unknown> },
+  fetchImpl: typeof fetch = fetch,
 ): Promise<{ data: unknown; error: unknown }> {
-  if (!isSupabaseConfigured) {
-    return { data: null, error: new Error('Supabase is not configured') };
-  }
-  const res = await fetch(`${url}/functions/v1/${encodeURIComponent(name)}`, {
+  const cleanUrl = baseUrl.replace(/\/+$/, '');
+  const res = await fetchImpl(`${cleanUrl}/functions/v1/${encodeURIComponent(name)}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      apikey: key,
-      Authorization: `Bearer ${key}`,
+      apikey: anonKey,
+      Authorization: `Bearer ${anonKey}`,
     },
     body: JSON.stringify(opts.body),
+    signal: timeoutSignal(REQUEST_TIMEOUT_MS),
   });
   let data: unknown = null;
   try {
@@ -222,4 +255,14 @@ export async function invokePublicFunction(
     return { data: null, error: err };
   }
   return { data, error: null };
+}
+
+export function invokePublicFunction(
+  name: string,
+  opts: { body: Record<string, unknown> },
+): Promise<{ data: unknown; error: unknown }> {
+  if (!isSupabaseConfigured) {
+    return Promise.resolve({ data: null, error: new Error('Supabase is not configured') });
+  }
+  return invokePublicFunctionWith(url, key, name, opts);
 }

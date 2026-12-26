@@ -123,6 +123,7 @@ serve(async (req) => {
       const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        signal: AbortSignal.timeout(10_000),
         body: new URLSearchParams({ secret: turnstileSecret, response: token }),
       });
       const verifyJson = await verifyRes.json().catch(() => null);
@@ -175,7 +176,11 @@ serve(async (req) => {
     let clientEmailStatus: number | null = null;
     const apiKey = Deno.env.get('RESEND_API_KEY');
     if (apiKey) {
-      const adminEmail = Deno.env.get('ADMIN_EMAIL') ?? 'azartannazubar@gmail.com';
+      const configuredAdminEmail = Deno.env.get('ADMIN_EMAIL')?.trim();
+      if (!configuredAdminEmail) {
+        console.warn('ADMIN_EMAIL is not set — falling back to default recipient');
+      }
+      const adminEmail = configuredAdminEmail || 'azartannazubar@gmail.com';
       // Resend: verify your own domain for production and set RESEND_FROM accordingly.
       // onboarding@resend.dev is a test sender; emails are delivered only to your own address.
       const fromAddress = Deno.env.get('RESEND_FROM')?.trim() || 'AZart <onboarding@resend.dev>';
@@ -185,6 +190,7 @@ serve(async (req) => {
         const res = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(10_000),
           body: JSON.stringify({
             from: fromAddress,
             to: [adminEmail],
@@ -197,14 +203,14 @@ serve(async (req) => {
         if (!res.ok) {
           email = 'failed';
           const errText = await res.text().catch(() => '');
-          console.log('resend failed', res.status, errText.slice(0, 500));
+          console.error('resend failed', res.status, errText.slice(0, 500));
         } else {
           email = 'sent';
           console.log('resend ok', res.status);
         }
       } catch (e) {
         email = 'failed';
-        console.log('resend error', String(e));
+        console.error('resend error', String(e));
       }
 
       if (canSendClientAutoReply(fromAddress, clientEmail, adminEmail)) {
@@ -220,6 +226,7 @@ serve(async (req) => {
           const clientRes = await fetch('https://api.resend.com/emails', {
             method: 'POST',
             headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+            signal: AbortSignal.timeout(10_000),
             body: JSON.stringify({
               from: fromAddress,
               to: [clientEmail],
@@ -233,14 +240,14 @@ serve(async (req) => {
           if (!clientRes.ok) {
             clientEmailResult = 'failed';
             const errText = await clientRes.text().catch(() => '');
-            console.log('resend client failed', clientRes.status, errText.slice(0, 500));
+            console.error('resend client failed', clientRes.status, errText.slice(0, 500));
           } else {
             clientEmailResult = 'sent';
             console.log('resend client ok', clientRes.status);
           }
         } catch (e) {
           clientEmailResult = 'failed';
-          console.log('resend client error', String(e));
+          console.error('resend client error', String(e));
         }
       } else if (clientEmail) {
         console.log('client auto-reply skipped: set RESEND_FROM to a verified domain sender');

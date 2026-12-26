@@ -30,6 +30,7 @@ import { useVocabulary } from '@/data/vocabulary/useVocabulary.ts';
 import { pageTitle } from '@/shared/routing/pageTitle.ts';
 import ChunkErrorBoundary from '@/shared/ui/ChunkErrorBoundary.tsx';
 import Header from '@/shared/ui/Header.tsx';
+import ToastHost from '@/shared/ui/ToastHost.tsx';
 import Logo from '@/shared/ui/Logo.tsx';
 import HomePage from '@/features/gallery/HomePage.tsx';
 import GalleryPage from '@/features/gallery/GalleryPage.tsx';
@@ -415,6 +416,7 @@ export default function App() {
           </div>
         </div>
       </footer>
+      <ToastHost closeLabel={t.closeWindow} />
     </>
   );
 }

@@ -73,7 +73,10 @@ serve(async (req) => {
   }
   if (!body || typeof body !== 'object' || Array.isArray(body))
     return reply(400, { ok: false, error: 'bad_image' });
-  const image = body.image || '';
+  const image = typeof body.image === 'string' ? body.image : '';
+  const mimeType =
+    typeof body.mimeType === 'string' && body.mimeType ? body.mimeType : 'image/jpeg';
+  if (!image || image.length > 8000000) return reply(400, { ok: false, error: 'bad_image' });
   // The medium is a FACT from the form's category selector, not a model guess:
   // previously, the prompt "if this is a stone, say so" made the model see stones in canvas textures.
   const mediumLine =
@@ -126,8 +129,6 @@ serve(async (req) => {
     vocabulary = [];
   }
   const vocabularyBlock = buildVocabularyBlock(vocabulary);
-  const mimeType = body.mimeType || 'image/jpeg';
-  if (!image || image.length > 8000000) return reply(400, { ok: false, error: 'bad_image' });
   // 3. The model comes from the GEMINI_MODEL secret (with the current model as fallback); the key is sent in the
   // x-goog-api-key header, not the URL, so it does not end up in logs.
   const model = Deno.env.get('GEMINI_MODEL') || 'gemini-3.5-flash-lite';
@@ -138,6 +139,7 @@ serve(async (req) => {
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        signal: AbortSignal.timeout(25_000),
         body: JSON.stringify({
           contents: [
             {
@@ -151,8 +153,13 @@ serve(async (req) => {
         }),
       },
     );
-  } catch {
-    return reply(502, { ok: false, error: 'upstream' });
+  } catch (error) {
+    const isTimeout = error instanceof Error && error.name === 'TimeoutError';
+    return reply(isTimeout ? 504 : 502, {
+      ok: false,
+      error: 'upstream',
+      ...(isTimeout ? { detail: 'Gemini request timed out' } : {}),
+    });
   }
   if (res.status === 429) return reply(429, { ok: false, error: 'quota' });
   if (!res.ok) {

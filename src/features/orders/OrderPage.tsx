@@ -184,6 +184,8 @@ export default function OrderPage({
                   {t.nameLabel}
                   <input
                     required
+                    autoComplete="name"
+                    enterKeyHint="next"
                     placeholder={t.namePh}
                     value={order.name}
                     onChange={(e) => setOrder({ ...order, name: e.target.value })}
@@ -193,6 +195,8 @@ export default function OrderPage({
                   {t.contactLabel}
                   <input
                     required
+                    autoComplete="on"
+                    enterKeyHint="next"
                     placeholder={t.contactPh}
                     value={order.contact}
                     onChange={(e) => setOrder({ ...order, contact: e.target.value })}

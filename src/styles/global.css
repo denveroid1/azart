@@ -739,7 +739,7 @@ nav button.active {
   flex-wrap: wrap;
 }
 .orderTypePills button {
-  border: 1px solid var(--line);
+  border: 1px solid var(--sand-border);
   background: var(--white);
   border-radius: 999px;
   padding: 10px 16px;
@@ -2957,5 +2957,60 @@ nav button.active {
   .catCardBody h3,
   .homeLatestBody h3 {
     min-height: 0;
+  }
+}
+
+/* In-app toast notifications (replaces blocking window.alert calls) */
+.toastHost {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(420px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.toastItem {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 14px 13px 16px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--white);
+  border: 1px solid var(--navy);
+  box-shadow: 0 12px 30px rgba(17, 17, 17, 0.22);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.toastText {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.toastClose {
+  flex: none;
+  border: none;
+  background: transparent;
+  color: var(--white);
+  opacity: 0.78;
+  font-size: 20px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+.toastClose:hover,
+.toastClose:focus-visible {
+  opacity: 1;
+}
+@media (max-width: 640px) {
+  .toastHost {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    max-width: none;
   }
 }
