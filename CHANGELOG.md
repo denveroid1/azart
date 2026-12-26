@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.9.0 — Self-hosted fonts & accessible order-form input borders
+
+- **Self-hosted fonts (`package.json`, `package-lock.json`, `src/main.tsx`, `index.html`, `public/_headers`):** bundled `@fontsource/inter` (400–700) and `@fontsource/playfair-display` (500–700 normal & italic) for `cyrillic` and `latin` subsets only. Removed Google Fonts links and tightened CSP (`style-src 'self' 'unsafe-inline'`, `font-src 'self'`) so visitor IPs are no longer sent to Google.
+- **Input border contrast (`src/styles/global.css`):** added `--input-border: #948776` (3.51:1 vs white, 3.26:1 vs cream — passes WCAG 1.4.11) and applied it to order-form inputs/selects/textareas with a clear `--navy` `:focus-visible` ring.
+
 ## 14.8.2 — Worker SEO replacement fix, auto-reply spam hardening & headers
 
 - **Worker SEO (`workerSeo.ts`, `worker.test.ts`):** switched `String.prototype.replace` calls in `setMeta`, `setTitleAndCanonical`, and `setJsonLd` to callback replacers `() => ...` so `$&`, `$'`, `$\``, and `$$` in artwork titles/descriptions never corrupt HTML tags or JSON-LD. Added regression test.

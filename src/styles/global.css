@@ -5,6 +5,7 @@
   --sand: #efe8db;
   --line: #e8ddd0;
   --sand-border: #d8cbb6;
+  --input-border: #948776;
 
   /* Ink & Neutrals */
   --ink: #1e2a3a;
@@ -702,12 +703,19 @@ nav button.active {
 .orderFormDemo textarea {
   width: 100%;
   padding: 14px 16px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--input-border);
   border-radius: 14px;
   font-size: 15px;
   background: var(--white);
   font-family: inherit;
   margin-top: 4px;
+}
+.orderFormDemo input:focus-visible,
+.orderFormDemo select:focus-visible,
+.orderFormDemo textarea:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 1px;
+  border-color: var(--navy);
 }
 
 .orderFormDemo input::placeholder,
