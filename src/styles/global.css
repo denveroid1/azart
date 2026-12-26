@@ -1224,7 +1224,7 @@ nav button.active {
   height: 38px;
   padding: 0 13px;
   border-radius: 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--sand-border);
   background: var(--white);
   color: var(--text-soft);
   box-sizing: border-box;
@@ -1268,7 +1268,7 @@ nav button.active {
   height: 38px;
   padding: 0 16px;
   border-radius: 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--sand-border);
   background: var(--white);
   color: var(--ink);
   font: inherit;
@@ -2278,9 +2278,28 @@ nav button.active {
   align-items: center;
   gap: 14px;
   padding: 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--input-border);
   border-radius: 16px;
   background: var(--white);
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.orderSelectedWork:hover {
+  border-color: var(--navy);
+}
+.orderSelectedWork:hover .orderChangeWork {
+  background: var(--sand);
+}
+.orderSelectedWork:focus-visible {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 2px var(--navy-alpha-025);
 }
 .orderSelectedWork img,
 .orderWorkPlaceholder {

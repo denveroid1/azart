@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.9.1 — Balanced catalog toolbar borders & clickable selected-work card
+
+- **Catalog toolbar borders (`src/styles/global.css`):** switched both `.catSearch` and `.catFilterToggle` from `--line` to `--sand-border` so the search input and Filters button share the same soft visual weight on the cream background while keeping the native subtle `--navy` focus shadow on `.catSearch:focus-within`.
+- **Selected-work card (`src/features/orders/OrderPage.tsx`, `src/styles/global.css`):** applied `--input-border` to `.orderSelectedWork` to match the other order-form fields and converted the whole card into a single semantic `<button type="button">` (replacing the inner `<button className="orderChangeWork">` with a `<span>`, plus `<span>` wrappers for phrasing content) with soft `:hover` and `:focus-visible` states.
+
 ## 14.9.0 — Self-hosted fonts & accessible order-form input borders
 
 - **Self-hosted fonts (`package.json`, `package-lock.json`, `src/main.tsx`, `index.html`, `public/_headers`):** bundled `@fontsource/inter` (400–700) and `@fontsource/playfair-display` (500–700 normal & italic) for `cyrillic` and `latin` subsets only. Removed Google Fonts links and tightened CSP (`style-src 'self' 'unsafe-inline'`, `font-src 'self'`) so visitor IPs are no longer sent to Google.

@@ -203,18 +203,22 @@ export default function OrderPage({
                 <div className="orderWorkChoice">
                   <div className="orderWorkChoiceLabel">{t.workInterest}</div>
                   {selectedWork ? (
-                    <div className="orderSelectedWork">
+                    <button
+                      type="button"
+                      className="orderSelectedWork"
+                      onClick={() => setPickerOpen(true)}
+                    >
                       {selectedWork.thumb_url || selectedWork.image_url ? (
                         <img
                           src={selectedWork.thumb_url || selectedWork.image_url}
                           alt={workTitle(selectedWork, lang)}
                         />
                       ) : (
-                        <div className="orderWorkPlaceholder">✦</div>
+                        <span className="orderWorkPlaceholder">✦</span>
                       )}
-                      <div className="orderSelectedWorkInfo">
+                      <span className="orderSelectedWorkInfo">
                         <strong>{workTitle(selectedWork, lang)}</strong>
-                        <div className="orderSelectedWorkMeta">
+                        <span className="orderSelectedWorkMeta">
                           {selectedWork.status === 'sold' ? (
                             <>
                               {formatPrice(selectedWork.price, currency, lang) && (
@@ -234,16 +238,10 @@ export default function OrderPage({
                           ) : (
                             <span className="orderPriceReq">{t.priceRequest}</span>
                           )}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        className="orderChangeWork"
-                        onClick={() => setPickerOpen(true)}
-                      >
-                        {t.changeWork}
-                      </button>
-                    </div>
+                        </span>
+                      </span>
+                      <span className="orderChangeWork">{t.changeWork}</span>
+                    </button>
                   ) : (
                     <button
                       type="button"
