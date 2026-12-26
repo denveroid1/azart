@@ -2,6 +2,12 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.10.0 — Printable Certificate of Authenticity (admin)
+
+- **Certificate modal & A4 print layout (`src/features/admin/works/CertificateModal.tsx`, `certificate.ts`, `certificate.test.ts`, `src/features/admin/styles/certificate.css`):** added a printable Certificate of Authenticity ("Сертификат подлинности") with EN/RU language toggle, optional collector name, medium/materials, year, issue date, artwork photo, dimensions, canonical `annazubar.com` link, certificate code (`AZ-...`), and signature lines. Prints cleanly on a single A4 page via `window.print()` and `@media print` with zero external dependencies or CSP changes.
+- **Quick access buttons (`WorksTab.tsx`, `WorkFormModal.tsx`, `AdminPanel.tsx`, `App.tsx`, `icons.tsx`):** added an `IcoCertificate` action button in each works list row and a "Certificate / Сертификат" button in the edit form footer (for saved works), with `Escape` key priority closing the certificate modal first.
+- **Localization (`src/shared/i18n/i18n.ts`):** added matching RU/EN `coa*` strings.
+
 ## 14.9.4 — Order inline validation, font cleanup & modular CSS
 
 - **Inline order-form validation (`src/features/orders/OrderPage.tsx`, `src/shared/i18n/i18n.ts`, `src/styles/parts/order.css`):** replaced native HTML5 `required` bubbles with `noValidate`, localized RU/EN inline error messages (`orderNameRequired`, `orderContactRequired`), `aria-required`/`aria-invalid`/`aria-describedby` attributes, focus management to the first empty field, and soft error styling (`.orderFieldInvalid`, `.orderFieldError`).

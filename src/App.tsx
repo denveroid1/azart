@@ -353,6 +353,7 @@ export default function App() {
                 lang={lang}
                 currency={settingsApi.settings.currency}
                 editing={editor.editing}
+                allWorks={worksApi.works}
                 form={editor.form}
                 setForm={editor.setForm}
                 draftPhotos={editor.draftPhotos}

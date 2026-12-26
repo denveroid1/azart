@@ -467,3 +467,22 @@ export function IcoImageOff() {
     </svg>
   );
 }
+
+export function IcoCertificate() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="8" r="5" />
+      <path d="M9 12.2 7.5 21l4.5-2.4L16.5 21 15 12.2" />
+    </svg>
+  );
+}

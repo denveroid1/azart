@@ -9,11 +9,13 @@ import { formatPrice, type SiteCurrency } from '@/shared/lib/price.ts';
 import {
   IcoArrowDown,
   IcoArrowUp,
+  IcoCertificate,
   IcoEdit,
   IcoPalette,
   IcoSearch,
   IcoTrash,
 } from '@/shared/ui/icons.tsx';
+import CertificateModal from '@/features/admin/works/CertificateModal.tsx';
 
 // Works tab: filters, selection, delete confirmation, and drag-and-drop.
 // All local tab state lives here, not in AdminPanel.
@@ -45,6 +47,7 @@ export default function WorksTab({ t, lang, currency, worksApi, editor }: WorksT
   const [pendingBulk, setPendingBulk] = useState(false);
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [singleDeleting, setSingleDeleting] = useState(false);
+  const [certWork, setCertWork] = useState<Work | null>(null);
   const confirmRef = useRef<HTMLDivElement | null>(null);
   // The confirmation must be visible where the action was triggered: scroll to it when it appears.
   useEffect(() => {
@@ -304,6 +307,15 @@ export default function WorksTab({ t, lang, currency, worksApi, editor }: WorksT
                   </button>
                   <button
                     type="button"
+                    className="adminIconBtn adminCoaBtn"
+                    onClick={() => setCertWork(w)}
+                    aria-label={t.coaBtn}
+                    title={t.coaBtn}
+                  >
+                    <IcoCertificate />
+                  </button>
+                  <button
+                    type="button"
                     className="adminIconBtn danger"
                     onClick={() => setPendingDelete(w)}
                     aria-label={t.delete}
@@ -372,6 +384,13 @@ export default function WorksTab({ t, lang, currency, worksApi, editor }: WorksT
           </div>
         </div>
       )}
+      <CertificateModal
+        work={certWork}
+        allWorks={works}
+        uiLang={lang}
+        t={t}
+        onClose={() => setCertWork(null)}
+      />
     </>
   );
 }

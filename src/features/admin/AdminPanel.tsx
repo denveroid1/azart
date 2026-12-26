@@ -56,6 +56,7 @@ export default function AdminPanel({
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
+      if (document.querySelector('.coaModal')) return;
       if (document.querySelector('.formModal')) return;
       if (document.querySelector('.orderDetailModal')) return;
       onClose();

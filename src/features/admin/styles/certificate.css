@@ -1,0 +1,372 @@
+/* Printable Certificate of Authenticity modal (Admin) */
+.coaPrintPortal {
+  display: none;
+}
+.modal.coaModal {
+  z-index: 260;
+}
+.modalBox.coaModalBox {
+  width: min(920px, 100%);
+  max-height: 94vh;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+.coaHead {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px 14px;
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+}
+.coaHead h2 {
+  margin: 0;
+  font-size: 22px;
+  color: var(--ink);
+}
+.coaHead .orderNote {
+  margin: 4px 0 0;
+}
+.coaControls {
+  flex: none;
+  padding: 14px 24px 16px;
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.coaLangRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.coaLangPills {
+  display: inline-flex;
+  border: 1px solid var(--sand-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.coaLangPills button {
+  padding: 5px 12px;
+  border: none;
+  background: var(--bg);
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.coaLangPills button.active {
+  background: var(--ink);
+  color: var(--white);
+}
+.coaFields {
+  display: grid;
+  grid-template-columns: 1.2fr 1.35fr 0.65fr 1.05fr;
+  align-items: end;
+  gap: 10px;
+}
+.coaFields label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+.coaFields input {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--sand-border);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--white);
+}
+.coaFields input:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 1px;
+  border-color: var(--navy);
+}
+.coaPreviewWrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.coaSheet {
+  flex: none;
+  width: 100%;
+  max-width: 680px;
+  background: #fffdf8;
+  color: var(--ink);
+  padding: 18px;
+  box-shadow: 0 12px 34px var(--black-alpha-12);
+  border: 1px solid var(--sand-border);
+  box-sizing: border-box;
+}
+.coaInnerFrame {
+  border: 1px solid var(--ink);
+  padding: 36px 38px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+  box-sizing: border-box;
+}
+.coaSheetHead {
+  position: static;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.coaBrand {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 36px;
+  line-height: 1;
+}
+.coaBrandAz {
+  font-weight: 700;
+  color: var(--brand);
+}
+.coaBrandArt {
+  font-style: italic;
+  font-weight: 600;
+  color: var(--ink);
+}
+.coaHeading {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.coaSubheading {
+  font-size: 12px;
+  color: var(--text-soft);
+  letter-spacing: 0.04em;
+}
+.coaRule {
+  width: 56px;
+  height: 2px;
+  background: var(--brand);
+  margin-top: 6px;
+}
+.coaArtWrap {
+  width: 100%;
+  max-width: 340px;
+  padding: 10px;
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+.coaArtImg {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  border-radius: 0;
+  margin: 0 auto;
+}
+.coaTitleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.coaWorkTitle {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.coaWorkTitleAlt {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-soft);
+}
+.coaMetaGrid {
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  text-align: left;
+}
+.coaMetaGrid dt {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+.coaMetaGrid dd {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink);
+  word-break: break-word;
+}
+.coaMetaWide {
+  grid-column: 1 / -1;
+}
+.coaMono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+}
+.coaUrl {
+  font-size: 12px;
+  color: var(--text-soft);
+}
+.coaStatement {
+  margin: 0;
+  max-width: 520px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+.coaSignRow {
+  width: 100%;
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 36px;
+  text-align: left;
+}
+.coaSignCol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+.coaSignLine {
+  height: 30px;
+  border-bottom: 1px solid var(--ink);
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 4px;
+}
+.coaSignDateVal {
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.coaFooter {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  background: var(--navy);
+}
+.workFormCoaBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--white-alpha-35);
+  background: transparent;
+  color: var(--white);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.workFormCoaBtn:hover {
+  background: var(--white-alpha-12);
+}
+.adminCoaBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 720px) {
+  .coaFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .coaInnerFrame {
+    padding: 22px 18px;
+  }
+  .coaMetaGrid,
+  .coaSignRow {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body.coa-print-open > #root {
+    display: none !important;
+  }
+  body.coa-print-open > .coaPrintPortal {
+    display: block !important;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  body.coa-print-open .coaSheet {
+    position: static;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 14px;
+    box-shadow: none;
+    border: 1px solid var(--sand-border);
+    background: #fffdf8 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body.coa-print-open .coaInnerFrame {
+    padding: 32px 34px 28px;
+    gap: 20px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  body.coa-print-open .coaArtWrap {
+    max-width: 360px;
+  }
+  body.coa-print-open .coaArtImg {
+    max-height: 360px;
+  }
+}
