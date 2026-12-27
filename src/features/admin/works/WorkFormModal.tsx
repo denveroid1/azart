@@ -140,6 +140,19 @@ export default function WorkFormModal(props: WorkFormModalProps) {
             describeMessage={ai.message}
             onDescribe={handleDescribe}
           />
+          {editing && (
+            <div className="workFormCoaRow">
+              <button
+                type="button"
+                className="workFormCoaPill"
+                onClick={() => setCertOpen(true)}
+                title={t.coaTitle}
+              >
+                <IcoCertificate />
+                <span>{t.coaBtn}</span>
+              </button>
+            </div>
+          )}
         </aside>
 
         <div className="workFormScroll">
@@ -243,12 +256,6 @@ export default function WorkFormModal(props: WorkFormModalProps) {
             {uploading && <span className="btnSpinner" />}
             <span>{uploading ? t.adding : editing ? t.save : t.addWork}</span>
           </button>
-          {editing && (
-            <button type="button" className="workFormCoaBtn" onClick={() => setCertOpen(true)}>
-              <IcoCertificate />
-              <span>{t.coaBtn}</span>
-            </button>
-          )}
           <button type="button" className="workFormCancelBtn" onClick={onClose}>
             {t.cancelEdit}
           </button>

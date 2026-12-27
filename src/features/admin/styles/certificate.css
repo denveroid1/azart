@@ -285,27 +285,39 @@
   padding: 14px 24px;
   background: var(--navy);
 }
-.workFormCoaBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 10px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--white-alpha-35);
-  background: transparent;
-  color: var(--white);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
+.workFormCoaRow {
+  display: flex;
+  justify-content: center;
+  padding: 2px 0 14px;
 }
-.workFormCoaBtn:hover {
-  background: var(--white-alpha-12);
-}
-.adminCoaBtn {
+.workFormCoaPill {
+  height: 32px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--sand-border);
+  background: var(--white);
+  color: var(--text-soft);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+.workFormCoaPill:hover {
+  border-color: var(--navy);
+  color: var(--navy);
+  background: var(--bg);
+}
+.workFormCoaPill:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
 }
 @media (max-width: 720px) {
   .coaFields {

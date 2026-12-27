@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.10.2 — Simplified Certificate button & unified admin filter selects
+
+- **Simplified certificate entry point (`WorksTab.tsx`, `WorkFormModal.tsx`, `src/features/admin/styles/certificate.css`):** removed the certificate icon button and modal from the works list rows (freeing horizontal space on mobile) and removed the footer button in `WorkFormModal`. Left a single calm rounded pill button (`.workFormCoaPill`) centered right below the "Generate title and description" button in the left studio column for saved works.
+- **Unified admin status selects (`src/features/admin/styles/works-list.css`, `orders.css`):** fixed `.adminFilterRow select` using the `background:` shorthand (which erased the custom chevron SVG on the Orders tab) and unified both Works and Orders status dropdowns to identical `40px` height, `12px` radius, `--line` border, custom SVG chevron, and soft `--navy` hover/focus ring. Matched `.adminSearchWrap input` height to `40px`.
+
 ## 14.10.1 — Persist admin idle timeout across browser restarts
 
 - **Persisted idle timeout (`src/shared/core/config.ts`, `src/features/admin/auth/idleSession.ts`, `idleSession.test.ts`, `useAuth.ts`):** stored `lastActivity` in `localStorage` (`azart-admin-last-activity`) instead of tab-only memory so the configured inactivity timeout still triggers after closing the browser or restarting the device, even while Supabase keeps a `refresh_token` stored. Added immediate expiration check on session restore, throttled writes (5s), cross-tab sync via the `storage` event, reset on login/logout, and 4 new unit tests.
