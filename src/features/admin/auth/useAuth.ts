@@ -383,6 +383,8 @@ export function useAuth({
       return;
     }
     try {
+      // Clear any stale expired timestamp before signInWithPassword fires onAuthStateChange.
+      clearLastActivity();
       const { error } = await supabase.auth.signInWithPassword({
         email: adminEmail.trim(),
         password: adminPass,

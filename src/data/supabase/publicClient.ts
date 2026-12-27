@@ -29,10 +29,15 @@ export function getLoadedSupabaseSync(): FullSupabaseModule | null {
 export function loadFullSupabase(): Promise<FullSupabaseModule> {
   if (loadedModule) return Promise.resolve(loadedModule);
   if (!loadPromise) {
-    loadPromise = import('@/data/supabase/supabaseClient.ts').then((mod) => {
-      loadedModule = mod;
-      return mod;
-    });
+    loadPromise = import('@/data/supabase/supabaseClient.ts')
+      .then((mod) => {
+        loadedModule = mod;
+        return mod;
+      })
+      .catch((error: unknown) => {
+        loadPromise = null;
+        throw error;
+      });
   }
   return loadPromise;
 }

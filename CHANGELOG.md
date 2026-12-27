@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.10.3 — Retry failed Supabase chunk load & clear stale idle timestamp on login
+
+- **Dynamic import retry (`src/data/supabase/publicClient.ts`):** reset `loadPromise` on rejection in `loadFullSupabase()` so a transient network failure does not permanently block opening Studio until a full page reload.
+- **Idle timeout login race (`src/features/admin/auth/useAuth.ts`):** call `clearLastActivity()` before `signInWithPassword()` so an expired timestamp left in `localStorage` cannot trigger an immediate sign-out if `onAuthStateChange` fires before login resolves.
+
 ## 14.10.2 — Simplified Certificate button & unified admin filter selects
 
 - **Simplified certificate entry point (`WorksTab.tsx`, `WorkFormModal.tsx`, `src/features/admin/styles/certificate.css`):** removed the certificate icon button and modal from the works list rows (freeing horizontal space on mobile) and removed the footer button in `WorkFormModal`. Left a single calm rounded pill button (`.workFormCoaPill`) centered right below the "Generate title and description" button in the left studio column for saved works.
