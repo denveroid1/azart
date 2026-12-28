@@ -46,9 +46,13 @@
   border: 1px solid var(--input-border);
   border-radius: 14px;
   font-size: 15px;
-  background: var(--white);
+  background-color: var(--white);
   font-family: inherit;
   margin-top: 4px;
+}
+.orderFormDemo select {
+  height: auto;
+  padding-right: 36px;
 }
 .orderFormDemo input:focus-visible,
 .orderFormDemo select:focus-visible,

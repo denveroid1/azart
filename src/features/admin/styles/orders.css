@@ -10,11 +10,6 @@
 .adminOrderFilterRow .orderStatusSelect {
   flex: 0 0 auto;
   min-width: 164px;
-  height: 40px;
-  padding: 0 36px 0 14px;
-  border-radius: 12px;
-  border-color: var(--line);
-  font-size: 14px;
 }
 .adminOrderRow {
   cursor: pointer;
@@ -63,32 +58,6 @@
 .adminOrderStatus.status-done {
   background: var(--green-pale);
   color: var(--green);
-}
-.orderStatusSelect {
-  appearance: none;
-  -webkit-appearance: none;
-  height: 36px;
-  padding: 0 36px 0 14px;
-  border-radius: 10px;
-  border: 1px solid var(--sand-border);
-  background-color: var(--white);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.25 1.75L6 6.25L10.75 1.75' stroke='%235b5750' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 13px center;
-  background-size: 12px 8px;
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-}
-.orderStatusSelect:hover,
-.orderStatusSelect:focus-visible {
-  border-color: var(--navy);
-  outline: none;
 }
 .orderDetailStatusRow {
   display: flex;
@@ -165,10 +134,10 @@
 .orderDetailReplyLang {
   display: inline-flex;
   align-items: stretch;
-  height: 36px;
+  height: 40px;
   box-sizing: border-box;
-  border: 1px solid var(--sand-border);
-  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   overflow: hidden;
   background: var(--white);
   flex: none;
@@ -196,12 +165,12 @@
 }
 .btnCopyReply {
   flex: none;
-  height: 36px;
+  height: 40px;
   min-width: 152px;
   box-sizing: border-box;
-  border: 1px solid var(--sand-border);
+  border: 1px solid var(--line);
   background: var(--white);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 0 14px;
   font-family: inherit;
   font-size: 13px;

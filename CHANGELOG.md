@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.11.1 — Unified select styling across the app
+
+- **Single shared `<select>` style (`src/styles/parts/base.css`, `order.css`, `works-list.css`, `orders.css`, `settings.css`, `work-form.css`):** moved the custom SVG chevron (`--select-chevron`), `40px` height, `12px` radius, `--line` border, `14px/500` typography, hover/focus ring, and disabled state into one global `select` rule in `base.css`, replacing the remaining native browser dropdowns in Studio Settings (`SettingsTab`) and the artwork editor (`WorkFormModal`, `AttributesSection`, `PublishSection`) and removing duplicated chevron CSS.
+- **Aligned order reply toolbar (`src/features/admin/styles/orders.css`):** matched `.orderDetailReplyLang` and `.btnCopyReply` to `40px` height, `12px` radius, and `--line` border so they stay aligned with the unified reply-template select.
+
 ## 14.11.0 — Tablet header fix, 2-column mobile catalog & clean dimensions
 
 - **Header breakpoint & compact desktop range (`src/styles/parts/base.css`, `src/styles/parts/responsive.css`):** moved the burger menu breakpoint from `900px` to `1023px` (eliminating the wrapping gap below `1024px`), added `white-space: nowrap` on nav buttons and `flex-shrink: 0` on logo/right controls, and tightened desktop header spacing between `1024px` and `1220px` so both EN and RU navigation stay on one row on iPad landscape and smaller laptops.
