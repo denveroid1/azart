@@ -64,6 +64,12 @@
   .emptyState {
     padding: 48px 20px 52px;
   }
+  .featuredHead p {
+    white-space: normal;
+  }
+}
+/* Switch the header to burger mode below 1024px so there is no wrapping gap. */
+@media (max-width: 1023px) {
   /* Keep logo, favorites and burger on one row: with wrapping allowed,
      the favorites button pushed the burger onto a second line. */
   .headerInner {
@@ -175,9 +181,6 @@
   nav.open .navLang button.active {
     border-bottom-color: var(--brand) !important;
   }
-  .featuredHead p {
-    white-space: normal;
-  }
 }
 @media (max-width: 900px) {
   .aboutVideo {
@@ -244,8 +247,82 @@
     width: 100%;
     text-align: center;
   }
+  .heroBtns {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .heroBtns button,
+  .heroBtns a {
+    width: 100%;
+    text-align: center;
+  }
+  .aboutCtas {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+  }
+  .aboutCtas button,
+  .aboutCtas a {
+    width: 100%;
+    text-align: center;
+    box-sizing: border-box;
+  }
   .gridCats {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .gridCats .card,
+  .homeLatestCard {
+    border-radius: 14px;
+  }
+  .cardMedia,
+  .homeLatestMedia {
+    border-radius: 13px 13px 0 0;
+  }
+  .catWorkCard .cardFavBtn,
+  .homeLatestCard .cardFavBtn {
+    top: 8px;
+    right: 8px;
+  }
+  .catCardBody,
+  .homeLatestBody {
+    padding: 10px 10px 12px;
+    gap: 3px;
+  }
+  .catCardBody h3,
+  .homeLatestBody h3 {
+    font-size: 15px;
+    line-height: 1.22;
+  }
+  .catCardMeta,
+  .homeLatestMeta {
+    font-size: 12px;
+    line-height: 1.35;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .catCardMeta .metaSep,
+  .homeLatestMeta .metaSep {
+    display: none;
+  }
+  .catCardFooter {
+    padding-top: 6px;
+    gap: 2px 6px;
+  }
+  .catCardPrice {
+    font-size: 13.5px;
+  }
+  .catCardPriceMuted {
+    font-size: 12.5px;
+  }
+  .catCardPriceReq {
+    font-size: 12px;
+  }
+  .catCardStatus {
+    font-size: 11px;
   }
   .catTitle {
     font-size: 38px;
@@ -310,6 +387,47 @@
   .headerInner {
     flex-wrap: nowrap;
   }
+  .logoBlock,
+  .headerRight {
+    flex-shrink: 0;
+  }
+}
+/* Compact desktop header for iPad landscape and 1024-1220px laptops (RU & EN). */
+@media (min-width: 1024px) and (max-width: 1220px) {
+  .headerInner {
+    gap: 14px;
+  }
+  .logoBlock {
+    gap: 10px;
+  }
+  .logoBlock .logo {
+    font-size: 38px;
+  }
+  .logoName {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .logoTag {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  nav {
+    gap: 12px;
+    flex-wrap: nowrap;
+  }
+  nav button {
+    font-size: 13.5px;
+  }
+  .headerRight {
+    gap: 12px;
+  }
+  .langSwitch {
+    gap: 12px;
+  }
+  .langSwitch button + button::before {
+    left: -7px;
+  }
 }
 
 /* Gallery toolbar & collapsible filter panel on mobile */
@@ -321,10 +439,17 @@
   }
   .catToolbarRight {
     width: 100%;
+    gap: 8px;
   }
   .catSearch {
     flex: 1 1 auto;
     min-width: 0;
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .catFilterToggle {
+    padding: 0 12px;
+    gap: 6px;
   }
   .catSearch input {
     width: 100%;
@@ -339,9 +464,10 @@
   }
 }
 
-/* Home on mobile: one card per row, like the category pages at <=640px. */
+/* Home on mobile: two cards per row, matching the catalog grid at <=640px. */
 @media (max-width: 640px) {
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 }

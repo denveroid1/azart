@@ -466,8 +466,12 @@ export default function GalleryPage({
                       <h3>{workTitle(w, lang)}</h3>
                       {(attrs || hasDims) && (
                         <div className="catCardMeta">
-                          {attrs}
-                          {attrs && hasDims && ' · '}
+                          {attrs && <span className="metaAttrs">{attrs}</span>}
+                          {attrs && hasDims && (
+                            <span className="metaSep" aria-hidden="true">
+                              {' · '}
+                            </span>
+                          )}
                           {hasDims && <DimsLine work={w} t={t} />}
                         </div>
                       )}

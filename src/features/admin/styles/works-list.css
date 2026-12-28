@@ -39,20 +39,41 @@
 .adminSearchWrap input {
   width: 100%;
   min-width: 0;
-  padding: 10px 12px 10px 34px;
+  height: 40px;
+  padding: 0 12px 0 34px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--white);
   font-size: 14px;
 }
 .adminFilterRow select {
-  flex: 0 0 154px;
-  padding: 10px 12px;
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 auto;
+  min-width: 164px;
+  height: 40px;
+  padding: 0 36px 0 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: var(--white);
+  background-color: var(--white);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.25 1.75L6 6.25L10.75 1.75' stroke='%235b5750' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  background-size: 12px 8px;
+  font-family: inherit;
   font-size: 14px;
+  font-weight: 500;
   color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.adminFilterRow select:hover,
+.adminFilterRow select:focus-visible {
+  border-color: var(--navy);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--navy-alpha-025);
 }
 .adminSelectAll {
   display: flex;

@@ -47,7 +47,7 @@ test('formatWorkMetaLine joins style, tags and dimensions in order', () => {
       'ru',
       'см',
     ),
-    'Флюид-арт · Цветы, Море · ↔ 60 ↕ 40 ↗ 2 см',
+    'Флюид-арт · Цветы, Море · 60 × 40 × 2 см',
   );
   assert.equal(
     formatWorkMetaLine(
@@ -62,7 +62,7 @@ test('formatWorkMetaLine joins style, tags and dimensions in order', () => {
       'en',
       'cm',
     ),
-    'Fluid art · Flowers · ↔ 60 ↕ 40 cm',
+    'Fluid art · Flowers · 60 × 40 cm',
   );
 });
 
@@ -80,7 +80,7 @@ test('formatWorkMetaLine omits missing fields and skips unknown vocabulary keys'
       'en',
       'cm',
     ),
-    '↔ 30 ↕ 30 cm',
+    '30 × 30 cm',
   );
   assert.equal(
     formatWorkMetaLine(

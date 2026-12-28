@@ -168,6 +168,7 @@ nav button {
   padding: 8px 0 !important;
   font-size: 15px;
   color: var(--ink);
+  white-space: nowrap;
 }
 nav button:focus-visible {
   outline-offset: 5px;

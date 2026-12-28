@@ -2,6 +2,23 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.11.0 — Tablet header fix, 2-column mobile catalog & clean dimensions
+
+- **Header breakpoint & compact desktop range (`src/styles/parts/base.css`, `src/styles/parts/responsive.css`):** moved the burger menu breakpoint from `900px` to `1023px` (eliminating the wrapping gap below `1024px`), added `white-space: nowrap` on nav buttons and `flex-shrink: 0` on logo/right controls, and tightened desktop header spacing between `1024px` and `1220px` so both EN and RU navigation stay on one row on iPad landscape and smaller laptops.
+- **2-column mobile catalog & home grid (`src/styles/parts/responsive.css`, `GalleryPage.tsx`, `HomePage.tsx`):** switched `.gridCats` and `.grid` to two columns at `<= 640px` with compact card radii, padding, title size, price/status typography, and stacked metadata (hiding the `·` separator on mobile so it never hangs at line end).
+- **Dimensions format (`dims.ts`, `DimsLine.tsx`, `dims.test.ts`, `workMetaLine.test.ts`, `WorkDetailModal.tsx`, `src/styles/parts/order-faq-privacy.css`):** replaced arrow glyphs (`↔ 60 ↕ 40 ↗ 2 см`) with `60 × 40 × 2 см` to match the Certificate of Authenticity, keeping the axis order hint in `title` and `aria-label`. Removed unused `.dimGlyph` styles.
+- **Mobile CTAs & search bar (`src/styles/parts/responsive.css`, `src/styles/parts/catalog.css`):** stretched `.heroBtns` and `.aboutCtas` buttons to full width at `<= 640px`, nudged desktop `.catSearch input` to `220px`, and tightened mobile search/filter toggle padding so the Russian placeholder fits without clipping.
+
+## 14.10.3 — Retry failed Supabase chunk load & clear stale idle timestamp on login
+
+- **Dynamic import retry (`src/data/supabase/publicClient.ts`):** reset `loadPromise` on rejection in `loadFullSupabase()` so a transient network failure does not permanently block opening Studio until a full page reload.
+- **Idle timeout login race (`src/features/admin/auth/useAuth.ts`):** call `clearLastActivity()` before `signInWithPassword()` so an expired timestamp left in `localStorage` cannot trigger an immediate sign-out if `onAuthStateChange` fires before login resolves.
+
+## 14.10.2 — Simplified Certificate button & unified admin filter selects
+
+- **Simplified certificate entry point (`WorksTab.tsx`, `WorkFormModal.tsx`, `src/features/admin/styles/certificate.css`):** removed the certificate icon button and modal from the works list rows (freeing horizontal space on mobile) and removed the footer button in `WorkFormModal`. Left a single calm rounded pill button (`.workFormCoaPill`) centered right below the "Generate title and description" button in the left studio column for saved works.
+- **Unified admin status selects (`src/features/admin/styles/works-list.css`, `orders.css`):** fixed `.adminFilterRow select` using the `background:` shorthand (which erased the custom chevron SVG on the Orders tab) and unified both Works and Orders status dropdowns to identical `40px` height, `12px` radius, `--line` border, custom SVG chevron, and soft `--navy` hover/focus ring. Matched `.adminSearchWrap input` height to `40px`.
+
 ## 14.10.1 — Persist admin idle timeout across browser restarts
 
 - **Persisted idle timeout (`src/shared/core/config.ts`, `src/features/admin/auth/idleSession.ts`, `idleSession.test.ts`, `useAuth.ts`):** stored `lastActivity` in `localStorage` (`azart-admin-last-activity`) instead of tab-only memory so the configured inactivity timeout still triggers after closing the browser or restarting the device, even while Supabase keeps a `refresh_token` stored. Added immediate expiration check on session restore, throttled writes (5s), cross-tab sync via the `storage` event, reset on login/logout, and 4 new unit tests.

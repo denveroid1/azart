@@ -292,64 +292,15 @@
   }
 }
 
-/* Shared dimension glyphs with instant hover tooltip above each arrow */
+/* Shared dimensions readout ("60 × 40 × 2 cm") */
 .dimsLine {
-  display: inline-flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  column-gap: 8px;
-  row-gap: 2px;
+  display: inline;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
-.dimPart,
+.dimsValue,
 .dimUnit {
   white-space: nowrap;
-}
-.dimGlyph {
-  position: relative;
-  display: inline-block;
-  font-size: 0.82em;
-  line-height: 1;
-  color: var(--text-soft);
-  vertical-align: 0.04em;
-  cursor: help;
-  transition: color 0.14s;
-}
-.dimGlyph:hover,
-.dimGlyph:focus-visible {
-  color: var(--text-soft);
-}
-.dimGlyph::after {
-  content: attr(data-tip);
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 6px);
-  transform: translateX(-50%) translateY(2px);
-  background: var(--ink);
-  color: var(--white);
-  font-family:
-    'Inter',
-    system-ui,
-    -apple-system,
-    sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: 0;
-  padding: 4px 8px;
-  border-radius: 6px;
-  white-space: nowrap;
-  box-shadow: 0 4px 12px var(--black-alpha-18);
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity 0.14s,
-    transform 0.14s;
-  z-index: 30;
-}
-.dimGlyph:hover::after,
-.dimGlyph:focus-visible::after {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
 }
 
 /* Single-column cards on mobile don't need reserved title space. */
