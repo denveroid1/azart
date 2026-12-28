@@ -156,8 +156,12 @@ export default function HomePage({
                   <b>{workTitle(heroWork, lang)}</b>
                   {(heroAttrs || heroHasDims) && (
                     <span className="heroMetaLine">
-                      {heroAttrs}
-                      {heroAttrs && heroHasDims && ' · '}
+                      {heroAttrs && <span className="metaAttrs">{heroAttrs}</span>}
+                      {heroAttrs && heroHasDims && (
+                        <span className="metaSep" aria-hidden="true">
+                          {' · '}
+                        </span>
+                      )}
                       {heroHasDims && <DimsLine work={heroWork} t={t} />}
                     </span>
                   )}
@@ -274,8 +278,12 @@ export default function HomePage({
                   <h3>{workTitle(w, lang)}</h3>
                   {(attrs || hasDims) && (
                     <div className="homeLatestMeta">
-                      {attrs}
-                      {attrs && hasDims && ' · '}
+                      {attrs && <span className="metaAttrs">{attrs}</span>}
+                      {attrs && hasDims && (
+                        <span className="metaSep" aria-hidden="true">
+                          {' · '}
+                        </span>
+                      )}
                       {hasDims && <DimsLine work={w} t={t} />}
                     </div>
                   )}

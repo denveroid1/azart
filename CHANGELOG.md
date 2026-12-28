@@ -2,6 +2,13 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.11.0 — Tablet header fix, 2-column mobile catalog & clean dimensions
+
+- **Header breakpoint & compact desktop range (`src/styles/parts/base.css`, `src/styles/parts/responsive.css`):** moved the burger menu breakpoint from `900px` to `1023px` (eliminating the wrapping gap below `1024px`), added `white-space: nowrap` on nav buttons and `flex-shrink: 0` on logo/right controls, and tightened desktop header spacing between `1024px` and `1220px` so both EN and RU navigation stay on one row on iPad landscape and smaller laptops.
+- **2-column mobile catalog & home grid (`src/styles/parts/responsive.css`, `GalleryPage.tsx`, `HomePage.tsx`):** switched `.gridCats` and `.grid` to two columns at `<= 640px` with compact card radii, padding, title size, price/status typography, and stacked metadata (hiding the `·` separator on mobile so it never hangs at line end).
+- **Dimensions format (`dims.ts`, `DimsLine.tsx`, `dims.test.ts`, `workMetaLine.test.ts`, `WorkDetailModal.tsx`, `src/styles/parts/order-faq-privacy.css`):** replaced arrow glyphs (`↔ 60 ↕ 40 ↗ 2 см`) with `60 × 40 × 2 см` to match the Certificate of Authenticity, keeping the axis order hint in `title` and `aria-label`. Removed unused `.dimGlyph` styles.
+- **Mobile CTAs & search bar (`src/styles/parts/responsive.css`, `src/styles/parts/catalog.css`):** stretched `.heroBtns` and `.aboutCtas` buttons to full width at `<= 640px`, nudged desktop `.catSearch input` to `220px`, and tightened mobile search/filter toggle padding so the Russian placeholder fits without clipping.
+
 ## 14.10.3 — Retry failed Supabase chunk load & clear stale idle timestamp on login
 
 - **Dynamic import retry (`src/data/supabase/publicClient.ts`):** reset `loadPromise` on rejection in `loadFullSupabase()` so a transient network failure does not permanently block opening Studio until a full page reload.

@@ -37,7 +37,7 @@ import './WorkDetailModal.css';
 // Up to 3 photos per work — a carousel inside the detail card with arrows,
 // thumbnails, and swipe. Plain ←/→ and swipe step through photos and seamlessly
 // advance to the next/previous work at the boundary; Shift+←/→ stays inside the work.
-// Dimensions use one line, e.g. "↔ 60 ↕ 40 ↗ 4 cm", with a title tooltip on each arrow.
+// Dimensions use one line, e.g. "60 × 40 × 4 cm", with an axis hint in title/aria-label.
 // Props: work, t, lang, index, total (in its category), onPrev, onNext, onClose, onWant.
 export interface WorkDetailModalProps {
   work: Work | null;
