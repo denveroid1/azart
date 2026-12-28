@@ -2,6 +2,10 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.11.2 — Balanced hero card proportions
+
+- **Hero card balance (`src/styles/parts/home.css`, `src/styles/parts/responsive.css`):** capped the desktop hero card at `max-width: 530px` aligned to the right edge, switched the image frame from `4/4.2` to `1 / 1` (no side cropping on square canvases), softened the shadow to `0 14px 36px var(--black-alpha-08)`, and centered `.heroDemo` vertically so the card aligns calmly with the headline and stats column. Centered on tablets (`<= 900px`) and full width on mobile (`<= 640px`).
+
 ## 14.11.1 — Unified select styling across the app
 
 - **Single shared `<select>` style (`src/styles/parts/base.css`, `order.css`, `works-list.css`, `orders.css`, `settings.css`, `work-form.css`):** moved the custom SVG chevron (`--select-chevron`), `40px` height, `12px` radius, `--line` border, `14px/500` typography, hover/focus ring, and disabled state into one global `select` rule in `base.css`, replacing the remaining native browser dropdowns in Studio Settings (`SettingsTab`) and the artwork editor (`WorkFormModal`, `AttributesSection`, `PublishSection`) and removing duplicated chevron CSS.

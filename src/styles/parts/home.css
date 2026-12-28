@@ -2,7 +2,7 @@
   display: grid !important;
   grid-template-columns: 1.05fr 0.95fr !important;
   gap: 48px;
-  align-items: start;
+  align-items: center;
   margin-top: 0;
   padding: 48px 0 72px;
 }
@@ -90,13 +90,18 @@
 }
 .heroRight {
   min-width: 0;
+  display: flex;
+  justify-content: flex-end;
 }
 .heroCard {
+  width: 100%;
+  max-width: 530px;
+  box-sizing: border-box;
   background: var(--white);
   border: 10px solid var(--white);
   border-radius: 28px;
   overflow: visible;
-  box-shadow: 0 20px 50px var(--black-alpha-12);
+  box-shadow: 0 14px 36px var(--black-alpha-08);
   cursor: pointer;
   position: relative;
 }
@@ -108,7 +113,7 @@
 }
 .heroCardMedia > img {
   width: 100%;
-  aspect-ratio: 4/4.2;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
   border-radius: 18px;
 }
@@ -135,7 +140,7 @@
   right: 14px;
 }
 .heroCardEmpty {
-  aspect-ratio: 4/4.2;
+  aspect-ratio: 1 / 1;
   display: grid;
   place-items: center;
   font-family: 'Playfair Display', serif;
@@ -146,7 +151,7 @@
 .heroCard .imgLoadWrap {
   display: block;
   width: 100%;
-  aspect-ratio: 4/4.2;
+  aspect-ratio: 1 / 1;
   border-radius: 18px;
   overflow: hidden;
 }

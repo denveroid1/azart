@@ -7,6 +7,9 @@
     margin-top: 0;
     padding: 32px 0 48px;
   }
+  .heroRight {
+    justify-content: center;
+  }
   .cats {
     grid-template-columns: 1fr;
   }
@@ -246,6 +249,9 @@
   .featuredMobileBtnWrap .btnLight {
     width: 100%;
     text-align: center;
+  }
+  .heroCard {
+    max-width: none;
   }
   .heroBtns {
     flex-direction: column;
