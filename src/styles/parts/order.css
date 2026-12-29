@@ -272,8 +272,8 @@
   align-items: center;
   gap: 20px;
   flex-wrap: wrap;
-  background: var(--white);
-  border: 1px solid var(--line);
+  background: var(--sand);
+  border: 1px solid var(--sand-border);
   border-radius: 24px;
   padding: 24px 28px;
   margin: 0;
@@ -306,11 +306,13 @@
   border-color: var(--ink);
   transition:
     background 0.15s ease,
-    border-color 0.15s ease;
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 .orderDirectBtns .btnLight:hover {
-  background: var(--sand);
-  border-color: var(--navy);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
 }
 .orderFormHead {
   display: flex;
@@ -340,17 +342,19 @@
   border-radius: 50%;
   border: 1px solid var(--sand-border);
   background: var(--white);
-  color: var(--navy);
+  color: var(--ink);
   text-decoration: none;
   flex: none;
   white-space: nowrap;
   transition:
     background 0.15s ease,
-    border-color 0.15s ease;
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 .orderIconBtn:hover {
-  background: var(--sand);
-  border-color: var(--navy);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
 }
 .orderIconBtn svg {
   width: 20px;

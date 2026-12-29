@@ -1,7 +1,7 @@
 {
   "name": "azart",
   "private": true,
-  "version": "14.11.4",
+  "version": "14.11.5",
   "type": "module",
   "knip": {
     "ignoreDependencies": [

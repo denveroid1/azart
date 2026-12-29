@@ -2,6 +2,10 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.11.5 — Warm sand direct-contact banner & ink button hover
+
+- **Direct-contact banner (`src/styles/parts/order.css`):** switched `.orderDirect` from `--white` to `--sand` with a `--sand-border` outline so it stands apart gently from the white order card, and updated `.orderDirectBtns .btnLight:hover` and `.orderIconBtn:hover` and `.orderIconBtn` color to `--ink` (white text/icons on hover) matching other public buttons.
+
 ## 14.11.4 — Consistent --ink color for public subheadings
 
 - **Unified heading color (`src/styles/parts/order-faq-privacy.css`, `src/styles/parts/order.css`):** switched `.privacySection h2`, `.orderFaqTrigger`, and `.orderSteps h4` from `--navy` to `--ink` so all public headings and subheadings share the same color token.
