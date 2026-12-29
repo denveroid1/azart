@@ -2,6 +2,10 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.11.4 — Consistent --ink color for public subheadings
+
+- **Unified heading color (`src/styles/parts/order-faq-privacy.css`, `src/styles/parts/order.css`):** switched `.privacySection h2`, `.orderFaqTrigger`, and `.orderSteps h4` from `--navy` to `--ink` so all public headings and subheadings share the same color token.
+
 ## 14.11.3 — Calmer Order page hint & light direct-contact banner
 
 - **Custom order hint (`src/styles/parts/order-picker.css`):** removed the rounded `--sand` box around `.orderCustomHint` so it no longer looks like a disabled input, keeping a quiet text note with a `2px` left `--brand` rule.
