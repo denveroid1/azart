@@ -61,7 +61,6 @@
   flex-wrap: wrap;
 }
 .settingsBlock input,
-.settingsBlock select,
 .settingsBlock textarea {
   padding: 9px 12px;
   height: 38px;
@@ -74,8 +73,10 @@
   color: var(--ink);
   transition: border-color 0.15s;
 }
+.settingsBlock select {
+  width: 100%;
+}
 .settingsBlock input:focus,
-.settingsBlock select:focus,
 .settingsBlock textarea:focus {
   border-color: var(--navy);
   outline: none;

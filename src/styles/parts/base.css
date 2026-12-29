@@ -46,6 +46,8 @@
   --white-alpha-18: rgba(255, 255, 255, 0.18);
   --white-alpha-35: rgba(255, 255, 255, 0.35);
   --white-alpha-65: rgba(255, 255, 255, 0.65);
+  /* Shared select chevron */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.25 1.75L6 6.25L10.75 1.75' stroke='%235b5750' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --white-alpha-92: rgba(255, 255, 255, 0.92);
 }
 * {
@@ -69,6 +71,39 @@ body {
 :focus-visible {
   outline: 2px solid var(--navy);
   outline-offset: 2px;
+}
+/* Unified select control across the whole app (public & Studio). */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 36px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background-color: var(--white);
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  background-size: 12px 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+select:hover:not(:disabled),
+select:focus-visible {
+  border-color: var(--navy);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--navy-alpha-025);
+}
+select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 h1,
 h2,
