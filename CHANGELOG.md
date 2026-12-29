@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.11.3 — Calmer Order page hint & light direct-contact banner
+
+- **Custom order hint (`src/styles/parts/order-picker.css`):** removed the rounded `--sand` box around `.orderCustomHint` so it no longer looks like a disabled input, keeping a quiet text note with a `2px` left `--brand` rule.
+- **Light direct-contact banner (`src/styles/parts/order.css`):** switched `.orderDirect` from loud bright red with yellow caps to a calm white card with `--line` border, `--brand-text` eyebrow, `--ink` heading, `--text-soft` copy, crisp `--ink` email button, and `--sand-border` / `--navy` social icon buttons matching the rest of the gallery.
+
 ## 14.11.2 — Balanced hero card proportions
 
 - **Hero card balance (`src/styles/parts/home.css`, `src/styles/parts/responsive.css`):** capped the desktop hero card at `max-width: 530px` aligned to the right edge, switched the image frame from `4/4.2` to `1 / 1` (no side cropping on square canvases), softened the shadow to `0 14px 36px var(--black-alpha-08)`, and centered `.heroDemo` vertically so the card aligns calmly with the headline and stats column. Centered on tablets (`<= 900px`) and full width on mobile (`<= 640px`).

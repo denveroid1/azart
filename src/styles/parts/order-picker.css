@@ -81,10 +81,9 @@
   padding: 14px 16px;
 }
 .orderCustomHint {
-  padding: 12px 14px;
-  margin-top: 14px;
-  border-radius: 12px;
-  background: var(--sand);
+  padding: 2px 0 2px 12px;
+  margin-top: 12px;
+  border-left: 2px solid var(--brand);
   line-height: 1.5;
 }
 .orderPickerBackdrop {
