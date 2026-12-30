@@ -44,6 +44,7 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
   const [pendingOrder, setPendingOrder] = useState<OrderRequest | null>(null);
   const [orderSearch, setOrderSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | OrderStatus>('all');
+  const [unreadOnly, setUnreadOnly] = useState(false);
   const [selectedOrderIds, setSelectedOrderIds] = useState<Set<string>>(() => new Set<string>());
   const [openOrder, setOpenOrder] = useState<OrderRequest | null>(null);
   const [singleOrderDeleting, setSingleOrderDeleting] = useState(false);
@@ -74,9 +75,11 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
     });
   }, [orders]);
 
+  const unreadCount = useMemo(() => orders.filter((o) => !o.is_read).length, [orders]);
   const orderList = useMemo(() => {
     const q = orderSearch.trim().toLowerCase();
     return orders.filter((o) => {
+      if (unreadOnly && o.is_read) return false;
       if (statusFilter !== 'all' && normalizeOrderStatus(o.status) !== statusFilter) return false;
       if (!q) return true;
       return [o.name, o.contact, o.work_title, o.message]
@@ -85,7 +88,7 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
         .toLowerCase()
         .includes(q);
     });
-  }, [orders, orderSearch, statusFilter]);
+  }, [orders, orderSearch, statusFilter, unreadOnly]);
 
   const unreadSelectedOrderIds = useMemo(
     () =>
@@ -142,6 +145,14 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
             </option>
           ))}
         </select>
+        <button
+          type="button"
+          aria-pressed={unreadOnly}
+          className={`adminUnreadToggle${unreadOnly ? ' isActive' : ''}`}
+          onClick={() => setUnreadOnly((v) => !v)}
+        >
+          {unreadCount > 0 ? `${t.orderUnreadOnly} (${unreadCount})` : t.orderUnreadOnly}
+        </button>
       </div>
       <div className="adminSelectAll">
         <label>

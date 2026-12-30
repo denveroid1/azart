@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.12.0 — Unread orders toggle & calmer admin row spacing
+
+- **Unread orders quick toggle (`OrdersTab.tsx`, `i18n.ts`, `orders.css`, `admin/styles/responsive.css`):** added a compact `40px / 12px` "Unread / Непрочитанные" toggle button (with live count when > 0) beside the status select so unread (`!is_read`) stays separate from workflow status (`status = 'new'`). Active state uses `--ink` fill matching other buttons; stacks full-width on mobile.
+- **Calmer admin list rhythm (`src/features/admin/styles/works-list.css`):** increased `.adminRow` vertical padding (`10px` → `13px`) and `.adminListPanel` gap (`8px` → `10px`).
+
 ## 14.11.5 — Warm sand direct-contact banner & ink button hover
 
 - **Direct-contact banner (`src/styles/parts/order.css`):** switched `.orderDirect` from `--white` to `--sand` with a `--sand-border` outline so it stands apart gently from the white order card, and updated `.orderDirectBtns .btnLight:hover` and `.orderIconBtn:hover` and `.orderIconBtn` color to `--ink` (white text/icons on hover) matching other public buttons.
