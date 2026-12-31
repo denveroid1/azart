@@ -66,15 +66,6 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
     ? (orders.find((o) => String(o.id) === String(openOrder.id)) ?? openOrder)
     : null;
 
-  useEffect(() => {
-    setSelectedOrderIds((prev) => {
-      if (prev.size === 0) return prev;
-      const alive = new Set(orders.map((o) => String(o.id)));
-      if ([...prev].every((id) => alive.has(id))) return prev;
-      return new Set([...prev].filter((id) => alive.has(id)));
-    });
-  }, [orders]);
-
   const unreadCount = useMemo(() => orders.filter((o) => !o.is_read).length, [orders]);
   const orderList = useMemo(() => {
     const q = orderSearch.trim().toLowerCase();
@@ -89,6 +80,17 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
         .includes(q);
     });
   }, [orders, orderSearch, statusFilter, unreadOnly]);
+
+  // Selection must only hold currently visible orders: drop deleted or filtered-out IDs
+  // so the counter and bulk footer never act on hidden rows.
+  useEffect(() => {
+    setSelectedOrderIds((prev) => {
+      if (prev.size === 0) return prev;
+      const visible = new Set(orderList.map((o) => String(o.id)));
+      if ([...prev].every((id) => visible.has(id))) return prev;
+      return new Set([...prev].filter((id) => visible.has(id)));
+    });
+  }, [orderList]);
 
   const unreadSelectedOrderIds = useMemo(
     () =>

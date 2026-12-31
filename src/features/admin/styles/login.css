@@ -1,4 +1,6 @@
 .modalBox.adminWide {
+  display: flex;
+  flex-direction: column;
   max-width: 1240px;
   width: min(1240px, calc(100vw - 32px));
   height: 92vh;
@@ -14,6 +16,12 @@
 .modalBox.adminWide * {
   box-sizing: border-box;
   min-width: 0;
+}
+.modalBox.adminWide > * {
+  flex-shrink: 0;
+}
+.modalBox.adminWide > .btnDark {
+  align-self: flex-start;
 }
 .modalBox.adminWide .closeBtn {
   position: static;

@@ -2,6 +2,12 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.13.1 — Pin admin bulk action dock & sync selection with filters
+
+- **Admin bulk dock pinning (`src/features/admin/styles/login.css`, `src/features/admin/styles/works-list.css`):** switched `.modalBox.adminWide` to a column flex container (`> * { flex-shrink: 0; }`, `.modalBox.adminWide > .btnDark { align-self: flex-start; }`) and let `.modalBox.adminWide > .adminListFull` grow (`flex: 1 0 auto;`), so the sticky navy `.adminBulkDock` stays anchored flush at the bottom of the modal on both **Works** and **Orders** tabs even when only a few rows are shown (while keeping sticky scrolling behavior for long lists and leaving **Settings** unchanged).
+- **Selection synced with visible list (`WorksTab.tsx`, `OrdersTab.tsx`):** pruned `selectedIds` / `selectedOrderIds` to the currently visible filtered list (`adminList` / `orderList`) instead of all loaded items, so switching category/status/search/unread filters no longer leaves hidden selections counted in the header or bulk dock (and still removes deleted items automatically).
+- **Spacing consistency:** dropped redundant `margin-bottom: 4px` on `.adminFilterRow` and `.adminSelectAll` so vertical rhythm matches the previous block-layout collapsed margins.
+
 ## 14.13.0 — Rename category `various` to `art-objects`
 
 - **Database migration (`supabase/migrations/20261230_rename_various_to_art_objects.sql`, `supabase.sql`):** atomically drops the old `category` check constraint (by standard name or definition lookup), updates existing rows from `'various'` to `'art-objects'`, and recreates `gallery_category_check`. **Apply this migration before deploying the new frontend and `describe-artwork`.**

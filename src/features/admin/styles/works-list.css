@@ -9,7 +9,7 @@
   gap: 10px;
   align-items: center;
   width: 100%;
-  margin: 14px 0 4px;
+  margin: 14px 0 0;
   flex-wrap: wrap;
 }
 .adminFilterRow .tabs {
@@ -55,7 +55,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin: 14px 0 4px;
+  margin: 14px 0 0;
   color: var(--text-soft);
   font-size: 13px;
 }
@@ -74,6 +74,9 @@
 }
 .adminListFull {
   margin-top: 10px;
+}
+.modalBox.adminWide > .adminListFull {
+  flex: 1 0 auto;
 }
 .adminRow {
   display: flex !important;
