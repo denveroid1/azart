@@ -556,40 +556,77 @@
   }
 }
 
-.workDetailRoomBtn {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  z-index: 3;
+.workDetailViewBar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 8px 24px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+
+.workDetailViewSwitch {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 14px;
+  gap: 2px;
+  height: 32px;
+  padding: 2px;
+  box-sizing: border-box;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: var(--white-alpha-92);
-  color: var(--navy);
-  font-size: 13px;
+  background: var(--white);
+}
+
+.workDetailViewSwitch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 12.5px;
   font-weight: 600;
-  box-shadow: 0 4px 16px var(--black-alpha-18);
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background 0.15s,
-    color 0.15s,
-    border-color 0.15s,
-    transform 0.15s;
+    color 0.15s;
 }
 
-.workDetailRoomBtn:hover {
-  background: var(--white);
-  transform: translateY(-1px);
+.workDetailViewSwitch button:hover:not(.active) {
+  color: var(--navy);
+  background: var(--navy-alpha-007);
 }
 
-.workDetailRoomBtn.active {
+.workDetailViewSwitch button.active {
   background: var(--navy);
-  border-color: var(--navy);
   color: var(--white);
+}
+
+.workDetailViewSwitch button:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+.workDetailViewSwitch svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+@media (min-width: 901px) {
+  .workDetailViewBar + .workDetailMedia:not(.workDetailMediaRoom) {
+    padding: 14px 20px 18px;
+  }
+
+  .workDetailViewBar + .workDetailMedia:not(.workDetailMediaRoom):has(+ .photoThumbs) {
+    padding-bottom: 0;
+  }
 }
 
 .roomPreview {
@@ -703,13 +740,31 @@
   border-radius: 0;
 }
 
+@media (max-width: 900px) {
+  .workDetailViewBar {
+    padding: 10px 56px 10px 12px;
+  }
+
+  .workDetailViewSwitch {
+    height: 36px;
+    padding: 3px;
+  }
+
+  .workDetailViewSwitch button {
+    height: 28px;
+  }
+}
+
 @media (max-width: 640px) {
-  .workDetailRoomBtn {
-    top: 10px;
-    left: 10px;
-    height: 32px;
-    padding: 0 11px;
+  .workDetailViewSwitch button {
+    gap: 5px;
+    padding: 0 10px;
     font-size: 12px;
+  }
+
+  .workDetailViewSwitch svg {
+    width: 14px;
+    height: 14px;
   }
 
   .roomScaleBadge {
@@ -911,13 +966,6 @@
     bottom: 10px;
     width: 32px;
     height: 32px;
-  }
-  .workDetailRoomBtn {
-    top: 10px;
-    left: 10px;
-    height: 32px;
-    padding: 0 11px;
-    font-size: 12px;
   }
   .workDetailTitle {
     font-size: 26px;

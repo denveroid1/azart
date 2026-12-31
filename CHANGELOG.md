@@ -2,6 +2,10 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.13.2 — Dedicated top bar for photo/room switcher in work modal
+
+- **Photo/room mode bar (`WorkDetailModal.tsx`, `WorkDetailModal.css`, `i18n.ts`):** replaced the single floating corner pill (which read like a label for the _opposite_ mode and flipped `aria-pressed` on a changing label) with a two-option segmented switch (`Фото | В интерьере` / `Photo | In room`) placed in a dedicated bar (`.workDetailViewBar`) above `.workDetailMedia` on both desktop and mobile. The desktop bar stays slim (~49 px) without shrinking `.workDetailMedia` height (and trims excess photo padding to `14px 20px 18px`), while mobile/tablet (`<=900px`) keeps a comfortable 36 px touch switcher aligned on the same top line as the close button. Each segment keeps its own constant `aria-label` and `aria-pressed` state.
+
 ## 14.13.1 — Pin admin bulk action dock & sync selection with filters
 
 - **Admin bulk dock pinning (`src/features/admin/styles/login.css`, `src/features/admin/styles/works-list.css`):** switched `.modalBox.adminWide` to a column flex container (`> * { flex-shrink: 0; }`, `.modalBox.adminWide > .btnDark { align-self: flex-start; }`) and let `.modalBox.adminWide > .adminListFull` grow (`flex: 1 0 auto;`), so the sticky navy `.adminBulkDock` stays anchored flush at the bottom of the modal on both **Works** and **Orders** tabs even when only a few rows are shown (while keeping sticky scrolling behavior for long lists and leaving **Settings** unchanged).

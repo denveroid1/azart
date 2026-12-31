@@ -295,6 +295,38 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
       </button>
       <div className="workDetailGrid">
         <div className="workDetailMediaCol">
+          {cur?.image_url && roomPlacement && (
+            <div className="workDetailViewBar">
+              <div
+                className="workDetailViewSwitch"
+                role="group"
+                aria-label={`${t.viewPhoto} / ${t.viewInRoom}`}
+              >
+                <button
+                  type="button"
+                  className={!showingRoom ? 'active' : ''}
+                  aria-pressed={!showingRoom}
+                  aria-label={t.viewPhoto}
+                  title={t.viewPhoto}
+                  onClick={() => setRoomView(false)}
+                >
+                  <IcoImage />
+                  <span>{t.viewPhotoShort}</span>
+                </button>
+                <button
+                  type="button"
+                  className={showingRoom ? 'active' : ''}
+                  aria-pressed={showingRoom}
+                  aria-label={t.viewInRoom}
+                  title={t.viewInRoom}
+                  onClick={() => setRoomView(true)}
+                >
+                  <IcoRoom />
+                  <span>{t.viewInRoom}</span>
+                </button>
+              </div>
+            </div>
+          )}
           <div
             className={`workDetailMedia${showingRoom ? ' workDetailMediaRoom' : ''}`}
             onTouchStart={(e) => {
@@ -360,20 +392,6 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
               )
             ) : (
               <div className="workDetailNoImg">{title}</div>
-            )}
-            {cur?.image_url && roomPlacement && (
-              <button
-                type="button"
-                className={`workDetailRoomBtn${showingRoom ? ' active' : ''}`}
-                aria-pressed={showingRoom}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setRoomView((v) => !v);
-                }}
-              >
-                {showingRoom ? <IcoImage /> : <IcoRoom />}
-                <span>{showingRoom ? t.viewPhoto : t.viewInRoom}</span>
-              </button>
             )}
             {photos.length > 1 && !showingRoom && (
               <>
