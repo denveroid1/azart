@@ -179,6 +179,9 @@ test('renderStaticPageHtml customizes canonical, metadata, and Schema.org per pu
   assert.ok(paintings.includes('<title>Paintings — AZart</title>'));
   assert.ok(paintings.includes('rel="canonical" href="https://annazubar.com/paintings"'));
   assert.ok(paintings.includes('"@type":"CollectionPage"'));
+  const artObjects = renderStaticPageHtml(BASE_HTML, '/art-objects/');
+  assert.ok(artObjects);
+  assert.ok(artObjects.includes('rel="canonical" href="https://annazubar.com/art-objects"'));
 
   const about = renderStaticPageHtml(BASE_HTML, '/about');
   assert.ok(about);
@@ -221,6 +224,7 @@ test('buildSitemapXml outputs static pages, visible works with resolved slugs, a
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
   assert.ok(xml.includes('<loc>https://annazubar.com/</loc>'));
   assert.ok(xml.includes('<loc>https://annazubar.com/paintings</loc>'));
+  assert.ok(xml.includes('<loc>https://annazubar.com/art-objects</loc>'));
   assert.ok(xml.includes('<loc>https://annazubar.com/privacy</loc>'));
   assert.ok(xml.includes('<loc>https://annazubar.com/paintings/dup-1</loc>'));
   assert.ok(xml.includes('<loc>https://annazubar.com/paintings/dup-2</loc>'));

@@ -1,4 +1,4 @@
-# AZart (v14.12.0)
+# AZart (v14.13.0)
 
 Anna Zubar's gallery: fluid art and acrylic — paintings, painted stones, art objects, and commissioned works. RU/EN.
 
@@ -8,12 +8,12 @@ Anna Zubar's gallery: fluid art and acrylic — paintings, painted stones, art o
 - `/catalog` — All works / Все работы (filters: availability, size, style, tags, search, pagination).
 - `/paintings` — Paintings / Картины.
 - `/stones` — Painted Stones / Камни.
-- `/various` — Art objects / Арт-объекты.
+- `/art-objects` — Art objects / Арт-объекты.
 - `/about` — About the artist / О художнице.
 - `/order` — Order / Заказать (commission & artwork inquiry form with Turnstile).
 - `/privacy` — Privacy Policy / Политика конфиденциальности.
 - `/admin` — Studio / Мастерская (lazy-loaded admin panel overlay).
-- `/(paintings|stones|various)/<slug-or-id>` — Artwork detail modal with gallery carousel, lightbox, similar available works, and 3 square 1:1 room previews (paintings only, controlled per photo via `work_images.show_in_room`).
+- `/(paintings|stones|art-objects)/<slug-or-id>` — Artwork detail modal with gallery carousel, lightbox, similar available works, and 3 square 1:1 room previews (paintings only, controlled per photo via `work_images.show_in_room`).
 
 ## Project contents
 
@@ -134,7 +134,7 @@ After deployment, verify:
 
 ## Deployment (Cloudflare Workers)
 
-The site is deployed with Workers + Static Assets, not Pages. `src/worker.ts` handles `/sitemap.xml`, public routes (`/`, `/catalog`, `/paintings`, `/stones`, `/various`, `/about`, `/order`, `/privacy`), and artwork pages (`/(paintings|stones|various)/<key>`) to serve dynamic sitemap XML, per-page canonical/Open Graph/Twitter metadata, and Schema.org JSON-LD. `/admin` and static files (`/assets/*`, `/robots.txt`, `/og.jpg`, `/room-wall-*.jpg`) stay directly on Static Assets.
+The site is deployed with Workers + Static Assets, not Pages. `src/worker.ts` handles `/sitemap.xml`, public routes (`/`, `/catalog`, `/paintings`, `/stones`, `/art-objects`, `/about`, `/order`, `/privacy`), and artwork pages (`/(paintings|stones|art-objects)/<key>`) to serve dynamic sitemap XML, per-page canonical/Open Graph/Twitter metadata, and Schema.org JSON-LD. `/admin` and static files (`/assets/*`, `/robots.txt`, `/og.jpg`, `/room-wall-*.jpg`) stay directly on Static Assets.
 
 Build and deploy:
 

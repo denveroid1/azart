@@ -2,6 +2,12 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.13.0 — Rename category `various` to `art-objects`
+
+- **Database migration (`supabase/migrations/20261230_rename_various_to_art_objects.sql`, `supabase.sql`):** atomically drops the old `category` check constraint (by standard name or definition lookup), updates existing rows from `'various'` to `'art-objects'`, and recreates `gallery_category_check`. **Apply this migration before deploying the new frontend and `describe-artwork`.**
+- **Category & URL rename (`types.ts`, `config.ts`, `i18n.ts`, `App.tsx`, `router.ts`, `worker.ts`, `workerSeo.ts`, `wrangler.jsonc`, `describe-artwork/index.ts`, `README.md`):** renamed `'various'` to `'art-objects'` across the app, SEO metadata, sitemap (bumped cache key to `v2`), and Edge Function.
+- **Backward-compatible redirects:** added HTTP `301` redirects in `src/worker.ts` (and kept `/various*` in `wrangler.jsonc`) plus SPA route aliases in `router.ts` so existing `/various` and `/various/<slug>` links continue to resolve cleanly to `/art-objects`.
+
 ## 14.12.0 — Unread orders toggle & calmer admin row spacing
 
 - **Unread orders quick toggle (`OrdersTab.tsx`, `i18n.ts`, `orders.css`, `admin/styles/responsive.css`):** added a compact `40px / 12px` "Unread / Непрочитанные" toggle button (with live count when > 0) beside the status select so unread (`!is_read`) stays separate from workflow status (`status = 'new'`). Active state uses `--ink` fill matching other buttons; stacks full-width on mobile.

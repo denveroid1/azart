@@ -2,7 +2,7 @@ import type { PageId, Work, CategoryId } from '@/shared/core/types.ts';
 import { slugifyTitle } from '@/shared/lib/slug.ts';
 
 // Tiny router - no dependency. History API, pretty URLs.
-// / -> home, /catalog, /paintings, /stones, /various, /about, /order, /privacy, /admin
+// / -> home, /catalog, /paintings, /stones, /art-objects, /about, /order, /privacy, /admin
 // /paintings/<id-or-slug> -> open work detail card (deep link).
 export interface Route {
   page: PageId;
@@ -14,7 +14,8 @@ const ROUTES: Record<string, Route> = {
   '/catalog': { page: 'catalog', admin: false },
   '/paintings': { page: 'paintings', admin: false },
   '/stones': { page: 'stones', admin: false },
-  '/various': { page: 'various', admin: false },
+  '/art-objects': { page: 'art-objects', admin: false },
+  '/various': { page: 'art-objects', admin: false },
   '/about': { page: 'about', admin: false },
   '/order': { page: 'order', admin: false },
   '/privacy': { page: 'privacy', admin: false },
@@ -25,12 +26,12 @@ export const PAGE_PATHS: Record<PageId, string> = {
   catalog: '/catalog',
   paintings: '/paintings',
   stones: '/stones',
-  various: '/various',
+  'art-objects': '/art-objects',
   about: '/about',
   order: '/order',
   privacy: '/privacy',
 };
-const CATEGORIES: CategoryId[] = ['paintings', 'stones', 'various'];
+const CATEGORIES: CategoryId[] = ['paintings', 'stones', 'art-objects'];
 function safeDecode(s: string): string {
   try {
     return decodeURIComponent(s);
@@ -82,6 +83,9 @@ export function parseRoute(pathname: string): Route {
   const clean = (pathname || '/').replace(/\/+$/, '') || '/';
   if (ROUTES[clean]) return ROUTES[clean];
   const parts = clean.split('/').filter(Boolean);
+  if (parts.length === 2 && parts[0] === 'various') {
+    return { page: 'art-objects', admin: false, work: safeDecode(parts[1]) };
+  }
   if (parts.length === 2 && (CATEGORIES as string[]).includes(parts[0])) {
     return { page: parts[0] as PageId, admin: false, work: safeDecode(parts[1]) };
   }

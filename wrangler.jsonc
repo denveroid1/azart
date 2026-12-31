@@ -17,6 +17,8 @@
       "/paintings/*",
       "/stones",
       "/stones/*",
+      "/art-objects",
+      "/art-objects/*",
       "/various",
       "/various/*",
       "/about",

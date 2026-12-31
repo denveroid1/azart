@@ -17,7 +17,7 @@ export const CATS: { id: CategoryId; ru: string; en: string; desc_ru: string; de
       desc_en: 'Painted stones — small paintings you can hold in your hands.',
     },
     {
-      id: 'various',
+      id: 'art-objects',
       ru: 'Арт-объекты',
       en: 'Art objects',
       desc_ru: 'Вазы, бутылки и другие вещи, расписанные вручную.',

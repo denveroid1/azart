@@ -7,7 +7,7 @@ export interface OgWork {
   id: string;
   title_ru: string;
   title_en?: string | null;
-  category: 'paintings' | 'stones' | 'various';
+  category: 'paintings' | 'stones' | 'art-objects';
   description_ru?: string | null;
   description_en?: string | null;
   price?: number | null;
@@ -107,14 +107,14 @@ const STATIC_PAGES: Record<string, StaticPageSeo> = {
       'Painted Stones',
     ),
   },
-  '/various': {
-    canonicalPath: '/various',
+  '/art-objects': {
+    canonicalPath: '/art-objects',
     title: 'Decorative Works — AZart',
     description: 'Hand-painted vases, bottles, and decorative fluid art objects by Anna Zubar.',
     ogType: 'website',
     image: `${SITE_ORIGIN}/og.jpg`,
     jsonLd: collectionPageJsonLd(
-      '/various',
+      '/art-objects',
       'Decorative Works — AZart',
       'Hand-painted decorative objects, vases, and fluid art accents by Anna Zubar.',
       'Decorative Works',
@@ -204,7 +204,7 @@ const STATIC_PAGES: Record<string, StaticPageSeo> = {
 const CATEGORY_LABELS: Record<OgWork['category'], { label: string; artform: string }> = {
   paintings: { label: 'Paintings', artform: 'Painting' },
   stones: { label: 'Painted Stones', artform: 'Painted Stone' },
-  various: { label: 'Decorative Works', artform: 'Decorative Art' },
+  'art-objects': { label: 'Decorative Works', artform: 'Decorative Art' },
 };
 
 function breadcrumbListJsonLd(
@@ -536,7 +536,7 @@ const STATIC_SITEMAP_ENTRIES: Array<{ path: string; changefreq: string; priority
   { path: '/catalog', changefreq: 'weekly', priority: '0.9' },
   { path: '/paintings', changefreq: 'weekly', priority: '0.9' },
   { path: '/stones', changefreq: 'weekly', priority: '0.9' },
-  { path: '/various', changefreq: 'weekly', priority: '0.8' },
+  { path: '/art-objects', changefreq: 'weekly', priority: '0.8' },
   { path: '/about', changefreq: 'monthly', priority: '0.7' },
   { path: '/order', changefreq: 'monthly', priority: '0.7' },
   { path: '/privacy', changefreq: 'yearly', priority: '0.4' },

@@ -112,7 +112,7 @@ async function loadSiteCurrency(env: Env): Promise<SiteCurrency> {
 }
 
 function artworkRoute(pathname: string): { category: string; key: string } | null {
-  const match = pathname.match(new RegExp('^/(paintings|stones|various)/([^/]+)/?$'));
+  const match = pathname.match(new RegExp('^/(paintings|stones|art-objects)/([^/]+)/?$'));
   if (!match) return null;
   try {
     return { category: match[1], key: decodeURIComponent(match[2]) };
@@ -123,7 +123,7 @@ function artworkRoute(pathname: string): { category: string; key: string } | nul
 
 async function handleSitemap(env: Env): Promise<Response> {
   const cache = edgeCache();
-  const cacheKey = new Request(`${SITE_ORIGIN}/__azart-sitemap-v1.xml`);
+  const cacheKey = new Request(`${SITE_ORIGIN}/__azart-sitemap-v2.xml`);
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
 
@@ -172,6 +172,14 @@ export default {
     }
 
     const url = new URL(request.url);
+    // Permanent redirect for legacy /various URLs -> /art-objects.
+    if (url.pathname === '/various' || url.pathname === '/various/') {
+      return Response.redirect(`${url.origin}/art-objects${url.search}`, 301);
+    }
+    if (url.pathname.startsWith('/various/')) {
+      const rest = url.pathname.slice('/various/'.length);
+      return Response.redirect(`${url.origin}/art-objects/${rest}${url.search}`, 301);
+    }
     if (url.pathname === '/sitemap.xml') {
       return handleSitemap(env);
     }

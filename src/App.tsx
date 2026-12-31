@@ -240,7 +240,7 @@ export default function App() {
         {(deep.page === 'catalog' ||
           deep.page === 'paintings' ||
           deep.page === 'stones' ||
-          deep.page === 'various') && (
+          deep.page === 'art-objects') && (
           <GalleryPage
             t={t}
             lang={lang}
