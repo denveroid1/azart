@@ -2,6 +2,11 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.13.3 — Full-width work modal header, zoom & Inter price
+
+- **Unified work modal header (`WorkDetailModal.tsx`, `WorkDetailModal.css`):** moved the `Фото | В интерьере` switch (left), zoom button (right, hidden in room mode), and close button (far right) into a single sticky white full-width `.workDetailHeader` with a crisp bottom divider. Both columns now start flush on the same horizontal line with no step or corner notch, the zoom icon never overlaps artwork corners or jumps between works with/without room preview, and `.workDetailTitle` no longer needs extra right padding for the close button.
+- **Consistent price typography (`WorkDetailModal.css`):** switched `.workDetailPrice` from `Playfair Display 24px / 500` to inherited `Inter 21px / 600` (`tabular-nums`, `-0.015em`) to match catalog cards, similar works, and the admin list.
+
 ## 14.13.2 — Dedicated top bar for photo/room switcher in work modal
 
 - **Photo/room mode bar (`WorkDetailModal.tsx`, `WorkDetailModal.css`, `i18n.ts`):** replaced the single floating corner pill (which read like a label for the _opposite_ mode and flipped `aria-pressed` on a changing label) with a two-option segmented switch (`Фото | В интерьере` / `Photo | In room`) placed in a dedicated bar (`.workDetailViewBar`) above `.workDetailMedia` on both desktop and mobile. The desktop bar stays slim (~49 px) without shrinking `.workDetailMedia` height (and trims excess photo padding to `14px 20px 18px`), while mobile/tablet (`<=900px`) keeps a comfortable 36 px touch switcher aligned on the same top line as the close button. Each segment keeps its own constant `aria-label` and `aria-pressed` state.

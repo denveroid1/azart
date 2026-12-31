@@ -285,48 +285,65 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
         else onClose();
       }}
     >
-      <button
-        ref={closeBtnRef}
-        className="closeBtn workDetailClose"
-        aria-label={t.closeWindow}
-        onClick={onClose}
-      >
-        ✕
-      </button>
+      <div className="workDetailHeader">
+        {cur?.image_url && roomPlacement ? (
+          <div
+            className="workDetailViewSwitch"
+            role="group"
+            aria-label={`${t.viewPhoto} / ${t.viewInRoom}`}
+          >
+            <button
+              type="button"
+              className={!showingRoom ? 'active' : ''}
+              aria-pressed={!showingRoom}
+              aria-label={t.viewPhoto}
+              title={t.viewPhoto}
+              onClick={() => setRoomView(false)}
+            >
+              <IcoImage />
+              <span>{t.viewPhotoShort}</span>
+            </button>
+            <button
+              type="button"
+              className={showingRoom ? 'active' : ''}
+              aria-pressed={showingRoom}
+              aria-label={t.viewInRoom}
+              title={t.viewInRoom}
+              onClick={() => setRoomView(true)}
+            >
+              <IcoRoom />
+              <span>{t.viewInRoom}</span>
+            </button>
+          </div>
+        ) : (
+          <span />
+        )}
+        <div className="workDetailHeaderActions">
+          {cur?.image_url && !showingRoom && (
+            <button
+              type="button"
+              className="workDetailHeaderIconBtn"
+              aria-label={t.zoomPhoto}
+              title={t.zoomPhoto}
+              onClick={() => setZoomOpen(true)}
+            >
+              <IcoZoomIn />
+            </button>
+          )}
+          <button
+            ref={closeBtnRef}
+            type="button"
+            className="workDetailHeaderIconBtn"
+            aria-label={t.closeWindow}
+            title={t.closeWindow}
+            onClick={onClose}
+          >
+            ✕
+          </button>
+        </div>
+      </div>
       <div className="workDetailGrid">
         <div className="workDetailMediaCol">
-          {cur?.image_url && roomPlacement && (
-            <div className="workDetailViewBar">
-              <div
-                className="workDetailViewSwitch"
-                role="group"
-                aria-label={`${t.viewPhoto} / ${t.viewInRoom}`}
-              >
-                <button
-                  type="button"
-                  className={!showingRoom ? 'active' : ''}
-                  aria-pressed={!showingRoom}
-                  aria-label={t.viewPhoto}
-                  title={t.viewPhoto}
-                  onClick={() => setRoomView(false)}
-                >
-                  <IcoImage />
-                  <span>{t.viewPhotoShort}</span>
-                </button>
-                <button
-                  type="button"
-                  className={showingRoom ? 'active' : ''}
-                  aria-pressed={showingRoom}
-                  aria-label={t.viewInRoom}
-                  title={t.viewInRoom}
-                  onClick={() => setRoomView(true)}
-                >
-                  <IcoRoom />
-                  <span>{t.viewInRoom}</span>
-                </button>
-              </div>
-            </div>
-          )}
           <div
             className={`workDetailMedia${showingRoom ? ' workDetailMediaRoom' : ''}`}
             onTouchStart={(e) => {
@@ -362,33 +379,19 @@ export default function WorkDetailModal(props: WorkDetailModalProps) {
                   t={t}
                 />
               ) : (
-                <>
-                  <img
-                    className="workDetailMediaImg"
-                    alt={title}
-                    src={cur.image_url}
-                    draggable={false}
-                    onClick={() => {
-                      if (suppressClickRef.current) {
-                        suppressClickRef.current = false;
-                        return;
-                      }
-                      setZoomOpen(true);
-                    }}
-                  />
-                  <button
-                    type="button"
-                    className="workDetailZoomBtn"
-                    aria-label={t.zoomPhoto}
-                    title={t.zoomPhoto}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setZoomOpen(true);
-                    }}
-                  >
-                    <IcoZoomIn />
-                  </button>
-                </>
+                <img
+                  className="workDetailMediaImg"
+                  alt={title}
+                  src={cur.image_url}
+                  draggable={false}
+                  onClick={() => {
+                    if (suppressClickRef.current) {
+                      suppressClickRef.current = false;
+                      return;
+                    }
+                    setZoomOpen(true);
+                  }}
+                />
               )
             ) : (
               <div className="workDetailNoImg">{title}</div>

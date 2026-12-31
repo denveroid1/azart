@@ -14,8 +14,55 @@
   max-height: min(94vh, calc(100vh - 32px));
   max-height: min(94dvh, calc(100dvh - 32px));
 }
-.workDetailClose {
+.workDetailHeader {
+  position: sticky;
+  top: 0;
   z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 9px 20px;
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+.workDetailHeaderActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.workDetailHeaderIconBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--navy);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  flex: none;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.workDetailHeaderIconBtn:hover {
+  background: var(--bg);
+  border-color: var(--sand-border);
+}
+.workDetailHeaderIconBtn:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+.workDetailHeaderIconBtn svg {
+  width: 16px;
+  height: 16px;
 }
 
 /* Two-column desktop layout: balanced artwork left, calm details & actions right */
@@ -138,34 +185,10 @@
 .carouselNext {
   right: 14px;
 }
-.workDetailZoomBtn {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: var(--white-alpha-92);
-  color: var(--navy);
-  box-shadow: 0 4px 16px var(--black-alpha-18);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  z-index: 2;
-  padding: 0;
-  transition:
-    background 0.15s,
-    transform 0.15s;
-}
-.workDetailZoomBtn:hover {
-  background: var(--white);
-  transform: scale(1.06);
-}
 
 /* Right column: title, price/sold, dims & attrs, description, actions */
 .workDetailInfo {
-  padding: 40px 36px 28px 34px;
+  padding: 28px 36px 28px 34px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -177,7 +200,6 @@
   letter-spacing: -0.015em;
   margin: 0;
   line-height: 1.12;
-  padding-right: 38px;
 }
 .workDetailPriceRow {
   display: flex;
@@ -187,11 +209,10 @@
   margin-top: -2px;
 }
 .workDetailPrice {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 24px;
-  font-weight: 500;
-  font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: -0.01em;
+  font-size: 21px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
   color: var(--ink);
   white-space: nowrap;
 }
@@ -556,26 +577,16 @@
   }
 }
 
-.workDetailViewBar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 8px 24px;
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
-  flex: 0 0 auto;
-}
-
 .workDetailViewSwitch {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  height: 32px;
-  padding: 2px;
+  height: 34px;
+  padding: 3px;
   box-sizing: border-box;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: var(--white);
+  background: var(--bg);
 }
 
 .workDetailViewSwitch button {
@@ -617,16 +628,6 @@
   width: 14px;
   height: 14px;
   flex: none;
-}
-
-@media (min-width: 901px) {
-  .workDetailViewBar + .workDetailMedia:not(.workDetailMediaRoom) {
-    padding: 14px 20px 18px;
-  }
-
-  .workDetailViewBar + .workDetailMedia:not(.workDetailMediaRoom):has(+ .photoThumbs) {
-    padding-bottom: 0;
-  }
 }
 
 .roomPreview {
@@ -741,8 +742,8 @@
 }
 
 @media (max-width: 900px) {
-  .workDetailViewBar {
-    padding: 10px 56px 10px 12px;
+  .workDetailHeader {
+    padding: 8px 14px;
   }
 
   .workDetailViewSwitch {
@@ -756,6 +757,15 @@
 }
 
 @media (max-width: 640px) {
+  .workDetailHeader {
+    padding: 8px 12px;
+  }
+
+  .workDetailHeaderIconBtn {
+    width: 32px;
+    height: 32px;
+  }
+
   .workDetailViewSwitch button {
     gap: 5px;
     padding: 0 10px;
@@ -960,12 +970,6 @@
   }
   .carouselArrow {
     display: none;
-  }
-  .workDetailZoomBtn {
-    right: 10px;
-    bottom: 10px;
-    width: 32px;
-    height: 32px;
   }
   .workDetailTitle {
     font-size: 26px;
