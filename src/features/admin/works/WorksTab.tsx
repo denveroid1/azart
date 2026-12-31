@@ -30,16 +30,6 @@ export default function WorksTab({ t, lang, currency, worksApi, editor }: WorksT
   type AdminStatusFilter = 'all' | WorkStatus;
   const [adminStatus, setAdminStatus] = useState<AdminStatusFilter>('all');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set<string>());
-  // Selection must not retain "dead" IDs: single-item deletion does not clear the selection,
-  // so the "Selected: N" counter and "Delete selected" button remained forever. Clean up whenever the list changes.
-  useEffect(() => {
-    setSelectedIds((prev) => {
-      if (prev.size === 0) return prev;
-      const alive = new Set(works.map((w) => String(w.id)));
-      if ([...prev].every((id) => alive.has(id))) return prev;
-      return new Set([...prev].filter((id) => alive.has(id)));
-    });
-  }, [works]);
   const [dragId, setDragId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Work | null>(null);
   const [pendingBulk, setPendingBulk] = useState(false);
@@ -68,6 +58,17 @@ export default function WorksTab({ t, lang, currency, worksApi, editor }: WorksT
       );
     return sortedByOrder(list);
   }, [works, worksApi.adminCat, adminStatus, adminSearch, lang]);
+
+  // Selection must only hold currently visible works: drop deleted or filtered-out IDs
+  // so the counter and bulk footer never act on hidden rows from another tab or filter.
+  useEffect(() => {
+    setSelectedIds((prev) => {
+      if (prev.size === 0) return prev;
+      const visible = new Set(adminList.map((w) => String(w.id)));
+      if ([...prev].every((id) => visible.has(id))) return prev;
+      return new Set([...prev].filter((id) => visible.has(id)));
+    });
+  }, [adminList]);
 
   function toggleSelect(id: string) {
     setSelectedIds((prev) => {

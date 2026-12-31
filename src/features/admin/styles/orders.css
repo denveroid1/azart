@@ -11,6 +11,36 @@
   flex: 0 0 auto;
   min-width: 164px;
 }
+.adminUnreadToggle {
+  flex: 0 0 auto;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.adminUnreadToggle:hover,
+.adminUnreadToggle:focus-visible {
+  border-color: var(--navy);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--navy-alpha-025);
+}
+.adminUnreadToggle.isActive {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
 .adminOrderRow {
   cursor: pointer;
 }

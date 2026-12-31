@@ -13,7 +13,7 @@ test('roomScale: only returns placement for paintings with valid positive dimens
     null,
   );
   assert.equal(
-    computeRoomPlacement({ category: 'various', width_cm: 40, height_cm: 40, depth_cm: null }),
+    computeRoomPlacement({ category: 'art-objects', width_cm: 40, height_cm: 40, depth_cm: null }),
     null,
   );
   assert.equal(

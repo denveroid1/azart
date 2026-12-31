@@ -9,7 +9,7 @@
   gap: 10px;
   align-items: center;
   width: 100%;
-  margin: 14px 0 4px;
+  margin: 14px 0 0;
   flex-wrap: wrap;
 }
 .adminFilterRow .tabs {
@@ -55,7 +55,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin: 14px 0 4px;
+  margin: 14px 0 0;
   color: var(--text-soft);
   font-size: 13px;
 }
@@ -68,12 +68,15 @@
 .adminListPanel {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
   width: 100%;
 }
 .adminListFull {
   margin-top: 10px;
+}
+.modalBox.adminWide > .adminListFull {
+  flex: 1 0 auto;
 }
 .adminRow {
   display: flex !important;
@@ -82,7 +85,7 @@
   background: var(--white);
   border: 1px solid var(--line);
   border-radius: 16px;
-  padding: 10px 14px;
+  padding: 13px 14px;
   width: 100%;
   cursor: pointer;
   transition:

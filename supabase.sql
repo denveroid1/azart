@@ -34,8 +34,8 @@ create table if not exists gallery (
   id uuid primary key default gen_random_uuid(),
   title_ru text not null,
   title_en text,
-  category text not null check (category in ('paintings','stones','various')),
-  -- paintings = Paintings, stones = Painted stones, various = Various (vases, bottles)
+  category text not null check (category in ('paintings','stones','art-objects')),
+  -- paintings = Paintings, stones = Painted stones, art-objects = Art objects (vases, bottles)
   description_ru text,
   description_en text,
   price integer check (price is null or price > 0), -- optional whole amount in site currency; NULL means Price on request

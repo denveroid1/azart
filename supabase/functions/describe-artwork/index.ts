@@ -95,7 +95,7 @@ serve(async (req) => {
       .neq('status', 'hidden')
       .order('created_at', { ascending: false })
       .limit(4);
-    if (body.medium === 'paintings' || body.medium === 'stones' || body.medium === 'various')
+    if (body.medium === 'paintings' || body.medium === 'stones' || body.medium === 'art-objects')
       q = q.eq('category', body.medium);
     if (body.excludeId) q = q.neq('id', body.excludeId);
     const { data: rows } = await q;

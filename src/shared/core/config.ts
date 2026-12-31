@@ -13,13 +13,13 @@ export const IMAGE_THUMB_MAX_SIDE_PX = 800;
 export const IMAGE_THUMB_JPEG_QUALITY = 0.8;
 
 // Gallery size buckets (13.1): thresholds in cm for the largest side of a
-// work. Each category has its own scale — stones are the smallest, various in
+// work. Each category has its own scale — stones are the smallest, art-objects in
 // the middle, paintings the largest. Every category has an explicit entry:
 // adding a new category fails typecheck until its thresholds are chosen.
 export const SIZE_THRESHOLDS: Record<CategoryId, { small: number; medium: number }> = {
   paintings: { small: 20, medium: 30 },
   stones: { small: 5, medium: 10 },
-  various: { small: 15, medium: 20 },
+  'art-objects': { small: 15, medium: 20 },
 };
 
 // Gallery / ordering

@@ -44,6 +44,7 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
   const [pendingOrder, setPendingOrder] = useState<OrderRequest | null>(null);
   const [orderSearch, setOrderSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | OrderStatus>('all');
+  const [unreadOnly, setUnreadOnly] = useState(false);
   const [selectedOrderIds, setSelectedOrderIds] = useState<Set<string>>(() => new Set<string>());
   const [openOrder, setOpenOrder] = useState<OrderRequest | null>(null);
   const [singleOrderDeleting, setSingleOrderDeleting] = useState(false);
@@ -65,18 +66,11 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
     ? (orders.find((o) => String(o.id) === String(openOrder.id)) ?? openOrder)
     : null;
 
-  useEffect(() => {
-    setSelectedOrderIds((prev) => {
-      if (prev.size === 0) return prev;
-      const alive = new Set(orders.map((o) => String(o.id)));
-      if ([...prev].every((id) => alive.has(id))) return prev;
-      return new Set([...prev].filter((id) => alive.has(id)));
-    });
-  }, [orders]);
-
+  const unreadCount = useMemo(() => orders.filter((o) => !o.is_read).length, [orders]);
   const orderList = useMemo(() => {
     const q = orderSearch.trim().toLowerCase();
     return orders.filter((o) => {
+      if (unreadOnly && o.is_read) return false;
       if (statusFilter !== 'all' && normalizeOrderStatus(o.status) !== statusFilter) return false;
       if (!q) return true;
       return [o.name, o.contact, o.work_title, o.message]
@@ -85,7 +79,18 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
         .toLowerCase()
         .includes(q);
     });
-  }, [orders, orderSearch, statusFilter]);
+  }, [orders, orderSearch, statusFilter, unreadOnly]);
+
+  // Selection must only hold currently visible orders: drop deleted or filtered-out IDs
+  // so the counter and bulk footer never act on hidden rows.
+  useEffect(() => {
+    setSelectedOrderIds((prev) => {
+      if (prev.size === 0) return prev;
+      const visible = new Set(orderList.map((o) => String(o.id)));
+      if ([...prev].every((id) => visible.has(id))) return prev;
+      return new Set([...prev].filter((id) => visible.has(id)));
+    });
+  }, [orderList]);
 
   const unreadSelectedOrderIds = useMemo(
     () =>
@@ -142,6 +147,14 @@ export default function OrdersTab({ t, lang, auth }: OrdersTabProps) {
             </option>
           ))}
         </select>
+        <button
+          type="button"
+          aria-pressed={unreadOnly}
+          className={`adminUnreadToggle${unreadOnly ? ' isActive' : ''}`}
+          onClick={() => setUnreadOnly((v) => !v)}
+        >
+          {unreadCount > 0 ? `${t.orderUnreadOnly} (${unreadCount})` : t.orderUnreadOnly}
+        </button>
       </div>
       <div className="adminSelectAll">
         <label>

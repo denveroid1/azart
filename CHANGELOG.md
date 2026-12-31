@@ -2,6 +2,36 @@
 
 Version history. Newest entries are first; older entries follow. Each entry summarizes the changes introduced in that version.
 
+## 14.13.1 — Pin admin bulk action dock & sync selection with filters
+
+- **Admin bulk dock pinning (`src/features/admin/styles/login.css`, `src/features/admin/styles/works-list.css`):** switched `.modalBox.adminWide` to a column flex container (`> * { flex-shrink: 0; }`, `.modalBox.adminWide > .btnDark { align-self: flex-start; }`) and let `.modalBox.adminWide > .adminListFull` grow (`flex: 1 0 auto;`), so the sticky navy `.adminBulkDock` stays anchored flush at the bottom of the modal on both **Works** and **Orders** tabs even when only a few rows are shown (while keeping sticky scrolling behavior for long lists and leaving **Settings** unchanged).
+- **Selection synced with visible list (`WorksTab.tsx`, `OrdersTab.tsx`):** pruned `selectedIds` / `selectedOrderIds` to the currently visible filtered list (`adminList` / `orderList`) instead of all loaded items, so switching category/status/search/unread filters no longer leaves hidden selections counted in the header or bulk dock (and still removes deleted items automatically).
+- **Spacing consistency:** dropped redundant `margin-bottom: 4px` on `.adminFilterRow` and `.adminSelectAll` so vertical rhythm matches the previous block-layout collapsed margins.
+
+## 14.13.0 — Rename category `various` to `art-objects`
+
+- **Database migration (`supabase/migrations/20261230_rename_various_to_art_objects.sql`, `supabase.sql`):** atomically drops the old `category` check constraint (by standard name or definition lookup), updates existing rows from `'various'` to `'art-objects'`, and recreates `gallery_category_check`. **Apply this migration before deploying the new frontend and `describe-artwork`.**
+- **Category & URL rename (`types.ts`, `config.ts`, `i18n.ts`, `App.tsx`, `router.ts`, `worker.ts`, `workerSeo.ts`, `wrangler.jsonc`, `describe-artwork/index.ts`, `README.md`):** renamed `'various'` to `'art-objects'` across the app, SEO metadata, sitemap (bumped cache key to `v2`), and Edge Function.
+- **Backward-compatible redirects:** added HTTP `301` redirects in `src/worker.ts` (and kept `/various*` in `wrangler.jsonc`) plus SPA route aliases in `router.ts` so existing `/various` and `/various/<slug>` links continue to resolve cleanly to `/art-objects`.
+
+## 14.12.0 — Unread orders toggle & calmer admin row spacing
+
+- **Unread orders quick toggle (`OrdersTab.tsx`, `i18n.ts`, `orders.css`, `admin/styles/responsive.css`):** added a compact `40px / 12px` "Unread / Непрочитанные" toggle button (with live count when > 0) beside the status select so unread (`!is_read`) stays separate from workflow status (`status = 'new'`). Active state uses `--ink` fill matching other buttons; stacks full-width on mobile.
+- **Calmer admin list rhythm (`src/features/admin/styles/works-list.css`):** increased `.adminRow` vertical padding (`10px` → `13px`) and `.adminListPanel` gap (`8px` → `10px`).
+
+## 14.11.5 — Warm sand direct-contact banner & ink button hover
+
+- **Direct-contact banner (`src/styles/parts/order.css`):** switched `.orderDirect` from `--white` to `--sand` with a `--sand-border` outline so it stands apart gently from the white order card, and updated `.orderDirectBtns .btnLight:hover` and `.orderIconBtn:hover` and `.orderIconBtn` color to `--ink` (white text/icons on hover) matching other public buttons.
+
+## 14.11.4 — Consistent --ink color for public subheadings
+
+- **Unified heading color (`src/styles/parts/order-faq-privacy.css`, `src/styles/parts/order.css`):** switched `.privacySection h2`, `.orderFaqTrigger`, and `.orderSteps h4` from `--navy` to `--ink` so all public headings and subheadings share the same color token.
+
+## 14.11.3 — Calmer Order page hint & light direct-contact banner
+
+- **Custom order hint (`src/styles/parts/order-picker.css`):** removed the rounded `--sand` box around `.orderCustomHint` so it no longer looks like a disabled input, keeping a quiet text note with a `2px` left `--brand` rule.
+- **Light direct-contact banner (`src/styles/parts/order.css`):** switched `.orderDirect` from loud bright red with yellow caps to a calm white card with `--line` border, `--brand-text` eyebrow, `--ink` heading, `--text-soft` copy, crisp `--ink` email button, and `--sand-border` / `--navy` social icon buttons matching the rest of the gallery.
+
 ## 14.11.2 — Balanced hero card proportions
 
 - **Hero card balance (`src/styles/parts/home.css`, `src/styles/parts/responsive.css`):** capped the desktop hero card at `max-width: 530px` aligned to the right edge, switched the image frame from `4/4.2` to `1 / 1` (no side cropping on square canvases), softened the shadow to `0 14px 36px var(--black-alpha-08)`, and centered `.heroDemo` vertically so the card aligns calmly with the headline and stats column. Centered on tablets (`<= 900px`) and full width on mobile (`<= 640px`).

@@ -1,5 +1,5 @@
 export type Lang = 'ru' | 'en';
-export type CategoryId = 'paintings' | 'stones' | 'various';
+export type CategoryId = 'paintings' | 'stones' | 'art-objects';
 export type PageId = 'home' | 'catalog' | CategoryId | 'about' | 'order' | 'privacy';
 export type WorkStatus = 'available' | 'sold' | 'hidden';
 
